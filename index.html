@@ -2709,7 +2709,7 @@ function bindPrintPicker(prints, onPick, nameEn, getLang, owner){
       if (tok !== rarTok || !$('#ygvars')) return;
       same.sort((a, b) => (!!a.ocg - !!b.ocg) * (cur.ocg ? -1 : 1) || rarityRank(a.rarity) - rarityRank(b.rarity) || (!!(a.ea || a.eaOnly) - !!(b.ea || b.eaOnly)));
       const ck = printKey(findPrint(list, $('#cprint').value) || cur);
-      const chip = x => `<button type="button" class="var txt ${printKey(x) === ck ? 'on' : ''}" data-k="${esc(printKey(x))}" title="${esc(x.code)} · ${esc(x.rarity)}${yEaTxt(x)}${x.ocg ? ' · OCG (japonais)' : ''}">${yChipH(same, x)} <small>${esc(x.rarity)}${x.ea || x.eaOnly ? ' · étendue' : ''}</small></button>`;
+      const chip = x => `<button type="button" class="var txt ${printKey(x) === ck ? 'on' : ''}" data-k="${esc(printKey(x))}" title="${esc(x.code)} · ${esc(x.rarity)}${yEaTxt(x)}${x.ocg ? ' · OCG (japonais)' : ''}">${yChipH(same.filter(y => !!y.ocg === !!x.ocg), x)} <small>${esc(x.rarity)}${x.ea || x.eaOnly ? ' · étendue' : ''}</small></button>`;
       const mine = same.filter(x => !!x.ocg === !!cur.ocg), other = same.filter(x => !!x.ocg !== !!cur.ocg);
       $('#ygvars').innerHTML = mine.map(chip).join('') + (other.length ? `<span class="vsep">${cur.ocg ? 'TCG' : 'OCG'}</span>` + other.map(chip).join('') : '');
       $('#ygvars').onclick = e => { const b = e.target.closest('.var'); if (!b) return; const x = same.find(y => printKey(y) === b.dataset.k); if (x) select(x); };
