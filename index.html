@@ -2702,8 +2702,9 @@ function bindPrintPicker(prints, onPick, nameEn, getLang, owner){
     const cur = findPrint(list, $('#cprint').value), tok = ++rarTok;
     if (!cur || cur.link || !cur.set){ box.innerHTML = ''; return; }
     const seen = new Set();
-    let same = [...list, ...eaPool.map(v => ({ ...v, set: cur.set })), ...otherPool].filter(x => !x.link
-      && (x.set === cur.set || (x.ea && !x.ocg && list.some(y => y.code === x.code && y.set === cur.set))))
+    // Seulement les raretés de cette carte exacte (même code d'impression, ex. CORI-EN029), dans le même marché
+    let same = [...list, ...eaPool.map(v => ({ ...v, set: cur.set })), ...otherPool].filter(x => !x.link && !!x.ocg === !!cur.ocg
+      && String(x.code || '').toUpperCase() === String(cur.code || '').toUpperCase())
       .filter(x => { const k = printKey(x); if (seen.has(k)) return false; seen.add(k); return true; });
     const paint = () => {
       if (tok !== rarTok || !$('#ygvars')) return;
