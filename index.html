@@ -2234,6 +2234,8 @@ const curVarKey = (c, o) => o.special ? 's' + o.special.pid : (c.editions || [])
 async function bindVarChips(c, o, onPick){
   const box = $('#cvars'); if (!box) return;
   const draw = () => { if (!$('#cvars')) return; const cur = curVarKey(c, o);
+    // Une seule version : rien à choisir, la rareté figure déjà dans les infos de la carte → section masquée
+    $('#cvars').parentElement.style.display = pkVars(c).length > 1 ? '' : 'none';
     $('#cvars').innerHTML = pkVars(c).map(x => `<button type="button" class="var ${x.k === cur ? 'on' : ''}" data-var="${x.k}" title="${esc(x.label || VLABEL[x.k])}">${x.icon || VICON[x.kind || x.k]}${esc(x.label || VLABEL[x.k])}${x.price != null ? ` <small>${eur(x.price)}</small>` : ''}</button>`).join('') || '<span class="hint">Version unique</span>'; };
   draw();
   $('#cvars').onclick = e => { const b = e.target.closest('.var'); if (!b) return; const x = pkVars(c).find(y => y.k === b.dataset.var); if (!x) return;
@@ -2731,6 +2733,7 @@ function bindPrintPicker(prints, onPick, nameEn, getLang, owner){
       const ck = printKey(findPrint(list, $('#cprint').value) || cur);
       const chip = x => `<button type="button" class="var txt ${printKey(x) === ck ? 'on' : ''}" data-k="${esc(printKey(x))}" title="${esc(x.code)} · ${esc(x.rarity)}${yEaTxt(x)}${x.ocg ? ' · OCG (japonais)' : ''}">${yChipH(same.filter(y => !!y.ocg === !!x.ocg), x)} <small>${esc(x.rarity)}${x.ea || x.eaOnly ? ' · étendue' : ''}</small></button>`;
       const mine = same.filter(x => !!x.ocg === !!cur.ocg), other = same.filter(x => !!x.ocg !== !!cur.ocg);
+      $('#ygvars').style.display = same.length > 1 ? '' : 'none';   // une seule rareté : pas de pastille
       $('#ygvars').innerHTML = mine.map(chip).join('') + (other.length ? `<span class="vsep">${cur.ocg ? 'TCG' : 'OCG'}</span>` + other.map(chip).join('') : '');
       $('#ygvars').onclick = e => { const b = e.target.closest('.var'); if (!b) return; const x = same.find(y => printKey(y) === b.dataset.k); if (x) select(x); };
     };
