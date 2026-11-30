@@ -185,8 +185,9 @@ select.field option{background:var(--surface)}
 .settile:hover{transform:translateY(-3px);border-color:var(--line2)}
 .settile .lg{height:72px;display:flex;align-items:center;justify-content:center;background:var(--inset);border-radius:10px;overflow:hidden;margin-bottom:4px}
 .settile .lg img{max-height:62px;max-width:90%;object-fit:contain}
-.settile .lg img.ybanner{max-height:none;max-width:none;width:100%;height:100%;object-fit:contain}
-.settile .lg:has(.ybanner){background:#fff}
+/* Yu-Gi-Oh! : logo de l'extension sans fond, sur toute la surface du bloc */
+.settile .lg:has(.ybanner){height:104px;padding:0;background:transparent}
+.settile .lg img.ybanner{max-height:none;max-width:none;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
 /* Progression de la collection */
 .prog{height:6px;border-radius:99px;background:var(--line2);overflow:hidden;margin-top:4px}
 .prog i{display:block;height:100%;border-radius:99px;background:var(--accent);transition:width .35s ease}
