@@ -1152,7 +1152,6 @@ async function editionArt(c, p, lang){
 }
 const ART_NOTE = 'Illustration générique : pas encore de scan de cette rareté sur Yugipedia.';
 const artNote = a => !a ? '' : a.generic ? ART_NOTE
-  : a.tcgp ? 'Photo TCGplayer (impression anglaise) : pas encore de scan de cette version sur Yugipedia.'
   : a.pc ? 'Photo PriceCharting : pas encore de scan de cette version sur Yugipedia.'
   : a.substitute ? `Pas encore de scan de cette rareté : illustration étendue de la ${a.substitute} avec un effet animé pour la distinguer.` : '';
 
