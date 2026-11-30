@@ -243,6 +243,7 @@ select.field option{background:var(--surface)}
 .var .yric{height:22px;width:auto;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
 .var.txt:has(.yric){padding:0 5px;gap:3px}
 .vars.big .var .yric{height:26px}
+.vsep{font-size:10.5px;font-weight:800;color:var(--faint);letter-spacing:.06em;margin:0 2px 0 6px}
 .var.txt{width:auto;min-width:30px;padding:0 7px;font-size:11px;font-weight:800;letter-spacing:.02em}
 .vinl svg{width:18px;height:18px;vertical-align:-4px;margin-right:6px;color:var(--muted)}
 .vlab{font-size:11.5px;font-weight:700;color:var(--muted);margin-left:3px;white-space:nowrap}
@@ -2281,7 +2282,9 @@ const YRIC = { quartercenturysecretrare: 'data/rar/ygo-qcsr.png' };
 const yChipH = (list, x) => { const ic = YRIC[norm(x.rarity)]; if (!ic) return esc(yChip(list, x));
   const rest = yChip(list, x).replace(/^[^\s·]+/, '');
   return `<img class="yric" src="${ic}" alt="${esc(yRarAb(x))}">${esc(rest)}`; };
-const yRarAb = p => (YRAR[norm(p.rarity)] || String(p.rarity || '?').split(/\s+/).map(w => w[0]).join('').toUpperCase().slice(0, 5)) + (p.ea ? '·EA' : '');
+// eaOnly : impression qui n'existe qu'en illustration étendue (liste officielle de l'extension), même si la base ne le précise pas
+const yRarAb = p => (YRAR[norm(p.rarity)] || String(p.rarity || '?').split(/\s+/).map(w => w[0]).join('').toUpperCase().slice(0, 5)) + (p.ea || p.eaOnly ? '·EA' : '');
+const yEaTxt = p => p.ea || p.eaOnly ? ' (illustration étendue)' : '';
 // Résultats Yu-Gi-Oh! dépliés : une entrée par extension (TCG, puis OCG à part avec le tampon OCG), dans l'ordre des sorties
 function expandYgo(cards, mk, onlySet){
   const dates = YDATES || {}, out = [];
@@ -2692,23 +2695,27 @@ function bindPrintPicker(prints, onPick, nameEn, getLang, owner){
   if (nameEn) tcgVariants(nameEn).then(v => { eaPool = v || []; drawRar(); }).catch(() => {});
   // Chaque rareté est une version à part : une Ultra Rare en illustration normale et en illustration étendue font deux pastilles
   let rarTok = 0;
+  let otherPool = [];   // impressions de l'autre marché (OCG pour une carte TCG, et inversement) : même extension
+  if (nameEn) ocgPrints(nameEn).then(v => { otherPool = (v || []).map(x => ({ ...x, ocg: true })); drawRar(); }).catch(() => {});
   const drawRar = async () => {
     const box = $('#ygvars'); if (!box) return;
     const cur = findPrint(list, $('#cprint').value), tok = ++rarTok;
     if (!cur || cur.link || !cur.set){ box.innerHTML = ''; return; }
     const seen = new Set();
-    let same = [...list, ...eaPool.map(v => ({ ...v, set: cur.set }))].filter(x => !x.link && !!x.ocg === !!cur.ocg
-      && (x.set === cur.set || (x.ea && list.some(y => y.code === x.code && y.set === cur.set))))
+    let same = [...list, ...eaPool.map(v => ({ ...v, set: cur.set })), ...otherPool].filter(x => !x.link
+      && (x.set === cur.set || (x.ea && !x.ocg && list.some(y => y.code === x.code && y.set === cur.set))))
       .filter(x => { const k = printKey(x); if (seen.has(k)) return false; seen.add(k); return true; });
     const paint = () => {
       if (tok !== rarTok || !$('#ygvars')) return;
-      same.sort((a, b) => rarityRank(a.rarity) - rarityRank(b.rarity) || (!!a.ea - !!b.ea));
+      same.sort((a, b) => (!!a.ocg - !!b.ocg) * (cur.ocg ? -1 : 1) || rarityRank(a.rarity) - rarityRank(b.rarity) || (!!(a.ea || a.eaOnly) - !!(b.ea || b.eaOnly)));
       const ck = printKey(findPrint(list, $('#cprint').value) || cur);
-      $('#ygvars').innerHTML = same.map(x => `<button type="button" class="var txt ${printKey(x) === ck ? 'on' : ''}" data-k="${esc(printKey(x))}" title="${esc(x.code)} · ${esc(x.rarity)}${x.ea ? ' (illustration étendue)' : ''}">${yChipH(same, x)} <small>${esc(x.rarity)}${x.ea ? ' · étendue' : ''}</small></button>`).join('');
+      const chip = x => `<button type="button" class="var txt ${printKey(x) === ck ? 'on' : ''}" data-k="${esc(printKey(x))}" title="${esc(x.code)} · ${esc(x.rarity)}${yEaTxt(x)}${x.ocg ? ' · OCG (japonais)' : ''}">${yChipH(same, x)} <small>${esc(x.rarity)}${x.ea || x.eaOnly ? ' · étendue' : ''}</small></button>`;
+      const mine = same.filter(x => !!x.ocg === !!cur.ocg), other = same.filter(x => !!x.ocg !== !!cur.ocg);
+      $('#ygvars').innerHTML = mine.map(chip).join('') + (other.length ? `<span class="vsep">${cur.ocg ? 'TCG' : 'OCG'}</span>` + other.map(chip).join('') : '');
       $('#ygvars').onclick = e => { const b = e.target.closest('.var'); if (!b) return; const x = same.find(y => printKey(y) === b.dataset.k); if (x) select(x); };
     };
     paint();
-    // Liste officielle de l'extension : rareté qui existe aussi en étendue (pastille ajoutée) ou seulement en étendue (pastille remplacée)
+    // Liste officielle de l'extension : rareté qui existe aussi en étendue (pastille ajoutée) ou seulement en étendue (marquée ·EA)
     if (!nameEn) return;
     const base = same.filter(x => !x.ea);
     const kinds = await Promise.all(base.map(x => artVariants(x).catch(() => null)));
@@ -2716,7 +2723,8 @@ function bindPrintPicker(prints, onPick, nameEn, getLang, owner){
     base.forEach((x, i) => {
       const twin = same.find(y => y.ea && y.code === x.code && sameRarity(y.rarity, x.rarity));
       if (kinds[i] === 'both' && !twin) same.push({ code: x.code, set: x.set, rarity: x.rarity, ...(x.ocg ? { ocg: true } : {}), ea: true });
-      if (kinds[i] === 'ea'){ same = same.filter(y => y !== x); if (!twin) same.push({ code: x.code, set: x.set, rarity: x.rarity, ...(x.ocg ? { ocg: true } : {}), ea: true }); }
+      // Seule l'illustration étendue existe : c'est cette impression-là (son scan est le scan normal) ; pas de doublon « étendue »
+      if (kinds[i] === 'ea'){ x.eaOnly = true; if (twin) same = same.filter(y => y !== twin); }
     });
     paint();
   };
@@ -2820,7 +2828,7 @@ async function openEditions(prints, selKey, onPick, nameEn, lang, owner){
       + rows.map(p => `<button class="ed ${groups[p._g].some(x => x.key === selKey) ? 'on' : ''}" data-k="${esc(p.key)}" data-g="${p._g}" data-code="${esc(p.code)}">
           ${imgBox({ name: p.set, set: p.code, img: p.img || (arts[p.code] && arts[p.code].img), holo: p.holo, holoR: p.rarity }, false, (p.ocg ? '<span class="bdg">OCG</span>' : '') + (p.user ? '<span class="bdg grade">Ta photo</span>' : ''))}
           <div><div class="st">${p.code ? ygoAbbr(p.code, p.set) : ''}${esc(p.set)}</div><div class="mt">${esc(p.link ? 'Lien Cardmarket' : p.code)}${p.yr ? ' · ' + p.yr : ''}</div><div class="rr">${esc(rarityLabel(p))}</div>
-            ${p._n ? `<div class="vars">${groups[p._g].map((x, j) => `<span class="var txt ${x === p ? 'on' : ''}" role="button" data-j="${j}" title="${esc(x.code)} · ${esc(x.rarity)}${x.ea ? ' (illustration étendue)' : ''}">${yChipH(groups[p._g], x)}</span>`).join('')}</div>` : ''}</div>
+            ${p._n ? `<div class="vars">${groups[p._g].map((x, j) => `<span class="var txt ${x === p ? 'on' : ''}" role="button" data-j="${j}" title="${esc(x.code)} · ${esc(x.rarity)}${yEaTxt(x)}">${yChipH(groups[p._g], x)}</span>`).join('')}</div>` : ''}</div>
         </button>`).join('')
       + (rows.length ? '' : '<div class="status" style="grid-column:1/-1">Aucune édition ne correspond.</div>');
   };
@@ -2843,6 +2851,9 @@ async function openEditions(prints, selKey, onPick, nameEn, lang, owner){
   });
   // Variantes « illustration étendue » placées juste après leur version normale
   const eaList = nameEn ? await tcgVariants(nameEn).catch(() => []) : [];
+  // Impressions qui n'existent qu'en illustration étendue : marquées ·EA, et leur doublon « étendue » écarté
+  await Promise.all(all.filter(p => !p.ocg && !p.ea && !p.link && p.code).map(async p => { if (await artVariants(p).catch(() => null) === 'ea') p.eaOnly = true; }));
+  for (let i = eaList.length - 1; i >= 0; i--){ const v = eaList[i]; if (all.some(p => p.eaOnly && p.code === v.code && sameRarity(p.rarity, v.rarity))) eaList.splice(i, 1); }
   if (tok !== edToken) return;
   eaList.forEach(v => { if (all.some(p => p.key === printKey(v))) return;
     const i = all.findIndex(p => p.code === v.code && sameRarity(p.rarity, v.rarity) && !p.ea);
