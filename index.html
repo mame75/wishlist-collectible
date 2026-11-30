@@ -2336,7 +2336,21 @@ async function pickYg(tile, e, j){
   const pb = tile.querySelector('.tprice b'); if (pb) pb.textContent = info.usd != null ? usd(info.usd) : '—';
   const tr = tile.querySelector('.tprice span'); if (tr) tr.outerHTML = info.change != null ? trendBadge(info.change, `TCGplayer : ${pr.code} · ${pr.rarity}, évolution sur 7 jours`) || '<span>TCGplayer</span>' : `<span>${pr.ocg ? 'OCG' : 'TCGplayer'}</span>`;
 }
-function fillYgo(cards){ cards.forEach((e, i) => { if (!e.yg) return; const t = document.querySelector(`#rgrid .tile[data-r="${i}"]`); if (t) pickYg(t, e, e.ygSel); }); }
+function fillYgo(cards){ cards.forEach((e, i) => { if (!e.yg) return; const t = document.querySelector(`#rgrid .tile[data-r="${i}"]`); if (t) pickYg(t, e, e.ygSel); markEaOnly(e, i); }); }
+// Liste officielle de l'extension : une rareté qui n'existe qu'en illustration étendue est notée ·EA (et son doublon « étendue » retiré)
+async function markEaOnly(e, i){
+  const g = e.yg; if (!g || g.eaChecked) return; g.eaChecked = true;
+  const base = g.prints.filter(p => !p.ea && !p.ocg && p.code);
+  const kinds = await Promise.all(base.map(p => artVariants(p).catch(() => null)));
+  let changed = false;
+  base.forEach((p, k) => { if (kinds[k] !== 'ea') return; p.eaOnly = true; changed = true;
+    const twin = g.prints.findIndex(x => x.ea && x.code === p.code && sameRarity(x.rarity, p.rarity));
+    if (twin >= 0){ const wasSel = e.ygSel === twin; g.prints.splice(twin, 1); if (wasSel || e.ygSel > g.prints.length - 1) e.ygSel = g.prints.indexOf(p); else if (e.ygSel > twin) e.ygSel--; } });
+  if (!changed) return;
+  const t = document.querySelector(`#rgrid .tile[data-r="${i}"]`); if (!t) return;
+  const box = t.querySelector('.vars'); if (box) box.outerHTML = ygVarsHTML(e);
+  pickYg(t, e, e.ygSel);
+}
 // Ouvrir une impression précise
 function openYgPrint(e){
   const pr = e.yg.prints[e.ygSel] || e.yg.prints[0], { yg, ygSel, ...c } = e;
