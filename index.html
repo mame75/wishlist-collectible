@@ -3419,12 +3419,12 @@ function renderConfigure(card, pre){
       <div class="hint" id="artNote"></div>
       <dl class="kv">
         <dt>Jeu</dt><dd>${GAMES[card.game].label}</dd>
-        ${card.special ? `<dt>Version</dt><dd><span class="vinl">${VICON[card.special.k] || ''}</span>${esc(card.special.label)} <span class="hint">prix TCGplayer</span></dd>` : ''}
+        ${card.special ? `<dt>Version</dt><dd><span class="vinl">${VICON[card.special.k] || ''}</span>${esc(card.special.label)}</dd>` : ''}
         <dt>Marché</dt><dd>${market === 'asia' ? 'OCG (Asie)' : 'TCG (international)'}</dd>
         ${card.set ? `<dt>Extension</dt><dd>${symHTML(pkSid(card), card.set)}${esc(card.set)}</dd>` : ''}
         ${card.num ? `<dt>Numéro</dt><dd>${esc(card.num)}</dd>` : ''}
         ${card.rarity ? `<dt>Rareté</dt><dd>${rarFull(card)}</dd>` : ''}
-        <dt>${card.game === 'ygo' ? 'Prix Cardmarket' : card.priceSrc === 'tcgp' ? 'Prix TCGplayer' : 'Prix moyen (7 j)'}</dt><dd><b id="cpx">${eur(card.prices.normal)}</b>${card.prices.reverse != null && card.prices.reverse !== card.prices.normal ? ` · reverse ${eur(card.prices.reverse)}` : ''} <span class="hint">(${card.priceSrc === 'tcgp' ? 'TCGplayer, converti en euros' : 'Cardmarket'})</span></dd>
+        <dt>${card.game === 'ygo' ? 'Prix Cardmarket' : card.priceSrc === 'tcgp' ? 'Prix TCGplayer' : 'Prix moyen (7 j)'}</dt><dd><b id="cpx">${eur(card.prices.normal)}</b>${card.prices.reverse != null && card.prices.reverse !== card.prices.normal ? ` · reverse ${eur(card.prices.reverse)}` : ''}${card.priceSrc === 'tcgp' ? '' : ' <span class="hint">(Cardmarket)</span>'}</dd>
         ${card.trend && card.trend.normal != null ? `<dt>Tendance</dt><dd>${trendHTML(card.trend.normal)} <span class="hint">Cardmarket, ventes 7 j vs 30 j</span></dd>` : ''}
         ${card.cmFrom ? `<dt>Prix à partir de</dt><dd>${fromHTML(card, true)}</dd>` : ''}
         ${card.game === 'ygo' ? `<dt>Tendance</dt><dd id="tpTrend"><span class="hint">choisis une édition</span></dd>` : ''}
