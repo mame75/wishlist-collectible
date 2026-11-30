@@ -2696,7 +2696,8 @@ function bindPrintPicker(prints, onPick, nameEn, getLang, owner){
   // Chaque rareté est une version à part : une Ultra Rare en illustration normale et en illustration étendue font deux pastilles
   let rarTok = 0;
   let otherPool = [];   // impressions de l'autre marché (OCG pour une carte TCG, et inversement) : même extension
-  // (raretés de l'autre marché non affichées : la fiche ne montre que celles de la version ouverte)
+  // Impressions japonaises (OCG) : nécessaires pour les raretés d'une carte OCG ouverte (le filtre garde le même marché et le même code)
+  if (nameEn) ocgPrints(nameEn).then(v => { otherPool = (v || []).map(x => ({ ...x, ocg: true })); drawRar(); }).catch(() => {});
   const drawRar = async () => {
     const box = $('#ygvars'); if (!box) return;
     const cur = findPrint(list, $('#cprint').value), tok = ++rarTok;
