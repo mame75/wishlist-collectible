@@ -1389,7 +1389,11 @@ let SERIE = {};   // logos des blocs Pokémon rognés à leurs bords (data/serie
 fetch('data/serie.json').then(r => r.ok ? r.json() : {}).then(j => { SERIE = j || {}; if (view === 'sets') try { render(); } catch (e){} }).catch(() => {});
 let SYM = {}, LOGO = {}, YGRP = { c: {}, n: {} };
 // Visuel d'une extension Yu-Gi-Oh! : image publique de Collectr, rangée sous le numéro d'extension TCGplayer
-const ygoSetImg = x => { const g = YGRP.c[String(x.code || '').toUpperCase()] || YGRP.n[String(x.name || '').toLowerCase().replace(/[^a-z0-9]/g, '')];
+// Logo détouré (fond blanc retiré, data/ygoset) quand il existe, sinon l'image d'origine de Collectr
+let YSET = {};
+fetch('data/ygoset.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : {}).then(j => { YSET = j || {}; if (view === 'sets' || view === 'collection') try { render(); } catch (e){} }).catch(() => {});
+const ygoSetImg = x => { const cd = String(x.code || '').toUpperCase(); if (YSET[cd] === 1) return `data/ygoset/${encodeURIComponent(cd)}.png`;
+  const g = YGRP.c[cd] || YGRP.n[String(x.name || '').toLowerCase().replace(/[^a-z0-9]/g, '')];
   return g ? `https://public.getcollectr.com/public-assets/catalog-groups/group_${g}.png?optimizer=image&format=webp&width=480&quality=80` : null; };
 /* ---- Collection : cartes possédées, par extension (« pkm:<id de carte> », « ygo:<nom d'extension>|<id> ») ---- */
 const owned = () => (state.owned ||= {});
