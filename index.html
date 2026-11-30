@@ -238,6 +238,8 @@ select.field option{background:var(--surface)}
 .vars.big{gap:8px}
 .vars.big .var{width:auto;height:auto;padding:6px 10px 6px 7px;gap:7px;border-radius:10px;font-size:12.5px;font-weight:700;color:var(--ink)}
 .vars.big .var svg{width:22px;height:22px}
+.var .ricon{height:18px;margin:0}
+.vars.big .var .ricon{height:20px}
 .vars.big .var small{font-weight:600;color:var(--muted);font-size:11.5px}
 .vars.big .var.txt{padding:6px 10px}
 .var .yric{height:22px;width:auto;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
@@ -2212,7 +2214,10 @@ function pkVars(c){
   } else {
     if (!v || v.normal || !v.holo) out.push({ k: 'normal', price: c.prices.normal });
     // TCGdex note « holo » des communes qui n'existent en holo qu'en Holo Cosmos (decks, coffrets) : la pastille Cosmos suffit
-    if (v && v.holo && !(v.normal && (c.spec || []).some(s => s.kind === 'cosmos'))) out.push({ k: 'holo', price: v.normal ? null : c.prices.normal });
+    if (v && v.holo && !(v.normal && (c.spec || []).some(s => s.kind === 'cosmos'))){
+      // Carte qui n'existe qu'en holo (Ultra Rare, Illustration rare…) : la pastille porte le nom et l'icône de sa rareté
+      const own = !v.normal && c.rarity ? { label: rarName(c.rarity, rarCtx(c)), icon: rarIcon(c.rarity, rarCtx(c)) || null } : {};
+      out.push({ k: 'holo', price: v.normal ? null : c.prices.normal, ...own }); }
   }
   if (v ? v.reverse : c.prices.reverse != null) out.push({ k: 'reverse', price: c.prices.reverse });   // version connue même sans prix relevé
   return out.concat(c.spec || []);
@@ -2221,7 +2226,7 @@ function pkVars(c){
 const varFirst = c => { const vs = pkVars(c); return vs.find(x => x.price != null) || vs[0] || null; };
 function varsHTML(c){
   const vs = pkVars(c), f = varFirst(c); if (!vs.length) return '';
-  return `<div class="vars">${vs.map(x => `<span class="var ${x === f ? 'on' : ''}" role="button" data-var="${x.k}" title="${esc(x.label || VLABEL[x.k])}${x.price != null ? ' · ' + eur(x.price) : ''}">${VICON[x.kind || x.k]}</span>`).join('')}<span class="vlab">${esc(f.label || VLABEL[f.k])}</span></div>`;
+  return `<div class="vars">${vs.map(x => `<span class="var ${x === f ? 'on' : ''}" role="button" data-var="${x.k}" title="${esc(x.label || VLABEL[x.k])}${x.price != null ? ' · ' + eur(x.price) : ''}">${x.icon || VICON[x.kind || x.k]}</span>`).join('')}<span class="vlab">${esc(f.label || VLABEL[f.k])}</span></div>`;
 }
 // Pastilles de version dans la fiche d'une carte Pokémon (ajout ou wishlist) : o porte la version choisie
 // (o.variant normale / reverse, o.edition 1re / illimitée, o.special version spéciale) ; onPick reçoit la version cliquée
@@ -2229,7 +2234,7 @@ const curVarKey = (c, o) => o.special ? 's' + o.special.pid : (c.editions || [])
 async function bindVarChips(c, o, onPick){
   const box = $('#cvars'); if (!box) return;
   const draw = () => { if (!$('#cvars')) return; const cur = curVarKey(c, o);
-    $('#cvars').innerHTML = pkVars(c).map(x => `<button type="button" class="var ${x.k === cur ? 'on' : ''}" data-var="${x.k}" title="${esc(x.label || VLABEL[x.k])}">${VICON[x.kind || x.k]}${esc(x.label || VLABEL[x.k])}${x.price != null ? ` <small>${eur(x.price)}</small>` : ''}</button>`).join('') || '<span class="hint">Version unique</span>'; };
+    $('#cvars').innerHTML = pkVars(c).map(x => `<button type="button" class="var ${x.k === cur ? 'on' : ''}" data-var="${x.k}" title="${esc(x.label || VLABEL[x.k])}">${x.icon || VICON[x.kind || x.k]}${esc(x.label || VLABEL[x.k])}${x.price != null ? ` <small>${eur(x.price)}</small>` : ''}</button>`).join('') || '<span class="hint">Version unique</span>'; };
   draw();
   $('#cvars').onclick = e => { const b = e.target.closest('.var'); if (!b) return; const x = pkVars(c).find(y => y.k === b.dataset.var); if (!x) return;
     o.special = x.pid ? { kind: x.kind, label: x.label, pid: x.pid, img: x.img, imgHi: x.imgHi, price: x.price } : null;
@@ -3271,13 +3276,22 @@ async function bulbaImg(v){
 // Éditions japonaises : comparées sans le texte (PV, dégâts, talents, illustrateur), qui est traduit.
 const ART_SPECIAL = /ultra|illustration|secr|hyper|full|chromatique|shiny|magnifique|amazing|galerie|gallery|rainbow|gold|alternat|art rare|character|trainer rare|mega attack|méga attaque|méga hyper|mega hyper|black white|noir blanc|futuris|rgb|pikachu rare|classic|collection classique|^(ar|sar|sr|ur|hr|chr|csr|tr|ssr|mur|s|a)$/i;
 const artCls = r => ART_SPECIAL.test(String(r || '').trim()) ? 'special' : 'regular';
-const pkSigOf = (id, lang) => cached(`rsig1:${lang}:${id}`, async () => {
+const pkSigOf = (id, lang) => cached(`rsig2:${lang}:${id}`, async () => {
   const c = await API.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`).catch(() => null);
   if (!c) return { none: 1 };
   const ab = (c.abilities || []).map(x => sigTxt(x.name));
   return { s: cardSig(c) + JSON.stringify(ab), l: JSON.stringify([c.hp || null, (c.attacks || []).map(a => parseInt(a.damage, 10) || null), (c.abilities || []).length, c.retreat ?? null]),
-    il: sigTxt(c.illustrator), c: artCls(c.rarity), cat: c.category || '' };
+    il: sigTxt(c.illustrator), c: artCls(c.rarity), r: c.rarity || '', cat: c.category || '' };
 }).catch(() => ({ none: 1 }));
+// Niveau de rareté comparable entre la France / l'anglais et le japon (ère Écarlate et Violet / Méga-Évolution) :
+// Ultra Rare = SR (Full Art), Illustration rare = AR, Illustration spéciale rare = SAR, Hyper rare = UR…
+const R_TIER = { common: 'base', uncommon: 'base', rare: 'base', rare1: 'base', holo: 'base', jC: 'base', jU: 'base', jR: 'base', double: 'rr', jRR: 'rr',
+  ultra: 'fa', ultra1: 'fa', jSR: 'fa', illus: 'ir', jAR: 'ir', sir: 'sir', jSAR: 'sir', hyper: 'hr', jUR: 'hr', mur: 'mur', jMUR: 'mur',
+  shiny: 's', shiny1: 's', jS: 's', shinyUltra: 'ss', jSSR: 'ss', ace: 'ace' };
+const rTier = (r, ctx) => { const k = r ? rarKey(r, ctx || {}) : null; return k ? R_TIER[k] || null : null; };
+// Carte japonaise de TCGdex à partir du sigle d'extension et du numéro d'une édition TCGplayer (« M3: Nihil Zero », 092/080)
+const jaSetCards = code => cached(`jaset1:${code}`, () => API.getJSON(`https://api.tcgdex.net/v2/ja/sets/${encodeURIComponent(code)}`)
+  .then(d => d && d.cards ? Object.fromEntries(d.cards.map(c => [parseInt(c.localId, 10), c.id])) : {})).catch(() => ({}));
 async function pkmReprints(card){
   const vs = await pkmVersions(card);
   const ref = card.vsOf || card;
@@ -3285,12 +3299,27 @@ async function pkmReprints(card){
   const rl = marketOf('pkm', ref.lang) === 'asia' ? 'ja' : ref.lang;
   const me = await pkSigOf(ref.id, rl);
   if (me.none) return vs;
+  const myTier = rTier(me.r, { sid: pkSid(ref) || '', name: ref.name || '', ocg: rl === 'ja' });
+  const tierOk = (r, ctx) => { const t = rTier(r, ctx); return !t || !myTier || t === myTier; };
   const keep = await mapLimit(vs, 8, async v => {
     if (v.id === ref.id) return true;
-    if (/^tcgpj-/.test(v.id)) return null;   // décidé plus bas (version miroir d'une édition retenue)
+    if (/^tcgpj-/.test(v.id)){
+      if (v.mirror) return null;   // décidé plus bas (version miroir d'une édition retenue)
+      // Édition japonaise connue seulement de TCGplayer (ex. Dresseurs, sans n° de Pokédex) : même niveau de rareté exigé,
+      // puis comparaison avec la carte TCGdex du même sigle et du même numéro quand elle existe
+      const ctx = { ocg: true, tp: true, name: v.name || '' };
+      if (!rTier(v.rarity, ctx) || !myTier || rTier(v.rarity, ctx) !== myTier) return false;
+      const code = (String(v.set).match(/^([A-Za-z0-9+-]+)(?::|\s+Promotional)/i) || [])[1];
+      const jid = code ? (await jaSetCards(code.replace(/\+$/, 'p')))[parseInt(v.localId, 10)] : null;
+      if (!jid) return true;
+      const o = await pkSigOf(jid, 'ja');
+      if (o.none) return true;
+      return o.l === me.l && (!o.il || !me.il || o.il === me.il);
+    }
     const vl = v.ocg ? 'ja' : v.lang, o = await pkSigOf(v.id, vl);
     // rareté connue par TCGplayer (édition japonaise sans rareté chez TCGdex, ex. SSR) : même famille d'illustration exigée
     if (o.none || o.c !== me.c || (v.rarity && artCls(rarName(v.rarity, rarCtx(v))) !== me.c && artCls(v.rarity) !== me.c)) return false;
+    if (!tierOk(o.r, { sid: v.sid || '', name: v.name || '', ocg: vl === 'ja' })) return false;
     if (vl === rl) return o.s === me.s;
     // Autre langue : texte traduit, on compare le reste ; l'illustrateur seulement s'il est connu des deux côtés
     return o.l === me.l && (!o.il || !me.il || o.il === me.il);
