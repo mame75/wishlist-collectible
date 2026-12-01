@@ -2665,11 +2665,10 @@ function versionFields(o, card){
   const prints = card.prints || [];
   return `
     ${card.game === 'pkm' ? `<div><label class="l">Version</label><div class="vars big" id="cvars"></div></div>` : ''}
-    ${prints.length ? `<div class="pp"><label class="l">Impression</label>
+    ${prints.length ? `<div class="pp"><label class="l">Version</label>
       <input type="hidden" id="cprint" value="${esc(o.printKey || (o.printCode ? printKey(findPrint(prints, o.printCode)) : ''))}">
-      <div class="ppsum"><div class="t" id="ppsumT"></div>
-        <button type="button" class="btn sm" id="ppOpen">Voir les éditions (${prints.length})</button></div>
-      <div class="vars big" id="ygvars" style="margin-top:8px"></div>
+      <div class="hidesel" id="ppsumT"></div>
+      <div class="vars big" id="ygvars"></div>
       <div class="row" id="eaRow" style="margin-top:8px"></div></div>` : ''}
 
 `;
@@ -2744,6 +2743,7 @@ function bindPrintPicker(prints, onPick, nameEn, getLang, owner){
       const chip = x => `<button type="button" class="var txt ${printKey(x) === ck ? 'on' : ''}" data-k="${esc(printKey(x))}" title="${esc(x.code)} · ${esc(x.rarity)}${yEaTxt(x)}${x.ocg ? ' · OCG (japonais)' : ''}">${yChipH(same.filter(y => !!y.ocg === !!x.ocg), x)} <small>${esc(x.rarity)}${x.ea || x.eaOnly ? ' · étendue' : ''}</small></button>`;
       const mine = same.filter(x => !!x.ocg === !!cur.ocg), other = same.filter(x => !!x.ocg !== !!cur.ocg);
       $('#ygvars').style.display = same.length > 1 ? '' : 'none';   // une seule rareté : pas de pastille
+      { const pp = $('#ygvars').closest('.pp'); if (pp) pp.style.display = same.length > 1 ? '' : 'none'; }
       $('#ygvars').innerHTML = mine.map(chip).join('') + (other.length ? `<span class="vsep">${cur.ocg ? 'TCG' : 'OCG'}</span>` + other.map(chip).join('') : '');
       $('#ygvars').onclick = e => { const b = e.target.closest('.var'); if (!b) return; const x = same.find(y => printKey(y) === b.dataset.k); if (x) select(x); };
     };
@@ -3441,6 +3441,8 @@ function renderConfigure(card, pre){
         ${card.trend && card.trend.normal != null ? `<dt>Tendance</dt><dd>${trendHTML(card.trend.normal)} <span class="hint">Cardmarket, ventes 7 j vs 30 j</span></dd>` : ''}
         ${card.cmFrom ? `<dt>Prix à partir de</dt><dd>${fromHTML(card, true)}</dd>` : ''}
         ${card.game === 'ygo' ? `<dt>Tendance</dt><dd id="tpTrend"><span class="hint">choisis une édition</span></dd>` : ''}
+        ${card.game === 'pkm' ? '<dt>Réimpression</dt><dd><button type="button" class="btn sm" id="pvOpen">Voir les éditions</button></dd>'
+          : withExtra(card).length ? `<dt>Réimpression</dt><dd><button type="button" class="btn sm" id="ppOpen">Voir les éditions (${withExtra(card).length})</button></dd>` : ''}
       </dl>
       <div class="form">
         <div class="hidesel"><label class="l" for="clang">Langue de la carte</label>
@@ -3462,10 +3464,8 @@ function renderConfigure(card, pre){
       renderConfigure(orig, { ...pre, orig, variant: x.k === 'reverse' ? 'reverse' : 'normal', edition: x.k === '1st' || x.k === 'unl' ? x.k : pre.edition || null,
         special: x.pid ? x : null, graded: keep.graded, grader: keep.grader, grade: keep.grade, priceGraded: keep.priceGraded, note: keep.note, cmLink: keep.cmLinkInput, langs: keep.langs }); }); }
   // Pokémon : version de la carte (extension, numéro) et accès aux autres versions
-  if (card.game === 'pkm' && $('#clang')){
-    $('#clang').parentElement.insertAdjacentHTML('afterend', `<div class="pp"><label class="l">Version de la carte</label>
-      <div class="ppsum"><div class="t"><b>${card.set ? setLabel(pkSid(card), card.set) : '—'}</b><span>n° ${esc(card.num || '?')}${card.rarity ? ' · ' + (card.game === 'pkm' ? rarFull(card) : esc(card.rarity)) : ''}</span></div>
-        <button type="button" class="btn sm" id="pvOpen">Voir les éditions</button></div></div>`);
+  if (card.game === 'pkm' && $('#pvOpen')){
+
     pkmReprints(card).then(vs => { if ($('#pvOpen')) $('#pvOpen').textContent = `Voir les éditions (${vs.length})`; }).catch(() => {});
     $('#pvOpen').onclick = () => openPkmVersions(card, async v => {
       const opts = readVersionFields(o);
@@ -3614,6 +3614,7 @@ async function openDetail(i){
         ${it.num || it.printCode ? `<dt>Numéro</dt><dd>${esc(it.num || it.printCode)}</dd>` : ''}
         ${it.rarity ? `<dt>Rareté</dt><dd>${it.game === 'pkm' ? rarFull(it) : esc(it.extraPrint && it.extraPrint.ocg ? rarityLabel(it.extraPrint) : it.rarity)}</dd>` : ''}
         <dt>Langues</dt><dd>${ro ? esc(langsOf(it).map(l => (FLAG[l] || '') + ' ' + langLabel(it.game, l)).join(' · ')) : langPickHTML(it.game, langsOf(it), it.lang)}</dd>
+        ${!ro && it.game === 'ygo' && withExtra(it).length ? `<dt>Réimpression</dt><dd><button type="button" class="btn sm" id="ppOpen">Voir les éditions (${withExtra(it).length})</button></dd>` : ''}
         ${ro && it.note ? `<dt>Note</dt><dd>${esc(it.note)}</dd>` : ''}
       </dl>
       <div class="actions" style="margin-top:0">
