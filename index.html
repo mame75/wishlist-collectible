@@ -3287,7 +3287,7 @@ async function bulbaImg(v){
 // Réimpressions de la même carte avec la même illustration : même texte (PV, attaques, dégâts, talents), même illustrateur,
 // et même « famille » d'illustration (une Full Art / Illustration rare n'est pas l'illustration de la carte normale).
 // Éditions japonaises : comparées sans le texte (PV, dégâts, talents, illustrateur), qui est traduit.
-const ART_SPECIAL = /ultra|illustration|secr|hyper|full|chromatique|shiny|magnifique|amazing|galerie|gallery|rainbow|gold|alternat|art rare|character|trainer rare|mega attack|méga attaque|méga hyper|mega hyper|black white|noir blanc|futuris|rgb|pikachu rare|classic|collection classique|^(ar|sar|sr|ur|hr|chr|csr|tr|ssr|mur|s|a)$/i;
+const ART_SPECIAL = /super rare|ultra|illustration|secr|hyper|full|chromatique|shiny|magnifique|amazing|galerie|gallery|rainbow|gold|alternat|art rare|character|trainer rare|mega attack|méga attaque|méga hyper|mega hyper|black white|noir blanc|futuris|rgb|pikachu rare|classic|collection classique|^(ar|sar|sr|ur|hr|chr|csr|tr|ssr|mur|s|a)$/i;
 const artCls = r => ART_SPECIAL.test(String(r || '').trim()) ? 'special' : 'regular';
 const pkSigOf = (id, lang) => cached(`rsig2:${lang}:${id}`, async () => {
   const c = await API.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`).catch(() => null);
@@ -3331,7 +3331,11 @@ async function pkmReprints(card){
     }
     const vl = v.ocg ? 'ja' : v.lang, o = await pkSigOf(v.id, vl);
     // rareté connue par TCGplayer (édition japonaise sans rareté chez TCGdex, ex. SSR) : même famille d'illustration exigée
-    if (o.none || o.c !== me.c || (v.rarity && artCls(rarName(v.rarity, rarCtx(v))) !== me.c && artCls(v.rarity) !== me.c)) return false;
+    if (o.none || o.c !== me.c) return false;
+    if (v.rarity){   // rareté venue de TCGplayer (édition japonaise) : niveau comparé (SR = Ultra Rare…), sinon famille d'illustration
+      const vt = rTier(v.rarity, { ocg: !!v.ocg, tp: !!(v.tcgpjId || v.tcgpj), name: v.name || '' });
+      if (vt && myTier ? vt !== myTier : (artCls(rarName(v.rarity, rarCtx(v))) !== me.c && artCls(v.rarity) !== me.c)) return false;
+    }
     if (!tierOk(o.r, { sid: v.sid || '', name: v.name || '', ocg: vl === 'ja' })) return false;
     if (vl === rl) return o.s === me.s;
     // Autre langue : texte traduit, on compare le reste ; l'illustrateur seulement s'il est connu des deux côtés
