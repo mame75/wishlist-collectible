@@ -236,6 +236,15 @@ select.field option{background:var(--surface)}
 .ysn{font-size:12px;color:var(--muted);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:70%;display:inline-block;vertical-align:middle}
 /* « Choisir l'édition » : la rareté se lit sur les pastilles / l'icône, plus de texte */
 #pvgrid .rr,#edgrid .rr{display:none}
+.lpk{display:flex;flex-wrap:wrap;gap:6px}
+.lpc{display:inline-flex;align-items:center;cursor:pointer}
+.lpc input{position:absolute;opacity:0;pointer-events:none}
+.lpc span{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 9px;border:1px solid var(--line2);border-radius:8px;font-size:12px;font-weight:700;color:var(--muted);background:var(--inset)}
+.lpc span::before{content:'';width:12px;height:12px;border:1.5px solid var(--line2);border-radius:3px;flex:none}
+.lpc input:checked+span{border-color:var(--accent);color:var(--ink);background:var(--accent-soft)}
+.lpc input:checked+span::before{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--surface)}
+.lpc input:focus-visible+span{outline:2px solid var(--accent)}
+.hidesel{display:none}
 .vars.big{gap:8px}
 .vars.big .var{width:auto;height:auto;padding:6px 10px 6px 7px;gap:7px;border-radius:10px;font-size:12.5px;font-weight:700;color:var(--ink)}
 .vars.big .var svg{width:22px;height:22px}
@@ -1249,7 +1258,7 @@ function makeItem(card, opts){
   if (ua) card = { ...card, img: ua, imgHi: ua, printArt: true, userImg: ua, cmImg: null };
   if (print && print.img && !card.cmImg && !ua){ card = { ...card, img: print.img, imgHi: print.img, printArt: true }; }
   return {
-    uid: uid(), game: card.game, id: card.id, lang: card.lang, name: card.name, special: card.special || null,
+    uid: uid(), game: card.game, id: card.id, lang: card.lang, name: card.name, special: card.special || null, langs: opts.langs && opts.langs.length ? opts.langs : null,
     img: card.img, imgHi: card.imgHi, imgLang: card.imgLang || null, holo: ua ? null : (card.holo || null), holoR: ua ? null : (card.holoR || null),
     set: print ? print.set : card.set, num: card.num, rarity: print ? print.rarity : card.rarity,
     printCode: print ? print.code : '', printKey: printKey(print), prints: (card.prints || []).filter(p => !p.link && !p.ocg),
@@ -1570,7 +1579,7 @@ function tileHTML(it, i){
   // Pokémon : la rareté est donnée par son icône (nom en infobulle), on ne garde que le numéro
   const rarity = [(it.game === 'pkm' ? '' : it.rarity || '') + (it.extraPrint && it.extraPrint.ea ? (it.game === 'pkm' ? 'Ill. étendue' : ' (ill. étendue)') : ''), it.num || it.printCode].filter(Boolean).join(' · ');
   return `<button class="tile" data-i="${i}">
-    ${imgBox(it, false, `<span class="bdg">${esc(langLabel(it.game, it.lang))}</span>
+    ${imgBox(it, false, `<span class="bdg" title="${esc(langsOf(it).map(l => langLabel(it.game, l)).join(', '))}">${esc(langsOf(it).length > 1 ? langsOf(it).map(l => FLAG[l] || langLabel(it.game, l)).join('') : langLabel(it.game, it.lang))}</span>
         ${it.variant === 'reverse' && !it.special ? '<span class="bdg">Reverse</span>' : ''}
         ${it.special ? `<span class="bdg">${esc(it.special.label)}</span>` : ''}
         ${it.edition === '1st' ? '<span class="bdg">1re éd.</span>' : ''}
@@ -2662,15 +2671,7 @@ function versionFields(o, card){
         <button type="button" class="btn sm" id="ppOpen">Voir les éditions (${prints.length})</button></div>
       <div class="vars big" id="ygvars" style="margin-top:8px"></div>
       <div class="row" id="eaRow" style="margin-top:8px"></div></div>` : ''}
-    <div><label class="l">État</label>
-      <div class="seg" id="cgr"><button type="button" data-g="0" class="${!o.graded?'on':''}">Raw</button><button type="button" data-g="1" class="${o.graded?'on':''}">Gradée</button></div></div>
-    <div class="row" id="gradeRow" style="${o.graded?'':'display:none'}">
-      <div><label class="l" for="cgrader">Société</label><select class="field" id="cgrader">${GRADERS.map(g=>`<option ${g===o.grader?'selected':''}>${g}</option>`).join('')}</select></div>
-      <div><label class="l" for="cgrade">Note</label><select class="field" id="cgrade">${GRADES.map(g=>`<option ${g===String(o.grade)?'selected':''}>${g}</option>`).join('')}</select></div>
-      <div><label class="l" for="cgprice">Prix gradé (€)</label><input class="field num" id="cgprice" inputmode="decimal" placeholder="ex. 120" value="${o.priceGraded ?? ''}"></div>
-      <div class="hint" style="flex-basis:100%">Pas de source gratuite pour les prix gradés : saisis le prix que tu as repéré (eBay, Cardmarket…).</div>
-    </div>
-    <div><label class="l" for="cnote">Note perso (optionnel)</label><input class="field" id="cnote" style="width:100%" placeholder="ex. pour compléter le set, édition 1…" value="${esc(o.note || '')}"></div>
+
 `;
 }
 
@@ -2678,15 +2679,20 @@ function readVersionFields(o){
   const v = $('#cvar .on'); if (v) o.variant = v.dataset.v;
   const ed = $('#ced .on'); o.edition = ed ? ed.dataset.e : (o.edition || null);
   if ($('#cprint')){ o.printKey = $('#cprint').value; o.printCode = keyCode(o.printKey); }
-  o.graded = $('#cgr .on').dataset.g === '1';
-  o.grader = $('#cgrader').value; o.grade = $('#cgrade').value;
-  o.priceGraded = num($('#cgprice').value);
-  o.note = $('#cnote').value.trim();
+  if ($('#cgr')){ o.graded = $('#cgr .on').dataset.g === '1'; o.grader = $('#cgrader').value; o.grade = $('#cgrade').value; o.priceGraded = num($('#cgprice').value); }
+  if ($('#cnote')) o.note = $('#cnote').value.trim();
+  if ($('#langpick')){ const ls = readLangs(); if (ls.length) o.langs = ls; }
   if ($('#ccm')) o.cmLinkInput = $('#ccm').value.trim();
   return o;
 }
 
 const ED_LABEL = { '1st': '1re édition', unl: 'Illimitée' };
+// Langues de la carte (cases à cocher) : langues possédées et/ou acceptées — indicatif, sans changer le prix ni le visuel
+const FLAG = { fr: '🇫🇷', en: '🇬🇧', de: '🇩🇪', it: '🇮🇹', es: '🇪🇸', pt: '🇵🇹', ja: '🇯🇵', ko: '🇰🇷', zh: '🇨🇳' };
+const langsOf = it => (it.langs && it.langs.length ? it.langs : [it.lang]).filter(Boolean);
+const langPickHTML = (game, sel) => `<div class="lpk" id="langpick">${GAMES[game].langs.map(([l, lab]) =>
+  `<label class="lpc"><input type="checkbox" value="${l}" ${sel.includes(l) ? 'checked' : ''}><span>${FLAG[l] || ''} ${lab}</span></label>`).join('')}</div>`;
+const readLangs = () => [...document.querySelectorAll('#langpick input:checked')].map(i => i.value);
 function bindVersionFields(){
   if ($('#ced')) $('#ced').onclick = e => { const b = e.target.closest('button'); if (!b) return;
     $('#ced').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
@@ -2695,7 +2701,7 @@ function bindVersionFields(){
     sc.querySelectorAll('.detail > .img img[data-ed]').forEach(i => { i.dataset.ed = b.dataset.e; applyEd(i); }); };
   if ($('#cvar')) $('#cvar').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return;
     $('#cvar').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); };
-  $('#cgr').onclick = e => { const b = e.target.closest('button'); if (!b) return;
+  if ($('#cgr')) $('#cgr').onclick = e => { const b = e.target.closest('button'); if (!b) return;
     $('#cgr').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
     $('#gradeRow').style.display = b.dataset.g === '1' ? '' : 'none'; };
 }
@@ -3419,6 +3425,7 @@ function renderConfigure(card, pre){
       <div class="hint" id="artNote"></div>
       <dl class="kv">
         <dt>Jeu</dt><dd>${GAMES[card.game].label}</dd>
+        <dt>Langues</dt><dd>${langPickHTML(card.game, pre.langs || [card.lang])}</dd>
         ${card.special ? `<dt>Version</dt><dd><span class="vinl">${VICON[card.special.k] || ''}</span>${esc(card.special.label)}</dd>` : ''}
         <dt>Marché</dt><dd>${market === 'asia' ? 'OCG (Asie)' : 'TCG (international)'}</dd>
         ${card.set ? `<dt>Extension</dt><dd>${symHTML(pkSid(card), card.set)}${esc(card.set)}</dd>` : ''}
@@ -3430,7 +3437,7 @@ function renderConfigure(card, pre){
         ${card.game === 'ygo' ? `<dt>Tendance</dt><dd id="tpTrend"><span class="hint">choisis une édition</span></dd>` : ''}
       </dl>
       <div class="form">
-        <div><label class="l" for="clang">Langue de la carte</label>
+        <div class="hidesel"><label class="l" for="clang">Langue de la carte</label>
           <select class="field" id="clang" ${langs.length < 2 ? 'disabled' : ''}>${langs.map(l => `<option value="${l}" ${l===card.lang?'selected':''}>${esc(langLabel(card.game, l))}</option>`).join('')}</select></div>
         ${versionFields(o, { ...card, prints: withExtra(card) })}
         ${listPickHTML(curList() ? [curList().id] : [])}
@@ -3447,7 +3454,7 @@ function renderConfigure(card, pre){
     bindVarChips(vc, { variant: o.variant, edition: o.edition || (card.editions || [])[0] || null, special: pre.special || null }, x => {
       const keep = readVersionFields({ ...o });
       renderConfigure(orig, { ...pre, orig, variant: x.k === 'reverse' ? 'reverse' : 'normal', edition: x.k === '1st' || x.k === 'unl' ? x.k : pre.edition || null,
-        special: x.pid ? x : null, graded: keep.graded, grader: keep.grader, grade: keep.grade, priceGraded: keep.priceGraded, note: keep.note, cmLink: keep.cmLinkInput }); }); }
+        special: x.pid ? x : null, graded: keep.graded, grader: keep.grader, grade: keep.grade, priceGraded: keep.priceGraded, note: keep.note, cmLink: keep.cmLinkInput, langs: keep.langs }); }); }
   // Pokémon : version de la carte (extension, numéro) et accès aux autres versions
   if (card.game === 'pkm' && $('#clang')){
     $('#clang').parentElement.insertAdjacentHTML('afterend', `<div class="pp"><label class="l">Version de la carte</label>
@@ -3595,7 +3602,7 @@ async function openDetail(i){
       <dl class="kv" style="margin-top:12px">
         <dt>Jeu</dt><dd>${GAMES[it.game].label}</dd>
         ${it.special ? `<dt>Version</dt><dd><span class="vinl">${VICON[it.special.k] || ''}</span>${esc(it.special.label)}</dd>` : ''}
-        <dt>Langue</dt><dd>${esc(langLabel(it.game, it.lang))}</dd>
+        <dt>Langues</dt><dd>${ro ? esc(langsOf(it).map(l => (FLAG[l] || '') + ' ' + langLabel(it.game, l)).join(' · ')) : langPickHTML(it.game, langsOf(it))}</dd>
         <dt>Prix à partir de</dt><dd>${it.cmFrom ? fromHTML(it, true) : '<span class="hint">sur la fiche Cardmarket (filtrée dans ta langue), clique sur ton favori « + Wishlist » pour relever le premier prix</span>'}</dd>
         ${it.nameJa ? `<dt>Nom japonais</dt><dd>${esc(it.nameJa)}</dd>` : ''}
         ${it.set ? `<dt>Extension</dt><dd>${symHTML(pkSid(it), it.set)}${esc(it.set)}</dd>` : ''}
@@ -3611,7 +3618,7 @@ async function openDetail(i){
       ${hintHTML(cmHint(it, it.printKey || it.printCode, it.cmLink))}
       ${ro ? '' : `<hr class="divider">
       <div class="form">
-        <div><label class="l" for="dlang">Langue de la carte</label>
+        <div class="hidesel"><label class="l" for="dlang">Langue de la carte</label>
           <select class="field" id="dlang" ${langs.length < 2 ? 'disabled' : ''}>${langs.map(l => `<option value="${l}" ${l===it.lang?'selected':''}>${esc(langLabel(it.game, l))}</option>`).join('')}</select></div>
         ${versionFields(o, { ...it, prints: withExtra(it) })}
         ${listPickHTML(it.lists || [])}
@@ -3661,6 +3668,7 @@ async function openDetail(i){
     $('#saveDet').onclick = async () => {
       readVersionFields(o);
       if ($('#lpick')) it.lists = readListPick();
+      if (o.langs) it.langs = o.langs;
       if (it.game === 'pkm' && o.vcReady){   // version spéciale choisie (ou retirée)
         const was = it.special;
         it.special = o.special ? { k: o.special.kind, label: o.special.label, pid: o.special.pid } : null;
@@ -3745,8 +3753,8 @@ function buildShareLink(){
   const cl = curList(), src = cl ? state.items.filter(it => inList(it, cl.id)) : state.items;
   const payload = { o: state.owner || '', ...(cl ? { l: cl.name } : {}), c: src.map(it => [it.game, it.id, it.lang, it.variant === 'reverse' ? 1 : 0, it.printKey || it.printCode || '',
     it.graded ? [it.grader, it.grade, it.priceGraded] : 0, it.note || '', it.cmLink || 0,
-    (it.cmImg || it.cmPrice || it.manual || it.special) ? { i: it.cmImg || 0, p: it.cmPrice ? it.priceRaw : 0,
-      m: it.manual ? { n: it.name, s: it.set, r: it.rarity, u: it.num } : 0, ...(it.special ? { v: [it.special.k, it.special.label, it.special.pid, it.printArt ? it.img : 0] } : {}) } : 0]) };
+    (it.cmImg || it.cmPrice || it.manual || it.special || (it.langs || []).length > 1) ? { i: it.cmImg || 0, p: it.cmPrice ? it.priceRaw : 0,
+      m: it.manual ? { n: it.name, s: it.set, r: it.rarity, u: it.num } : 0, ...((it.langs || []).length > 1 ? { g: it.langs } : {}), ...(it.special ? { v: [it.special.k, it.special.label, it.special.pid, it.printArt ? it.img : 0] } : {}) } : 0]) };
   return location.href.split('#')[0] + '#share=' + b64e(JSON.stringify(payload));
 }
 function renderShare(){
@@ -3791,7 +3799,7 @@ async function openShared(hash){
     }
     const art = game === 'ygo' && printCode && !card.cmImg && !(card.extraPrint && card.extraPrint.ocg) ? await editionArt(c, findPrint(withExtra(card), printCode), lang) : null;
     return makeItem(art ? { ...card, ...art, printArt: true } : card, { variant: rev ? 'reverse' : 'normal', printKey: printCode,
-      graded: !!gr, grader: gr ? gr[0] : 'PSA', grade: gr ? gr[1] : '10', priceGraded: gr ? gr[2] : null, note, cmLink: cmLink || null });
+      graded: !!gr, grader: gr ? gr[0] : 'PSA', grade: gr ? gr[1] : '10', priceGraded: gr ? gr[2] : null, note, cmLink: cmLink || null, langs: x.g || null });
   });
   shared.items = items.filter(Boolean).map((it, k) => ({ ...it, addedAt: refs.length - k }));
   shared.loading = false;
