@@ -2690,7 +2690,9 @@ const ED_LABEL = { '1st': '1re édition', unl: 'Illimitée' };
 // Langues de la carte (cases à cocher) : langues possédées et/ou acceptées — indicatif, sans changer le prix ni le visuel
 const FLAG = { fr: '🇫🇷', en: '🇬🇧', de: '🇩🇪', it: '🇮🇹', es: '🇪🇸', pt: '🇵🇹', ja: '🇯🇵', ko: '🇰🇷', zh: '🇨🇳' };
 const langsOf = it => (it.langs && it.langs.length ? it.langs : [it.lang]).filter(Boolean);
-const langPickHTML = (game, sel) => `<div class="lpk" id="langpick">${GAMES[game].langs.map(([l, lab]) =>
+// Seulement les langues du marché de la carte : TCG (FR, EN, DE, IT…) ou OCG (JP, KR, CN)
+const ASIA_L = ['ja', 'ko', 'zh'];
+const langPickHTML = (game, sel, lang) => `<div class="lpk" id="langpick">${GAMES[game].langs.filter(([l]) => ASIA_L.includes(l) === ASIA_L.includes(lang)).map(([l, lab]) =>
   `<label class="lpc"><input type="checkbox" value="${l}" ${sel.includes(l) ? 'checked' : ''}><span>${FLAG[l] || ''} ${lab}</span></label>`).join('')}</div>`;
 const readLangs = () => [...document.querySelectorAll('#langpick input:checked')].map(i => i.value);
 function bindVersionFields(){
@@ -3425,12 +3427,12 @@ function renderConfigure(card, pre){
       <div class="hint" id="artNote"></div>
       <dl class="kv">
         <dt>Jeu</dt><dd>${GAMES[card.game].label}</dd>
-        <dt>Langues</dt><dd>${langPickHTML(card.game, pre.langs || [card.lang])}</dd>
         ${card.special ? `<dt>Version</dt><dd><span class="vinl">${VICON[card.special.k] || ''}</span>${esc(card.special.label)}</dd>` : ''}
         <dt>Marché</dt><dd>${market === 'asia' ? 'OCG (Asie)' : 'TCG (international)'}</dd>
         ${card.set ? `<dt>Extension</dt><dd>${symHTML(pkSid(card), card.set)}${esc(card.set)}</dd>` : ''}
         ${card.num ? `<dt>Numéro</dt><dd>${esc(card.num)}</dd>` : ''}
         ${card.rarity ? `<dt>Rareté</dt><dd>${rarFull(card)}</dd>` : ''}
+        <dt>Langues</dt><dd>${langPickHTML(card.game, pre.langs || [card.lang], card.lang)}</dd>
         <dt>${card.game === 'ygo' ? 'Prix Cardmarket' : card.priceSrc === 'tcgp' ? 'Prix TCGplayer' : 'Prix moyen (7 j)'}</dt><dd><b id="cpx">${eur(card.prices.normal)}</b>${card.prices.reverse != null && card.prices.reverse !== card.prices.normal ? ` · reverse ${eur(card.prices.reverse)}` : ''}${card.priceSrc === 'tcgp' ? '' : ' <span class="hint">(Cardmarket)</span>'}</dd>
         ${card.trend && card.trend.normal != null ? `<dt>Tendance</dt><dd>${trendHTML(card.trend.normal)} <span class="hint">Cardmarket, ventes 7 j vs 30 j</span></dd>` : ''}
         ${card.cmFrom ? `<dt>Prix à partir de</dt><dd>${fromHTML(card, true)}</dd>` : ''}
@@ -3602,12 +3604,12 @@ async function openDetail(i){
       <dl class="kv" style="margin-top:12px">
         <dt>Jeu</dt><dd>${GAMES[it.game].label}</dd>
         ${it.special ? `<dt>Version</dt><dd><span class="vinl">${VICON[it.special.k] || ''}</span>${esc(it.special.label)}</dd>` : ''}
-        <dt>Langues</dt><dd>${ro ? esc(langsOf(it).map(l => (FLAG[l] || '') + ' ' + langLabel(it.game, l)).join(' · ')) : langPickHTML(it.game, langsOf(it))}</dd>
         <dt>Prix à partir de</dt><dd>${it.cmFrom ? fromHTML(it, true) : '<span class="hint">sur la fiche Cardmarket (filtrée dans ta langue), clique sur ton favori « + Wishlist » pour relever le premier prix</span>'}</dd>
         ${it.nameJa ? `<dt>Nom japonais</dt><dd>${esc(it.nameJa)}</dd>` : ''}
         ${it.set ? `<dt>Extension</dt><dd>${symHTML(pkSid(it), it.set)}${esc(it.set)}</dd>` : ''}
         ${it.num || it.printCode ? `<dt>Numéro</dt><dd>${esc(it.num || it.printCode)}</dd>` : ''}
         ${it.rarity ? `<dt>Rareté</dt><dd>${it.game === 'pkm' ? rarFull(it) : esc(it.extraPrint && it.extraPrint.ocg ? rarityLabel(it.extraPrint) : it.rarity)}</dd>` : ''}
+        <dt>Langues</dt><dd>${ro ? esc(langsOf(it).map(l => (FLAG[l] || '') + ' ' + langLabel(it.game, l)).join(' · ')) : langPickHTML(it.game, langsOf(it), it.lang)}</dd>
         ${ro && it.note ? `<dt>Note</dt><dd>${esc(it.note)}</dd>` : ''}
       </dl>
       <div class="actions" style="margin-top:0">
