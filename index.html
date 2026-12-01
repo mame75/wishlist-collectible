@@ -2718,7 +2718,13 @@ function printSummary(prints, key){
 function bindPrintPicker(prints, onPick, nameEn, getLang, owner){
   if (!$('#ppOpen')) return;
   let list = prints.slice();
-  const sum = () => { $('#ppsumT').innerHTML = printSummary(list, $('#cprint').value); drawEa(); drawRar(); };
+  const sum = () => { if ($('#ppsumT')) $('#ppsumT').innerHTML = printSummary(list, $('#cprint').value);
+    // Infos de l'impression choisie dans la liste du haut (extension, numéro, rareté)
+    const p = findPrint(list, $('#cprint').value);
+    if ($('#ygSet')) $('#ygSet').innerHTML = p ? (p.code ? ygoAbbr(p.code, p.set) : '') + esc(p.set || '') : '—';
+    if ($('#ygCode')) $('#ygCode').textContent = p ? (p.link ? 'Lien Cardmarket' : p.code || '—') : '—';
+    if ($('#ygRar')) $('#ygRar').textContent = p ? rarityLabel(p) + (p.ea || p.eaOnly ? ' · illustration étendue' : '') : '—';
+    drawEa(); drawRar(); };
   // Raretés de l'extension de l'impression choisie (et ses illustrations étendues), en pastilles
   let eaPool = [];
   if (nameEn) tcgVariants(nameEn).then(v => { eaPool = v || []; drawRar(); }).catch(() => {});
@@ -3436,6 +3442,7 @@ function renderConfigure(card, pre){
         ${card.set ? `<dt>Extension</dt><dd>${symHTML(pkSid(card), card.set)}${esc(card.set)}</dd>` : ''}
         ${card.num ? `<dt>Numéro</dt><dd>${esc(card.num)}</dd>` : ''}
         ${card.rarity ? `<dt>Rareté</dt><dd>${rarFull(card)}</dd>` : ''}
+        ${card.game === 'ygo' && withExtra(card).length ? '<dt>Extension</dt><dd id="ygSet">—</dd><dt>Numéro</dt><dd id="ygCode">—</dd><dt>Rareté</dt><dd id="ygRar">—</dd>' : ''}
         <dt>Langues</dt><dd>${langPickHTML(card.game, pre.langs || [card.lang], card.lang)}</dd>
         <dt>${card.game === 'ygo' ? 'Prix Cardmarket' : card.priceSrc === 'tcgp' ? 'Prix TCGplayer' : 'Prix moyen (7 j)'}</dt><dd><b id="cpx">${eur(card.prices.normal)}</b>${card.prices.reverse != null && card.prices.reverse !== card.prices.normal ? ` · reverse ${eur(card.prices.reverse)}` : ''}${card.priceSrc === 'tcgp' ? '' : ' <span class="hint">(Cardmarket)</span>'}</dd>
         ${card.trend && card.trend.normal != null ? `<dt>Tendance</dt><dd>${trendHTML(card.trend.normal)} <span class="hint">Cardmarket, ventes 7 j vs 30 j</span></dd>` : ''}
