@@ -2664,8 +2664,8 @@ function versionFields(o, card){
   const hasRev = card.prices ? card.prices.reverse != null : o.hasReverse;
   const prints = card.prints || [];
   return `
-    ${card.game === 'pkm' ? `<div><label class="l">Version</label><div class="vars big" id="cvars"></div></div>` : ''}
-    ${prints.length ? `<div class="pp"><label class="l">Version</label>
+    ${card.game === 'pkm' ? `<div><label class="l">Rareté</label><div class="vars big" id="cvars"></div></div>` : ''}
+    ${prints.length ? `<div class="pp"><label class="l">Rareté</label>
       <input type="hidden" id="cprint" value="${esc(o.printKey || (o.printCode ? printKey(findPrint(prints, o.printCode)) : ''))}">
       <div class="hidesel" id="ppsumT"></div>
       <div class="vars big" id="ygvars"></div>
@@ -2746,6 +2746,7 @@ function bindPrintPicker(prints, onPick, nameEn, getLang, owner){
       if (tok !== rarTok || !$('#ygvars')) return;
       same.sort((a, b) => (!!a.ocg - !!b.ocg) * (cur.ocg ? -1 : 1) || rarityRank(a.rarity) - rarityRank(b.rarity) || (!!(a.ea || a.eaOnly) - !!(b.ea || b.eaOnly)));
       const ck = printKey(findPrint(list, $('#cprint').value) || cur);
+      { const cp = findPrint(list, $('#cprint').value); if (cp && $('#ygRar')) $('#ygRar').textContent = rarityLabel(cp) + (cp.ea || cp.eaOnly ? ' · illustration étendue' : ''); }
       const chip = x => `<button type="button" class="var txt ${printKey(x) === ck ? 'on' : ''}" data-k="${esc(printKey(x))}" title="${esc(x.code)} · ${esc(x.rarity)}${yEaTxt(x)}${x.ocg ? ' · OCG (japonais)' : ''}">${yChipH(same.filter(y => !!y.ocg === !!x.ocg), x)} <small>${esc(x.rarity)}${x.ea || x.eaOnly ? ' · étendue' : ''}</small></button>`;
       const mine = same.filter(x => !!x.ocg === !!cur.ocg), other = same.filter(x => !!x.ocg !== !!cur.ocg);
       $('#ygvars').style.display = same.length > 1 ? '' : 'none';   // une seule rareté : pas de pastille
