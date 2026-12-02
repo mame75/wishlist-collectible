@@ -620,6 +620,8 @@ const GRADES = ['10','9.5','9','8.5','8','7.5','7','6','5','4','3','2','1'];
 const STORE_KEY = 'wlc.v1';
 // Visuels ajoutés à la main pour les cartes Pokémon sans image dans TCGdex (fichiers dans images/pokemon/)
 const CUSTOM_IMG = { '2024sv-1': 'images/pokemon/2024sv-1.jpg' };
+// Visuels absents de TCGdex (et de nos autres sources), repris de Dex : images/pokemon/<id>.webp
+'cel25cc-CC001 cel25cc-CC002 cel25cc-CC005 cel25cc-CC007 cel25cc-CC008 cel25cc-CC011 cel25cc-CC012 cel25cc-CC015 cel25cc-CC016 cel25cc-CC024 hgssp-HGSS18 mee-001 mee-002 mee-003 mee-004 mee-005 mee-006 mee-007 mee-008 mee-009 mee-010 mee-011 mee-012 mee-013 mee-014 mee-015 mee-016 sve-001 sve-002 sve-003 sve-004 sve-005 sve-006 sve-007 sve-008 sve-009 sve-010 sve-011 sve-012 sve-013 sve-014 sve-015 sve-016 sve-017 sve-018 sve-019 sve-020 sve-021 sve-022 sve-023 sve-024 swsh4.5sv-SV063 swsh4.5sv-SV064 swsh9tg-TG25 tk-dp-l-1 tk-dp-l-10 tk-dp-l-11 tk-dp-l-2 tk-dp-l-3 tk-dp-l-4 tk-dp-l-5 tk-dp-l-6 tk-dp-l-7 tk-dp-l-9 tk-dp-m-1 tk-dp-m-11 tk-dp-m-12 tk-dp-m-2 tk-dp-m-3 tk-dp-m-4 tk-dp-m-5 tk-dp-m-6 tk-dp-m-7 tk-dp-m-8 tk-dp-m-9 tk-sm-l-1 tk-sm-l-11 tk-sm-l-12 tk-sm-l-13 tk-sm-l-15 tk-sm-l-16 tk-sm-l-18 tk-sm-l-22 tk-sm-l-4 tk-sm-l-5 tk-sm-r-11 tk-sm-r-13 tk-sm-r-16 tk-sm-r-17 tk-sm-r-18 tk-sm-r-2 tk-sm-r-20 tk-sm-r-26 tk-sm-r-29 tk-sm-r-4 tk-sm-r-6 tk-xy-n-14 tk-xy-n-21 tk-xy-n-23 tk-xy-n-24 tk-xy-n-29 tk-xy-sy-23 tk-xy-sy-26 tk-xy-sy-28'.split(' ').forEach(id => { CUSTOM_IMG[id] = `images/pokemon/${id}.webp`; });
 const PAGE = 24;
 
 /* ========= Utilitaires ========= */
@@ -785,7 +787,7 @@ const API = {
     const has = x => x.image || CUSTOM_IMG[x.id] ? 1 : 0;
     return list.filter(b => !isPocketCard(b.id)).map(b => ({id:b.id, name:b.name, image:b.image})).sort((a, b) => has(b) - has(a));
   },
-  pkmCard(id, lang){ return cached(`pc34:${lang}:${id}`, () => this._pkmCard(id, lang)); },
+  pkmCard(id, lang){ return cached(`pc35:${lang}:${id}`, () => this._pkmCard(id, lang)); },
   async _pkmCard(id, lang){
     const c = await this.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`);
     if (!c) return null;
