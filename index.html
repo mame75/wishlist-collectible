@@ -263,6 +263,12 @@ select.field option{background:var(--surface)}
 dd.icn .sicon{height:1.9em}
 dd.icn .ricon{height:1.5em}
 dd.icn .sabbr{font-size:.85em}
+.tipb{position:fixed;z-index:9999;pointer-events:none;max-width:260px;padding:6px 10px;border-radius:9px;background:#1d2029;color:#f2f2f4;
+  border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 28px -10px rgba(0,0,0,.8);font:600 12.5px/1.35 inherit;font-family:inherit;
+  opacity:0;transform:translateY(4px);transition:opacity .12s ease,transform .12s ease}
+.tipb.on{opacity:1;transform:none}
+.tipb::after{content:'';position:absolute;left:var(--ax,50%);bottom:-5px;width:9px;height:9px;background:#1d2029;border-right:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(255,255,255,.12);transform:translateX(-50%) rotate(45deg)}
+.tipb.below::after{bottom:auto;top:-5px;transform:translateX(-50%) rotate(225deg)}
 .vars.big{gap:8px}
 .vars.big .var{width:auto;height:auto;padding:6px 10px 6px 7px;gap:7px;border-radius:10px;font-size:12.5px;font-weight:700;color:var(--ink)}
 .vars.big .var svg{width:22px;height:22px}
@@ -4040,6 +4046,32 @@ if (m) openShared(m[1]); else {
   }).then(() => { save(); render(); });
 }
 }
+
+/* ---- Info-bulles maison : affichage rapide (80 ms) et style du site à la place de la bulle du navigateur ---- */
+(() => {
+  if (!matchMedia('(hover:hover)').matches) return;   // écrans tactiles : pas de survol
+  const tip = document.createElement('div'); tip.className = 'tipb'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip);
+  let cur = null, t = null;
+  const hide = () => { clearTimeout(t); tip.classList.remove('on'); if (cur && cur.dataset.tip && !cur.title) cur.title = cur.dataset.tip; cur = null; };
+  const show = el => {
+    const txt = el.dataset.tip; if (!txt) return;
+    tip.textContent = txt; tip.classList.remove('below');
+    const r = el.getBoundingClientRect(), w = tip.offsetWidth, hh = tip.offsetHeight;
+    let x = r.left + r.width / 2 - w / 2, y = r.top - hh - 10;
+    if (y < 6){ y = r.bottom + 10; tip.classList.add('below'); }
+    x = Math.max(6, Math.min(innerWidth - w - 6, x));
+    tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.style.setProperty('--ax', (r.left + r.width / 2 - x) + 'px');
+    tip.classList.add('on');
+  };
+  document.addEventListener('mouseover', e => {
+    const el = e.target.closest && e.target.closest('[title],[data-tip]'); if (el === cur) return;
+    hide(); if (!el) return;
+    if (el.title){ el.dataset.tip = el.title; el.removeAttribute('title'); }   // plus de bulle du navigateur
+    cur = el; t = setTimeout(() => cur === el && show(el), 80);
+  }, true);
+  document.addEventListener('mouseout', e => { if (cur && !cur.contains(e.relatedTarget)) hide(); }, true);
+  addEventListener('scroll', hide, true); addEventListener('mousedown', hide, true);
+})();
 </script>
 </body>
 </html>
