@@ -592,6 +592,31 @@ nav button.on{box-shadow:none;background:#23262e}
 .qty button:disabled{opacity:.35;cursor:default}
 .qty b{min-width:22px;text-align:center;font-family:var(--disp);font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--muted)}
 .qty.has b{color:#3ecf8e}
+
+/* Raretés de la fiche façon Dex : pastilles compactes alignées, compteur sur la première ligne ; fiche plus large */
+.dside .vblock{background:none;border:0;padding:0;margin-top:4px}
+.dside .vblock > label.l{display:none}
+.dside .vrow{align-items:flex-start;flex-wrap:nowrap;gap:16px}
+.dside .vrow > .vars.big{flex:1 1 auto;gap:8px;margin:0}
+.dside .vars.big .var{min-height:34px;height:34px;padding:0 13px 0 9px;border-radius:999px;font-size:12.5px;font-weight:700;gap:7px;
+  background:rgba(255,255,255,.07);border:1px solid transparent;color:var(--ink);box-shadow:none;white-space:nowrap}
+.dside .vars.big .var:hover{background:rgba(255,255,255,.12)}
+.dside .vars.big .var svg{width:18px;height:18px}
+.dside .vars.big .var .ricon{height:16px}
+.dside .vars.big .var .yric{height:20px}
+.dside .vars.big .var.txt{min-width:0;padding:0 13px;justify-content:center}
+.dside .vars.big .var.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:none}
+.dside .vars.big .var.on svg{filter:drop-shadow(0 0 1px rgba(0,0,0,.35))}
+.dside .vars.big .var.got::after{border-color:#0f1115}
+.dside .qty{margin-left:0;flex:none;gap:8px}
+.dside .qty button{width:34px;height:34px;font-size:19px}
+.dside .qty b{font-size:16px;min-width:18px}
+.dside #eaRow:empty{display:none}
+#cardScrim .modal.xl,#detScrim .modal.xl{width:min(1340px,100%)}
+#cardPage .detail,#detScrim .detail{grid-template-columns:minmax(0,40%) minmax(0,1fr)}
+#cardPage .detail > .glow,#detScrim .detail > .glow{width:40%}
+.dside{padding:40px 44px 34px}
+@media(max-width:640px){.dside .vrow{flex-wrap:wrap}.dside .qty{margin-left:auto}#cardPage .detail,#detScrim .detail{grid-template-columns:1fr}#cardPage .detail > .glow,#detScrim .detail > .glow{width:100%}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
 </head>
@@ -2491,7 +2516,7 @@ async function bindVarChips(c, o, onPick){
   const box = $('#cvars'); if (!box) return;
   const draw = () => { if (!$('#cvars')) return; const cur = curVarKey(c, o);
     // Une seule version : rien à choisir, la rareté figure déjà dans les infos de la carte → section masquée
-    $('#cvars').innerHTML = pkVars(c).map(x => `<button type="button" class="var ${x.k === cur ? 'on' : ''}" data-var="${x.k}" title="${esc(x.label || VLABEL[x.k])}">${VICON[x.kind || x.k] || x.icon || ''}${esc(x.label || VLABEL[x.k])}${x.price != null ? ` <small>${eur(x.price)}</small>` : ''}</button>`).join('') || '<span class="hint">Version unique</span>'; };
+    $('#cvars').innerHTML = pkVars(c).map(x => `<button type="button" class="var ${x.k === cur ? 'on' : ''}" data-var="${x.k}" title="${esc(x.label || VLABEL[x.k])}${x.price != null ? ' · ' + eur(x.price) : ''}">${VICON[x.kind || x.k] || x.icon || ''}${esc(x.label || VLABEL[x.k])}</button>`).join('') || '<span class="hint">Version unique</span>'; };
   draw();
   $('#cvars').onclick = e => { const b = e.target.closest('.var'); if (!b) return; const x = pkVars(c).find(y => y.k === b.dataset.var); if (!x) return;
     o.special = x.pid ? { kind: x.kind, label: x.label, pid: x.pid, img: x.img, imgHi: x.imgHi, price: x.price } : null;
