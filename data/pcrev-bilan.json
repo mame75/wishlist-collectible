@@ -1,7 +1,7 @@
 {
  "date": "2026-12-02",
  "extensions": 210,
- "cartes": 12108,
+ "cartes": 12104,
  "detail": [
   [
    "ME06: Delta Reign",
@@ -404,11 +404,6 @@
    104
   ],
   [
-   "Black and White Promos",
-   "pokemon-black-%26-white",
-   1
-  ],
-  [
    "Call of Legends",
    "pokemon-call-of-legends",
    85
@@ -587,16 +582,6 @@
    "Legendary Collection",
    "pokemon-legendary-collection",
    108
-  ],
-  [
-   "Team Rocket",
-   "pokemon-team-rocket-returns",
-   2
-  ],
-  [
-   "WoTC Promo",
-   "pokemon-promo",
-   1
   ]
  ]
 }
