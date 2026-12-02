@@ -1438,7 +1438,19 @@ async function computeMaster(x, briefs, onDone){
   (state.master ||= {})[x.id] = tot; save(); onDone && onDone(tot);
 }
 const pkSid = c => !c || c.game === 'ygo' || c.manual || !c.id || /^tcgpj-/.test(c.id) ? null : String(c.id).slice(0, String(c.id).lastIndexOf('-'));
-const symHTML = (sid, name) => sid && SYM[sid] ? `<img class="sicon" src="data/sym/${encodeURIComponent(sid)}.png" alt="${esc(name || '')}" title="${esc(name || '')}" loading="lazy" onerror="this.remove()">` : '';
+// Symboles des extensions japonaises (Pokécardex, data/symjp) : par l'id TCGdex japonais ou le sigle du nom TCGplayer (« M6a: … »)
+let SYMJP = {};
+fetch('data/symjp.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : {}).then(j => { SYMJP = j || {}; try { render(); } catch (e){} }).catch(() => {});
+const INTL_NOJP = new Set(['jumbo', 'xya', 'base1', 'wp', 'rc', '2022swsh', '2023sv']);
+const jpKey = s => String(s || '').toLowerCase().replace(/\+$/, 'p').replace(/[^a-z0-9]/g, '');
+const jpSymCode = (sid, name) => {
+  if (sid && !INTL_NOJP.has(sid) && SYMJP[jpKey(sid)]) return SYMJP[jpKey(sid)];
+  const c = (String(name || '').match(/^([A-Za-z0-9+-]+)(?::|\s+Promotional)/i) || [])[1];
+  return c && SYMJP[jpKey(c)] || null;
+};
+const symHTML = (sid, name) => {
+  const src = sid && SYM[sid] ? `data/sym/${encodeURIComponent(sid)}.png` : (c => c ? `data/symjp/${encodeURIComponent(c)}.png` : '')(jpSymCode(sid, name));
+  return src ? `<img class="sicon" src="${src}" alt="${esc(name || '')}" title="${esc(name || '')}" loading="lazy" onerror="this.remove()">` : ''; };
 // Extension : son symbole seul quand on l'a (nom en info-bulle), sinon son nom
 const setLabel = (sid, name) => symHTML(sid, name) || esc(name || '');
 // Yu-Gi-Oh! : pas d'icônes d'extension, on affiche le sigle du code d'impression (« MAMS-EN050 » → MAMS), nom complet en infobulle
@@ -1563,7 +1575,9 @@ const rarName = (r, ctx) => { const k = rarKey(r, ctx); return k ? RK[k][0] : St
 const rarIcon = (r, ctx) => { const k = rarKey(r, ctx); const f = k && RK[k][1];
   return f && RAR[f] ? `<img class="ricon" src="data/rar/${encodeURIComponent(f)}" alt="${esc(RK[k][0])}" title="${esc(RK[k][0])}" loading="lazy" onerror="this.remove()">` : ''; };
 // Rareté d'une carte Pokémon pour l'affichage : icône + nom
-const rarFull = c => c && c.game !== 'ygo' && c.rarity ? `${rarIcon(c.rarity, rarCtx(c))}${esc(rarName(c.rarity, rarCtx(c)))}` : esc((c && c.rarity) || '');
+// Avec l'icône, le sigle japonais (« SAR · », « RR · »…) est déjà dessiné : on ne garde que le nom
+const rarLabel = (r, ctx) => { const n = rarName(r, ctx); return rarIcon(r, ctx) ? n.replace(/^[A-Z0-9☆]+ · /, '') : n; };
+const rarFull = c => c && c.game !== 'ygo' && c.rarity ? `${rarIcon(c.rarity, rarCtx(c))}${esc(rarLabel(c.rarity, rarCtx(c)))}` : esc((c && c.rarity) || '');
 
 /* ========= Vues ========= */
 let view = 'wishlist';
@@ -2227,7 +2241,7 @@ function pkVars(c){
     // TCGdex note « holo » des communes qui n'existent en holo qu'en Holo Cosmos (decks, coffrets) : la pastille Cosmos suffit
     if (v && v.holo && !(v.normal && (c.spec || []).some(s => s.kind === 'cosmos'))){
       // Carte qui n'existe qu'en holo (Ultra Rare, Illustration rare…) : la pastille porte le nom et l'icône de sa rareté
-      const own = !v.normal && c.rarity ? { label: rarName(c.rarity, rarCtx(c)), icon: rarIcon(c.rarity, rarCtx(c)) || null } : {};
+      const own = !v.normal && c.rarity ? { label: rarLabel(c.rarity, rarCtx(c)), icon: rarIcon(c.rarity, rarCtx(c)) || null } : {};
       out.push({ k: 'holo', price: v.normal ? null : c.prices.normal, ...own }); }
   }
   if (v ? v.reverse : c.prices.reverse != null) out.push({ k: 'reverse', price: c.prices.reverse });   // version connue même sans prix relevé
@@ -3373,7 +3387,7 @@ async function openPkmVersions(card, onPick){
     const rows = vs.filter(v => (mk === 'all' || (mk === 'ocg') === v.ocg) && (!q || `${v.set} ${v.localId} ${v.rarity || ''} ${v.name}`.toLowerCase().includes(q)));
     $('#pvgrid').innerHTML = rows.map(v => `<button class="ed ${v.id === card.id ? 'on' : ''}" data-i="${vs.indexOf(v)}">
         ${imgBox({ name: v.name, img: v.img, baseImg: v.baseImg, set: v.set, game: "pkm", id: v.id, lang: v.lang }, false, v.ocg ? '<span class="bdg">OCG</span>' : '')}
-        <div>${v.name !== card.name ? `<div class="st"><b>${esc(v.name)}</b></div>` : ''}<div class="st">${setLabel(v.tcgpj ? null : v.sid, v.set)}${v.rarity ? rarIcon(v.rarity, rarCtx(v)) : ''}</div><div class="rr" data-rr="${esc(v.id)}">${esc(v.rarity ? rarName(v.rarity, rarCtx(v)) : '')}</div>${v.mirror ? '<div class="rr">Mirror Holo</div>' : ''}</div></button>`).join('')
+        <div>${v.name !== card.name ? `<div class="st"><b>${esc(v.name)}</b></div>` : ''}<div class="st">${setLabel(v.tcgpj ? null : v.sid, v.set)}${v.rarity ? rarIcon(v.rarity, rarCtx(v)) : ''}</div><div class="rr" data-rr="${esc(v.id)}">${esc(v.rarity ? rarLabel(v.rarity, rarCtx(v)) : '')}</div>${v.mirror ? '<div class="rr">Mirror Holo</div>' : ''}</div></button>`).join('')
       || '<div class="status" style="grid-column:1/-1">Aucune édition ne correspond.</div>';
   };
   draw();
@@ -3399,7 +3413,7 @@ async function openPkmVersions(card, onPick){
       .then(d => d && !/^(none|sans raret[ée])$/i.test(d.rarity || '') ? (d.rarity || '') : '')).catch(() => '');
     if (tok !== edToken || !r) return;
     v.rarity = r;
-    const el = document.querySelector(`#pvgrid [data-rr="${CSS.escape(v.id)}"]`); if (el) el.textContent = rarName(r, rarCtx(v));
+    const el = document.querySelector(`#pvgrid [data-rr="${CSS.escape(v.id)}"]`); if (el) el.textContent = rarLabel(r, rarCtx(v));
     const st = el && el.parentElement.querySelector('.st:not(:has(b))'); if (st && !st.querySelector('.ricon')) st.insertAdjacentHTML('beforeend', rarIcon(r, rarCtx(v)));
   });
 }
