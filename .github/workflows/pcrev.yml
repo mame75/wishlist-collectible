@@ -1,0 +1,25 @@
+name: Visuels Reverse Holo (PriceCharting)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/scripts/pcrev.mjs', '.github/workflows/pcrev.yml']
+  schedule:
+    - cron: '37 4 2 * *'
+permissions:
+  contents: write
+concurrency: pcrev
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node .github/scripts/pcrev.mjs
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add data/pcrev.json data/pcrev-bilan.json
+          git diff --cached --quiet || (git commit -m "Visuels Reverse Holo : mise à jour" && (git push || (git pull --rebase && git push)))
