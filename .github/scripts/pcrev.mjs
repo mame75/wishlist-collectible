@@ -1,4 +1,4 @@
-// Visuels « Reverse Holo » PriceCharting (images seulement) pour les cartes anglaises : data/pcrev.json { "<id TCGdex>": id image }
+// Visuels « Reverse Holo » PriceCharting (images seulement) pour les cartes anglaises : data/pcrev.json { "<n° produit TCGplayer>": id image }
 // Origine du code : pc.mjs (mêmes règles : nom anglais ET numéro identiques, une page par seconde).
 // --- (en-tête de pc.mjs) ---
 // 1) Cartes japonaises encore sans visuel (ni photo TCGplayer, ni TCG Republic) : data/pcj.json
@@ -66,34 +66,42 @@ const slugify = s => String(s).toLowerCase().replace(/&/g, '&amp;').replace(/'/g
 const enCons = [...new Set([...cat.matchAll(/href="\/console\/([^"?#]+)"/g)].map(m => m[1].replace(/&amp;/g, '%26')))]
   .filter(c => c.startsWith('pokemon-') && !/^pokemon-(japanese|chinese|korean)-/.test(c))
   .map(c => ({ slug: c, w: words(decodeURIComponent(c).replace(/^pokemon-/, '').replace(/-/g, ' ')) }));
-const sets = await fetch('https://api.tcgdex.net/v2/en/sets').then(r => r.ok ? r.json() : []).catch(() => []);
-const SKIP = /^(A\d|B\d|P-A|tcgp)/i;
+// Catalogue TCGplayer anglais (tcgcsv.com, catégorie 3) : la clé est le n° de produit TCGplayer, que TCGdex donne pour chaque carte
+const P3 = 'https://tcgcsv.com/tcgplayer/3';
+const getJ = async u => { for (let k = 0; k < 3; k++){ try { const r = await fetch(u, { headers: UA }); if (r.ok) return await r.json(); } catch {} await sleep(2000); } return null; };
+const groups = ((await getJ(`${P3}/groups`)) || {}).results || [];
+const baseName = s => key(String(s).replace(/\s*\([^)]*\)/g, '').replace(/\s+-\s+.*$/, ''));
 const out = {}, log = [];
 let tried = 0, found = 0;
-for (const s0 of sets){
-  if (SKIP.test(s0.id)) continue;
-  const set = await fetch(`https://api.tcgdex.net/v2/en/sets/${encodeURIComponent(s0.id)}`).then(r => r.ok ? r.json() : null).catch(() => null);
-  if (!set || !(set.cards || []).length) continue;
-  const w = words(set.name);
+for (const g of groups){
+  if (/world championship|jumbo|code card|deck exclusive|online/i.test(g.name)) continue;
+  const res = ((await getJ(`${P3}/${g.groupId}/products`)) || {}).results || [];
+  const prods = {};
+  for (const p of res){ const ex = Object.fromEntries((p.extendedData || []).map(e => [e.name, e.value]));
+    if (!ex.Number || /\(([^)]+)\)/.test(p.name.replace(/\(\s*#?\d+\s*\)/g, ''))) continue;
+    const n = parseInt(String(ex.Number).split('/')[0].replace(/^[A-Za-z]+/, ''), 10); if (!Number.isFinite(n)) continue;
+    prods[`${baseName(p.name)}|${n}`] ||= p.productId; }
+  if (!Object.keys(prods).length) continue;
+  const bare = String(g.name).replace(/^[A-Za-z0-9&.' ]+:\s*/, '');
+  const w = words(bare);
   const cand = w.length ? enCons.map(c => [c.slug, w.filter(x => has(c.w, x)).length / w.length, c.w.length]).filter(x => x[1] === 1).sort((a, b) => a[2] - b[2]).map(x => x[0]) : [];
-  const slugs = [...new Set([...cand.slice(0, 2), `pokemon-${slugify(set.name)}`])];
+  const slugs = [...new Set([...cand.slice(0, 2), `pokemon-${slugify(bare)}`])];
   let best = null;
   for (const slug of slugs){
     const rows = await setRows(slug);
     const rev = rows.filter(r => r.img && /reverse/i.test(r.variant));
     if (!rev.length) continue;
     const hits = {};
-    for (const c of set.cards){
-      const n = parseInt(c.localId, 10); if (!Number.isFinite(n)) continue;
-      const r = rev.find(x => x.n === n && key(x.name) === key(c.name)); if (!r) continue;
-      const plain = rows.find(x => !x.variant && x.n === n && key(x.name) === key(c.name));
+    for (const r of rev){
+      const pid = prods[`${key(r.name)}|${r.n}`]; if (!pid) continue;
+      const plain = rows.find(x => !x.variant && x.n === r.n && key(x.name) === key(r.name));
       if (plain && plain.img === r.img) continue;   // même photo que la version normale : inutile
-      hits[c.id] = r.img;
+      hits[pid] = r.img;
     }
     if (!best || Object.keys(hits).length > Object.keys(best.hits).length) best = { slug, hits };
   }
   tried++;
-  if (best && Object.keys(best.hits).length){ Object.assign(out, best.hits); found += Object.keys(best.hits).length; log.push([s0.id, best.slug, Object.keys(best.hits).length]); }
+  if (best && Object.keys(best.hits).length){ Object.assign(out, best.hits); found += Object.keys(best.hits).length; log.push([g.name, best.slug, Object.keys(best.hits).length]); }
 }
 await writeFile('data/pcrev.json', JSON.stringify(out));
 await writeFile('data/pcrev-bilan.json', JSON.stringify({ date: new Date().toISOString().slice(0, 10), extensions: tried, cartes: found, detail: log }, null, 1));
