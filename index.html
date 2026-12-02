@@ -663,6 +663,10 @@ nav button.on{box-shadow:none;background:#23262e}
 .addbox{margin-top:0}
 .addbox .ablist label.l{display:none}
 .pxc.main{min-height:84px;justify-content:center}
+/* Logo Cardmarket blanc (fourni par Ivan) */
+.pxlogo{height:22px;padding:0;background:none;border-radius:0;right:16px;bottom:14px;opacity:.9}
+.pxc.main{padding-right:150px}
+@media(max-width:640px){.pxc.main{padding-right:16px;padding-bottom:48px}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
 </head>
@@ -3871,7 +3875,7 @@ function renderConfigure(card, pre){
       <div class="pxg">
         <div class="pxc main cm" title="Voir sur Cardmarket">${cmLinkHTML(cmUrl({ ...card, printCode: o.printCode, printKey: o.printKey, cmLink: pre.cmLink }), !!(pre.cmLink || savedLink(card, o.printKey)))}<b id="cpx">${eur(card.prices.normal)}</b>${card.trend && card.trend.normal != null && Math.abs(Math.round(card.trend.normal * 100)) >= 2 ? `<span class="pxt" title="Ventes Cardmarket : moyenne 7 jours comparée à 30 jours">${trendHTML(card.trend.normal)}</span>` : ''}
           ${card.cmFrom ? `<span class="pxt pxf"><i>À partir de</i> ${fromHTML(card, true)}</span>` : ''}
-          ${card.game === 'ygo' ? `<span class="pxt" id="tpTrend"><span class="hint">choisis une édition</span></span>` : ''}<img class="pxlogo" src="data/mk/cardmarket.png" alt="Cardmarket"></div>
+          ${card.game === 'ygo' ? `<span class="pxt" id="tpTrend"><span class="hint">choisis une édition</span></span>` : ''}<img class="pxlogo" src="data/mk/cardmarket-white.png" alt="Cardmarket"></div>
       </div>
       <div class="sec">Détails</div>
       <dl class="kv">
@@ -4043,7 +4047,7 @@ async function openDetail(i){
       <div class="hint" id="artNote"></div>
       <div class="sec">Prix</div>
       <div class="pxg">
-        <div class="pxc main cm" title="Voir sur Cardmarket">${cmLinkHTML(cmUrl(it), !!(it.cmLink || savedLink(it, itemKey(it))), ro)}<b class="big">${eur(shownPrice(it))}</b>${dayHTML(it) ? `<span class="pxt">${dayHTML(it)} <i>vs ${eur(it.prevPrice)}</i></span>` : ''}${it.graded && it.priceRaw != null ? `<span class="pxt"><i>raw : ${eur(it.priceRaw)}</i></span>` : ''}${it.cmFrom ? `<span class="pxt pxf"><i>À partir de</i> ${fromHTML(it, true)}</span>` : ''}<img class="pxlogo" src="data/mk/cardmarket.png" alt="Cardmarket"></div>
+        <div class="pxc main cm" title="Voir sur Cardmarket">${cmLinkHTML(cmUrl(it), !!(it.cmLink || savedLink(it, itemKey(it))), ro)}<b class="big">${eur(shownPrice(it))}</b>${dayHTML(it) ? `<span class="pxt">${dayHTML(it)} <i>vs ${eur(it.prevPrice)}</i></span>` : ''}${it.graded && it.priceRaw != null ? `<span class="pxt"><i>raw : ${eur(it.priceRaw)}</i></span>` : ''}${it.cmFrom ? `<span class="pxt pxf"><i>À partir de</i> ${fromHTML(it, true)}</span>` : ''}<img class="pxlogo" src="data/mk/cardmarket-white.png" alt="Cardmarket"></div>
       </div>
       <div class="sec">Détails</div>
       <dl class="kv">
