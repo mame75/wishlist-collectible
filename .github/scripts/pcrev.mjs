@@ -84,8 +84,10 @@ for (const g of groups){
   if (!Object.keys(prods).length) continue;
   const bare = String(g.name).replace(/^[A-Za-z0-9&.' ]+:\s*/, '');
   const w = words(bare);
-  const cand = w.length ? enCons.map(c => [c.slug, w.filter(x => has(c.w, x)).length / w.length, c.w.length]).filter(x => x[1] === 1).sort((a, b) => a[2] - b[2]).map(x => x[0]) : [];
-  const slugs = [...new Set([...cand.slice(0, 2), `pokemon-${slugify(bare)}`])];
+  // Extensions PriceCharting les plus proches (mots en commun, puis le moins de mots en trop) ; la bonne est celle qui relie le plus de cartes
+  const cand = w.length ? enCons.map(c => [c.slug, w.filter(x => has(c.w, x)).length / w.length, c.w.filter(x => !has(w, x)).length]).filter(x => x[1] >= 0.5)
+    .sort((a, b) => b[1] - a[1] || a[2] - b[2]).map(x => x[0]) : [];
+  const slugs = [...new Set([...cand.slice(0, 3), `pokemon-${slugify(bare)}`])];
   let best = null;
   for (const slug of slugs){
     const rows = await setRows(slug);
