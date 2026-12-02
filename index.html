@@ -659,6 +659,10 @@ nav button.on{box-shadow:none;background:#23262e}
 .addbox .lpick{margin:0}
 .addbox .btn.primary{flex:none;margin-left:auto}
 @media(max-width:640px){.pxc.main{padding-right:16px;padding-bottom:56px}}
+
+.addbox{margin-top:0}
+.addbox .ablist label.l{display:none}
+.pxc.main{min-height:84px;justify-content:center}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
 </head>
@@ -3136,7 +3140,7 @@ function bindPrintPicker(prints, onPick, nameEn, getLang, owner){
   const sum = () => { if ($('#ppsumT')) $('#ppsumT').innerHTML = printSummary(list, $('#cprint').value);
     // Infos de l'impression choisie dans la liste du haut (extension, numéro, rareté)
     const p = findPrint(list, $('#cprint').value);
-    if ($('#ygSet')) $('#ygSet').innerHTML = p ? (p.code ? ygoAbbr(p.code, p.set) : esc(p.set || '')) : '—';
+    if ($('#ygSet')) $('#ygSet').innerHTML = p ? (p.code ? ygoAbbr(p.code, p.set) : '') + esc(p.set || '') : '—';
     if ($('#ygCode')) $('#ygCode').textContent = p ? (p.link ? 'Lien Cardmarket' : p.code || '—') : '—';
     if ($('#ygRar')) $('#ygRar').textContent = p ? rarityLabel(p) + (p.ea || p.eaOnly ? ' · illustration étendue' : '') : '—';
     drawEa(); drawRar(); };
@@ -3865,7 +3869,7 @@ function renderConfigure(card, pre){
       </div>
       <div class="sec">Prix</div>
       <div class="pxg">
-        <div class="pxc main cm" title="Voir sur Cardmarket">${cmLinkHTML(cmUrl({ ...card, printCode: o.printCode, printKey: o.printKey, cmLink: pre.cmLink }), !!(pre.cmLink || savedLink(card, o.printKey)))}<span class="src">${srcLab}<i class="go">↗</i></span><b id="cpx">${eur(card.prices.normal)}</b>${card.trend && card.trend.normal != null ? `<span class="pxt">${trendHTML(card.trend.normal)} <i>7 j vs 30 j</i></span>` : ''}
+        <div class="pxc main cm" title="Voir sur Cardmarket">${cmLinkHTML(cmUrl({ ...card, printCode: o.printCode, printKey: o.printKey, cmLink: pre.cmLink }), !!(pre.cmLink || savedLink(card, o.printKey)))}<b id="cpx">${eur(card.prices.normal)}</b>${card.trend && card.trend.normal != null && Math.abs(Math.round(card.trend.normal * 100)) >= 2 ? `<span class="pxt" title="Ventes Cardmarket : moyenne 7 jours comparée à 30 jours">${trendHTML(card.trend.normal)}</span>` : ''}
           ${card.cmFrom ? `<span class="pxt pxf"><i>À partir de</i> ${fromHTML(card, true)}</span>` : ''}
           ${card.game === 'ygo' ? `<span class="pxt" id="tpTrend"><span class="hint">choisis une édition</span></span>` : ''}<img class="pxlogo" src="data/mk/cardmarket.png" alt="Cardmarket"></div>
       </div>
@@ -3873,15 +3877,16 @@ function renderConfigure(card, pre){
       <dl class="kv">
         ${dt('game', 'Jeu')}<dd>${GAMES[card.game].label}</dd>
         ${dt('mk', 'Marché')}<dd>${market === 'asia' ? 'OCG (Asie)' : 'TCG (international)'}</dd>
-        ${card.set ? `${dt('set', 'Extension')}<dd class="icn">${setLabel(pkSid(card), card.set)}</dd>` : ''}
+        ${card.set ? `${dt('set', 'Extension')}<dd class="icn">${symHTML(pkSid(card), card.set)}${esc(card.set)}</dd>` : ''}
         ${card.num ? `${dt('num', 'Numéro')}<dd>${esc(card.num)}</dd>` : ''}
-        ${card.rarity ? `${dt('rar', 'Rareté')}<dd class="icn">${rarOnly(card)}</dd>` : ''}
+        ${card.rarity ? `${dt('rar', 'Rareté')}<dd class="icn">${rarFull(card)}</dd>` : ''}
         ${card.game === 'ygo' && withExtra(card).length ? `${dt('set', 'Extension')}<dd id="ygSet">—</dd>${dt('num', 'Numéro')}<dd id="ygCode">—</dd>${dt('rar', 'Rareté')}<dd id="ygRar">—</dd>` : ''}
         ${dt('lang', 'Langues')}<dd>${langPickHTML(card.game, pre.langs || [card.lang], card.lang)}</dd>
         ${card.game === 'pkm' ? `${dt('rep', 'Réimpression')}<dd><button type="button" class="btn sm" id="pvOpen">Voir les éditions</button></dd>`
           : withExtra(card).length ? `${dt('rep', 'Réimpression')}<dd><button type="button" class="btn sm" id="ppOpen">Voir les éditions (${withExtra(card).length})</button></dd>` : ''}
       </dl>
-      <div class="addbox"><div class="ablist">${listPickHTML(curList() ? [curList().id] : []) || '<label class="l">Listes</label><span class="hint">Crée des listes dans ta wishlist pour ranger tes cartes.</span>'}</div>
+      <div class="sec">Listes</div>
+      <div class="addbox"><div class="ablist">${listPickHTML(curList() ? [curList().id] : []) || '<span class="hint">Crée des listes dans ta wishlist pour ranger tes cartes.</span>'}</div>
         <button class="btn primary" id="confirmAdd">Ajouter à ma wishlist</button></div>
       ${cmPanelHTML(pre.cmLink || savedLink(card, o.printKey))}
       ${hintHTML(pre.ambiguous ? "Cette rareté existe aussi en illustration étendue et le lien Cardmarket ne dit pas laquelle. Si l'image ne correspond pas, choisis la bonne dans « Voir les éditions » : le site s'en souviendra pour ce lien." : cmHint(card, o.printKey || o.printCode, pre.cmLink))}
@@ -4038,15 +4043,15 @@ async function openDetail(i){
       <div class="hint" id="artNote"></div>
       <div class="sec">Prix</div>
       <div class="pxg">
-        <div class="pxc main cm" title="Voir sur Cardmarket">${cmLinkHTML(cmUrl(it), !!(it.cmLink || savedLink(it, itemKey(it))), ro)}<span class="src">${srcTxt}${it.variant === 'reverse' ? ' · reverse' : ''}<i class="go">↗</i></span><b class="big">${eur(shownPrice(it))}</b>${dayHTML(it) ? `<span class="pxt">${dayHTML(it)} <i>vs ${eur(it.prevPrice)}</i></span>` : ''}${it.graded && it.priceRaw != null ? `<span class="pxt"><i>raw : ${eur(it.priceRaw)}</i></span>` : ''}${it.cmFrom ? `<span class="pxt pxf"><i>À partir de</i> ${fromHTML(it, true)}</span>` : ''}<img class="pxlogo" src="data/mk/cardmarket.png" alt="Cardmarket"></div>
+        <div class="pxc main cm" title="Voir sur Cardmarket">${cmLinkHTML(cmUrl(it), !!(it.cmLink || savedLink(it, itemKey(it))), ro)}<b class="big">${eur(shownPrice(it))}</b>${dayHTML(it) ? `<span class="pxt">${dayHTML(it)} <i>vs ${eur(it.prevPrice)}</i></span>` : ''}${it.graded && it.priceRaw != null ? `<span class="pxt"><i>raw : ${eur(it.priceRaw)}</i></span>` : ''}${it.cmFrom ? `<span class="pxt pxf"><i>À partir de</i> ${fromHTML(it, true)}</span>` : ''}<img class="pxlogo" src="data/mk/cardmarket.png" alt="Cardmarket"></div>
       </div>
       <div class="sec">Détails</div>
       <dl class="kv">
         ${dt('game', 'Jeu')}<dd>${GAMES[it.game].label}</dd>
         ${it.nameJa ? `${dt('ja', 'Nom japonais')}<dd>${esc(it.nameJa)}</dd>` : ''}
-        ${it.set ? `${dt('set', 'Extension')}<dd class="icn">${it.game === 'ygo' && it.printCode ? ygoAbbr(it.printCode, it.set) : setLabel(pkSid(it), it.set)}</dd>` : ''}
+        ${it.set ? `${dt('set', 'Extension')}<dd class="icn">${it.game === 'ygo' && it.printCode ? ygoAbbr(it.printCode, it.set) + esc(it.set) : symHTML(pkSid(it), it.set) + esc(it.set)}</dd>` : ''}
         ${it.num || it.printCode ? `${dt('num', 'Numéro')}<dd>${esc(it.num || it.printCode)}</dd>` : ''}
-        ${it.rarity ? `${dt('rar', 'Rareté')}<dd class="icn">${it.game === 'pkm' ? rarOnly(it) : esc(it.extraPrint && it.extraPrint.ocg ? rarityLabel(it.extraPrint) : it.rarity)}</dd>` : ''}
+        ${it.rarity ? `${dt('rar', 'Rareté')}<dd class="icn">${it.game === 'pkm' ? rarFull(it) : esc(it.extraPrint && it.extraPrint.ocg ? rarityLabel(it.extraPrint) : it.rarity)}</dd>` : ''}
         ${dt('lang', 'Langues')}<dd>${ro ? esc(langsOf(it).map(l => (FLAG[l] || '') + ' ' + langLabel(it.game, l)).join(' · ')) : langPickHTML(it.game, langsOf(it), it.lang)}</dd>
         ${!ro && it.game === 'ygo' && withExtra(it).length ? `${dt('rep', 'Réimpression')}<dd><button type="button" class="btn sm" id="ppOpen">Voir les éditions (${withExtra(it).length})</button></dd>` : ''}
         ${ro && it.note ? `${dt('note', 'Note')}<dd>${esc(it.note)}</dd>` : ''}
