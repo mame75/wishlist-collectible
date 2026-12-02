@@ -1443,8 +1443,12 @@ let SYMJP = {};
 fetch('data/symjp.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : {}).then(j => { SYMJP = j || {}; try { render(); } catch (e){} }).catch(() => {});
 const INTL_NOJP = new Set(['jumbo', 'xya', 'base1', 'wp', 'rc', '2022swsh', '2023sv']);
 const jpKey = s => String(s || '').toLowerCase().replace(/\+$/, 'p').replace(/[^a-z0-9]/g, '');
+// Sigles TCGdex japonais → sigles Pokécardex quand ils diffèrent (extensions doubles : même symbole, couleur différente)
+const JP_ALIAS = { e1: 'ES1', e2: 'ES2', e3: 'ES3', e4: 'ES4', e5: 'ES5', vs1: 'VS', l1a: 'L1HG', l1b: 'L1SS', bw1a: 'BW1B', bw3a: 'BW3B', bw5a: 'BW5G', bw5b: 'BW5O',
+  bw6a: 'BW6B', bw8a: 'BW8B', xy1a: 'XY1B', xy5a: 'XY5G', xy5b: 'XY5Y', xy8a: 'XY8B', xy11a: 'XY11B' };
 const jpSymCode = (sid, name) => {
   if (sid && !INTL_NOJP.has(sid) && SYMJP[jpKey(sid)]) return SYMJP[jpKey(sid)];
+  if (sid && JP_ALIAS[jpKey(sid)] && Object.values(SYMJP).includes(JP_ALIAS[jpKey(sid)])) return JP_ALIAS[jpKey(sid)];
   const c = (String(name || '').match(/^([A-Za-z0-9+-]+)(?::|\s+Promotional)/i) || [])[1];
   return c && SYMJP[jpKey(c)] || null;
 };
