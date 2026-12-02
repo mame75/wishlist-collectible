@@ -19,7 +19,7 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Twemoji Country Flags',Manrope,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 body{overflow-x:clip;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--accent)}
@@ -617,6 +617,14 @@ nav button.on{box-shadow:none;background:#23262e}
 #cardPage .detail > .glow,#detScrim .detail > .glow{width:40%}
 .dside{padding:40px 44px 34px}
 @media(max-width:640px){.dside .vrow{flex-wrap:wrap}.dside .qty{margin-left:auto}#cardPage .detail,#detScrim .detail{grid-template-columns:1fr}#cardPage .detail > .glow,#detScrim .detail > .glow{width:100%}}
+
+/* Drapeaux en couleur partout (Windows affiche sinon « FR », « GB »…) : police Twemoji Country Flags (CC-BY 4.0, Twitter), drapeaux seulement */
+@font-face{font-family:'Twemoji Country Flags';src:url('fonts/TwemojiCountryFlags.woff2') format('woff2');unicode-range:U+1F1E6-1F1FF,U+1F3F4,U+E0062-E0063,U+E0065,U+E0067,U+E006C,U+E006E,U+E0073-E0074,U+E0077,U+E007F;font-display:swap}
+/* Icônes de version (Dex) */
+.var .vimg{width:20px;height:20px;object-fit:contain;display:block;flex:none}
+.var .vimg.mono{filter:invert(1);opacity:.9}
+.dside .vars.big .var .vimg{width:18px;height:18px}
+.dside .vars.big .var.on .vimg.mono{filter:none;opacity:1}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
 </head>
@@ -2461,6 +2469,13 @@ Object.assign(VICON, {
   pcenter: '<svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="7.5" y="9.5" width="9" height="8" rx="1.2" fill="#FCEBEB" stroke="#E24B4A" stroke-width="1.2"/><path d="M12 11.3v4.4M9.8 13.5h4.4" stroke="#E24B4A" stroke-width="1.6" stroke-linecap="round"/></svg>',
   event: '<svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8.5l1.3 2.8 3 .4-2.2 2.1.6 3-2.7-1.5-2.7 1.5.6-3-2.2-2.1 3-.4z" fill="none" stroke="#378ADD" stroke-width="1.3" stroke-linejoin="round"/></svg>'
 });
+// Icônes de version reprises de Dex (data/var) : normale, holo, reverse, Poké Ball, Master Ball, balls, tampons, 1re édition
+const VIMG = { normal: 'normal', holo: 'holo', reverse: 'reverseHolo', pokeball: 'pokeBallHolo', masterball: 'masterBallHolo', '1st': 'firstEdition',
+  pday: 'pokemonDay', pcenter: 'pokemonCenter', staff: 'stamped', prerelease: 'stamped', event: 'stamped' };
+const VMONO = new Set(['normal', 'holo', 'reverseHolo', 'stamped', 'firstEdition']);
+const vIcon = x => { const l = x.label || ''; let f = /rocket/i.test(l) ? 'teamRocketHolo' : VIMG[x.kind || x.k];
+  if (!f && x.kind === 'ball') f = /sombre|dusk/i.test(l) ? 'duskBallHolo' : /love/i.test(l) ? 'loveBallHolo' : /copain|friend/i.test(l) ? 'friendBallHolo' : /rapide|quick/i.test(l) ? 'quickBallHolo' : null;
+  return f ? `<img class="vimg${VMONO.has(f) ? ' mono' : ''}" src="data/var/${f}.png" alt="">` : (VICON[x.kind || x.k] || ''); };
 const VLABEL = { normal: 'Normale', holo: 'Holo', reverse: 'Reverse', '1st': '1re édition', unl: 'Illimitée' };
 const BALL_FR = { dusk: 'Sombre Ball', love: 'Love Ball', friend: 'Copain Ball', quick: 'Rapide Ball', great: 'Super Ball', ultra: 'Hyper Ball', premier: 'Honor Ball',
   heal: 'Soin Ball', timer: 'Chrono Ball', nest: 'Faiblo Ball', repeat: 'Bis Ball', luxury: 'Luxe Ball', net: 'Filet Ball', level: 'Niveau Ball', moon: 'Lune Ball', fast: 'Speed Ball',
@@ -2507,7 +2522,7 @@ function pkVars(c){
 const varFirst = c => { const vs = pkVars(c); return vs.find(x => x.price != null) || vs[0] || null; };
 function varsHTML(c){
   const vs = pkVars(c), f = varFirst(c); if (!vs.length) return '';
-  return `<div class="vars">${vs.map(x => `<span class="var ${x === f ? 'on' : ''}" role="button" data-var="${x.k}" title="${esc(x.label || VLABEL[x.k])}${x.price != null ? ' · ' + eur(x.price) : ''}">${x.icon || VICON[x.kind || x.k]}</span>`).join('')}<span class="vlab">${esc(f.label || VLABEL[f.k])}</span></div>`;
+  return `<div class="vars">${vs.map(x => `<span class="var ${x === f ? 'on' : ''}" role="button" data-var="${x.k}" title="${esc(x.label || VLABEL[x.k])}${x.price != null ? ' · ' + eur(x.price) : ''}">${x.icon || vIcon(x)}</span>`).join('')}<span class="vlab">${esc(f.label || VLABEL[f.k])}</span></div>`;
 }
 // Pastilles de version dans la fiche d'une carte Pokémon (ajout ou wishlist) : o porte la version choisie
 // (o.variant normale / reverse, o.edition 1re / illimitée, o.special version spéciale) ; onPick reçoit la version cliquée
@@ -2516,7 +2531,7 @@ async function bindVarChips(c, o, onPick){
   const box = $('#cvars'); if (!box) return;
   const draw = () => { if (!$('#cvars')) return; const cur = curVarKey(c, o);
     // Une seule version : rien à choisir, la rareté figure déjà dans les infos de la carte → section masquée
-    $('#cvars').innerHTML = pkVars(c).map(x => `<button type="button" class="var ${x.k === cur ? 'on' : ''}" data-var="${x.k}" title="${esc(x.label || VLABEL[x.k])}${x.price != null ? ' · ' + eur(x.price) : ''}">${VICON[x.kind || x.k] || x.icon || ''}${esc(x.label || VLABEL[x.k])}</button>`).join('') || '<span class="hint">Version unique</span>'; };
+    $('#cvars').innerHTML = pkVars(c).map(x => `<button type="button" class="var ${x.k === cur ? 'on' : ''}" data-var="${x.k}" title="${esc(x.label || VLABEL[x.k])}${x.price != null ? ' · ' + eur(x.price) : ''}">${vIcon(x) || x.icon || ''}${esc(x.label || VLABEL[x.k])}</button>`).join('') || '<span class="hint">Version unique</span>'; };
   draw();
   $('#cvars').onclick = e => { const b = e.target.closest('.var'); if (!b) return; const x = pkVars(c).find(y => y.k === b.dataset.var); if (!x) return;
     o.special = x.pid ? { kind: x.kind, label: x.label, pid: x.pid, img: x.img, imgHi: x.imgHi, price: x.price } : null;
@@ -3824,7 +3839,6 @@ function renderConfigure(card, pre){
       <div class="sec">Détails</div>
       <dl class="kv">
         ${dt('game', 'Jeu')}<dd>${GAMES[card.game].label}</dd>
-        ${card.special ? `${dt('ver', 'Version')}<dd><span class="vinl">${VICON[card.special.k] || ''}</span>${esc(card.special.label)}</dd>` : ''}
         ${dt('mk', 'Marché')}<dd>${market === 'asia' ? 'OCG (Asie)' : 'TCG (international)'}</dd>
         ${card.set ? `${dt('set', 'Extension')}<dd class="icn">${setLabel(pkSid(card), card.set)}</dd>` : ''}
         ${card.num ? `${dt('num', 'Numéro')}<dd>${esc(card.num)}</dd>` : ''}
@@ -3999,7 +4013,6 @@ async function openDetail(i){
       <div class="sec">Détails</div>
       <dl class="kv">
         ${dt('game', 'Jeu')}<dd>${GAMES[it.game].label}</dd>
-        ${it.special ? `${dt('ver', 'Version')}<dd><span class="vinl">${VICON[it.special.k] || ''}</span>${esc(it.special.label)}</dd>` : ''}
         ${it.nameJa ? `${dt('ja', 'Nom japonais')}<dd>${esc(it.nameJa)}</dd>` : ''}
         ${it.set ? `${dt('set', 'Extension')}<dd class="icn">${it.game === 'ygo' && it.printCode ? ygoAbbr(it.printCode, it.set) : setLabel(pkSid(it), it.set)}</dd>` : ''}
         ${it.num || it.printCode ? `${dt('num', 'Numéro')}<dd>${esc(it.num || it.printCode)}</dd>` : ''}
