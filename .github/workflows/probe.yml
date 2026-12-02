@@ -1,5 +1,8 @@
-name: Sonde Cardmarket
+name: Produits Cardmarket Yu-Gi-Oh!
 on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * 2'
   push:
     branches: [main]
     paths: ['.github/scripts/probe-cm.mjs', '.github/scripts/cm-ygo.mjs']

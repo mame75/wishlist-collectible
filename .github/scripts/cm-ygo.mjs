@@ -39,8 +39,13 @@ const RANK = [[/10000/, 100], [/grandmaster/, 95], [/quartercentury/, 90], [/sta
   [/platinum/, 58], [/gold/, 55], [/ultraparallel/, 54], [/ultra/, 50], [/superparallel/, 42], [/super/, 40], [/parallel/, 35], [/shortprint/, 15], [/rare/, 30], [/common|normal/, 10]];
 const rank = k => { const [, r, ea] = k.split('|'); const hit = RANK.find(([re]) => re.test(r)); return (hit ? hit[1] : 25) + (ea ? 0.5 : 0); };
 const out = {}, stats = { products: prods.products.length, expansions: Object.keys(byExp).length, mappedExp: Object.keys(expName).length, exact: 0, paired: 0, skipped: 0 };
-const put = (code, key, p) => { const g = price[p.idProduct]; if (!g) return;
+// Toujours le n° de produit (lien exact vers la fiche Cardmarket), même sans prix au guide
+const put = (code, key, p) => { const g = price[p.idProduct] || {};
   const pre = code.split('-')[0]; (out[pre] ||= {})[key] = [g.avg7 ?? null, g.avg30 ?? null, g.low ?? null, g.trend ?? null, p.idProduct]; };
+// Prix TCGplayer du jour de chaque impression (data/tcgpx) : meilleur indice que la rareté pour apparier les versions
+const tpx = {};
+for (const f of await readdir('data/tcgpx').catch(() => [])){ const m = JSON.parse(await readFile('data/tcgpx/' + f, 'utf8').catch(() => '{}')); for (const [k, v] of Object.entries(m)) tpx[k] = v && v[0]; }
+const cmVal = pid => { const g = price[pid] || {}; return g.trend || g.avg30 || g.avg7 || 0; };
 for (const [id, list] of Object.entries(byExp)){
   const set = expName[id]; if (!set) { stats.skipped += list.length; continue; }
   const groups = {};
@@ -54,8 +59,11 @@ for (const [id, list] of Object.entries(byExp)){
       const x = tpKeys.length === 1 ? tpKeys[0] : prints[0]; put(x.code, x.key || `${x.code}|${norm(x.rarity)}`, ps[0]); stats.exact++; continue; }
     const cands = tpKeys.length === ps.length ? tpKeys : null;
     if (!cands){ stats.skipped += ps.length; continue; }
-    const byCm = [...ps].sort((a, b) => ((price[b.idProduct] || {}).trend || 0) - ((price[a.idProduct] || {}).trend || 0));
-    const byTp = [...cands].sort((a, b) => rank(b.key) - rank(a.key));
+    const byCm = [...ps].sort((a, b) => cmVal(b.idProduct) - cmVal(a.idProduct) || a.idProduct - b.idProduct);
+    // Prix TCGplayer connus pour toutes les impressions : on apparie par prix ; sinon par rang de rareté
+    const allTp = cands.every(x => tpx[x.key] > 0) && ps.every(p => cmVal(p.idProduct) > 0);
+    const byTp = [...cands].sort((a, b) => allTp ? tpx[b.key] - tpx[a.key] : rank(b.key) - rank(a.key));
+    if (allTp) stats.byPrice = (stats.byPrice || 0) + ps.length;
     byCm.forEach((p, i) => put(byTp[i].code, byTp[i].key, p)); stats.paired += ps.length;
   }
 }

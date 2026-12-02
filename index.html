@@ -1135,6 +1135,14 @@ async function specialCmPid(cmId, base, special){
   if (pats.length !== adds.length) return null;   // pas le même nombre de versions : on ne devine pas
   const i = pats.findIndex(x => String(x.pid) === String(special.pid)); return i >= 0 ? adds[i] : null;
 }
+const CMY = {};
+async function cmyOf(p){
+  if (!p || !p.code || p.ocg || p.link) return null;
+  const code = String(p.code).toUpperCase(), pre = code.split('-')[0];
+  const m = await (CMY[pre] ||= fetch(`data/cmy/${encodeURIComponent(pre)}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({})));
+  const k = `${code}|${norm(p.rarity)}`;
+  return (p.ea ? m[k + '|EA'] : m[k] || (p.eaOnly ? m[k + '|EA'] : null)) || null;
+}
 function cmUrl(it){
   if (it.cmLink) return it.cmLink;   // lien collé par l'utilisateur : c'est la fiche exacte
   { const s = savedLink(it, it.printKey != null ? it.printKey : ''); if (s) return withLang(s, it.lang); }
@@ -1146,6 +1154,9 @@ function cmUrl(it){
     }
     return `${base}Pokemon/Products/Search?searchString=${encodeURIComponent(it.name)}`;
   }
+  // Yu-Gi-Oh! : fiche exacte de l'impression (code + rareté) quand on connaît son produit Cardmarket
+  if (it.cmY && it.cmY.pid && it.cmY.k === (it.printKey || '')){ const lg = CM_LANG[it.lang];
+    return `${base}YuGiOh/Products?idProduct=${encodeURIComponent(it.cmY.pid)}${lg ? '&language=' + lg : ''}`; }
   const q = (it.printCode && !/-JP/i.test(it.printCode) ? it.printCode : '') || it.nameEn || it.name;
   return `${base}YuGiOh/Products/Search?searchString=${encodeURIComponent(q)}`;
 }
@@ -1579,7 +1590,7 @@ function makeItem(card, opts){
     set: print ? print.set : card.set, num: card.num, rarity: print ? print.rarity : card.rarity,
     printCode: print ? print.code : '', printKey: printKey(print), prints: (card.prints || []).filter(p => !p.link && !p.ocg),
     extraPrint: print && (print.link || print.ocg || print.ea) ? print : null,
-    cmId: card.cmId || null, cmPid: card.cmPid || null, cmShared: !!card.cmShared, nameEn: card.nameEn || null, nameJa: card.nameJa || null,
+    cmId: card.cmId || null, cmPid: card.cmPid || null, cmY: card.cmY || null, cmShared: !!card.cmShared, nameEn: card.nameEn || null, nameJa: card.nameJa || null,
     variant, priceRaw: card.prices[variant] ?? card.prices.normal ?? null,
     trend: card.trend ? (card.trend[variant] ?? null) : null, printArt: !!card.printArt,
     hasReverse: card.prices.reverse != null,
@@ -3998,6 +4009,11 @@ function renderConfigure(card, pre){
     swapImg('#cardPage', card);
   };
   let curKey0 = o.printKey || '';
+  const syncYgCm = async (p, key) => { if (card.game !== 'ygo') return; card.cmY = null;
+    const r = await cmyOf(p).catch(() => null); if (!r || !$('#cfgCm') || ($('#cprint') ? $('#cprint').value : '') !== key) return;
+    card.cmY = { k: key, pid: r[4] };
+    $('#cfgCm').href = cmUrl({ ...card, printCode: p.code, printKey: key, cmLink: pre.cmLink });
+    const v = r[0] ?? r[1] ?? r[3]; if (v != null && $('#cpx')){ card.prices = { ...card.prices, normal: v }; $('#cpx').textContent = eur(v); } };
   const picker = bindPrintPicker(withExtra(card), (key, p, fromLink) => {
     const prev = findPrint(withExtra(card), curKey0); curKey0 = key;
     if (p && (p.ocg || p.link || p.ea)) card.extraPrint = p;
@@ -4009,6 +4025,7 @@ function renderConfigure(card, pre){
     const isAsia = marketOf(card.game, card.lang) === 'asia';
     const want = p && p.ocg ? (isAsia ? card.lang : 'ja') : (p && isAsia && !p.link ? 'fr' : card.lang);
     if (want !== card.lang){ readVersionFields(o); o.printKey = key; $('#clang').value = want; $('#clang').onchange({ target: { value: want } }); return; }
+    syncYgCm(p, key);
     $('#cfgCm').href = cmUrl({ ...card, printCode: p ? p.code : '', printKey: key, cmLink: pre.cmLink }); applyArt(key, p);
     $('#cmHint').textContent = cmHint(card, key, pre.cmLink);
   }, card.game === 'ygo' ? (card.nameEn || card.name) : null, () => $('#clang').value, card);
@@ -4023,7 +4040,8 @@ function renderConfigure(card, pre){
     $('#cfgCm').href = cmUrl({ ...card, printCode: keyCode(k), printKey: k, cmLink: url });
     $('#cmHint').textContent = cmHint(card, k, url);
   });
-  if (card.game === 'ygo' && o.printKey && !card.cmImg && !card.userImg) applyArt(o.printKey);   // impression déjà connue (import par lien, changement de langue)
+  if (card.game === 'ygo' && o.printKey && !card.cmImg && !card.userImg) applyArt(o.printKey);
+  if (card.game === 'ygo' && $('#cprint') && $('#cprint').value) syncYgCm(findPrint(withExtra(card), $('#cprint').value), $('#cprint').value);   // impression déjà connue (import par lien, changement de langue)
   if (card.game === 'ygo'){ if (o.printKey) showTp(findPrint(withExtra(card), o.printKey)); else if (card.tp) showTp(card.tp.p); }
   // Changer de langue : on recharge le nom (et le visuel s'il diffère) dans cette langue, en gardant les choix déjà faits
   $('#clang').onchange = async e => {
@@ -4124,6 +4142,7 @@ async function openDetail(i){
       if (!fromLink && $('#ccm')) $('#ccm').value = savedLink(it, key) || '';
       if ($('#cmPen')) $('#cmPen').classList.toggle('has', !!($('#ccm') && $('#ccm').value));
       if ($('#cfgCm')) $('#cfgCm').href = cmUrl({ ...it, cmLink: fromLink || savedLink(it, key), printKey: key, printCode: p ? p.code : '' });
+      if (it.game === 'ygo') cmyOf(p).then(r => { if (r && $('#cfgCm') && ($('#cprint') ? $('#cprint').value : '') === key) $('#cfgCm').href = cmUrl({ ...it, cmY: { k: key, pid: r[4] }, cmLink: fromLink || savedLink(it, key), printKey: key, printCode: p ? p.code : '' }); }).catch(() => {});
       { const cur = $('#dlang').value, wasAsia = marketOf(it.game, cur) === 'asia';
         const mk = p && p.ocg ? 'asia' : (p && !p.link ? 'intl' : marketOf(it.game, cur));
         const lang = mk === 'asia' ? (wasAsia ? cur : 'ja') : (wasAsia ? 'fr' : cur);
