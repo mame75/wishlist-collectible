@@ -6,7 +6,7 @@
 // 2) Cartes anglaises de l'époque Wizards : vrai visuel 1re édition et édition illimitée : data/pced.json
 //    { "<id TCGdex>": { "1st": id image, "unl": id image } }
 // Une image n'est gardée que si le nom anglais ET le numéro correspondent. Une page par seconde.
-import { writeFile } from 'node:fs/promises';
+import { writeFile, rm, mkdir } from 'node:fs/promises';
 
 const UA = { 'user-agent': 'wishlist-collectible (github.com/mame75/wishlist-collectible)' };
 const BASE = 'https://www.pricecharting.com';
@@ -103,6 +103,9 @@ for (const g of groups){
   tried++;
   if (best && Object.keys(best.hits).length){ Object.assign(out, best.hits); found += Object.keys(best.hits).length; log.push([g.name, best.slug, Object.keys(best.hits).length]); }
 }
-await writeFile('data/pcrev.json', JSON.stringify(out));
+// Par tranches de numéros de produit (comme data/tcgpp) : le site ne charge que la tranche utile
+await rm('data/pcrev', { recursive: true, force: true }); await mkdir('data/pcrev', { recursive: true });
+const parts = {}; for (const [pid, img] of Object.entries(out)) (parts[Math.floor(pid / 20000)] ||= {})[pid] = img;
+for (const [b, m] of Object.entries(parts)) await writeFile(`data/pcrev/${b}.json`, JSON.stringify(m));
 await writeFile('data/pcrev-bilan.json', JSON.stringify({ date: new Date().toISOString().slice(0, 10), extensions: tried, cartes: found, detail: log }, null, 1));
 console.log(`Reverse Holo : ${found} visuels sur ${tried} extensions`);
