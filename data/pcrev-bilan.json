@@ -1,6 +1,467 @@
 {
  "date": "2026-12-02",
- "extensions": 0,
- "cartes": 0,
- "detail": []
+ "extensions": 210,
+ "cartes": 9110,
+ "detail": [
+  [
+   "ME06: Delta Reign",
+   "pokemon-delta-reign",
+   86
+  ],
+  [
+   "ME: 30th Celebration",
+   "pokemon-30th-celebration",
+   7
+  ],
+  [
+   "ME05: Pitch Black",
+   "pokemon-pitch-black",
+   74
+  ],
+  [
+   "ME04: Chaos Rising",
+   "pokemon-chaos-rising",
+   75
+  ],
+  [
+   "ME03: Perfect Order",
+   "pokemon-perfect-order",
+   79
+  ],
+  [
+   "ME: Ascended Heroes",
+   "pokemon-ascended-heroes",
+   48
+  ],
+  [
+   "ME02: Phantasmal Flames",
+   "pokemon-phantasmal-flames",
+   84
+  ],
+  [
+   "ME01: Mega Evolution",
+   "pokemon-mega-evolution",
+   122
+  ],
+  [
+   "MEE: Mega Evolution Energies",
+   "pokemon-mega-evolution-energy",
+   7
+  ],
+  [
+   "SV: Black Bolt",
+   "pokemon-black-bolt",
+   79
+  ],
+  [
+   "SV: White Flare",
+   "pokemon-white-flare",
+   80
+  ],
+  [
+   "SV10: Destined Rivals",
+   "pokemon-destined-rivals",
+   163
+  ],
+  [
+   "SV09: Journey Together",
+   "pokemon-journey-together",
+   143
+  ],
+  [
+   "SV: Prismatic Evolutions",
+   "pokemon-prismatic-evolutions",
+   100
+  ],
+  [
+   "SV08: Surging Sparks",
+   "pokemon-surging-sparks",
+   166
+  ],
+  [
+   "SV07: Stellar Crown",
+   "pokemon-stellar-crown",
+   125
+  ],
+  [
+   "SV: Shrouded Fable",
+   "pokemon-shrouded-fable",
+   55
+  ],
+  [
+   "SV06: Twilight Masquerade",
+   "pokemon-twilight-masquerade",
+   150
+  ],
+  [
+   "SV05: Temporal Forces",
+   "pokemon-temporal-forces",
+   141
+  ],
+  [
+   "SV: Paldean Fates",
+   "pokemon-paldean-fates",
+   79
+  ],
+  [
+   "SV04: Paradox Rift",
+   "pokemon-paradox-rift",
+   162
+  ],
+  [
+   "SV: Scarlet & Violet 151",
+   "pokemon-scarlet-%26-violet-151",
+   151
+  ],
+  [
+   "SV03: Obsidian Flames",
+   "pokemon-obsidian-flames",
+   171
+  ],
+  [
+   "SV02: Paldea Evolved",
+   "pokemon-paldea-evolved",
+   176
+  ],
+  [
+   "SVE: Scarlet & Violet Energies",
+   "pokemon-scarlet-%26-violet-energy",
+   4
+  ],
+  [
+   "SWSH: Crown Zenith",
+   "pokemon-crown-zenith",
+   113
+  ],
+  [
+   "SWSH12: Silver Tempest",
+   "pokemon-silver-tempest",
+   143
+  ],
+  [
+   "SWSH11: Lost Origin",
+   "pokemon-lost-origin",
+   150
+  ],
+  [
+   "Pokemon GO",
+   "pokemon-go",
+   57
+  ],
+  [
+   "SWSH10: Astral Radiance",
+   "pokemon-astral-radiance",
+   128
+  ],
+  [
+   "SWSH09: Brilliant Stars",
+   "pokemon-brilliant-stars",
+   122
+  ],
+  [
+   "SWSH08: Fusion Strike",
+   "pokemon-fusion-strike",
+   215
+  ],
+  [
+   "SWSH07: Evolving Skies",
+   "pokemon-evolving-skies",
+   130
+  ],
+  [
+   "SWSH06: Chilling Reign",
+   "pokemon-chilling-reign",
+   136
+  ],
+  [
+   "SWSH05: Battle Styles",
+   "pokemon-battle-styles",
+   122
+  ],
+  [
+   "Shining Fates",
+   "pokemon-shining-fates",
+   44
+  ],
+  [
+   "SWSH04: Vivid Voltage",
+   "pokemon-vivid-voltage",
+   138
+  ],
+  [
+   "Champion's Path",
+   "pokemon-champion%27s-path",
+   53
+  ],
+  [
+   "SWSH03: Darkness Ablaze",
+   "pokemon-darkness-ablaze",
+   152
+  ],
+  [
+   "SWSH02: Rebel Clash",
+   "pokemon-rebel-clash",
+   149
+  ],
+  [
+   "Hidden Fates",
+   "pokemon-hidden-fates",
+   56
+  ],
+  [
+   "Dragon Majesty",
+   "pokemon-dragon-majesty",
+   56
+  ],
+  [
+   "Shining Legends",
+   "pokemon-shining-legends",
+   60
+  ],
+  [
+   "Generations",
+   "pokemon-generations",
+   69
+  ],
+  [
+   "Double Crisis",
+   "pokemon-double-crisis",
+   32
+  ],
+  [
+   "Legendary Treasures",
+   "pokemon-legendary-treasures",
+   101
+  ],
+  [
+   "Plasma Blast",
+   "pokemon-plasma-blast",
+   71
+  ],
+  [
+   "Plasma Freeze",
+   "pokemon-plasma-freeze",
+   67
+  ],
+  [
+   "Plasma Storm",
+   "pokemon-plasma-storm",
+   88
+  ],
+  [
+   "Boundaries Crossed",
+   "pokemon-boundaries-crossed",
+   130
+  ],
+  [
+   "Dragons Exalted",
+   "pokemon-dragons-exalted",
+   110
+  ],
+  [
+   "Dark Explorers",
+   "pokemon-dark-explorers",
+   95
+  ],
+  [
+   "Next Destinies",
+   "pokemon-next-destinies",
+   88
+  ],
+  [
+   "Noble Victories",
+   "pokemon-noble-victories",
+   95
+  ],
+  [
+   "Emerging Powers",
+   "pokemon-emerging-powers",
+   96
+  ],
+  [
+   "Black and White",
+   "pokemon-black-%26-white",
+   104
+  ],
+  [
+   "Call of Legends",
+   "pokemon-call-of-legends",
+   85
+  ],
+  [
+   "Triumphant",
+   "pokemon-triumphant",
+   90
+  ],
+  [
+   "Undaunted",
+   "pokemon-undaunted",
+   78
+  ],
+  [
+   "Unleashed",
+   "pokemon-unleashed",
+   83
+  ],
+  [
+   "HeartGold SoulSilver",
+   "pokemon-heartgold-%26-soulsilver",
+   104
+  ],
+  [
+   "Arceus",
+   "pokemon-arceus",
+   87
+  ],
+  [
+   "Supreme Victors",
+   "pokemon-supreme-victors",
+   140
+  ],
+  [
+   "Rising Rivals",
+   "pokemon-rising-rivals",
+   78
+  ],
+  [
+   "Platinum",
+   "pokemon-platinum",
+   118
+  ],
+  [
+   "Stormfront",
+   "pokemon-stormfront",
+   92
+  ],
+  [
+   "Legends Awakened",
+   "pokemon-legends-awakened",
+   127
+  ],
+  [
+   "Majestic Dawn",
+   "pokemon-majestic-dawn",
+   96
+  ],
+  [
+   "Great Encounters",
+   "pokemon-great-encounters",
+   102
+  ],
+  [
+   "Secret Wonders",
+   "pokemon-secret-wonders",
+   124
+  ],
+  [
+   "Mysterious Treasures",
+   "pokemon-mysterious-treasures",
+   120
+  ],
+  [
+   "Diamond and Pearl",
+   "pokemon-diamond-%26-pearl",
+   118
+  ],
+  [
+   "EX Power Keepers",
+   "pokemon-power-keepers",
+   89
+  ],
+  [
+   "EX Dragon Frontiers",
+   "pokemon-dragon-frontiers",
+   21
+  ],
+  [
+   "EX Crystal Guardians",
+   "pokemon-crystal-guardians",
+   77
+  ],
+  [
+   "EX Holon Phantoms",
+   "pokemon-holon-phantoms",
+   45
+  ],
+  [
+   "EX Legend Maker",
+   "pokemon-legend-maker",
+   82
+  ],
+  [
+   "EX Delta Species",
+   "pokemon-delta-species",
+   62
+  ],
+  [
+   "EX Unseen Forces",
+   "pokemon-unseen-forces",
+   98
+  ],
+  [
+   "EX Emerald",
+   "pokemon-emerald",
+   86
+  ],
+  [
+   "EX Deoxys",
+   "pokemon-deoxys",
+   92
+  ],
+  [
+   "EX Team Rocket Returns",
+   "pokemon-team-rocket-returns",
+   95
+  ],
+  [
+   "EX FireRed & LeafGreen",
+   "pokemon-fire-red-%26-leaf-green",
+   100
+  ],
+  [
+   "EX Hidden Legends",
+   "pokemon-hidden-legends",
+   92
+  ],
+  [
+   "EX Dragon",
+   "pokemon-dragon",
+   88
+  ],
+  [
+   "EX Sandstorm",
+   "pokemon-sandstorm",
+   93
+  ],
+  [
+   "EX Ruby and Sapphire",
+   "pokemon-ruby-%26-sapphire",
+   99
+  ],
+  [
+   "Skyridge",
+   "pokemon-skyridge",
+   141
+  ],
+  [
+   "Aquapolis",
+   "pokemon-aquapolis",
+   142
+  ],
+  [
+   "Expedition",
+   "pokemon-expedition",
+   159
+  ],
+  [
+   "Legendary Collection",
+   "pokemon-legendary-collection",
+   108
+  ],
+  [
+   "Team Rocket",
+   "pokemon-team-rocket-returns",
+   2
+  ]
+ ]
 }
