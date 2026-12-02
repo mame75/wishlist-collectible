@@ -4,7 +4,8 @@ import { copyFile, writeFile, mkdir } from 'node:fs/promises';
 const UA = { 'user-agent': 'wishlist-collectible (github.com/mame75/wishlist-collectible)' };
 const API = 'https://www.pokepedia.fr/api.php?format=json&';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const J = u => fetch(u, { headers: UA }).then(r => r.json());
+// Réseau parfois capricieux (certificat, connexion coupée) : 4 essais espacés
+const J = async u => { for (let k = 0; ; k++){ try { return await fetch(u, { headers: UA }).then(r => r.json()); } catch (e){ if (k >= 3) throw e; await sleep(4000 * (k + 1)); } } };
 const nm = s => String(s || '').toLowerCase().replace(/ᵉ/g, 'e').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
 
 // 1) Fichiers « Symbole_…_JCC.png »
