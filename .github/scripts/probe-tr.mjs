@@ -1,15 +1,24 @@
-// Logos des blocs Pokémon (séries TCGdex), rognés à leurs bords visibles : data/serie/<id>.png + data/serie.json
-import { writeFile, mkdir } from 'node:fs/promises';
-import { execSync } from 'node:child_process';
-const J = u => fetch(u).then(r => r.json());
-await mkdir('data/serie', { recursive: true });
-const list = (await J('https://api.tcgdex.net/v2/fr/series')).filter(s => s.id !== 'tcgp');
-const ok = {};
-for (const s of list){
-  const d = await J(`https://api.tcgdex.net/v2/fr/series/${s.id}`).catch(() => null);
-  if (!d || !d.logo) continue;
-  const r = await fetch(d.logo + '.png'); if (!r.ok) continue;
-  await writeFile(`data/serie/${s.id}.png`, Buffer.from(await r.arrayBuffer())); ok[s.id] = 1;
+// Symboles Pokécardex (extensions sans symbole + extensions japonaises), sans dépendre de TCGdex
+import { writeFile, mkdir, readFile } from 'node:fs/promises';
+const UA = { 'user-agent': 'wishlist-collectible (github.com/mame75/wishlist-collectible)' };
+const out = JSON.parse(await readFile('data/sym.json', 'utf8')), miss = [];
+// Pokécardex : symboles des extensions encore sans symbole (sigle Pokécardex) et symboles des extensions japonaises
+const PCDX = 'https://pokecardex.b-cdn.net/assets/images/';
+const PCDX_FR = { base1: 'BS', wp: 'PRWC', jumbo: 'JUMBO', '2022swsh': 'MC11US', '2023sv': 'M23', rc: 'LTR' };
+for (const [id, code] of Object.entries(PCDX_FR)) if (!out[id]){
+  const r = await fetch(`${PCDX}symboles/${code}.png`, { headers: UA }).catch(() => null);
+  if (r && r.ok){ await writeFile(`data/sym/${id}.png`, Buffer.from(await r.arrayBuffer())); out[id] = 1;
+    const i = miss.findIndex(m => m.startsWith(id + ' ')); if (i >= 0) miss.splice(i, 1); }
 }
-execSync('pip install --quiet pillow && python3 .github/scripts/trim.py', { stdio: 'inherit' });
-await writeFile('data/serie.json', JSON.stringify(ok));
+// Sigles relevés sur les fiches des cartes japonaises de Pokécardex (« /series/jp/<sigle> ») ; index : sigle en minuscules sans tiret → sigle
+const PCDX_JP = ["20TH", "ADK", "ADV1", "ADV2", "ADV3", "ADV4", "ADV5", "ADVP", "AGF", "ALP", "BDDP2", "BDK", "BGS", "BKB", "BKC", "BKR", "BKT", "BKV", "BKW", "BKZ", "BSDM", "BSDR", "BTV", "BW1B", "BW1W", "BW2", "BW3B", "BW3P", "BW4", "BW5G", "BW5O", "BW6B", "BW6O", "BW7", "BW8B", "BW8P", "BW9", "BWP", "CDCH", "CLF", "CLK", "CLL", "CP1", "CP2", "CP3", "CP4", "CP5", "CP6", "CPM", "CPS", "CS1", "DCSDP3", "DP1", "DP2", "DP3", "DP4D", "DP4M", "DP5C", "DP5T", "DP6", "DPP", "DPTP", "DS", "EBB", "EGCS", "EPDIA", "EPDP1", "EPDP8", "EPGIR", "EPPAL", "ERB", "ES1", "ES2", "ES3", "ES4", "ES5", "EXCHN", "EXKR", "FCS", "FECS", "GBCHIM", "GBED", "GBER", "GBLAHD", "GBLOHD", "GBMLCR", "GBMLLU", "GBMLME", "GBMLMI", "GBPIKA", "GBPIPL", "GBR", "GBTURT", "GDDKD", "GTGYM", "HCGYM", "HIBPC", "HRDK", "HRTF", "HRTL", "HS", "HSP", "HSPL", "HSZ", "HXY", "IGCS", "IPB", "IPNCH", "IPNTH", "IPS", "JUMBO", "KCGYM", "KLD", "KPK", "L1HG", "L1SS", "L2", "L3", "LL", "LMEL", "LMEM", "LP", "M1L", "M1S", "M2", "M2A", "M3", "M4", "M5", "M6", "M6A", "M7", "MA", "MBD", "MBG", "MC", "MCMP", "MCRP", "MCS", "MCS10", "MCVS5", "MCVS6", "MCVS7", "MCVS8", "MCVS9", "MDB", "MDK", "MECS", "MEDK", "MEE", "MEM", "MEZ", "MF", "MG", "MGG", "MGM", "MKB", "MKT", "MMBP", "MMBS", "MMCS", "MP", "MP1", "MPS", "MUCS", "NCGYM", "NEO1", "NEO2", "NEO3", "NEO4", "NRGY", "OKCS", "OR1", "OR2", "OR3", "OR4", "OR5", "OR6", "PBG", "PCG1", "PCG2", "PCG3", "PCG4", "PCG5", "PCG6", "PCG7", "PCG8", "PCG9", "PCGP", "PCSDP3", "PESD", "PKB", "PLAY", "PP", "PPD", "PRT", "PT1", "PT2", "PT3", "PT4", "PW", "QCPFIR", "QCPG", "QCPL", "QCPP", "QCPW", "QSGSG", "QSGSR", "RADP2", "RCS", "S10A", "S10B", "S10D", "S10P", "S11", "S11A", "S12", "S12A", "S1A", "S1H", "S1W", "S2", "S2A", "S3", "S3A", "S4", "S4A", "S5A", "S5I", "S5R", "S6A", "S6H", "S6K", "S7D", "S7R", "S8", "S8A", "S8A-G", "S8AP", "S8B", "S9", "S9A", "SA-1", "SA-2", "SA-3", "SA-4", "SA-5", "SB", "SC", "SC-C", "SC-G", "SC2", "SCS", "SD", "SDK", "SEF", "SEK", "SF", "SGG", "SGI", "SH", "SI", "SJ", "SK", "SLD", "SLL", "SM10", "SM10A", "SM10B", "SM11", "SM11A", "SM11B", "SM12", "SM12A", "SM1M", "SM1P", "SM1S", "SM2K", "SM2L", "SM2P", "SM3H", "SM3N", "SM3P", "SM4A", "SM4P", "SM4S", "SM5M", "SM5P", "SM5S", "SM6", "SM6A", "SM6B", "SM7", "SM7A", "SM7B", "SM8", "SM8A", "SM8B", "SM9", "SM9A", "SM9B", "SMA", "SMB", "SMC", "SMD", "SME", "SMF", "SMG", "SMH", "SMI", "SMJ", "SMK", "SML", "SMM", "SMN", "SMP", "SMP1", "SMP2", "SN", "SNPN", "SO", "SOIS", "SP1", "SP2", "SP4", "SPCHA", "SPD", "SPGAL", "SPGAR", "SPINF", "SPP", "SPZ", "STCS", "STECS", "SV10", "SV11B", "SV11W", "SV1A", "SV1S", "SV1V", "SV2A", "SV2D", "SV2P", "SV3", "SV3A", "SV4A", "SV4K", "SV4M", "SV5A", "SV5K", "SV5M", "SV6", "SV6A", "SV7", "SV7A", "SV8", "SV8A", "SV9", "SV9A", "SVAL", "SVAM", "SVAW", "SVB", "SVC", "SVD", "SVEL", "SVEM", "SVF", "SVG", "SVHK", "SVHM", "SVI", "SVJL", "SVJP", "SVK", "SVLN", "SVLS", "SVM", "SVN", "SVOD", "SVOM", "SVP", "SZD", "TCGYM", "TCS", "TOCS", "TRCS", "TYRCS", "UPC", "VCBR", "VM1", "VM2", "VM3", "VS", "WAK", "WCP", "WCS23", "X30", "XY", "XY10", "XY11B", "XY11P", "XY1B", "XY1R", "XY2", "XY3", "XY4", "XY5G", "XY5Y", "XY6", "XY7", "XY8B", "XY8R", "XY9", "XYA", "XYB", "XYC", "XYD", "XYE", "XYF", "XYG", "XYH", "XYP", "Y30", "YCGYM"];
+await mkdir('data/symjp', { recursive: true });
+const symjp = {};
+for (let i = 0; i < PCDX_JP.length; i += 8) await Promise.all(PCDX_JP.slice(i, i + 8).map(async code => {
+  const r = await fetch(`${PCDX}symboles_jp/${encodeURIComponent(code)}.png`, { headers: UA }).catch(() => null);
+  if (r && r.ok){ await writeFile(`data/symjp/${code}.png`, Buffer.from(await r.arrayBuffer())); symjp[code.toLowerCase().replace(/[^a-z0-9]/g, '')] = code; }
+}));
+await writeFile('data/symjp.json', JSON.stringify(symjp));
+console.log(`Symboles japonais (Pokécardex) : ${Object.keys(symjp).length} / ${PCDX_JP.length}`);
+await writeFile('data/sym.json', JSON.stringify(out));
+console.log('symboles :', Object.keys(out).length);
