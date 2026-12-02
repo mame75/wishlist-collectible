@@ -444,7 +444,7 @@ nav button.on{box-shadow:none;background:#23262e}
 .settile:hover{border-color:rgba(255,255,255,.12)}
 .settile .lg{position:relative;flex:0 0 140px;display:flex;align-items:center;justify-content:center;background:#17191f;overflow:hidden}
 .settile .lg .lgbg{position:absolute;left:-40%;top:-40%;width:180%;height:180%;object-fit:cover;filter:blur(24px) saturate(1.8);opacity:.55;pointer-events:none}
-.settile .lg .lgi{position:relative;z-index:1;max-width:84%;max-height:72%;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55))}
+.settile .lg .lgi{position:absolute;inset:0;margin:auto;z-index:1;max-width:84%;max-height:72%;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55))}
 .settile .lg .sicon{height:44px;max-width:80%;margin:0}
 .settile.yg .lg{background:#fff}
 .settile.yg .lg img.ybanner{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;filter:none}
@@ -471,7 +471,7 @@ nav button.on{box-shadow:none;background:#23262e}
 .scard{background:var(--surface);border:1px solid var(--soft);border-radius:24px;padding:20px 22px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
 .ov{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
 .sprog{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:-6px}
-.snum{display:flex;align-items:flex-end;gap:10px}
+.snum{display:flex;align-items:flex-end;gap:4px 10px;flex-wrap:wrap}
 .snum b{font-family:var(--disp);font-size:40px;font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .snum b.hint{font-size:28px}
 .snum span{display:flex;flex-direction:column;font-weight:700;font-size:15px;line-height:1.2;padding-bottom:2px}
