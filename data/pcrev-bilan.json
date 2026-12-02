@@ -1,7 +1,7 @@
 {
  "date": "2026-12-02",
  "extensions": 210,
- "cartes": 9110,
+ "cartes": 12108,
  "detail": [
   [
    "ME06: Delta Reign",
@@ -124,6 +124,11 @@
    176
   ],
   [
+   "SV01: Scarlet & Violet Base Set",
+   "pokemon-scarlet-%26-violet",
+   186
+  ],
+  [
    "SVE: Scarlet & Violet Energies",
    "pokemon-scarlet-%26-violet-energy",
    4
@@ -204,9 +209,39 @@
    149
   ],
   [
+   "SWSH01: Sword & Shield Base Set",
+   "pokemon-sword-%26-shield",
+   164
+  ],
+  [
+   "SM - Cosmic Eclipse",
+   "pokemon-cosmic-eclipse",
+   193
+  ],
+  [
    "Hidden Fates",
    "pokemon-hidden-fates",
    56
+  ],
+  [
+   "SM - Unified Minds",
+   "pokemon-unified-minds",
+   196
+  ],
+  [
+   "SM - Unbroken Bonds",
+   "pokemon-unbroken-bonds",
+   176
+  ],
+  [
+   "SM - Team Up",
+   "pokemon-team-up",
+   141
+  ],
+  [
+   "SM - Lost Thunder",
+   "pokemon-lost-thunder",
+   173
   ],
   [
    "Dragon Majesty",
@@ -214,9 +249,54 @@
    56
   ],
   [
+   "SM - Celestial Storm",
+   "pokemon-celestial-storm",
+   135
+  ],
+  [
+   "SM - Forbidden Light",
+   "pokemon-forbidden-light",
+   104
+  ],
+  [
+   "SM - Ultra Prism",
+   "pokemon-ultra-prism",
+   125
+  ],
+  [
+   "SM - Crimson Invasion",
+   "pokemon-crimson-invasion",
+   92
+  ],
+  [
    "Shining Legends",
    "pokemon-shining-legends",
    60
+  ],
+  [
+   "SM - Burning Shadows",
+   "pokemon-burning-shadows",
+   116
+  ],
+  [
+   "SM - Guardians Rising",
+   "pokemon-guardians-rising",
+   118
+  ],
+  [
+   "XY - Evolutions",
+   "pokemon-evolutions",
+   82
+  ],
+  [
+   "XY - Steam Siege",
+   "pokemon-steam-siege",
+   92
+  ],
+  [
+   "XY - Fates Collide",
+   "pokemon-fates-collide",
+   96
   ],
   [
    "Generations",
@@ -224,9 +304,49 @@
    69
   ],
   [
+   "XY - BREAKpoint",
+   "pokemon-breakpoint",
+   98
+  ],
+  [
+   "XY - BREAKthrough",
+   "pokemon-breakthrough",
+   138
+  ],
+  [
+   "XY - Ancient Origins",
+   "pokemon-ancient-origins",
+   72
+  ],
+  [
+   "XY - Roaring Skies",
+   "pokemon-roaring-skies",
+   77
+  ],
+  [
    "Double Crisis",
    "pokemon-double-crisis",
    32
+  ],
+  [
+   "XY - Primal Clash",
+   "pokemon-primal-clash",
+   113
+  ],
+  [
+   "XY - Phantom Forces",
+   "pokemon-phantom-forces",
+   104
+  ],
+  [
+   "XY - Furious Fists",
+   "pokemon-furious-fists",
+   97
+  ],
+  [
+   "XY - Flashfire",
+   "pokemon-flashfire",
+   91
   ],
   [
    "Legendary Treasures",
@@ -282,6 +402,11 @@
    "Black and White",
    "pokemon-black-%26-white",
    104
+  ],
+  [
+   "Black and White Promos",
+   "pokemon-black-%26-white",
+   1
   ],
   [
    "Call of Legends",
@@ -424,6 +549,11 @@
    92
   ],
   [
+   "EX Team Magma vs Team Aqua",
+   "pokemon-team-magma-%26-team-aqua",
+   17
+  ],
+  [
    "EX Dragon",
    "pokemon-dragon",
    88
@@ -462,6 +592,11 @@
    "Team Rocket",
    "pokemon-team-rocket-returns",
    2
+  ],
+  [
+   "WoTC Promo",
+   "pokemon-promo",
+   1
   ]
  ]
 }
