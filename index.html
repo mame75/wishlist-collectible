@@ -573,6 +573,25 @@ nav button.on{box-shadow:none;background:#23262e}
 .sstats{grid-template-columns:repeat(2,minmax(0,1fr))}
 .sgroup{display:grid;gap:18px}
 @media(max-width:760px){.sstats{grid-template-columns:1fr}}
+
+/* Fiche : bloc Rareté plus visible (grandes pastilles avec icône de version) + compteur d'exemplaires */
+.vblock{background:var(--surface);border:1px solid var(--soft);border-radius:18px;padding:14px 16px 16px}
+.vrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.vrow > .vars{flex:1 1 auto}
+.dside .vars.big{gap:8px}
+.dside .vars.big .var{min-height:46px;padding:8px 14px 8px 10px;border-radius:14px;font-size:13.5px;gap:9px;background:var(--inset);border-color:rgba(255,255,255,.08)}
+.dside .vars.big .var svg{width:28px;height:28px}
+.dside .vars.big .var .ricon{height:24px}
+.dside .vars.big .var.txt{min-width:44px;justify-content:center}
+.dside .vars.big .var.on{background:var(--accent-soft);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.dside .vars.big .var small{font-size:12px}
+.qty{display:inline-flex;align-items:center;gap:10px;margin-left:auto}
+.qty button{width:40px;height:40px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:var(--inset);color:var(--ink);font-size:21px;font-weight:700;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.qty button.plus{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.qty button:hover:not(:disabled){filter:brightness(1.12)}
+.qty button:disabled{opacity:.35;cursor:default}
+.qty b{min-width:22px;text-align:center;font-family:var(--disp);font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--muted)}
+.qty.has b{color:#3ecf8e}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
 </head>
@@ -2467,8 +2486,7 @@ async function bindVarChips(c, o, onPick){
   const box = $('#cvars'); if (!box) return;
   const draw = () => { if (!$('#cvars')) return; const cur = curVarKey(c, o);
     // Une seule version : rien à choisir, la rareté figure déjà dans les infos de la carte → section masquée
-    $('#cvars').parentElement.style.display = pkVars(c).length > 1 ? '' : 'none';
-    $('#cvars').innerHTML = pkVars(c).map(x => `<button type="button" class="var ${x.k === cur ? 'on' : ''}" data-var="${x.k}" title="${esc(x.label || VLABEL[x.k])}">${x.icon || VICON[x.kind || x.k]}${esc(x.label || VLABEL[x.k])}${x.price != null ? ` <small>${eur(x.price)}</small>` : ''}</button>`).join('') || '<span class="hint">Version unique</span>'; };
+    $('#cvars').innerHTML = pkVars(c).map(x => `<button type="button" class="var ${x.k === cur ? 'on' : ''}" data-var="${x.k}" title="${esc(x.label || VLABEL[x.k])}">${VICON[x.kind || x.k] || x.icon || ''}${esc(x.label || VLABEL[x.k])}${x.price != null ? ` <small>${eur(x.price)}</small>` : ''}</button>`).join('') || '<span class="hint">Version unique</span>'; };
   draw();
   $('#cvars').onclick = e => { const b = e.target.closest('.var'); if (!b) return; const x = pkVars(c).find(y => y.k === b.dataset.var); if (!x) return;
     o.special = x.pid ? { kind: x.kind, label: x.label, pid: x.pid, img: x.img, imgHi: x.imgHi, price: x.price } : null;
@@ -2943,16 +2961,43 @@ function versionFields(o, card){
   const hasRev = card.prices ? card.prices.reverse != null : o.hasReverse;
   const prints = card.prints || [];
   return `
-    ${card.game === 'pkm' ? `<div><label class="l">Rareté</label><div class="vars big" id="cvars"></div></div>` : ''}
-    ${prints.length ? `<div class="pp"><label class="l">Rareté</label>
+    ${card.game === 'pkm' ? `<div class="vblock"><label class="l">Rareté</label><div class="vrow"><div class="vars big" id="cvars"></div><div class="qty" id="cqty" title="Exemplaires que tu possèdes de cette version"><button type="button" data-d="-1" aria-label="Un exemplaire de moins">−</button><b id="cqtyn">0</b><button type="button" data-d="1" class="plus" aria-label="Un exemplaire de plus">+</button></div></div></div>` : ''}
+    ${prints.length ? `<div class="pp vblock"><label class="l">Rareté</label>
       <input type="hidden" id="cprint" value="${esc(o.printKey || (o.printCode ? printKey(findPrint(prints, o.printCode)) : ''))}">
       <div class="hidesel" id="ppsumT"></div>
-      <div class="vars big" id="ygvars"></div>
+      <div class="vrow"><div class="vars big" id="ygvars"></div><div class="qty" id="cqty" title="Exemplaires que tu possèdes de cette version"><button type="button" data-d="-1" aria-label="Un exemplaire de moins">−</button><b id="cqtyn">0</b><button type="button" data-d="1" class="plus" aria-label="Un exemplaire de plus">+</button></div></div>
       <div class="row" id="eaRow" style="margin-top:8px"></div></div>` : ''}
 
 `;
 }
 
+// Compteur « − n + » : exemplaires possédés de la version choisie (collection), suit les pastilles
+function bindQty(getKey){
+  const box = $('#cqty'); if (!box) return;
+  const paint = () => { if (!$('#cqtyn')) return; const k = getKey(), n = k ? +(owned()[k] || 0) : 0;
+    $('#cqtyn').textContent = n; box.classList.toggle('has', n > 0);
+    box.querySelector('[data-d="-1"]').disabled = !k || n <= 0; box.querySelector('[data-d="1"]').disabled = !k; };
+  box.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const k = getKey(); if (!k) return;
+    const n = Math.max(0, (+(owned()[k] || 0)) + (+b.dataset.d));
+    if (n) owned()[k] = n; else delete owned()[k];
+    noteOwnSet(k); save(); paint();
+    if (view === 'explore' && search.isSet) renderResults(); else if (view === 'collection' || view === 'sets') render(); };
+  const vars = box.parentElement.querySelector('.vars');
+  if (vars) new MutationObserver(() => paint()).observe(vars, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  paint();
+}
+// Extension « commencée » (page Collection) quand on ajoute un exemplaire depuis une fiche
+function noteOwnSet(k){
+  const os = (state.ownSets ||= {});
+  const add = () => { if (!homeSets) return;
+    if (k.startsWith('pkm:')){ const id = k.slice(4).split('#')[0], sid = id.slice(0, id.lastIndexOf('-')), pre = `pkm:${sid}-`;
+      const x = os[pre] ? null : (homeSets.pkm || []).find(z => z.id === sid);
+      if (x) os[pre] = { g: 'pkm', x: { id: x.id, name: x.name, n: x.n, img: x.img || '', card: x.card, date: x.date || '' } }; }
+    else { const m = k.match(/^ygo:(.*)\|[^|]+#/); if (!m) return; const pre = `ygo:${m[1]}|`;
+      const x = os[pre] ? null : (homeSets.ygo || []).find(z => z.name === m[1]);
+      if (x) os[pre] = { g: 'ygo', x: { name: x.name, code: x.code, n: x.n, img: x.img || '', date: x.date || '' } }; } };
+  if (homeSets) add(); else getHomeSets().then(d => { homeSets = d; add(); save(); }).catch(() => {});
+}
 function readVersionFields(o){
   const v = $('#cvar .on'); if (v) o.variant = v.dataset.v;
   const ed = $('#ced .on'); o.edition = ed ? ed.dataset.e : (o.edition || null);
@@ -3772,6 +3817,8 @@ function renderConfigure(card, pre){
       const keep = readVersionFields({ ...o });
       renderConfigure(orig, { ...pre, orig, variant: x.k === 'reverse' ? 'reverse' : 'normal', edition: x.k === '1st' || x.k === 'unl' ? x.k : pre.edition || null,
         special: x.pid ? x : null, graded: keep.graded, grader: keep.grader, grade: keep.grade, priceGraded: keep.priceGraded, note: keep.note, cmLink: keep.cmLinkInput, langs: keep.langs }); }); }
+  bindQty(() => { if (card.game === 'pkm'){ if (/^tcgpj-/.test(card.id)) return null; const b = $('#cvars .var.on'); return `pkm:${card.id}#${verKey(orig, b ? b.dataset.var : null)}`; }
+    const p = findPrint(withExtra(card), $('#cprint') ? $('#cprint').value : ''); return p && p.set && !p.link ? `ygo:${p.set}|${card.id}#${yRarKey(p)}` : null; });
   // Pokémon : version de la carte (extension, numéro) et accès aux autres versions
   if (card.game === 'pkm' && $('#pvOpen')){
 
@@ -3954,7 +4001,9 @@ async function openDetail(i){
       if (base && $('#cvars')){ const vc = { ...base, base };
         o.special = it.special ? { kind: it.special.k, label: it.special.label, pid: it.special.pid } : null; o.edition = it.edition || null; o.vcReady = true;
         bindVarChips(vc, o, x => { swapImg('#detScrim', { ...it, img: x.img || base.img, imgHi: x.imgHi || x.img || base.imgHi });
-          const bg = $('#detBody .big'); if (bg) bg.textContent = eur(x.price); }); } }
+          const bg = $('#detBody .big'); if (bg) bg.textContent = eur(x.price); });
+        bindQty(() => { const b = $('#cvars .var.on'); return `pkm:${it.id}#${verKey(base, b ? b.dataset.var : null)}`; }); } }
+    if (it.game === 'ygo') bindQty(() => { const p = findPrint(withExtra(it), $('#cprint') ? $('#cprint').value : ''); return p && p.set && !p.link ? `ygo:${p.set}|${it.id}#${yRarKey(p)}` : null; });
     let userImg;   // photo de la version : undefined = inchangée, null = retirée
     bindImgPaste(d => { userImg = d; swapImg('#detScrim', { ...it, img: d, imgHi: d }); },
       async () => { userImg = null; const a = it.game === 'ygo' ? await editionArt({ ...it }, findPrint(withExtra(it), $('#cprint') ? $('#cprint').value : itemKey(it)), $('#dlang').value).catch(() => null) : null;
