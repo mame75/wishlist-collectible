@@ -103,7 +103,8 @@ for (const g of groups){
     if (!best || Object.keys(hits).length > Object.keys(best.hits).length) best = { slug, hits };
   }
   tried++;
-  if (best && Object.keys(best.hits).length){ Object.assign(out, best.hits); found += Object.keys(best.hits).length; log.push([g.name, best.slug, Object.keys(best.hits).length]); }
+  // Moins de 4 cartes reliées : simple coïncidence de nom et de numéro avec une autre extension, on écarte
+  if (best && Object.keys(best.hits).length >= 4){ Object.assign(out, best.hits); found += Object.keys(best.hits).length; log.push([g.name, best.slug, Object.keys(best.hits).length]); }
 }
 // Par tranches de numéros de produit (comme data/tcgpp) : le site ne charge que la tranche utile
 await rm('data/pcrev', { recursive: true, force: true }); await mkdir('data/pcrev', { recursive: true });
