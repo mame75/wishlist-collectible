@@ -632,6 +632,33 @@ nav button.on{box-shadow:none;background:#23262e}
 @media(max-width:1100px){#sres .results.clean{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){#sres .results.clean{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:520px){#sres .results.clean{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Fiche : visuel plus grand, marges réduites */
+#cardScrim .modal.xl,#detScrim .modal.xl{width:min(1400px,100%)}
+#cardPage .detail,#detScrim .detail{grid-template-columns:minmax(0,44%) minmax(0,1fr)}
+#cardPage .detail > .glow,#detScrim .detail > .glow{width:44%}
+#cardPage .detail > .img,#detScrim .detail > .img{width:min(470px,88%);margin:40px 0}
+.dside{padding:36px 36px 30px}
+@media(min-width:901px){#cardScrim,#detScrim{padding-left:72px;padding-right:72px}}
+/* Bloc prix Cardmarket unique, logo en bas à droite */
+.pxg{grid-template-columns:1fr}
+.pxc.main{min-height:96px;padding:14px 16px 14px;padding-right:120px}
+.pxlogo{position:absolute;right:14px;bottom:12px;height:34px;width:auto;padding:4px 6px;background:#fff;border-radius:9px;z-index:0;pointer-events:none}
+.pxc .pxt.pxf b{font-size:14px}
+/* Langues : pastilles comme les raretés */
+.lpc span{height:32px;padding:0 12px 0 9px;border:1px solid transparent;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--ink);background:rgba(255,255,255,.07);gap:7px}
+.lpc span::before{content:none}
+.lpc span .fl{font-style:normal;font-size:15px;line-height:1}
+.lpc:hover span{background:rgba(255,255,255,.12)}
+.lpc input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+/* Listes + bouton d'ajout dans un même bloc */
+.addbox{margin-top:24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--soft);border-radius:18px;padding:14px 16px}
+.addbox .ablist{flex:1 1 240px;display:grid;gap:8px}
+.addbox .ablist > div > label.l,.addbox .ablist > label.l{margin:0 0 8px}
+.addbox .ablist > div{margin:0}
+.addbox .lpick{margin:0}
+.addbox .btn.primary{flex:none;margin-left:auto}
+@media(max-width:640px){.pxc.main{padding-right:16px;padding-bottom:56px}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
 </head>
@@ -3080,7 +3107,7 @@ const langsOf = it => (it.langs && it.langs.length ? it.langs : [it.lang]).filte
 // Seulement les langues du marché de la carte : TCG (FR, EN, DE, IT…) ou OCG (JP, KR, CN)
 const ASIA_L = ['ja', 'ko', 'zh'];
 const langPickHTML = (game, sel, lang) => `<div class="lpk" id="langpick">${GAMES[game].langs.filter(([l]) => ASIA_L.includes(l) === ASIA_L.includes(lang)).map(([l, lab]) =>
-  `<label class="lpc"><input type="checkbox" value="${l}" ${sel.includes(l) ? 'checked' : ''}><span>${FLAG[l] || ''} ${lab}</span></label>`).join('')}</div>`;
+  `<label class="lpc"><input type="checkbox" value="${l}" ${sel.includes(l) ? 'checked' : ''}><span><i class="fl">${FLAG[l] || ''}</i>${lab}</span></label>`).join('')}</div>`;
 const readLangs = () => [...document.querySelectorAll('#langpick input:checked')].map(i => i.value);
 function bindVersionFields(){
   if ($('#ced')) $('#ced').onclick = e => { const b = e.target.closest('button'); if (!b) return;
@@ -3838,10 +3865,9 @@ function renderConfigure(card, pre){
       </div>
       <div class="sec">Prix</div>
       <div class="pxg">
-        <div class="pxc main cm" title="Voir sur Cardmarket">${cmLinkHTML(cmUrl({ ...card, printCode: o.printCode, printKey: o.printKey, cmLink: pre.cmLink }), !!(pre.cmLink || savedLink(card, o.printKey)))}<span class="src">${srcLab}<i class="go">↗</i></span><b id="cpx">${eur(card.prices.normal)}</b>${card.trend && card.trend.normal != null ? `<span class="pxt">${trendHTML(card.trend.normal)} <i>7 j vs 30 j</i></span>` : ''}</div>
-        ${card.prices.reverse != null && card.prices.reverse !== card.prices.normal ? `<div class="pxc"><span class="src">Reverse</span><b>${eur(card.prices.reverse)}</b></div>` : ''}
-        ${card.cmFrom ? `<div class="pxc"><span class="src">À partir de</span><span class="pxf">${fromHTML(card, true)}</span></div>` : ''}
-        ${card.game === 'ygo' ? `<div class="pxc"><span class="src">Tendance TCGplayer</span><span class="pxf" id="tpTrend"><span class="hint">choisis une édition</span></span></div>` : ''}
+        <div class="pxc main cm" title="Voir sur Cardmarket">${cmLinkHTML(cmUrl({ ...card, printCode: o.printCode, printKey: o.printKey, cmLink: pre.cmLink }), !!(pre.cmLink || savedLink(card, o.printKey)))}<span class="src">${srcLab}<i class="go">↗</i></span><b id="cpx">${eur(card.prices.normal)}</b>${card.trend && card.trend.normal != null ? `<span class="pxt">${trendHTML(card.trend.normal)} <i>7 j vs 30 j</i></span>` : ''}
+          ${card.cmFrom ? `<span class="pxt pxf"><i>À partir de</i> ${fromHTML(card, true)}</span>` : ''}
+          ${card.game === 'ygo' ? `<span class="pxt" id="tpTrend"><span class="hint">choisis une édition</span></span>` : ''}<img class="pxlogo" src="data/mk/cardmarket.png" alt="Cardmarket"></div>
       </div>
       <div class="sec">Détails</div>
       <dl class="kv">
@@ -3855,10 +3881,8 @@ function renderConfigure(card, pre){
         ${card.game === 'pkm' ? `${dt('rep', 'Réimpression')}<dd><button type="button" class="btn sm" id="pvOpen">Voir les éditions</button></dd>`
           : withExtra(card).length ? `${dt('rep', 'Réimpression')}<dd><button type="button" class="btn sm" id="ppOpen">Voir les éditions (${withExtra(card).length})</button></dd>` : ''}
       </dl>
-      ${listPickHTML(curList() ? [curList().id] : [])}
-      <div class="actions">
-        <button class="btn primary" id="confirmAdd">Ajouter à ma wishlist</button>
-      </div>
+      <div class="addbox"><div class="ablist">${listPickHTML(curList() ? [curList().id] : []) || '<label class="l">Listes</label><span class="hint">Crée des listes dans ta wishlist pour ranger tes cartes.</span>'}</div>
+        <button class="btn primary" id="confirmAdd">Ajouter à ma wishlist</button></div>
       ${cmPanelHTML(pre.cmLink || savedLink(card, o.printKey))}
       ${hintHTML(pre.ambiguous ? "Cette rareté existe aussi en illustration étendue et le lien Cardmarket ne dit pas laquelle. Si l'image ne correspond pas, choisis la bonne dans « Voir les éditions » : le site s'en souviendra pour ce lien." : cmHint(card, o.printKey || o.printCode, pre.cmLink))}
     </div></div>`;
@@ -4014,8 +4038,7 @@ async function openDetail(i){
       <div class="hint" id="artNote"></div>
       <div class="sec">Prix</div>
       <div class="pxg">
-        <div class="pxc main cm" title="Voir sur Cardmarket">${cmLinkHTML(cmUrl(it), !!(it.cmLink || savedLink(it, itemKey(it))), ro)}<span class="src">${srcTxt}${it.variant === 'reverse' ? ' · reverse' : ''}<i class="go">↗</i></span><b class="big">${eur(shownPrice(it))}</b>${dayHTML(it) ? `<span class="pxt">${dayHTML(it)} <i>vs ${eur(it.prevPrice)}</i></span>` : ''}${it.graded && it.priceRaw != null ? `<span class="pxt"><i>raw : ${eur(it.priceRaw)}</i></span>` : ''}</div>
-        <div class="pxc"><span class="src">À partir de</span>${it.cmFrom ? `<span class="pxf">${fromHTML(it, true)}</span>` : '<span class="hint">sur la fiche Cardmarket (filtrée dans ta langue), clique sur ton favori « + Wishlist » pour relever le premier prix</span>'}</div>
+        <div class="pxc main cm" title="Voir sur Cardmarket">${cmLinkHTML(cmUrl(it), !!(it.cmLink || savedLink(it, itemKey(it))), ro)}<span class="src">${srcTxt}${it.variant === 'reverse' ? ' · reverse' : ''}<i class="go">↗</i></span><b class="big">${eur(shownPrice(it))}</b>${dayHTML(it) ? `<span class="pxt">${dayHTML(it)} <i>vs ${eur(it.prevPrice)}</i></span>` : ''}${it.graded && it.priceRaw != null ? `<span class="pxt"><i>raw : ${eur(it.priceRaw)}</i></span>` : ''}${it.cmFrom ? `<span class="pxt pxf"><i>À partir de</i> ${fromHTML(it, true)}</span>` : ''}<img class="pxlogo" src="data/mk/cardmarket.png" alt="Cardmarket"></div>
       </div>
       <div class="sec">Détails</div>
       <dl class="kv">
