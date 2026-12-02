@@ -648,6 +648,7 @@ const GRADERS = ['PSA','CGC','BGS','PCA','Collect Aura','SGC'];
 const GRADES = ['10','9.5','9','8.5','8','7.5','7','6','5','4','3','2','1'];
 const STORE_KEY = 'wlc.v1';
 // Visuels ajoutés à la main pour les cartes Pokémon sans image dans TCGdex (fichiers dans images/pokemon/)
+const PCREV = {};   // tranches de data/pcrev (visuels Reverse Holo), chargées à la demande
 const CUSTOM_IMG = { '2024sv-1': 'images/pokemon/2024sv-1.jpg' };
 // Visuels absents de TCGdex (et de nos autres sources), repris de Dex : images/pokemon/<id>.webp
 'cel25cc-CC001 cel25cc-CC002 cel25cc-CC005 cel25cc-CC007 cel25cc-CC008 cel25cc-CC011 cel25cc-CC012 cel25cc-CC015 cel25cc-CC016 cel25cc-CC024 hgssp-HGSS18 mee-001 mee-002 mee-003 mee-004 mee-005 mee-006 mee-007 mee-008 mee-009 mee-010 mee-011 mee-012 mee-013 mee-014 mee-015 mee-016 sve-001 sve-002 sve-003 sve-004 sve-005 sve-006 sve-007 sve-008 sve-009 sve-010 sve-011 sve-012 sve-013 sve-014 sve-015 sve-016 sve-017 sve-018 sve-019 sve-020 sve-021 sve-022 sve-023 sve-024 swsh4.5sv-SV063 swsh4.5sv-SV064 swsh9tg-TG25 tk-dp-l-1 tk-dp-l-10 tk-dp-l-11 tk-dp-l-2 tk-dp-l-3 tk-dp-l-4 tk-dp-l-5 tk-dp-l-6 tk-dp-l-7 tk-dp-l-9 tk-dp-m-1 tk-dp-m-11 tk-dp-m-12 tk-dp-m-2 tk-dp-m-3 tk-dp-m-4 tk-dp-m-5 tk-dp-m-6 tk-dp-m-7 tk-dp-m-8 tk-dp-m-9 tk-sm-l-1 tk-sm-l-11 tk-sm-l-12 tk-sm-l-13 tk-sm-l-15 tk-sm-l-16 tk-sm-l-18 tk-sm-l-22 tk-sm-l-4 tk-sm-l-5 tk-sm-r-11 tk-sm-r-13 tk-sm-r-16 tk-sm-r-17 tk-sm-r-18 tk-sm-r-2 tk-sm-r-20 tk-sm-r-26 tk-sm-r-29 tk-sm-r-4 tk-sm-r-6 tk-xy-n-14 tk-xy-n-21 tk-xy-n-23 tk-xy-n-24 tk-xy-n-29 tk-xy-sy-23 tk-xy-sy-26 tk-xy-sy-28'.split(' ').forEach(id => { CUSTOM_IMG[id] = `images/pokemon/${id}.webp`; });
@@ -816,7 +817,7 @@ const API = {
     const has = x => x.image || CUSTOM_IMG[x.id] ? 1 : 0;
     return list.filter(b => !isPocketCard(b.id)).map(b => ({id:b.id, name:b.name, image:b.image})).sort((a, b) => has(b) - has(a));
   },
-  pkmCard(id, lang){ return cached(`pc35:${lang}:${id}`, () => this._pkmCard(id, lang)); },
+  pkmCard(id, lang){ return cached(`pc36:${lang}:${id}`, () => this._pkmCard(id, lang)); },
   async _pkmCard(id, lang){
     const c = await this.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`);
     if (!c) return null;
@@ -920,6 +921,10 @@ const API = {
         card.img = `${TCGP}${tpid}_400w.jpg`; card.imgHi = `${TCGP}${tpid}_in_1000x1000.jpg`; card.imgLang = 'en'; card.tcgp = true;
       }
     }
+    // Vrai visuel de la version Reverse Holo (photo PriceCharting, rattachée au produit TCGplayer de la carte : data/pcrev)
+    { const tpid = Object.values((c.pricing && c.pricing.tcgplayer) || {}).map(x => x && x.productId).find(Boolean);
+      if (tpid){ const m = await (PCREV[Math.floor(tpid / 20000)] ||= fetch(`data/pcrev/${Math.floor(tpid / 20000)}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({})));
+        if (m[tpid]){ card.revImg = pcImg(m[tpid], 240); card.revImgHi = pcImg(m[tpid], 1600); } } }
     return card;
   },
   /* --- Yu-Gi-Oh! : YGOPRODeck (prix Cardmarket en €) --- */
@@ -2446,7 +2451,7 @@ function pkVars(c){
       const own = !v.normal && c.rarity ? { label: rarLabel(c.rarity, rarCtx(c)), icon: rarIcon(c.rarity, rarCtx(c)) || null } : {};
       out.push({ k: 'holo', price: v.normal ? null : c.prices.normal, ...own }); }
   }
-  if (v ? v.reverse : c.prices.reverse != null) out.push({ k: 'reverse', price: c.prices.reverse });   // version connue même sans prix relevé
+  if (v ? v.reverse : c.prices.reverse != null) out.push({ k: 'reverse', price: c.prices.reverse, img: c.revImg || null, imgHi: c.revImgHi || null });   // version connue même sans prix relevé
   return out.concat(c.spec || []);
 }
 // Version montrée d'abord : la première qui a un prix (ex. Illimitée si la 1re édition n'a pas de prix relevé)
@@ -2477,7 +2482,7 @@ function pickVar(tile, c, k){
   tile.dataset.var = k;
   tile.querySelectorAll('.var').forEach(b => b.classList.toggle('on', b.dataset.var === k));
   const lab = tile.querySelector('.vlab'); if (lab) lab.textContent = x.label || VLABEL[k];
-  const box = tile.querySelector('.img'); if (box) box.classList.toggle('rev', k === 'reverse' || (!x.img && /ball|energy/.test(x.kind || '')));
+  const box = tile.querySelector('.img'); if (box) box.classList.toggle('rev', (k === 'reverse' && !x.img) || (!x.img && /ball|energy/.test(x.kind || '')));
   const im = box && box.querySelector('img');
   if (im){ const src = x.img || c.img; if (src && im.getAttribute('src') !== src) im.src = src; }
   const pb = tile.querySelector('.tprice b'); if (pb) pb.textContent = eur(x.price);
@@ -3714,6 +3719,8 @@ function renderConfigure(card, pre){
   if (pre.special){ const s = pre.special;
     card = { ...card, special: { k: s.kind, label: s.label, pid: s.pid }, img: s.img || card.img, imgHi: s.imgHi || s.img || card.imgHi, printArt: !!s.img,
       prices: { normal: s.price, reverse: null }, priceSrc: 'tcgp', trend: null, editions: null, edPrices: null }; }
+  // Reverse Holo : sa vraie photo quand on l'a
+  if (!pre.special && o.variant === 'reverse' && card.revImg && !card.userImg) card = { ...card, img: card.revImg, imgHi: card.revImgHi || card.revImg, printArt: true };
   // 1re édition / illimitée : le prix affiché suit l'édition choisie
   if ((card.editions || []).length > 1 && card.edPrices){ const ed = o.edition || card.editions[0];
     card = { ...card, prices: { ...card.prices, normal: card.edPrices[ed] }, priceSrc: 'tcgp', trend: null, edition: ed }; }
