@@ -1121,6 +1121,20 @@ function bindCmPen(c, getKey, getLang, onChange){
   };
   $('#cmDel').onclick = () => { setSavedLink(c, getKey(), null); $('#ccm').value = ''; pen.classList.remove('has'); panel.hidden = true; onChange(null); toast('Lien retiré'); };
 }
+// Versions Additionals de Cardmarket (motifs Poké Ball, Master Ball… vendus comme produits à part : V1, V2…), data/cmadd
+const CMADD = {};
+const cmAddOf = async pid => { pid = Number(pid); if (!pid) return null; const b = Math.floor(pid / 20000);
+  const m = await (CMADD[b] ||= fetch(`data/cmadd/${b}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}))); return m[pid] || null; };
+// V1, V2… suivent l'ordre Poké Ball → autres Balls → Énergie → Master Ball (vérifié sur Dex / Cardmarket)
+const PAT_RANK = { pokeball: 0, ball: 1, energy: 2, masterball: 3 };
+async function specialCmPid(cmId, base, special){
+  if (!cmId || !special || !(special.kind in PAT_RANK)) return null;
+  const adds = await cmAddOf(cmId); if (!adds) return null;
+  if (base.spec === undefined) await loadSpecials(base).catch(() => []);
+  const pats = pkVars(base).filter(x => x.pid && x.kind in PAT_RANK).sort((a, b) => PAT_RANK[a.kind] - PAT_RANK[b.kind] || (a.price ?? 0) - (b.price ?? 0));
+  if (pats.length !== adds.length) return null;   // pas le même nombre de versions : on ne devine pas
+  const i = pats.findIndex(x => String(x.pid) === String(special.pid)); return i >= 0 ? adds[i] : null;
+}
 function cmUrl(it){
   if (it.cmLink) return it.cmLink;   // lien collé par l'utilisateur : c'est la fiche exacte
   { const s = savedLink(it, it.printKey != null ? it.printKey : ''); if (s) return withLang(s, it.lang); }
@@ -1128,7 +1142,7 @@ function cmUrl(it){
   if (it.game === 'pkm'){
     if (it.cmId){
       const lg = CM_LANG[it.lang];
-      return `${base}Pokemon/Products?idProduct=${encodeURIComponent(it.cmId)}${lg ? '&language=' + lg : ''}`;
+      return `${base}Pokemon/Products?idProduct=${encodeURIComponent(it.cmId)}${lg ? '&language=' + lg : ''}${it.variant === 'reverse' && !it.special ? '&isReverseHolo=Y' : ''}`;
     }
     return `${base}Pokemon/Products/Search?searchString=${encodeURIComponent(it.name)}`;
   }
@@ -3882,7 +3896,7 @@ function renderConfigure(card, pre){
       </div>
       <div class="sec">Prix</div>
       <div class="pxg">
-        <div class="pxc main cm" title="Voir sur Cardmarket">${cmLinkHTML(cmUrl({ ...card, printCode: o.printCode, printKey: o.printKey, cmLink: pre.cmLink }), !!(pre.cmLink || savedLink(card, o.printKey)))}<b id="cpx">${eur(card.prices.normal)}</b>${card.trend && card.trend.normal != null && Math.abs(Math.round(card.trend.normal * 100)) >= 2 ? `<span class="pxt" title="Ventes Cardmarket : moyenne 7 jours comparée à 30 jours">${trendHTML(card.trend.normal)}</span>` : ''}
+        <div class="pxc main cm" title="Voir sur Cardmarket">${cmLinkHTML(cmUrl({ ...card, variant: o.variant, printCode: o.printCode, printKey: o.printKey, cmLink: pre.cmLink }), !!(pre.cmLink || savedLink(card, o.printKey)))}<b id="cpx">${eur(card.prices.normal)}</b>${card.trend && card.trend.normal != null && Math.abs(Math.round(card.trend.normal * 100)) >= 2 ? `<span class="pxt" title="Ventes Cardmarket : moyenne 7 jours comparée à 30 jours">${trendHTML(card.trend.normal)}</span>` : ''}
           ${card.cmFrom ? `<span class="pxt pxf"><i>À partir de</i> ${fromHTML(card, true)}</span>` : ''}
           ${card.game === 'ygo' ? `<span class="pxt" id="tpTrend"><span class="hint">choisis une édition</span></span>` : ''}<img class="pxlogo" src="data/mk/cardmarket-white.png" alt="Cardmarket"></div>
       </div>
@@ -3905,6 +3919,12 @@ function renderConfigure(card, pre){
       ${hintHTML(pre.ambiguous ? "Cette rareté existe aussi en illustration étendue et le lien Cardmarket ne dit pas laquelle. Si l'image ne correspond pas, choisis la bonne dans « Voir les éditions » : le site s'en souviendra pour ce lien." : cmHint(card, o.printKey || o.printCode, pre.cmLink))}
     </div></div>`;
   bindVersionFields();
+  if (card.game === 'pkm' && pre.special && card.cmId)
+    specialCmPid(card.cmId, orig, pre.special).then(async pid => { if (!pid || !$('#cfgCm')) return;
+      card.cmId = card.cmPid = pid; card.cmShared = false;
+      $('#cfgCm').href = cmUrl({ ...card, variant: o.variant, printCode: o.printCode, printKey: o.printKey, cmLink: pre.cmLink });
+      const g = await cmpgOf('pkm', pid).catch(() => null), v = g && (g[0] ?? g[4] ?? g[3] ?? g[2]);
+      if (v != null && $('#cpx')){ card.prices = { ...card.prices, normal: v }; card.priceSrc = 'cm7'; $('#cpx').textContent = eur(v); } }).catch(() => {});
   if (card.game === 'pkm'){ const vc = { ...orig, base: orig };
     bindVarChips(vc, { variant: o.variant, edition: o.edition || (card.editions || [])[0] || null, special: pre.special || null }, x => {
       const keep = readVersionFields({ ...o });
