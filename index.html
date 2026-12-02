@@ -555,6 +555,24 @@ nav button.on{box-shadow:none;background:#23262e}
 .vmode button{display:inline-flex;align-items:center;gap:7px}
 #sres .results.clean.allv .var:not(.on){display:none}
 @media(max-width:640px){.vmode{margin-left:0}.vmode button{padding:0 11px;font-size:12px}}
+
+/* Fiche : visuel centré verticalement ; bloc prix principal cliquable (Cardmarket) */
+#cardPage .detail > .img,#detScrim .detail > .img{position:relative;top:auto;align-self:center}
+#cardPage #cmHint,#detScrim #cmHint{display:none}
+.pxc.cm{position:relative;transition:border-color .15s,transform .15s}
+.pxc.cm:hover{border-color:rgba(255,207,58,.5);transform:translateY(-1px)}
+.pxlink{position:absolute;inset:0;z-index:1;border-radius:inherit}
+.pxlink:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pxc .go{font-style:normal;margin-left:8px;color:var(--accent);font-weight:700;opacity:.75}
+.pxc.cm:hover .go{opacity:1}
+.pxpen{position:absolute;z-index:2;top:8px;right:8px;width:30px;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(10,11,14,.5);color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
+.pxpen:hover{color:var(--ink)}
+.pxpen.has{color:var(--accent)}
+.pxpen svg{width:14px;height:14px}
+/* Extension ouverte : Master set sous Set complet, Prix du marché à droite */
+.sstats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sgroup{display:grid;gap:18px}
+@media(max-width:760px){.sstats{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
 </head>
@@ -971,6 +989,8 @@ function setSavedLink(c, key, url){ state.printLinks = state.printLinks || {};
   if (url) state.printLinks[cmKey(c, key)] = url; else delete state.printLinks[cmKey(c, key)]; save(); }
 const ICON_PEN = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 // Bouton double : « Voir sur Cardmarket » + crayon à droite (lien exact)
+// Bloc prix principal cliquable vers Cardmarket ; crayon (lien exact) en haut à droite du bloc
+const cmLinkHTML = (href, has, ro) => `<a class="pxlink" id="cfgCm" href="${esc(href)}" target="_blank" rel="noopener" aria-label="Voir sur Cardmarket"></a>${ro ? '' : `<button type="button" class="pxpen ${has ? 'has' : ''}" id="cmPen" title="Lien exact de la fiche Cardmarket" aria-label="Modifier le lien Cardmarket">${ICON_PEN}</button>`}`;
 const cmButtonHTML = (href, has, primary) => `<span class="splitbtn"><a class="btn ${primary ? 'primary' : ''}" id="cfgCm" href="${esc(href)}" target="_blank" rel="noopener">Voir sur Cardmarket</a><button type="button" class="btn pen ${has ? 'has' : ''}" id="cmPen" title="Lien exact de la fiche Cardmarket" aria-label="Modifier le lien Cardmarket">${ICON_PEN}</button></span>`;
 const cmPanelHTML = val => `<div class="cmpanel" id="cmPanel" hidden>
     <label class="l" for="ccm">Lien exact de la fiche Cardmarket de cette édition</label>
@@ -2868,7 +2888,12 @@ function renderResults(msg){
     const i = shown.findIndex(c => String(c.id) === b.dataset.id);
     if (i >= 0){ const t = document.querySelector(`#rgrid .tile[data-r="${i}"]`); if (t){ t.click(); return; } }
     if (sset.g === 'pkm'){ const c = await API.pkmCard(b.dataset.id, 'fr').catch(() => null); if (c){ cardNav = null; renderConfigure(c); } } };
-  if ($('#moreBtn')) $('#moreBtn').onclick = async () => { $('#moreBtn').textContent = 'Chargement…'; const tok = s.token; await loadMore(moreMk, tok); if (tok === s.token) renderResults(); };
+  if ($('#moreBtn')){ let going = false;
+    const more = async () => { if (going) return; going = true; $('#moreBtn').textContent = 'Chargement…'; $('#moreBtn').disabled = true; const tok = s.token; await loadMore(moreMk, tok); if (tok === s.token) renderResults(); };
+    $('#moreBtn').onclick = more;
+    // Défilement : la suite se charge toute seule un peu avant d'atteindre le bas (le bouton reste en secours)
+    if ('IntersectionObserver' in window){ const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)){ io.disconnect(); more(); } }, { rootMargin: '900px 0px' });
+      io.observe($('#moreBtn')); } }
   if ($('#setBack')) $('#setBack').onclick = () => { s.token++; resetResults(s); s.mode = 'home'; s.isSet = false;
     if (xf.autoGame){ xf.game = 'all'; xf.autoGame = false; } xf.set = xf.rarity = ''; goView('sets'); };
   if (focusId && $('#' + focusId)){ const el = $('#' + focusId); el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch(e){} }
@@ -3709,7 +3734,7 @@ function renderConfigure(card, pre){
       </div>
       <div class="sec">Prix</div>
       <div class="pxg">
-        <div class="pxc main"><span class="src">${srcLab}</span><b id="cpx">${eur(card.prices.normal)}</b>${card.trend && card.trend.normal != null ? `<span class="pxt">${trendHTML(card.trend.normal)} <i>7 j vs 30 j</i></span>` : ''}</div>
+        <div class="pxc main cm" title="Voir sur Cardmarket">${cmLinkHTML(cmUrl({ ...card, printCode: o.printCode, printKey: o.printKey, cmLink: pre.cmLink }), !!(pre.cmLink || savedLink(card, o.printKey)))}<span class="src">${srcLab}<i class="go">↗</i></span><b id="cpx">${eur(card.prices.normal)}</b>${card.trend && card.trend.normal != null ? `<span class="pxt">${trendHTML(card.trend.normal)} <i>7 j vs 30 j</i></span>` : ''}</div>
         ${card.prices.reverse != null && card.prices.reverse !== card.prices.normal ? `<div class="pxc"><span class="src">Reverse</span><b>${eur(card.prices.reverse)}</b></div>` : ''}
         ${card.cmFrom ? `<div class="pxc"><span class="src">À partir de</span><span class="pxf">${fromHTML(card, true)}</span></div>` : ''}
         ${card.game === 'ygo' ? `<div class="pxc"><span class="src">Tendance TCGplayer</span><span class="pxf" id="tpTrend"><span class="hint">choisis une édition</span></span></div>` : ''}
@@ -3730,7 +3755,6 @@ function renderConfigure(card, pre){
       ${listPickHTML(curList() ? [curList().id] : [])}
       <div class="actions">
         <button class="btn primary" id="confirmAdd">Ajouter à ma wishlist</button>
-        ${cmButtonHTML(cmUrl({ ...card, printCode: o.printCode, printKey: o.printKey, cmLink: pre.cmLink }), !!(pre.cmLink || savedLink(card, o.printKey)))}
       </div>
       ${cmPanelHTML(pre.cmLink || savedLink(card, o.printKey))}
       ${hintHTML(pre.ambiguous ? "Cette rareté existe aussi en illustration étendue et le lien Cardmarket ne dit pas laquelle. Si l'image ne correspond pas, choisis la bonne dans « Voir les éditions » : le site s'en souviendra pour ce lien." : cmHint(card, o.printKey || o.printCode, pre.cmLink))}
@@ -3885,7 +3909,7 @@ async function openDetail(i){
       <div class="hint" id="artNote"></div>
       <div class="sec">Prix</div>
       <div class="pxg">
-        <div class="pxc main"><span class="src">${srcTxt}${it.variant === 'reverse' ? ' · reverse' : ''}</span><b class="big">${eur(shownPrice(it))}</b>${dayHTML(it) ? `<span class="pxt">${dayHTML(it)} <i>vs ${eur(it.prevPrice)}</i></span>` : ''}${it.graded && it.priceRaw != null ? `<span class="pxt"><i>raw : ${eur(it.priceRaw)}</i></span>` : ''}</div>
+        <div class="pxc main cm" title="Voir sur Cardmarket">${cmLinkHTML(cmUrl(it), !!(it.cmLink || savedLink(it, itemKey(it))), ro)}<span class="src">${srcTxt}${it.variant === 'reverse' ? ' · reverse' : ''}<i class="go">↗</i></span><b class="big">${eur(shownPrice(it))}</b>${dayHTML(it) ? `<span class="pxt">${dayHTML(it)} <i>vs ${eur(it.prevPrice)}</i></span>` : ''}${it.graded && it.priceRaw != null ? `<span class="pxt"><i>raw : ${eur(it.priceRaw)}</i></span>` : ''}</div>
         <div class="pxc"><span class="src">À partir de</span>${it.cmFrom ? `<span class="pxf">${fromHTML(it, true)}</span>` : '<span class="hint">sur la fiche Cardmarket (filtrée dans ta langue), clique sur ton favori « + Wishlist » pour relever le premier prix</span>'}</div>
       </div>
       <div class="sec">Détails</div>
@@ -3901,7 +3925,6 @@ async function openDetail(i){
         ${ro && it.note ? `${dt('note', 'Note')}<dd>${esc(it.note)}</dd>` : ''}
       </dl>
       <div class="actions" style="margin-top:0">
-        ${ro ? `<a class="btn primary" href="${esc(cmUrl(it))}" target="_blank" rel="noopener">Voir sur Cardmarket</a>` : cmButtonHTML(cmUrl(it), !!(it.cmLink || savedLink(it, itemKey(it))), true)}
         <a class="btn" href="${esc(ebayUrl(it))}" target="_blank" rel="noopener">Chercher sur eBay</a>
       </div>
       ${ro ? '' : cmPanelHTML(it.cmLink || savedLink(it, itemKey(it)))}
