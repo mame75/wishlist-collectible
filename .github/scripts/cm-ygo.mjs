@@ -61,9 +61,12 @@ for (const [id, list] of Object.entries(byExp)){
     if (!cands){ stats.skipped += ps.length; continue; }
     const byCm = [...ps].sort((a, b) => cmVal(b.idProduct) - cmVal(a.idProduct) || a.idProduct - b.idProduct);
     // Prix TCGplayer connus pour toutes les impressions : on apparie par prix ; sinon par rang de rareté
-    const allTp = cands.every(x => tpx[x.key] > 0) && ps.every(p => cmVal(p.idProduct) > 0);
-    const byTp = [...cands].sort((a, b) => allTp ? tpx[b.key] - tpx[a.key] : rank(b.key) - rank(a.key));
-    if (allTp) stats.byPrice = (stats.byPrice || 0) + ps.length;
+    // Impression sans prix TCGplayer : placée tout en haut si elle est plus rare que toutes celles qui ont un prix, sinon en bas
+    const priced = cands.filter(x => tpx[x.key] > 0), topRank = Math.max(-1, ...priced.map(x => rank(x.key)));
+    const est = x => tpx[x.key] > 0 ? tpx[x.key] : rank(x.key) > topRank ? 1e9 + rank(x.key) : -1e3 + rank(x.key);
+    const usePrice = priced.length >= Math.max(1, cands.length - 1);
+    const byTp = [...cands].sort((a, b) => usePrice ? est(b) - est(a) : rank(b.key) - rank(a.key));
+    if (usePrice) stats.byPrice = (stats.byPrice || 0) + ps.length;
     byCm.forEach((p, i) => put(byTp[i].code, byTp[i].key, p)); stats.paired += ps.length;
   }
 }
