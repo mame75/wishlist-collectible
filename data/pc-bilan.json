@@ -1,5 +1,5 @@
 {
- "date": "2026-11-25",
+ "date": "2026-12-03",
  "jp": {
   "sansVisuel": 898,
   "trouves": 494,
@@ -7,12 +7,12 @@
  },
  "wizards": {
   "cartes": 936,
-  "deuxEditions": 934
+  "deuxEditions": 933
  },
  "yugioh": {
-  "extensions": 48,
-  "codes": 2732,
-  "impressions": 4719
+  "extensions": 47,
+  "codes": 2728,
+  "impressions": 4721
  },
  "extensions": [
   [
@@ -86,14 +86,24 @@
    "0/2"
   ],
   [
-   "M Master Deck Build Box Speed Style",
-   "pokemon-japanese-m-master-deck-build-box-speed",
-   "0/4"
+   "SVM: Generations Start Decks",
+   "pokemon-japanese-starter-deck-generations",
+   "13/41"
+  ],
+  [
+   "SV-P Promotional Cards",
+   null,
+   "0/15"
   ],
   [
    "M Master Deck Build Box Power Style",
    "pokemon-japanese-m-master-deck-build-box",
    "0/2"
+  ],
+  [
+   "M Master Deck Build Box Speed Style",
+   "pokemon-japanese-m-master-deck-build-box-speed",
+   "0/4"
   ],
   [
    "Holon Research Tower Fire Quarter Deck",
@@ -146,19 +156,14 @@
    "0/8"
   ],
   [
-   "SV8a: Terastal Fest ex",
-   "pokemon-japanese-terastal-festival",
-   "5/5"
-  ],
-  [
    "L2: Revival Legends",
    "pokemon-japanese-reviving-legends",
    "78/80"
   ],
   [
-   "SVM: Generations Start Decks",
-   "pokemon-japanese-starter-deck-generations",
-   "13/41"
+   "SV8a: Terastal Fest ex",
+   "pokemon-japanese-terastal-festival",
+   "5/5"
   ],
   [
    "Gift Box (Latios)",
@@ -179,11 +184,6 @@
    "Master Kit (Torchic)",
    "pokemon-japanese-master-kit",
    "5/5"
-  ],
-  [
-   "SV-P Promotional Cards",
-   null,
-   "0/15"
   ],
   [
    "SV: Stellar Miracle Deck Build Box",
@@ -226,6 +226,11 @@
    "19/21"
   ],
   [
+   "Infernape vs Gallade SP Deck Kit (Infernape)",
+   null,
+   "0/9"
+  ],
+  [
    "Garchomp vs Charizard SP Deck Kit (Garchomp)",
    null,
    "0/2"
@@ -234,11 +239,6 @@
    "Shockwave! Tyranitar ex Constructed Standard Deck",
    "pokemon-japanese-tyranitar-constructed-starter-deck",
    "0/18"
-  ],
-  [
-   "Infernape vs Gallade SP Deck Kit (Infernape)",
-   null,
-   "0/9"
   ],
   [
    "Water Quick Construction Pack",
@@ -341,13 +341,13 @@
    "5/5"
   ],
   [
-   "BK: Virizion Battle Strength Deck",
-   "pokemon-japanese-virizion-battle-strength-deck",
+   "BK: Terrakion Battle Strength Deck",
+   "pokemon-japanese-white-kyurem-ex-battle-strength-deck",
    "0/2"
   ],
   [
-   "BK: Terrakion Battle Strength Deck",
-   "pokemon-japanese-white-kyurem-ex-battle-strength-deck",
+   "BK: Virizion Battle Strength Deck",
+   "pokemon-japanese-virizion-battle-strength-deck",
    "0/2"
   ],
   [
