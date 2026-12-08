@@ -1,0 +1,27 @@
+name: CardTrader (liens Cardmarket exacts)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/scripts/ct.mjs', '.github/workflows/ct.yml']
+  schedule:
+    - cron: '23 4 * * 3'
+permissions:
+  contents: write
+concurrency: ct
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node .github/scripts/ct.mjs
+        env:
+          CT_TOKEN: ${{ secrets.CARDTRADER_TOKEN }}
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          [ -d data/ct ] && git add -A data/ct || true
+          git diff --cached --quiet || (git commit -m "CardTrader : correspondances Cardmarket" && (git push || (git pull --rebase && git push)))
