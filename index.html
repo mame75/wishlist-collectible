@@ -3818,13 +3818,15 @@ async function bulbaImg(v){
 // Éditions japonaises : comparées sans le texte (PV, dégâts, talents, illustrateur), qui est traduit.
 const ART_SPECIAL = /super rare|ultra|illustration|secr|hyper|full|chromatique|shiny|magnifique|amazing|galerie|gallery|rainbow|gold|alternat|art rare|character|trainer rare|mega attack|méga attaque|méga hyper|mega hyper|black white|noir blanc|futuris|rgb|pikachu rare|^(ar|sar|sr|ur|hr|chr|csr|tr|ssr|mur|s|a)$/i;
 const artCls = r => ART_SPECIAL.test(String(r || '').trim()) ? 'special' : 'regular';
-const pkSigOf = (id, lang) => cached(`rsig3:${lang}:${id}`, async () => {
+// Type de talent, comparable d'une langue à l'autre (Pouvoir Pokémon, Poké-Power, Poké-Body, Talent…)
+const abType = t => { t = String(t || ''); return /vstar/i.test(t) ? 'vs' : /body|ボディ/i.test(t) ? 'pb' : /pok[eé]-power|ポケパワー/i.test(t) ? 'pkp' : /pok[eé]mon power|pouvoir|ポケモンパワー/i.test(t) ? 'pp' : 'ab'; };
+const pkSigOf = (id, lang) => cached(`rsig4:${lang}:${id}`, async () => {
   const c = await API.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`).catch(() => null);
   if (!c) return { none: 1 };
   const ab = (c.abilities || []).map(x => sigTxt(x.name));
   return { s: cardSig(c) + JSON.stringify(ab), l: JSON.stringify([c.hp || null, (c.attacks || []).map(a => parseInt(a.damage, 10) || null), (c.abilities || []).length, c.retreat ?? null]),
     la: JSON.stringify([c.hp || null, (c.attacks || []).map(a => parseInt(a.damage, 10) || null), c.retreat ?? null]),
-    nm: JSON.stringify([(c.attacks || []).map(a => sigTxt(a.name)), ab]),
+    nm: JSON.stringify([(c.attacks || []).map(a => sigTxt(a.name)), ab]), at: JSON.stringify((c.abilities || []).map(x => abType(x.type))),
     il: sigTxt(c.illustrator), c: artCls(c.rarity), r: c.rarity || '', cat: c.category || '' };
 }).catch(() => ({ none: 1 }));
 // Niveau de rareté comparable entre la France / l'anglais et le japon (ère Écarlate et Violet / Méga-Évolution) :
@@ -3878,7 +3880,7 @@ async function pkmReprints(card){
       // Textes comparés en anglais (les traductions de TCGdex ont parfois des erreurs, ex. Collection Classique en français)
       const [a, b] = await Promise.all([rl === 'en' ? me : pkSigOf(ref.id, 'en'), vl === 'en' ? o : pkSigOf(v.id, 'en')]);
       if (!a.none && !b.none && a.il && a.il === b.il){
-        if (a.s === b.s) return true;
+        if (a.s === b.s && a.at === b.at) return true;
         const x = vintSid(ref.id), y = vintSid(v.id);
         if (a.nm === b.nm && (VINT_RE.has(x) || VINT_RE.has(y)) && (VINT_ORIG.has(x) || VINT_ORIG.has(y) || (VINT_RE.has(x) && VINT_RE.has(y)))) return true;
       }
@@ -3886,9 +3888,9 @@ async function pkmReprints(card){
     }
     if (vl === rl) return o.s === me.s;
     // Édition japonaise : TCGdex omet souvent les « Pouvoirs Pokémon » des anciennes cartes, comparées alors sans les talents
-    if (vl === 'ja' && rl !== 'ja' && o.la === me.la && o.l !== me.l && (!o.il || !me.il || o.il === me.il) && JSON.parse(o.l)[2] === 0) return true;
+    if (vl === 'ja' && rl !== 'ja' && o.la === me.la && o.l !== me.l && (!o.il || !me.il || o.il === me.il) && JSON.parse(o.l)[2] === 0 && me.at === '["pp"]') return true;
     // Autre langue : texte traduit, on compare le reste ; l'illustrateur seulement s'il est connu des deux côtés
-    return o.l === me.l && (!o.il || !me.il || o.il === me.il);
+    return o.l === me.l && o.at === me.at && (!o.il || !me.il || o.il === me.il);
   });
   const ok = vs.filter((v, i) => keep[i] === true);
   const okPid = new Set(ok.map(v => v.tcgpjId).filter(Boolean));
