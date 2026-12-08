@@ -1,0 +1,954 @@
+{
+ "n": 76135,
+ "fields": [
+  "idProduct",
+  "name",
+  "idCategory",
+  "categoryName",
+  "idExpansion",
+  "idMetacard",
+  "dateAdded"
+ ],
+ "sample": [
+  {
+   "idProduct": 273532,
+   "name": "Weedle [Multiply]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1585,
+   "idMetacard": 340471,
+   "dateAdded": "0000-00-00 00:00:00"
+  },
+  {
+   "idProduct": 273533,
+   "name": "Kakuna [Bug Bite | Primal Clash]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1585,
+   "idMetacard": 340472,
+   "dateAdded": "0000-00-00 00:00:00"
+  },
+  {
+   "idProduct": 273534,
+   "name": "Beedrill [Allergic Shock | Twineedle]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1585,
+   "idMetacard": 340473,
+   "dateAdded": "0000-00-00 00:00:00"
+  }
+ ],
+ "chz": [
+  {
+   "idProduct": 273699,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1523,
+   "idMetacard": 211560,
+   "dateAdded": "0000-00-00 00:00:00"
+  },
+  {
+   "idProduct": 273927,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1527,
+   "idMetacard": 211560,
+   "dateAdded": "0000-00-00 00:00:00"
+  },
+  {
+   "idProduct": 274768,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1535,
+   "idMetacard": 211560,
+   "dateAdded": "0000-00-00 00:00:00"
+  },
+  {
+   "idProduct": 274881,
+   "name": "Charizard [Burning Energy | Scorching Whirlwind]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1536,
+   "idMetacard": 212742,
+   "dateAdded": "0000-00-00 00:00:00"
+  },
+  {
+   "idProduct": 274914,
+   "name": "Charizard [Tail Smash | Flamethrower]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1536,
+   "idMetacard": 212775,
+   "dateAdded": "0000-00-00 00:00:00"
+  },
+  {
+   "idProduct": 274915,
+   "name": "Charizard [Burning Energy | Scorching Whirlwind]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1536,
+   "idMetacard": 212742,
+   "dateAdded": "0000-00-00 00:00:00"
+  },
+  {
+   "idProduct": 275404,
+   "name": "Charizard [Crystal Type | Fireblast | Dragon Tail]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1538,
+   "idMetacard": 213265,
+   "dateAdded": "0000-00-00 00:00:00"
+  },
+  {
+   "idProduct": 275977,
+   "name": "Charizard [Collect Fire | Flame Pillar]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1541,
+   "idMetacard": 300128,
+   "dateAdded": "0000-00-00 00:00:00"
+  },
+  {
+   "idProduct": 277085,
+   "name": "Charizard δ Delta Species [Peal of Thunder | Metal Burn]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1552,
+   "idMetacard": 214946,
+   "dateAdded": "0000-00-00 00:00:00"
+  },
+  {
+   "idProduct": 277312,
+   "name": "Charizard [Combustion | Bursting Inferno]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1554,
+   "idMetacard": 215173,
+   "dateAdded": "0000-00-00 00:00:00"
+  },
+  {
+   "idProduct": 280607,
+   "name": "Charizard [Split Bomb | Scorching Fire]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1577,
+   "idMetacard": 342025,
+   "dateAdded": "0000-00-00 00:00:00"
+  },
+  {
+   "idProduct": 280876,
+   "name": "Charizard [Split Bomb | Scorching Fire]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1578,
+   "idMetacard": 342025,
+   "dateAdded": "0000-00-00 00:00:00"
+  },
+  {
+   "idProduct": 281170,
+   "name": "Charizard [Split Bomb | Scorching Fire]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1581,
+   "idMetacard": 342025,
+   "dateAdded": "0000-00-00 00:00:00"
+  },
+  {
+   "idProduct": 288514,
+   "name": "Charizard [Recall | Combustion Blast]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1693,
+   "idMetacard": 340181,
+   "dateAdded": "2016-02-25 03:14:02"
+  },
+  {
+   "idProduct": 293368,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1742,
+   "idMetacard": 211560,
+   "dateAdded": "2016-10-24 19:20:42"
+  },
+  {
+   "idProduct": 293435,
+   "name": "Charizard Spirit Link",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1742,
+   "idMetacard": 224014,
+   "dateAdded": "2016-10-24 20:02:53"
+  },
+  {
+   "idProduct": 361549,
+   "name": "Charizard [Resolute Flame | Fiery Blast]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 2351,
+   "idMetacard": 264190,
+   "dateAdded": "2018-07-19 15:59:15"
+  },
+  {
+   "idProduct": 362871,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1535,
+   "idMetacard": 211560,
+   "dateAdded": "2018-08-22 14:30:28"
+  },
+  {
+   "idProduct": 362905,
+   "name": "Charizard [Crystal Type | Fireblast | Dragon Tail]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1538,
+   "idMetacard": 213265,
+   "dateAdded": "2018-08-22 16:00:23"
+  },
+  {
+   "idProduct": 370770,
+   "name": "Charizard [Slash | Wild Tackle]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 2438,
+   "idMetacard": 268792,
+   "dateAdded": "2019-03-07 16:55:04"
+  },
+  {
+   "idProduct": 449323,
+   "name": "Charizard [Collect Fire | Flame Pillar]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1541,
+   "idMetacard": 300128,
+   "dateAdded": "2020-03-30 17:24:04"
+  },
+  {
+   "idProduct": 499415,
+   "name": "Charizard [Battle Sense | Royal Blaze]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 3479,
+   "idMetacard": 317570,
+   "dateAdded": "2020-09-15 11:38:53"
+  },
+  {
+   "idProduct": 511545,
+   "name": "Charizard [Battle Sense | Royal Blaze]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 3484,
+   "idMetacard": 317570,
+   "dateAdded": "2020-11-02 14:11:17"
+  },
+  {
+   "idProduct": 516329,
+   "name": "Charizard [Battle Sense | Royal Blaze]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 2916,
+   "idMetacard": 317570,
+   "dateAdded": "2020-11-16 15:07:53"
+  },
+  {
+   "idProduct": 525395,
+   "name": "Charizard [Brave Flame]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 3214,
+   "idMetacard": 326090,
+   "dateAdded": "2020-12-03 13:22:05"
+  },
+  {
+   "idProduct": 547881,
+   "name": "Charizard [Battle Sense | Royal Blaze]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 3484,
+   "idMetacard": 317570,
+   "dateAdded": "2021-03-05 12:48:27"
+  },
+  {
+   "idProduct": 550136,
+   "name": "Charizard [Resolute Flame | Fiery Blast]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 6200,
+   "idMetacard": 264190,
+   "dateAdded": "2021-03-12 16:07:34"
+  },
+  {
+   "idProduct": 554108,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 4159,
+   "idMetacard": 211560,
+   "dateAdded": "2021-03-23 11:30:05"
+  },
+  {
+   "idProduct": 557146,
+   "name": "Charizard [Slash | Wild Tackle]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 3826,
+   "idMetacard": 268792,
+   "dateAdded": "2021-03-29 15:15:09"
+  },
+  {
+   "idProduct": 557671,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 4169,
+   "idMetacard": 211560,
+   "dateAdded": "2021-04-01 10:31:35"
+  },
+  {
+   "idProduct": 557905,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 4170,
+   "idMetacard": 211560,
+   "dateAdded": "2021-04-01 14:32:53"
+  },
+  {
+   "idProduct": 559239,
+   "name": "Charizard [Resolute Flame | Fiery Blast]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 3891,
+   "idMetacard": 264190,
+   "dateAdded": "2021-04-09 13:54:26"
+  },
+  {
+   "idProduct": 559931,
+   "name": "Charizard [Fire Raise | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 4170,
+   "idMetacard": 339294,
+   "dateAdded": "2021-04-13 15:20:30"
+  },
+  {
+   "idProduct": 562467,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 3989,
+   "idMetacard": 211560,
+   "dateAdded": "2021-05-03 12:44:08"
+  },
+  {
+   "idProduct": 562539,
+   "name": "Charizard Spirit Link",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 3989,
+   "idMetacard": 224014,
+   "dateAdded": "2021-05-03 13:30:51"
+  },
+  {
+   "idProduct": 563120,
+   "name": "Charizard [Recall | Combustion Blast]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 4094,
+   "idMetacard": 340181,
+   "dateAdded": "2021-05-05 16:16:36"
+  },
+  {
+   "idProduct": 567403,
+   "name": "Charizard [Split Bomb | Scorching Fire]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 4180,
+   "idMetacard": 342025,
+   "dateAdded": "2021-06-07 11:50:51"
+  },
+  {
+   "idProduct": 568366,
+   "name": "Charizard [Split Bomb | Scorching Fire]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 4193,
+   "idMetacard": 342025,
+   "dateAdded": "2021-06-10 12:45:00"
+  },
+  {
+   "idProduct": 568548,
+   "name": "Charizard [Split Bomb | Scorching Fire]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 4195,
+   "idMetacard": 342025,
+   "dateAdded": "2021-06-10 17:03:34"
+  },
+  {
+   "idProduct": 570435,
+   "name": "Charizard [Collect Fire | Flame Pillar]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 4341,
+   "idMetacard": 300128,
+   "dateAdded": "2021-06-23 15:37:43"
+  },
+  {
+   "idProduct": 571041,
+   "name": "Charizard [Combustion | Bursting Inferno]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 4350,
+   "idMetacard": 215173,
+   "dateAdded": "2021-06-29 15:57:33"
+  },
+  {
+   "idProduct": 571197,
+   "name": "Charizard [Tail Smash | Flamethrower]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 4353,
+   "idMetacard": 212775,
+   "dateAdded": "2021-06-30 16:06:15"
+  },
+  {
+   "idProduct": 576772,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 4347,
+   "idMetacard": 211560,
+   "dateAdded": "2021-10-01 15:42:54"
+  },
+  {
+   "idProduct": 577404,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 4346,
+   "idMetacard": 211560,
+   "dateAdded": "2021-10-08 12:27:47"
+  },
+  {
+   "idProduct": 580162,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 4347,
+   "idMetacard": 211560,
+   "dateAdded": "2021-10-21 17:46:56"
+  },
+  {
+   "idProduct": 586532,
+   "name": "Charizard [Battle Sense | Royal Blaze]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 4390,
+   "idMetacard": 317570,
+   "dateAdded": "2021-11-26 17:07:55"
+  },
+  {
+   "idProduct": 586926,
+   "name": "Charizard [Battle Sense | Royal Blaze]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 4390,
+   "idMetacard": 317570,
+   "dateAdded": "2021-12-02 15:39:25"
+  },
+  {
+   "idProduct": 650661,
+   "name": "Charizard [Burning Energy | Scorching Whirlwind]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 5021,
+   "idMetacard": 212742,
+   "dateAdded": "2022-03-24 12:54:36"
+  },
+  {
+   "idProduct": 650693,
+   "name": "Charizard [Burning Energy | Scorching Whirlwind]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 5021,
+   "idMetacard": 212742,
+   "dateAdded": "2022-03-24 13:10:30"
+  },
+  {
+   "idProduct": 654089,
+   "name": "Charizard [Crystal Type | Fireblast | Dragon Tail]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 5025,
+   "idMetacard": 213265,
+   "dateAdded": "2022-05-03 19:18:26"
+  },
+  {
+   "idProduct": 654774,
+   "name": "Charizard [Tail Smash | Flamethrower]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 5021,
+   "idMetacard": 212775,
+   "dateAdded": "2022-05-05 20:26:13"
+  },
+  {
+   "idProduct": 660224,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1523,
+   "idMetacard": 211560,
+   "dateAdded": "2022-05-24 18:33:44"
+  },
+  {
+   "idProduct": 664546,
+   "name": "Charizard [Burn Brightly | Flare Blitz]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 4786,
+   "idMetacard": 409373,
+   "dateAdded": "2022-06-21 09:47:08"
+  },
+  {
+   "idProduct": 665244,
+   "name": "Charizard [Burn Brightly | Flare Blitz]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 5051,
+   "idMetacard": 409373,
+   "dateAdded": "2022-06-23 11:09:18"
+  },
+  {
+   "idProduct": 670827,
+   "name": "Charizard [Battle Sense | Royal Blaze]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 5093,
+   "idMetacard": 317570,
+   "dateAdded": "2022-08-12 15:02:30"
+  },
+  {
+   "idProduct": 671274,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1742,
+   "idMetacard": 211560,
+   "dateAdded": "2022-08-17 16:59:14"
+  },
+  {
+   "idProduct": 697071,
+   "name": "Charizard [Battle Sense | Royal Blaze]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 5204,
+   "idMetacard": 317570,
+   "dateAdded": "2023-02-16 21:10:02"
+  },
+  {
+   "idProduct": 722924,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 4170,
+   "idMetacard": 211560,
+   "dateAdded": "2023-07-19 15:58:21"
+  },
+  {
+   "idProduct": 744594,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 5528,
+   "idMetacard": 211560,
+   "dateAdded": "2023-11-08 13:57:23"
+  },
+  {
+   "idProduct": 745695,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 5531,
+   "idMetacard": 211560,
+   "dateAdded": "2023-11-17 15:02:55"
+  },
+  {
+   "idProduct": 762596,
+   "name": "Charizard δ Delta Species [Peal of Thunder | Metal Burn]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 5700,
+   "idMetacard": 214946,
+   "dateAdded": "2024-03-23 02:21:17"
+  },
+  {
+   "idProduct": 765683,
+   "name": "Charizard [Combustion | Bursting Inferno]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 4314,
+   "idMetacard": 215173,
+   "dateAdded": "2024-04-12 10:27:25"
+  },
+  {
+   "idProduct": 800124,
+   "name": "Charizard [Burn Brightly | Flare Blitz]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 6257,
+   "idMetacard": 409373,
+   "dateAdded": "2024-11-13 20:37:19"
+  },
+  {
+   "idProduct": 802823,
+   "name": "Charizard [Battle Sense | Royal Blaze]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 5978,
+   "idMetacard": 317570,
+   "dateAdded": "2024-12-04 17:11:54"
+  },
+  {
+   "idProduct": 844953,
+   "name": "Charizard [Battle Sense | Royal Blaze]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 6279,
+   "idMetacard": 317570,
+   "dateAdded": "2025-08-25 11:17:00"
+  },
+  {
+   "idProduct": 852921,
+   "name": "Charizard [Brave Flame]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 6329,
+   "idMetacard": 326090,
+   "dateAdded": "2025-10-06 16:58:58"
+  },
+  {
+   "idProduct": 854460,
+   "name": "Charizard [Battle Sense | Royal Blaze]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 6357,
+   "idMetacard": 317570,
+   "dateAdded": "2025-10-17 09:35:01"
+  },
+  {
+   "idProduct": 855023,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1535,
+   "idMetacard": 211560,
+   "dateAdded": "2025-10-22 13:34:32"
+  },
+  {
+   "idProduct": 877824,
+   "name": "Charizard [Burn Brightly | Flare Blitz]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 6311,
+   "idMetacard": 409373,
+   "dateAdded": "2026-03-17 11:26:24"
+  },
+  {
+   "idProduct": 887398,
+   "name": "Charizard [Resolute Flame | Fiery Blast]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 6581,
+   "idMetacard": 264190,
+   "dateAdded": "2026-05-15 11:53:18"
+  },
+  {
+   "idProduct": 899623,
+   "name": "Charizard [Battle Sense | Royal Blaze]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 6673,
+   "idMetacard": 317570,
+   "dateAdded": "2026-07-28 12:21:17"
+  },
+  {
+   "idProduct": 900074,
+   "name": "Charizard [Battle Sense | Royal Blaze]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 6673,
+   "idMetacard": 317570,
+   "dateAdded": "2026-07-29 13:48:07"
+  },
+  {
+   "idProduct": 902693,
+   "name": "Charizard [Resolute Flame | Fiery Blast]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 6694,
+   "idMetacard": 264190,
+   "dateAdded": "2026-08-12 15:20:51"
+  },
+  {
+   "idProduct": 907902,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 6602,
+   "idMetacard": 211560,
+   "dateAdded": "2026-09-10 14:11:55"
+  },
+  {
+   "idProduct": 907940,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 6601,
+   "idMetacard": 211560,
+   "dateAdded": "2026-09-10 15:33:04"
+  },
+  {
+   "idProduct": 908142,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 6604,
+   "idMetacard": 211560,
+   "dateAdded": "2026-09-11 09:18:08"
+  },
+  {
+   "idProduct": 908315,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 6603,
+   "idMetacard": 211560,
+   "dateAdded": "2026-09-11 10:28:18"
+  },
+  {
+   "idProduct": 923479,
+   "name": "Charizard [Battle Sense | Royal Blaze]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 2916,
+   "idMetacard": 317570,
+   "dateAdded": "2026-11-13 14:15:22"
+  }
+ ],
+ "base": {
+  "idProduct": 273699,
+  "name": "Charizard [Energy Burn | Fire Spin]",
+  "idCategory": 51,
+  "categoryName": "Pokémon Single",
+  "idExpansion": 1523,
+  "idMetacard": 211560,
+  "dateAdded": "0000-00-00 00:00:00"
+ },
+ "meta": [
+  {
+   "idProduct": 273699,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1523,
+   "idMetacard": 211560,
+   "dateAdded": "0000-00-00 00:00:00"
+  },
+  {
+   "idProduct": 273927,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1527,
+   "idMetacard": 211560,
+   "dateAdded": "0000-00-00 00:00:00"
+  },
+  {
+   "idProduct": 274768,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1535,
+   "idMetacard": 211560,
+   "dateAdded": "0000-00-00 00:00:00"
+  },
+  {
+   "idProduct": 293368,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1742,
+   "idMetacard": 211560,
+   "dateAdded": "2016-10-24 19:20:42"
+  },
+  {
+   "idProduct": 362871,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1535,
+   "idMetacard": 211560,
+   "dateAdded": "2018-08-22 14:30:28"
+  },
+  {
+   "idProduct": 554108,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 4159,
+   "idMetacard": 211560,
+   "dateAdded": "2021-03-23 11:30:05"
+  },
+  {
+   "idProduct": 557671,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 4169,
+   "idMetacard": 211560,
+   "dateAdded": "2021-04-01 10:31:35"
+  },
+  {
+   "idProduct": 557905,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 4170,
+   "idMetacard": 211560,
+   "dateAdded": "2021-04-01 14:32:53"
+  },
+  {
+   "idProduct": 562467,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 3989,
+   "idMetacard": 211560,
+   "dateAdded": "2021-05-03 12:44:08"
+  },
+  {
+   "idProduct": 576772,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 4347,
+   "idMetacard": 211560,
+   "dateAdded": "2021-10-01 15:42:54"
+  },
+  {
+   "idProduct": 577404,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 4346,
+   "idMetacard": 211560,
+   "dateAdded": "2021-10-08 12:27:47"
+  },
+  {
+   "idProduct": 580162,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 4347,
+   "idMetacard": 211560,
+   "dateAdded": "2021-10-21 17:46:56"
+  },
+  {
+   "idProduct": 660224,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1523,
+   "idMetacard": 211560,
+   "dateAdded": "2022-05-24 18:33:44"
+  },
+  {
+   "idProduct": 671274,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1742,
+   "idMetacard": 211560,
+   "dateAdded": "2022-08-17 16:59:14"
+  },
+  {
+   "idProduct": 722924,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 4170,
+   "idMetacard": 211560,
+   "dateAdded": "2023-07-19 15:58:21"
+  },
+  {
+   "idProduct": 744594,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 5528,
+   "idMetacard": 211560,
+   "dateAdded": "2023-11-08 13:57:23"
+  },
+  {
+   "idProduct": 745695,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 5531,
+   "idMetacard": 211560,
+   "dateAdded": "2023-11-17 15:02:55"
+  },
+  {
+   "idProduct": 855023,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 1535,
+   "idMetacard": 211560,
+   "dateAdded": "2025-10-22 13:34:32"
+  },
+  {
+   "idProduct": 907902,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 6602,
+   "idMetacard": 211560,
+   "dateAdded": "2026-09-10 14:11:55"
+  },
+  {
+   "idProduct": 907940,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 6601,
+   "idMetacard": 211560,
+   "dateAdded": "2026-09-10 15:33:04"
+  },
+  {
+   "idProduct": 908142,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 6604,
+   "idMetacard": 211560,
+   "dateAdded": "2026-09-11 09:18:08"
+  },
+  {
+   "idProduct": 908315,
+   "name": "Charizard [Energy Burn | Fire Spin]",
+   "idCategory": 51,
+   "categoryName": "Pokémon Single",
+   "idExpansion": 6603,
+   "idMetacard": 211560,
+   "dateAdded": "2026-09-11 10:28:18"
+  }
+ ]
+}
