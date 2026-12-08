@@ -3015,7 +3015,7 @@ function renderResults(msg){
     if (todo.length && TCGPV) Promise.all(todo.map(c => loadSpecials(c).catch(() => []))).then(r => { if (tk === s.token && setView === 'all' && r.some(x => x.length)) renderResults(); }); }
   const head = sset ? `<div class="shead"><div class="gridhead">
         <div class="stitle"><button class="btn ghost sm" id="setBack">← Sets</button><div class="cover">Extensions · ${GAMES[sset.g].label}</div><h3 class="xh">${esc(s.label)}</h3></div>
-        <span class="count">${cards.length} carte${cards.length > 1 ? 's' : ''}${shown.length !== cards.length ? ` · ${shown.length} versions` : ''}${sset.x.date ? ` · sortie le ${new Date(sset.x.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}</span>
+        <span class="count">${(n => `${n} carte${n > 1 ? 's' : ''}`)(stotal || cards.length)}${shown.length !== cards.length ? ` · ${shown.length} versions affichées` : ''}${sset.x.date ? ` · sortie le ${new Date(sset.x.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}</span>
         <div class="seg vmode" role="group" aria-label="Affichage des versions"><button type="button" data-m="stack" class="${setView === 'stack' ? 'on' : ''}">${VM_ICON.stack}Empilées</button><button type="button" data-m="all" class="${setView === 'all' ? 'on' : ''}">${VM_ICON.all}Toutes les raretés</button></div>${busy.length ? `<span class="hint">Recherche : ${busy.join(', ')}…</span>` : ''}</div>
       <div class="sstats"><div class="sgroup" id="setprog">${setProgHTML()}</div>
         <div class="scard sval" id="setval">${setValHTML()}</div></div></div>`
@@ -3822,9 +3822,9 @@ async function pkmReprints(card){
       if (!rTier(v.rarity, ctx) || !myTier || rTier(v.rarity, ctx) !== myTier) return false;
       const code = (String(v.set).match(/^([A-Za-z0-9+-]+)(?::|\s+Promotional)/i) || [])[1];
       const jid = code ? (await jaSetCards(code.replace(/\+$/, 'p')))[parseInt(v.localId, 10)] : null;
-      if (!jid) return true;
+      if (!jid) return false;   // impossible de vérifier que c'est le même visuel : on ne la montre pas
       const o = await pkSigOf(jid, 'ja');
-      if (o.none) return true;
+      if (o.none) return false;
       return o.l === me.l && (!o.il || !me.il || o.il === me.il);
     }
     const vl = v.ocg ? 'ja' : v.lang, o = await pkSigOf(v.id, vl);
