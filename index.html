@@ -687,12 +687,14 @@ nav button.on{box-shadow:none;background:#23262e}
 /* Version choisie : tout le texte de la pastille en sombre (Pokémon comme Yu-Gi-Oh!) */
 .dside .vars.big .var.on,.dside .vars.big .var.on *{color:var(--accent-ink)}
 /* Extension ouverte : « ← Sets » au-dessus du titre */
-.stitle #setBack{justify-self:start;margin-bottom:6px}
 .pxc.main #cpx,.pxc.main .big{font-family:var(--disp);font-weight:800;font-size:26px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
 
 .backsq{width:42px;height:42px;padding:0;border-radius:12px;display:inline-grid;place-items:center;background:var(--surface);border:1px solid rgba(255,255,255,.1)}
 .backsq:hover{background:var(--surface2);border-color:rgba(255,255,255,.18)}
-.stitle #setBack{margin-bottom:10px}
+.stitle{grid-template-columns:auto 1fr;column-gap:14px;align-items:center}
+.stitle #setBack{grid-row:1 / span 2;width:48px;height:48px;border-radius:14px}
+.stitle #setBack svg{width:24px;height:24px}
+.stitle .cover,.stitle .xh{grid-column:2}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
 </head>
@@ -1961,7 +1963,8 @@ const rarCtx = c => {
 // Nom français corrigé de la rareté (sinon la rareté telle quelle)
 const rarName = (r, ctx) => { const k = rarKey(r, ctx); return k ? RK[k][0] : String(r || ''); };
 const rarIcon = (r, ctx) => { const k = rarKey(r, ctx); const f = k && RK[k][1];
-  return f && RAR[f] ? `<img class="ricon" src="data/rar/${encodeURIComponent(f)}" alt="${esc(RK[k][0])}" title="${esc(RK[k][0])}" loading="lazy" onerror="this.remove()">` : ''; };
+  const t = String(RK[k] ? RK[k][0] : '').replace(/^[A-Z0-9☆]+ · /, '');
+  return f && RAR[f] ? `<img class="ricon" src="data/rar/${encodeURIComponent(f)}" alt="${esc(t)}" title="${esc(t)}" loading="lazy" onerror="this.remove()">` : ''; };
 // Rareté d'une carte Pokémon pour l'affichage : icône + nom
 // Avec l'icône, le sigle japonais (« SAR · », « RR · »…) est déjà dessiné : on ne garde que le nom
 const rarLabel = (r, ctx) => { const n = rarName(r, ctx); return rarIcon(r, ctx) ? n.replace(/^[A-Z0-9☆]+ · /, '') : n; };
@@ -3677,6 +3680,26 @@ async function pkmVersions(card){
     if (ab) tcg.filter(v => v.sid === sid && !String(v.set).startsWith(ab)).forEach(v => { v.set = `${ab}: ${v.set}`; });   // pas de doublon (« 151 », « SVP Black Star Promos »)
   }));
   ocg.forEach(v => { if (v.sid && !String(v.set).startsWith(v.sid)) v.set = `${v.sid}: ${v.set}`; });
+  if (intl && tl !== 'en'){
+    const en0 = await API.pkmCard(card.id, 'en').catch(() => null);
+    const enN = en0 && en0.name ? String(en0.name).replace(/\s*[☆★]|\s*δ/g, '').trim() : '';
+    if (enN){
+      const [enL, enS] = await Promise.all([cached(`pv2:en:${enN.toLowerCase()}`, () => API.getJSON(`https://api.tcgdex.net/v2/en/cards?name=eq:${encodeURIComponent(enN)}`)).catch(() => []), setsOf('en')]);
+      const have = new Set(tcg.map(v => v.id));
+      const extra = (enL || []).filter(b => b && !isPocketCard(b.id) && !have.has(b.id) && !tSets[b.id.slice(0, b.id.lastIndexOf('-'))]).map(b => {
+        const sid = b.id.slice(0, b.id.lastIndexOf('-')), o = enS[sid] || { i: -1, name: sid };
+        return { id: b.id, localId: b.localId, name: card.name, img: b.image ? b.image + '/low.webp' : null, set: o.name, sid, i: o.i, ocg: false, lang: 'en', setN: o.n, enOnly: true }; });
+      await Promise.all([...new Set(extra.map(v => v.sid))].map(async sid => {
+        const ab = await cached(`psab2:en:${sid}`, () => API.getJSON(`https://api.tcgdex.net/v2/en/sets/${encodeURIComponent(sid)}`)
+          .then(d => d && d.abbreviation ? (d.abbreviation.official || d.abbreviation.localized || '') : '')).catch(() => '');
+        if (ab) extra.filter(v => v.sid === sid && !String(v.set).startsWith(ab)).forEach(v => { v.set = `${ab}: ${v.set}`; });
+      }));
+      // rangées avec les autres éditions TCG, de la plus récente à la plus ancienne (ordre de la liste anglaise)
+      const ix = v => enS[v.sid] ? enS[v.sid].i : v.i;
+      tcg.push(...extra);
+      tcg.sort((a, b) => ix(b) - ix(a) || String(a.localId).localeCompare(String(b.localId), undefined, { numeric: true }));
+    }
+  }
   // Catalogue japonais de TCGplayer (par nom anglais) : noms d'extension en anglais, photos, éditions absentes de TCGdex
   if (intl){
     const en = card.lang === 'en' ? card : await API.pkmCard(card.id, 'en').catch(() => null);
@@ -3793,13 +3816,15 @@ async function bulbaImg(v){
 // Réimpressions de la même carte avec la même illustration : même texte (PV, attaques, dégâts, talents), même illustrateur,
 // et même « famille » d'illustration (une Full Art / Illustration rare n'est pas l'illustration de la carte normale).
 // Éditions japonaises : comparées sans le texte (PV, dégâts, talents, illustrateur), qui est traduit.
-const ART_SPECIAL = /super rare|ultra|illustration|secr|hyper|full|chromatique|shiny|magnifique|amazing|galerie|gallery|rainbow|gold|alternat|art rare|character|trainer rare|mega attack|méga attaque|méga hyper|mega hyper|black white|noir blanc|futuris|rgb|pikachu rare|classic|collection classique|^(ar|sar|sr|ur|hr|chr|csr|tr|ssr|mur|s|a)$/i;
+const ART_SPECIAL = /super rare|ultra|illustration|secr|hyper|full|chromatique|shiny|magnifique|amazing|galerie|gallery|rainbow|gold|alternat|art rare|character|trainer rare|mega attack|méga attaque|méga hyper|mega hyper|black white|noir blanc|futuris|rgb|pikachu rare|^(ar|sar|sr|ur|hr|chr|csr|tr|ssr|mur|s|a)$/i;
 const artCls = r => ART_SPECIAL.test(String(r || '').trim()) ? 'special' : 'regular';
-const pkSigOf = (id, lang) => cached(`rsig2:${lang}:${id}`, async () => {
+const pkSigOf = (id, lang) => cached(`rsig3:${lang}:${id}`, async () => {
   const c = await API.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`).catch(() => null);
   if (!c) return { none: 1 };
   const ab = (c.abilities || []).map(x => sigTxt(x.name));
   return { s: cardSig(c) + JSON.stringify(ab), l: JSON.stringify([c.hp || null, (c.attacks || []).map(a => parseInt(a.damage, 10) || null), (c.abilities || []).length, c.retreat ?? null]),
+    la: JSON.stringify([c.hp || null, (c.attacks || []).map(a => parseInt(a.damage, 10) || null), c.retreat ?? null]),
+    nm: JSON.stringify([(c.attacks || []).map(a => sigTxt(a.name)), ab]),
     il: sigTxt(c.illustrator), c: artCls(c.rarity), r: c.rarity || '', cat: c.category || '' };
 }).catch(() => ({ none: 1 }));
 // Niveau de rareté comparable entre la France / l'anglais et le japon (ère Écarlate et Violet / Méga-Évolution) :
@@ -3811,6 +3836,11 @@ const rTier = (r, ctx) => { const k = r ? rarKey(r, ctx || {}) : null; return k 
 // Carte japonaise de TCGdex à partir du sigle d'extension et du numéro d'une édition TCGplayer (« M3: Nihil Zero », 092/080)
 const jaSetCards = code => cached(`jaset1:${code}`, () => API.getJSON(`https://api.tcgdex.net/v2/ja/sets/${encodeURIComponent(code)}`)
   .then(d => d && d.cards ? Object.fromEntries(d.cards.map(c => [parseInt(c.localId, 10), c.id])) : {})).catch(() => ({}));
+// même illustrateur et mêmes noms d'attaques et de talents (en anglais) suffisent, même si les PV ou les dégâts ont changé (Évolutions).
+// Deux cartes des séries d'origine entre elles restent des illustrations différentes (Pikachu du Set de Base ≠ Pikachu de Jungle).
+const VINT_ORIG = new Set(['base1', 'base2', 'base3', 'base5', 'basep']);
+const VINT_RE = new Set(['base4', 'lc', 'xy12', 'cel25cc', '30th-c']);
+const vintSid = id => String(id).slice(0, String(id).lastIndexOf('-'));
 async function pkmReprints(card){
   const vs = await pkmVersions(card);
   const ref = card.vsOf || card;
@@ -3843,7 +3873,20 @@ async function pkmReprints(card){
       if (vt && myTier ? vt !== myTier : (artCls(rarName(v.rarity, rarCtx(v))) !== me.c && artCls(v.rarity) !== me.c)) return false;
     }
     if (!tierOk(o.r, { sid: v.sid || '', name: v.name || '', ocg: vl === 'ja' })) return false;
+    if (vl === rl && o.s === me.s) return true;
+    if (!v.ocg && rl !== 'ja'){
+      // Textes comparés en anglais (les traductions de TCGdex ont parfois des erreurs, ex. Collection Classique en français)
+      const [a, b] = await Promise.all([rl === 'en' ? me : pkSigOf(ref.id, 'en'), vl === 'en' ? o : pkSigOf(v.id, 'en')]);
+      if (!a.none && !b.none && a.il && a.il === b.il){
+        if (a.s === b.s) return true;
+        const x = vintSid(ref.id), y = vintSid(v.id);
+        if (a.nm === b.nm && (VINT_RE.has(x) || VINT_RE.has(y)) && (VINT_ORIG.has(x) || VINT_ORIG.has(y) || (VINT_RE.has(x) && VINT_RE.has(y)))) return true;
+      }
+      if (vl === rl) return false;
+    }
     if (vl === rl) return o.s === me.s;
+    // Édition japonaise : TCGdex omet souvent les « Pouvoirs Pokémon » des anciennes cartes, comparées alors sans les talents
+    if (vl === 'ja' && rl !== 'ja' && o.la === me.la && o.l !== me.l && (!o.il || !me.il || o.il === me.il) && JSON.parse(o.l)[2] === 0) return true;
     // Autre langue : texte traduit, on compare le reste ; l'illustrateur seulement s'il est connu des deux côtés
     return o.l === me.l && (!o.il || !me.il || o.il === me.il);
   });
