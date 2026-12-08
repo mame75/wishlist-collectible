@@ -1128,7 +1128,9 @@ const cmAddOf = async pid => { pid = Number(pid); if (!pid) return null; const b
 // V1, V2… suivent l'ordre Poké Ball → autres Balls → Énergie → Master Ball (vérifié sur Dex / Cardmarket)
 const PAT_RANK = { pokeball: 0, ball: 1, energy: 2, masterball: 3 };
 async function specialCmPid(cmId, base, special){
-  if (!cmId || !special || !(special.kind in PAT_RANK)) return null;
+  if (!special) return null;
+  { const ct = special.pid ? await ctOf('pkm', special.pid) : null; if (ct) return ct; }   // CardTrader : exact
+  if (!cmId || !(special.kind in PAT_RANK)) return null;
   const adds = await cmAddOf(cmId); if (!adds) return null;
   if (base.spec === undefined) await loadSpecials(base).catch(() => []);
   const pats = pkVars(base).filter(x => x.pid && x.kind in PAT_RANK).sort((a, b) => PAT_RANK[a.kind] - PAT_RANK[b.kind] || (a.price ?? 0) - (b.price ?? 0));
@@ -1141,7 +1143,22 @@ async function cmyOf(p){
   const code = String(p.code).toUpperCase(), pre = code.split('-')[0];
   const m = await (CMY[pre] ||= fetch(`data/cmy/${encodeURIComponent(pre)}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({})));
   const k = `${code}|${norm(p.rarity)}`;
+  // Appariement par prix seulement fiable quand le code n'existe qu'en une version chez Cardmarket
+  if (Object.keys(m).filter(x => x.startsWith(code + '|')).length > 1) return null;
   return (p.ea ? m[k + '|EA'] : m[k] || (p.eaOnly ? m[k + '|EA'] : null)) || null;
+}
+// CardTrader (data/ct) : n° produit TCGplayer → n° produit Cardmarket, correspondance exacte version par version
+const CTM = {};
+const ctOf = async (game, tp) => { tp = Number(tp); if (!tp) return null; const f = `${game}/${Math.floor(tp / 20000)}`;
+  const m = await (CTM[f] ||= fetch(`data/ct/${f}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}))); const v = m[tp]; return v && v.length ? v[0] : null; };
+// Yu-Gi-Oh! : produit Cardmarket exact d'une impression (code + rareté) et son prix (moyenne 7 j du guide Cardmarket)
+async function ygCmOf(p){
+  if (!p || !p.code || p.ocg || p.link) return null;
+  const code = String(p.code).toUpperCase(), k = `${code}|${norm(p.rarity)}`, tp = await tcgpSet(code.split('-')[0]);
+  for (const kk of p.ea ? [k + '|EA'] : p.eaOnly ? [k, k + '|EA'] : [k]){
+    const cm = tp[kk] ? await ctOf('ygo', tp[kk]) : null;
+    if (cm){ const g = await cmpgOf('ygo', cm).catch(() => null); return { pid: cm, price: g ? (g[0] ?? g[1] ?? g[3]) : null }; } }
+  const r = await cmyOf(p); return r ? { pid: r[4], price: r[0] ?? r[1] ?? r[3] } : null;
 }
 function cmUrl(it){
   if (it.cmLink) return it.cmLink;   // lien collé par l'utilisateur : c'est la fiche exacte
@@ -3930,7 +3947,7 @@ function renderConfigure(card, pre){
       ${hintHTML(pre.ambiguous ? "Cette rareté existe aussi en illustration étendue et le lien Cardmarket ne dit pas laquelle. Si l'image ne correspond pas, choisis la bonne dans « Voir les éditions » : le site s'en souviendra pour ce lien." : cmHint(card, o.printKey || o.printCode, pre.cmLink))}
     </div></div>`;
   bindVersionFields();
-  if (card.game === 'pkm' && pre.special && card.cmId)
+  if (card.game === 'pkm' && pre.special)
     specialCmPid(card.cmId, orig, pre.special).then(async pid => { if (!pid || !$('#cfgCm')) return;
       card.cmId = card.cmPid = pid; card.cmShared = false;
       $('#cfgCm').href = cmUrl({ ...card, variant: o.variant, printCode: o.printCode, printKey: o.printKey, cmLink: pre.cmLink });
@@ -4010,10 +4027,10 @@ function renderConfigure(card, pre){
   };
   let curKey0 = o.printKey || '';
   const syncYgCm = async (p, key) => { if (card.game !== 'ygo') return; card.cmY = null;
-    const r = await cmyOf(p).catch(() => null); if (!r || !$('#cfgCm') || ($('#cprint') ? $('#cprint').value : '') !== key) return;
-    card.cmY = { k: key, pid: r[4] };
+    const r = await ygCmOf(p).catch(() => null); if (!r || !$('#cfgCm') || ($('#cprint') ? $('#cprint').value : '') !== key) return;
+    card.cmY = { k: key, pid: r.pid };
     $('#cfgCm').href = cmUrl({ ...card, printCode: p.code, printKey: key, cmLink: pre.cmLink });
-    const v = r[0] ?? r[1] ?? r[3]; if (v != null && $('#cpx')){ card.prices = { ...card.prices, normal: v }; $('#cpx').textContent = eur(v); } };
+    const v = r.price; if (v != null && $('#cpx')){ card.prices = { ...card.prices, normal: v }; $('#cpx').textContent = eur(v); } };
   const picker = bindPrintPicker(withExtra(card), (key, p, fromLink) => {
     const prev = findPrint(withExtra(card), curKey0); curKey0 = key;
     if (p && (p.ocg || p.link || p.ea)) card.extraPrint = p;
@@ -4142,7 +4159,7 @@ async function openDetail(i){
       if (!fromLink && $('#ccm')) $('#ccm').value = savedLink(it, key) || '';
       if ($('#cmPen')) $('#cmPen').classList.toggle('has', !!($('#ccm') && $('#ccm').value));
       if ($('#cfgCm')) $('#cfgCm').href = cmUrl({ ...it, cmLink: fromLink || savedLink(it, key), printKey: key, printCode: p ? p.code : '' });
-      if (it.game === 'ygo') cmyOf(p).then(r => { if (r && $('#cfgCm') && ($('#cprint') ? $('#cprint').value : '') === key) $('#cfgCm').href = cmUrl({ ...it, cmY: { k: key, pid: r[4] }, cmLink: fromLink || savedLink(it, key), printKey: key, printCode: p ? p.code : '' }); }).catch(() => {});
+      if (it.game === 'ygo') ygCmOf(p).then(r => { if (r && $('#cfgCm') && ($('#cprint') ? $('#cprint').value : '') === key) $('#cfgCm').href = cmUrl({ ...it, cmY: { k: key, pid: r.pid }, cmLink: fromLink || savedLink(it, key), printKey: key, printCode: p ? p.code : '' }); }).catch(() => {});
       { const cur = $('#dlang').value, wasAsia = marketOf(it.game, cur) === 'asia';
         const mk = p && p.ocg ? 'asia' : (p && !p.link ? 'intl' : marketOf(it.game, cur));
         const lang = mk === 'asia' ? (wasAsia ? cur : 'ja') : (wasAsia ? 'fr' : cur);
