@@ -676,6 +676,8 @@ nav button.on{box-shadow:none;background:#23262e}
 .lpick .chip:hover{background:rgba(255,255,255,.12);color:var(--ink)}
 .lpick .chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .lpick .chip.on::before{content:none}
+.pxrow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pxrow .pxt{font-size:12.5px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
 </head>
@@ -1130,35 +1132,17 @@ const PAT_RANK = { pokeball: 0, ball: 1, energy: 2, masterball: 3 };
 async function specialCmPid(cmId, base, special){
   if (!special) return null;
   { const ct = special.pid ? await ctOf('pkm', special.pid) : null; if (ct) return ct; }   // CardTrader : exact
-  if (!cmId || !(special.kind in PAT_RANK)) return null;
+  if (!cmId) return null;
   const adds = await cmAddOf(cmId); if (!adds) return null;
   if (base.spec === undefined) await loadSpecials(base).catch(() => []);
-  const pats = pkVars(base).filter(x => x.pid && x.kind in PAT_RANK).sort((a, b) => PAT_RANK[a.kind] - PAT_RANK[b.kind] || (a.price ?? 0) - (b.price ?? 0));
-  if (pats.length !== adds.length) return null;   // pas le même nombre de versions : on ne devine pas
-  const i = pats.findIndex(x => String(x.pid) === String(special.pid)); return i >= 0 ? adds[i] : null;
-}
-const CMY = {};
-async function cmyOf(p){
-  if (!p || !p.code || p.ocg || p.link) return null;
-  const code = String(p.code).toUpperCase(), pre = code.split('-')[0];
-  const m = await (CMY[pre] ||= fetch(`data/cmy/${encodeURIComponent(pre)}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({})));
-  const k = `${code}|${norm(p.rarity)}`;
-  // Appariement par prix seulement fiable quand le code n'existe qu'en une version chez Cardmarket
-  if (Object.keys(m).filter(x => x.startsWith(code + '|')).length > 1) return null;
-  return (p.ea ? m[k + '|EA'] : m[k] || (p.eaOnly ? m[k + '|EA'] : null)) || null;
-}
-// CardTrader (data/ct) : n° produit TCGplayer → n° produit Cardmarket, correspondance exacte version par version
-const CTM = {};
-const ctOf = async (game, tp) => { tp = Number(tp); if (!tp) return null; const f = `${game}/${Math.floor(tp / 20000)}`;
-  const m = await (CTM[f] ||= fetch(`data/ct/${f}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}))); const v = m[tp]; return v && v.length ? v[0] : null; };
-// Yu-Gi-Oh! : produit Cardmarket exact d'une impression (code + rareté) et son prix (moyenne 7 j du guide Cardmarket)
-async function ygCmOf(p){
-  if (!p || !p.code || p.ocg || p.link) return null;
-  const code = String(p.code).toUpperCase(), k = `${code}|${norm(p.rarity)}`, tp = await tcgpSet(code.split('-')[0]);
-  for (const kk of p.ea ? [k + '|EA'] : p.eaOnly ? [k, k + '|EA'] : [k]){
-    const cm = tp[kk] ? await ctOf('ygo', tp[kk]) : null;
-    if (cm){ const g = await cmpgOf('ygo', cm).catch(() => null); return { pid: cm, price: g ? (g[0] ?? g[1] ?? g[3]) : null }; } }
-  const r = await cmyOf(p); return r ? { pid: r[4], price: r[0] ?? r[1] ?? r[3] } : null;
+  // Versions déjà reliées par CardTrader : on retire leurs produits ; le reste se range dans l'ordre V1, V2…
+  // (motifs Poké Ball → autres Balls → Énergie → Master Ball, puis les autres versions — Holo Cosmos, tampons — ajoutées plus tard)
+  const specs = pkVars(base).filter(x => x.pid), known = new Set(), rest = [];
+  for (const x of specs){ const ct = await ctOf('pkm', x.pid); if (ct) known.add(ct); else rest.push(x); }
+  const free = adds.filter(id => !known.has(id));
+  rest.sort((a, b) => (PAT_RANK[a.kind] ?? 4) - (PAT_RANK[b.kind] ?? 4) || (a.price ?? 0) - (b.price ?? 0));
+  if (rest.length !== free.length) return null;   // pas le même nombre de versions : on ne devine pas
+  const i = rest.findIndex(x => String(x.pid) === String(special.pid)); return i >= 0 ? free[i] : null;
 }
 function cmUrl(it){
   if (it.cmLink) return it.cmLink;   // lien collé par l'utilisateur : c'est la fiche exacte
@@ -3924,7 +3908,7 @@ function renderConfigure(card, pre){
       </div>
       <div class="sec">Prix</div>
       <div class="pxg">
-        <div class="pxc main cm" title="Voir sur Cardmarket">${cmLinkHTML(cmUrl({ ...card, variant: o.variant, printCode: o.printCode, printKey: o.printKey, cmLink: pre.cmLink }), !!(pre.cmLink || savedLink(card, o.printKey)))}<b id="cpx">${eur(o.variant === 'reverse' && card.prices.reverse != null ? card.prices.reverse : card.prices.normal)}</b>${(t => t != null && Math.abs(Math.round(t * 100)) >= 2 ? `<span class="pxt" title="Ventes Cardmarket : moyenne 7 jours comparée à 30 jours">${trendHTML(t)}</span>` : '')(card.trend ? (o.variant === 'reverse' ? card.trend.reverse : card.trend.normal) : null)}
+        <div class="pxc main cm" title="Voir sur Cardmarket">${cmLinkHTML(cmUrl({ ...card, variant: o.variant, printCode: o.printCode, printKey: o.printKey, cmLink: pre.cmLink }), !!(pre.cmLink || savedLink(card, o.printKey)))}<span class="pxrow"><b id="cpx">${eur(o.variant === 'reverse' && card.prices.reverse != null ? card.prices.reverse : card.prices.normal)}</b>${(t => t != null && Math.abs(Math.round(t * 100)) >= 2 ? `<span class="pxt" title="Ventes Cardmarket : moyenne 7 jours comparée à 30 jours">${trendHTML(t)}</span>` : '')(card.trend ? (o.variant === 'reverse' ? card.trend.reverse : card.trend.normal) : null)}</span>
           ${card.cmFrom ? `<span class="pxt pxf"><i>À partir de</i> ${fromHTML(card, true)}</span>` : ''}
           ${card.game === 'ygo' ? `<span class="pxt" id="tpTrend"><span class="hint">choisis une édition</span></span>` : ''}<img class="pxlogo" src="data/mk/cardmarket-white.png" alt="Cardmarket"></div>
       </div>
@@ -4112,7 +4096,7 @@ async function openDetail(i){
       <div class="hint" id="artNote"></div>
       <div class="sec">Prix</div>
       <div class="pxg">
-        <div class="pxc main cm" title="Voir sur Cardmarket">${cmLinkHTML(cmUrl(it), !!(it.cmLink || savedLink(it, itemKey(it))), ro)}<b class="big">${eur(shownPrice(it))}</b>${dayHTML(it) ? `<span class="pxt">${dayHTML(it)} <i>vs ${eur(it.prevPrice)}</i></span>` : ''}${it.graded && it.priceRaw != null ? `<span class="pxt"><i>raw : ${eur(it.priceRaw)}</i></span>` : ''}${it.cmFrom ? `<span class="pxt pxf"><i>À partir de</i> ${fromHTML(it, true)}</span>` : ''}<img class="pxlogo" src="data/mk/cardmarket-white.png" alt="Cardmarket"></div>
+        <div class="pxc main cm" title="Voir sur Cardmarket">${cmLinkHTML(cmUrl(it), !!(it.cmLink || savedLink(it, itemKey(it))), ro)}<span class="pxrow"><b class="big">${eur(shownPrice(it))}</b>${dayHTML(it) ? `<span class="pxt" title="vs ${eur(it.prevPrice)} au relevé précédent">${dayHTML(it)}</span>` : ''}</span>${it.graded && it.priceRaw != null ? `<span class="pxt"><i>raw : ${eur(it.priceRaw)}</i></span>` : ''}${it.cmFrom ? `<span class="pxt pxf"><i>À partir de</i> ${fromHTML(it, true)}</span>` : ''}<img class="pxlogo" src="data/mk/cardmarket-white.png" alt="Cardmarket"></div>
       </div>
       <div class="sec">Détails</div>
       <dl class="kv">

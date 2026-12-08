@@ -27,7 +27,8 @@ for (const list of byName.values()){
   if (list.length < 2) continue;
   for (const p of list){
     if (p.d == null) continue;
-    const sib = list.filter(q => q.idExpansion !== p.idExpansion && q.d != null && Math.abs(q.d - p.d) <= 150 && addOf(q.idExpansion, p.idExpansion)).map(q => q.idProduct).sort((a, b) => a - b);
+    // Une fois l'extension Additionals reconnue, toutes ses versions de la carte comptent, même ajoutées des mois plus tard (Holo Cosmos…)
+    const sib = list.filter(q => q.idExpansion !== p.idExpansion && q.d != null && (q.d - p.d) >= -7 && addOf(q.idExpansion, p.idExpansion)).map(q => q.idProduct).sort((a, b) => a - b);
     if (!sib.length) continue;
     (out[Math.floor(p.idProduct / 20000)] ||= {})[p.idProduct] = sib; n++;
     const k = p.idExpansion + '→' + exps.get(p.idExpansion) && list.find(q => q.idProduct === sib[0]).idExpansion; sets.set(p.idExpansion + '→' + k, (sets.get(p.idExpansion + '→' + k) || 0) + 1);
