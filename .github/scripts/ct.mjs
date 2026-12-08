@@ -16,6 +16,9 @@ const G = { pkm: gl.find(g => /pok/i.test(g.name)), ygo: gl.find(g => /yu.?gi/i.
 const exps = (await get('/expansions')) || [];
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
 const out = { pkm: {}, ygo: {} }, stats = {};
+// Pokémon : fiche CardTrader de chaque produit Cardmarket (extension, numéro, rareté, visuel) pour les métacartes
+const info = new Map();
+const imgOf = b => { const u = b.image_url || (b.image && ((b.image.show && b.image.show.url) || b.image.url)) || ''; return u && u.startsWith('/') ? 'https://www.cardtrader.com' + u : u; };
 for (const [g, game] of Object.entries(G)){
   if (!game){ console.log('jeu introuvable', g); continue; }
   const list = exps.filter(e => e.game_id === game.id); stats[g] = { expansions: list.length, blueprints: 0, linked: 0 };
@@ -29,11 +32,31 @@ for (const [g, game] of Object.entries(G)){
       if (!cm.length) continue;
       stats[g].linked++;
       if (tp) (out[g][Math.floor(tp / 20000)] ||= {})[tp] = cm;
+      if (g === 'pkm'){ const fp = b.fixed_properties || {};
+        for (const id of cm) if (!info.has(id)) info.set(id, [e.name || '', e.code || '', fp.collector_number || '', imgOf(b), fp.pokemon_rarity || '', tp || null, b.version || '']); }
     }
   }
 }
 await rm('data/ct', { recursive: true, force: true });
 for (const [k, parts] of Object.entries(out)){ await mkdir(`data/ct/${k}`, { recursive: true });
   for (const [b, m] of Object.entries(parts)) await writeFile(`data/ct/${k}/${b}.json`, JSON.stringify(m)); }
+// Métacartes Cardmarket (catalogue public) : toutes les versions d'une même carte (même nom, même texte), comme le compte Cardmarket
+//   data/ct/meta/<tranche du n° produit>.json { "<n° produit>": <n° métacarte> }
+//   data/ct/mc/<tranche du n° métacarte>.json { "<n° métacarte>": [[n° produit, extension, sigle, numéro, visuel, rareté, n° TCGplayer, version]…] }
+{
+  let pl = [];
+  for (let k = 0; k < 3 && !pl.length; k++){ try { const r = await fetch('https://downloads.s3.cardmarket.com/productCatalog/productList/products_singles_6.json'); if (r.ok) pl = (await r.json()).products || []; } catch {} if (!pl.length) await sleep(3000); }
+  const byMeta = new Map();
+  for (const p of pl) if (p.idMetacard){ if (!byMeta.has(p.idMetacard)) byMeta.set(p.idMetacard, []); byMeta.get(p.idMetacard).push(p); }
+  const meta = {}, mc = {}; let nm = 0;
+  for (const [m, list] of byMeta){
+    if (list.length < 2) continue; nm++;
+    for (const p of list) (meta[Math.floor(p.idProduct / 20000)] ||= {})[p.idProduct] = m;
+    (mc[Math.floor(m / 5000)] ||= {})[m] = list.sort((a, b) => a.idProduct - b.idProduct).map(p => [p.idProduct, ...(info.get(p.idProduct) || ['', '', '', '', '', null, ''])]);
+  }
+  for (const [d, parts] of [['meta', meta], ['mc', mc]]){ await mkdir(`data/ct/${d}`, { recursive: true });
+    for (const [b, m] of Object.entries(parts)) await writeFile(`data/ct/${d}/${b}.json`, JSON.stringify(m)); }
+  stats.meta = { products: pl.length, metacards: nm, withInfo: [...info.keys()].length };
+}
 await writeFile('data/ct/bilan.json', JSON.stringify({ date: new Date().toISOString().slice(0, 10), ...stats }, null, 1));
 console.log('bilan', JSON.stringify(stats));
