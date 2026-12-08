@@ -4030,7 +4030,8 @@ function renderConfigure(card, pre){
     const r = await ygCmOf(p).catch(() => null); if (!r || !$('#cfgCm') || ($('#cprint') ? $('#cprint').value : '') !== key) return;
     card.cmY = { k: key, pid: r.pid };
     $('#cfgCm').href = cmUrl({ ...card, printCode: p.code, printKey: key, cmLink: pre.cmLink });
-    const v = r.price; if (v != null && $('#cpx')){ card.prices = { ...card.prices, normal: v }; $('#cpx').textContent = eur(v); } };
+    const v = r.price; if (v == null && $('#cpx')){ card.prices = { ...card.prices, normal: null }; $('#cpx').textContent = '—'; $('#cpx').title = 'Pas encore de ventes de cette version sur Cardmarket'; }
+    if (v != null && $('#cpx')){ $('#cpx').title = ''; card.prices = { ...card.prices, normal: v }; $('#cpx').textContent = eur(v); } };
   const picker = bindPrintPicker(withExtra(card), (key, p, fromLink) => {
     const prev = findPrint(withExtra(card), curKey0); curKey0 = key;
     if (p && (p.ocg || p.link || p.ea)) card.extraPrint = p;
