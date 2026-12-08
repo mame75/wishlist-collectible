@@ -678,6 +678,16 @@ nav button.on{box-shadow:none;background:#23262e}
 .lpick .chip.on::before{content:none}
 .pxrow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .pxrow .pxt{font-size:12.5px}
+
+/* Fiche : prix Cardmarket plus grand ; « (pas assez de ventes) » discret à droite */
+.pxc.main #cpx,.pxc.main .big{font-size:30px}
+.pxrow #cpxt{display:contents}
+.pxna{color:var(--muted);font-weight:600}
+.pxc.main{padding-right:16px}
+/* Version choisie : tout le texte de la pastille en sombre (Pokémon comme Yu-Gi-Oh!) */
+.dside .vars.big .var.on,.dside .vars.big .var.on *{color:var(--accent-ink)}
+/* Extension ouverte : « ← Sets » au-dessus du titre */
+.stitle #setBack{justify-self:start;margin-bottom:6px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
 </head>
@@ -1108,6 +1118,11 @@ function setSavedLink(c, key, url){ state.printLinks = state.printLinks || {};
 const ICON_PEN = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 // Bouton double : « Voir sur Cardmarket » + crayon à droite (lien exact)
 // Bloc prix principal cliquable vers Cardmarket ; crayon (lien exact) en haut à droite du bloc
+// Prix du bloc Cardmarket : moyenne 7 j et sa tendance à droite ; inconnu → « (pas assez de ventes) » ; undefined → en attente
+const cmTrend = t => t != null && Math.abs(Math.round(t * 100)) >= 2 ? `<span class="pxt" title="Ventes Cardmarket : moyenne 7 jours comparée à 30 jours">${trendHTML(t)}</span>` : '';
+const cmPriceHTML = (v, t) => v === undefined ? '<b id="cpx"></b><span id="cpxt"></span>'
+  : v == null ? '<b id="cpx"></b><span id="cpxt"><span class="pxt pxna">(pas assez de ventes)</span></span>' : `<b id="cpx">${eur(v)}</b><span id="cpxt">${cmTrend(t)}</span>`;
+const setCmPrice = (v, t) => { const b = $('#cpx'); if (!b) return; b.parentElement.innerHTML = cmPriceHTML(v ?? null, t); };
 const cmLinkHTML = (href, has, ro) => `<a class="pxlink" id="cfgCm" href="${esc(href)}" target="_blank" rel="noopener" aria-label="Voir sur Cardmarket"></a>${ro ? '' : `<button type="button" class="pxpen ${has ? 'has' : ''}" id="cmPen" title="Lien exact de la fiche Cardmarket" aria-label="Modifier le lien Cardmarket">${ICON_PEN}</button>`}`;
 const cmButtonHTML = (href, has, primary) => `<span class="splitbtn"><a class="btn ${primary ? 'primary' : ''}" id="cfgCm" href="${esc(href)}" target="_blank" rel="noopener">Voir sur Cardmarket</a><button type="button" class="btn pen ${has ? 'has' : ''}" id="cmPen" title="Lien exact de la fiche Cardmarket" aria-label="Modifier le lien Cardmarket">${ICON_PEN}</button></span>`;
 const cmPanelHTML = val => `<div class="cmpanel" id="cmPanel" hidden>
@@ -1167,8 +1182,8 @@ async function ygCmOf(p){
   const code = String(p.code).toUpperCase(), k = `${code}|${norm(p.rarity)}`, tp = await tcgpSet(code.split('-')[0]);
   for (const kk of p.ea ? [k + '|EA'] : p.eaOnly ? [k, k + '|EA'] : [k]){
     const cm = tp[kk] ? await ctOf('ygo', tp[kk]) : null;
-    if (cm){ const g = await cmpgOf('ygo', cm).catch(() => null); return { pid: cm, price: g ? (g[0] ?? g[1] ?? g[3]) : null }; } }
-  const r = await cmyOf(p); return r ? { pid: r[4], price: r[0] ?? r[1] ?? r[3] } : null;
+    if (cm){ const g = await cmpgOf('ygo', cm).catch(() => null); return { pid: cm, price: g ? (g[0] ?? g[1] ?? g[3]) : null, trend: g && g[0] != null && g[1] ? g[0] / g[1] - 1 : null }; } }
+  const r = await cmyOf(p); return r ? { pid: r[4], price: r[0] ?? r[1] ?? r[3], trend: r[0] != null && r[1] ? r[0] / r[1] - 1 : null } : null;
 }
 function cmUrl(it){
   if (it.cmLink) return it.cmLink;   // lien collé par l'utilisateur : c'est la fiche exacte
@@ -2255,23 +2270,12 @@ function renderExplore(){
         <button class="btn primary" type="submit">Rechercher</button>
         <button class="btn filtersToggle" type="button" id="xfToggle">Filtres</button>
       </form>
-      <details class="xlink" ${s.mode === 'link' ? 'open' : ''}><summary>Importer depuis Cardmarket</summary>
-        <form class="row" id="lform" style="margin-top:10px">
-          <input class="field grow" id="lurl" type="url" placeholder="Colle le lien d'une fiche de carte Cardmarket" value="${esc(s.link ? s.link.url : '')}" autocomplete="off">
-          <button class="btn" type="submit">Importer</button>
-          <a class="btn sm primary" id="bmk" draggable="true" title="Glisse-moi dans ta barre de favoris">+ Wishlist</a>
-        </form>
-        <div class="hint" style="margin-top:6px">Glisse « + Wishlist » dans ta barre de favoris : sur une fiche Cardmarket, un clic ajoute la carte ici avec son image, son prix et son lien.</div>
-      </details>
     </section>
     <div class="layout">
       <aside class="side ${xSideOpen ? 'open' : ''}" id="xside"></aside>
       <section id="sres"></section>
     </div>`;
   $('#sform').onsubmit = e => { e.preventDefault(); const q = $('#sq').value.trim(); if (q){ s.q = q; runSearch(); } };
-  $('#lform').onsubmit = e => { e.preventDefault(); importLink($('#lurl').value); };
-  $('#bmk').setAttribute('href', BOOKMARKLET);
-  $('#bmk').onclick = e => { e.preventDefault(); toast('Glisse ce bouton dans ta barre de favoris'); };
   $('#xfToggle').onclick = () => { xSideOpen = !xSideOpen; $('#xside').classList.toggle('open', xSideOpen); };
   renderResults();
 }
@@ -3009,9 +3013,9 @@ function renderResults(msg){
   const shown = sset && setView === 'all' ? expandAll(cards) : cards;
   if (sset && setView === 'all' && sset.g === 'pkm'){ const tk = s.token, todo = cards.filter(c => c.game === 'pkm' && c.spec === undefined);
     if (todo.length && TCGPV) Promise.all(todo.map(c => loadSpecials(c).catch(() => []))).then(r => { if (tk === s.token && setView === 'all' && r.some(x => x.length)) renderResults(); }); }
-  const head = sset ? `<div class="shead"><div class="gridhead"><button class="btn ghost sm" id="setBack">← Sets</button>
-        <div class="stitle"><div class="cover">Extensions · ${GAMES[sset.g].label}</div><h3 class="xh">${esc(s.label)}</h3></div>
-        <span class="count">${cards.length} carte${cards.length > 1 ? 's' : ''}${shown.length !== cards.length ? ` · ${shown.length} versions` : ''}</span>
+  const head = sset ? `<div class="shead"><div class="gridhead">
+        <div class="stitle"><button class="btn ghost sm" id="setBack">← Sets</button><div class="cover">Extensions · ${GAMES[sset.g].label}</div><h3 class="xh">${esc(s.label)}</h3></div>
+        <span class="count">${cards.length} carte${cards.length > 1 ? 's' : ''}${shown.length !== cards.length ? ` · ${shown.length} versions` : ''}${sset.x.date ? ` · sortie le ${new Date(sset.x.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}</span>
         <div class="seg vmode" role="group" aria-label="Affichage des versions"><button type="button" data-m="stack" class="${setView === 'stack' ? 'on' : ''}">${VM_ICON.stack}Empilées</button><button type="button" data-m="all" class="${setView === 'all' ? 'on' : ''}">${VM_ICON.all}Toutes les raretés</button></div>${busy.length ? `<span class="hint">Recherche : ${busy.join(', ')}…</span>` : ''}</div>
       <div class="sstats"><div class="sgroup" id="setprog">${setProgHTML()}</div>
         <div class="scard sval" id="setval">${setValHTML()}</div></div></div>`
@@ -3837,7 +3841,9 @@ async function pkmReprints(card){
   });
   const ok = vs.filter((v, i) => keep[i] === true);
   const okPid = new Set(ok.map(v => v.tcgpjId).filter(Boolean));
-  return vs.filter((v, i) => keep[i] === true || (keep[i] === null && v.mirror && okPid.has(v.basePid)));
+  const myOcg = rl === 'ja', mySet = pkSid(ref) || ref.set;
+  return vs.filter((v, i) => (keep[i] === true || (keep[i] === null && v.mirror && okPid.has(v.basePid)))
+    && v.id !== ref.id && (!!v.ocg !== myOcg || (v.sid || v.set) !== mySet));
 }
 
 async function openPkmVersions(card, onPick){
@@ -3934,13 +3940,11 @@ function renderConfigure(card, pre){
       </div>
       <div class="sec">Prix</div>
       <div class="pxg">
-        <div class="pxc main cm" title="Voir sur Cardmarket">${cmLinkHTML(cmUrl({ ...card, variant: o.variant, printCode: o.printCode, printKey: o.printKey, cmLink: pre.cmLink }), !!(pre.cmLink || savedLink(card, o.printKey)))}<span class="pxrow"><b id="cpx">${eur(o.variant === 'reverse' && card.prices.reverse != null ? card.prices.reverse : card.prices.normal)}</b>${(t => t != null && Math.abs(Math.round(t * 100)) >= 2 ? `<span class="pxt" title="Ventes Cardmarket : moyenne 7 jours comparée à 30 jours">${trendHTML(t)}</span>` : '')(card.trend ? (o.variant === 'reverse' ? card.trend.reverse : card.trend.normal) : null)}</span>
-          ${card.cmFrom ? `<span class="pxt pxf"><i>À partir de</i> ${fromHTML(card, true)}</span>` : ''}
-          ${card.game === 'ygo' ? `<span class="pxt" id="tpTrend"><span class="hint">choisis une édition</span></span>` : ''}<img class="pxlogo" src="data/mk/cardmarket-white.png" alt="Cardmarket"></div>
+        <div class="pxc main cm" title="Voir sur Cardmarket">${cmLinkHTML(cmUrl({ ...card, variant: o.variant, printCode: o.printCode, printKey: o.printKey, cmLink: pre.cmLink }), false, true)}<span class="pxrow">${cmPriceHTML(card.game === 'pkm' && pre.special ? undefined : o.variant === 'reverse' && card.prices.reverse != null ? card.prices.reverse : card.priceSrc === 'tcgp' ? null : card.prices.normal,
+            card.trend ? (o.variant === 'reverse' ? card.trend.reverse : card.trend.normal) : null)}</span><img class="pxlogo" src="data/mk/cardmarket-white.png" alt="Cardmarket"></div>
       </div>
       <div class="sec">Détails</div>
       <dl class="kv">
-        ${dt('game', 'Jeu')}<dd>${GAMES[card.game].label}</dd>
         ${dt('mk', 'Marché')}<dd>${market === 'asia' ? 'OCG (Asie)' : 'TCG (international)'}</dd>
         ${card.set ? `${dt('set', 'Extension')}<dd class="icn">${symHTML(pkSid(card), card.set)}${esc(card.set)}</dd>` : ''}
         ${card.num ? `${dt('num', 'Numéro')}<dd>${esc(card.num)}</dd>` : ''}
@@ -3953,16 +3957,17 @@ function renderConfigure(card, pre){
       <div class="sec">Listes</div>
       <div class="addbox"><div class="ablist">${listPickHTML(curList() ? [curList().id] : []) || '<span class="hint">Crée des listes dans ta wishlist pour ranger tes cartes.</span>'}</div>
         <button class="btn primary" id="confirmAdd">Ajouter à ma wishlist</button></div>
-      ${cmPanelHTML(pre.cmLink || savedLink(card, o.printKey))}
       ${hintHTML(pre.ambiguous ? "Cette rareté existe aussi en illustration étendue et le lien Cardmarket ne dit pas laquelle. Si l'image ne correspond pas, choisis la bonne dans « Voir les éditions » : le site s'en souviendra pour ce lien." : cmHint(card, o.printKey || o.printCode, pre.cmLink))}
     </div></div>`;
   bindVersionFields();
   if (card.game === 'pkm' && pre.special)
-    specialCmPid(card.cmId, orig, pre.special).then(async pid => { if (!pid || !$('#cfgCm')) return;
+    specialCmPid(card.cmId, orig, pre.special).then(async pid => { if (!$('#cfgCm')) return;
+      if (!pid){ card.prices = { ...card.prices, normal: null }; setCmPrice(null); return; }
       card.cmId = card.cmPid = pid; card.cmShared = false;
       $('#cfgCm').href = cmUrl({ ...card, variant: o.variant, printCode: o.printCode, printKey: o.printKey, cmLink: pre.cmLink });
-      const g = await cmpgOf('pkm', pid).catch(() => null), v = g && (g[0] ?? g[4] ?? g[3] ?? g[2]);
-      if (v != null && $('#cpx')){ card.prices = { ...card.prices, normal: v }; card.priceSrc = 'cm7'; $('#cpx').textContent = eur(v); } }).catch(() => {});
+      const g = await cmpgOf('pkm', pid).catch(() => null), v = g && (g[0] ?? g[4] ?? g[3]);
+      card.prices = { ...card.prices, normal: v ?? null }; card.priceSrc = 'cm7';
+      setCmPrice(v, g && g[0] != null && g[1] ? g[0] / g[1] - 1 : null); }).catch(() => setCmPrice(null));
   if (card.game === 'pkm'){ const vc = { ...orig, base: orig };
     bindVarChips(vc, { variant: o.variant, edition: o.edition || (card.editions || [])[0] || null, special: pre.special || null }, x => {
       const keep = readVersionFields({ ...o });
@@ -4040,8 +4045,7 @@ function renderConfigure(card, pre){
     const r = await ygCmOf(p).catch(() => null); if (!r || !$('#cfgCm') || ($('#cprint') ? $('#cprint').value : '') !== key) return;
     card.cmY = { k: key, pid: r.pid };
     $('#cfgCm').href = cmUrl({ ...card, printCode: p.code, printKey: key, cmLink: pre.cmLink });
-    const v = r.price; if (v == null && $('#cpx')){ card.prices = { ...card.prices, normal: null }; $('#cpx').textContent = '—'; $('#cpx').title = 'Pas encore de ventes de cette version sur Cardmarket'; }
-    if (v != null && $('#cpx')){ $('#cpx').title = ''; card.prices = { ...card.prices, normal: v }; $('#cpx').textContent = eur(v); } };
+    card.prices = { ...card.prices, normal: r.price ?? null }; setCmPrice(r.price, r.trend); };
   const picker = bindPrintPicker(withExtra(card), (key, p, fromLink) => {
     const prev = findPrint(withExtra(card), curKey0); curKey0 = key;
     if (p && (p.ocg || p.link || p.ea)) card.extraPrint = p;
@@ -4090,7 +4094,7 @@ function renderConfigure(card, pre){
   bindListPick();
   $('#confirmAdd').onclick = () => {
     const opts = readVersionFields(o);
-    const chk = checkCmLink(opts.cmLinkInput, card.lang);
+    const chk = checkCmLink(opts.cmLinkInput ?? pre.cmLink ?? '', card.lang);
     if (!chk.ok){ toast('Ce lien ne ressemble pas à une fiche de carte Cardmarket'); $('#ccm').focus(); return; }
     const nit = makeItem(card, { ...opts, cmLink: chk.url }); const ls = readListPick(); if (ls.length) nit.lists = ls;
     state.items.push(nit); save();
@@ -4122,11 +4126,10 @@ async function openDetail(i){
       <div class="hint" id="artNote"></div>
       <div class="sec">Prix</div>
       <div class="pxg">
-        <div class="pxc main cm" title="Voir sur Cardmarket">${cmLinkHTML(cmUrl(it), !!(it.cmLink || savedLink(it, itemKey(it))), ro)}<span class="pxrow"><b class="big">${eur(shownPrice(it))}</b>${dayHTML(it) ? `<span class="pxt" title="vs ${eur(it.prevPrice)} au relevé précédent">${dayHTML(it)}</span>` : ''}</span>${it.graded && it.priceRaw != null ? `<span class="pxt"><i>raw : ${eur(it.priceRaw)}</i></span>` : ''}${it.cmFrom ? `<span class="pxt pxf"><i>À partir de</i> ${fromHTML(it, true)}</span>` : ''}<img class="pxlogo" src="data/mk/cardmarket-white.png" alt="Cardmarket"></div>
+        <div class="pxc main cm" title="Voir sur Cardmarket">${cmLinkHTML(cmUrl(it), false, true)}<span class="pxrow">${shownPrice(it) != null ? `<b class="big">${eur(shownPrice(it))}</b>${dayHTML(it) ? `<span class="pxt" title="vs ${eur(it.prevPrice)} au relevé précédent">${dayHTML(it)}</span>` : ''}` : '<b class="big"></b><span class="pxt pxna">(pas assez de ventes)</span>'}</span><img class="pxlogo" src="data/mk/cardmarket-white.png" alt="Cardmarket"></div>
       </div>
       <div class="sec">Détails</div>
       <dl class="kv">
-        ${dt('game', 'Jeu')}<dd>${GAMES[it.game].label}</dd>
         ${it.nameJa ? `${dt('ja', 'Nom japonais')}<dd>${esc(it.nameJa)}</dd>` : ''}
         ${it.set ? `${dt('set', 'Extension')}<dd class="icn">${it.game === 'ygo' && it.printCode ? ygoAbbr(it.printCode, it.set) + esc(it.set) : symHTML(pkSid(it), it.set) + esc(it.set)}</dd>` : ''}
         ${it.num || it.printCode ? `${dt('num', 'Numéro')}<dd>${esc(it.num || it.printCode)}</dd>` : ''}
@@ -4138,7 +4141,6 @@ async function openDetail(i){
       <div class="actions" style="margin-top:0">
         <a class="btn" href="${esc(ebayUrl(it))}" target="_blank" rel="noopener">Chercher sur eBay</a>
       </div>
-      ${ro ? '' : cmPanelHTML(it.cmLink || savedLink(it, itemKey(it)))}
       ${hintHTML(cmHint(it, it.printKey || it.printCode, it.cmLink))}
       ${ro ? '' : `<hr class="divider">
       <div class="form">
@@ -4203,6 +4205,7 @@ async function openDetail(i){
         else if (was && !o.special){ it.printArt = false; }
       }
       const lang = $('#dlang').value;
+      if (o.cmLinkInput === undefined) o.cmLinkInput = it.cmLink || '';   // plus de champ de lien : le lien enregistré reste
       const chk = checkCmLink(o.cmLinkInput, lang);
       if (!chk.ok){ toast('Ce lien ne ressemble pas à une fiche de carte Cardmarket'); $('#ccm').focus(); return; }
       const linkEdited = o.cmLinkInput !== (it.cmLink || '');
