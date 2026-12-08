@@ -753,11 +753,14 @@ const GRADERS = ['PSA','CGC','BGS','PCA','Collect Aura','SGC'];
 const GRADES = ['10','9.5','9','8.5','8','7.5','7','6','5','4','3','2','1'];
 const STORE_KEY = 'wlc.v1';
 // Visuels ajoutés à la main pour les cartes Pokémon sans image dans TCGdex (fichiers dans images/pokemon/)
+// Fichier JSON du site gardé en mémoire ; un échec passager (429 de GitHub Pages, réseau) n'est pas retenu : on réessaiera
+const jsonOnce = (map, key, url) => map[key] ||= fetch(url).then(r => { if (r.ok) return r.json(); if (r.status !== 404) delete map[key]; return {}; })
+  .catch(() => { delete map[key]; return {}; });
 const PCREV = {};   // tranches de data/pcrev (visuels Reverse Holo), chargées à la demande
 // Vrai visuel de la version Reverse Holo (photo PriceCharting rattachée au produit TCGplayer de la carte), hors mémoire de 24 h
 async function withRev(card){
   if (!card || !card.tpid || card.revImg !== undefined) return card;
-  const b = Math.floor(card.tpid / 20000), m = await (PCREV[b] ||= fetch(`data/pcrev/${b}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({})));
+  const b = Math.floor(card.tpid / 20000), m = await jsonOnce(PCREV, b, `data/pcrev/${b}.json`);
   card.revImg = m[card.tpid] ? pcImg(m[card.tpid], 240) : null; card.revImgHi = m[card.tpid] ? pcImg(m[card.tpid], 1600) : null;
   return card;
 }
@@ -1126,7 +1129,7 @@ function bindCmPen(c, getKey, getLang, onChange){
 // Versions Additionals de Cardmarket (motifs Poké Ball, Master Ball… vendus comme produits à part : V1, V2…), data/cmadd
 const CMADD = {};
 const cmAddOf = async pid => { pid = Number(pid); if (!pid) return null; const b = Math.floor(pid / 20000);
-  const m = await (CMADD[b] ||= fetch(`data/cmadd/${b}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}))); return m[pid] || null; };
+  const m = await jsonOnce(CMADD, b, `data/cmadd/${b}.json`); return m[pid] || null; };
 // V1, V2… suivent l'ordre Poké Ball → autres Balls → Énergie → Master Ball (vérifié sur Dex / Cardmarket)
 const PAT_RANK = { pokeball: 0, ball: 1, energy: 2, masterball: 3 };
 async function specialCmPid(cmId, base, special){
@@ -1143,6 +1146,29 @@ async function specialCmPid(cmId, base, special){
   rest.sort((a, b) => (PAT_RANK[a.kind] ?? 4) - (PAT_RANK[b.kind] ?? 4) || (a.price ?? 0) - (b.price ?? 0));
   if (rest.length !== free.length) return null;   // pas le même nombre de versions : on ne devine pas
   const i = rest.findIndex(x => String(x.pid) === String(special.pid)); return i >= 0 ? free[i] : null;
+}
+const CMY = {};
+async function cmyOf(p){
+  if (!p || !p.code || p.ocg || p.link) return null;
+  const code = String(p.code).toUpperCase(), pre = code.split('-')[0];
+  const m = await jsonOnce(CMY, pre, `data/cmy/${encodeURIComponent(pre)}.json`);
+  const k = `${code}|${norm(p.rarity)}`;
+  // Appariement par prix seulement fiable quand le code n'existe qu'en une version chez Cardmarket
+  if (Object.keys(m).filter(x => x.startsWith(code + '|')).length > 1) return null;
+  return (p.ea ? m[k + '|EA'] : m[k] || (p.eaOnly ? m[k + '|EA'] : null)) || null;
+}
+// CardTrader (data/ct) : n° produit TCGplayer → n° produit Cardmarket, correspondance exacte version par version
+const CTM = {};
+const ctOf = async (game, tp) => { tp = Number(tp); if (!tp) return null; const f = `${game}/${Math.floor(tp / 20000)}`;
+  const m = await jsonOnce(CTM, f, `data/ct/${f}.json`); const v = m[tp]; return v && v.length ? v[0] : null; };
+// Yu-Gi-Oh! : produit Cardmarket exact d'une impression (code + rareté) et son prix (moyenne 7 j du guide Cardmarket)
+async function ygCmOf(p){
+  if (!p || !p.code || p.ocg || p.link) return null;
+  const code = String(p.code).toUpperCase(), k = `${code}|${norm(p.rarity)}`, tp = await tcgpSet(code.split('-')[0]);
+  for (const kk of p.ea ? [k + '|EA'] : p.eaOnly ? [k, k + '|EA'] : [k]){
+    const cm = tp[kk] ? await ctOf('ygo', tp[kk]) : null;
+    if (cm){ const g = await cmpgOf('ygo', cm).catch(() => null); return { pid: cm, price: g ? (g[0] ?? g[1] ?? g[3]) : null }; } }
+  const r = await cmyOf(p); return r ? { pid: r[4], price: r[0] ?? r[1] ?? r[3] } : null;
 }
 function cmUrl(it){
   if (it.cmLink) return it.cmLink;   // lien collé par l'utilisateur : c'est la fiche exacte
@@ -1444,7 +1470,7 @@ async function setUserArt(c, key, d){
 
 // Photos TCGplayer (impression anglaise) : catalogue public tcgcsv.com, compilé chaque semaine dans data/tcgp/<PRÉFIXE>.json
 const tcgpSets = {};
-const tcgpSet = pre => tcgpSets[pre] ||= fetch(`data/tcgp/${encodeURIComponent(pre)}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+const tcgpSet = pre => jsonOnce(tcgpSets, pre, `data/tcgp/${encodeURIComponent(pre)}.json`);
 const TCGP = 'https://tcgplayer-cdn.tcgplayer.com/product/';
 async function tcgpImg(p){
   if (!p || p.ocg || p.link || !p.code) return null;
@@ -2425,7 +2451,7 @@ async function showExtendedArt(cards, tok, setName){
    Pokémon : Cardmarket, moyenne des ventes 7 j vs 30 j (TCGdex). Yu-Gi-Oh! : TCGplayer, prix du marché aujourd'hui vs il y a 7 jours,
    par impression exacte (data/tcgpx, compilé chaque jour). Hausse en vert, baisse en rouge. */
 const tcgpxSets = {};
-const tcgpxSet = pre => tcgpxSets[pre] ||= fetch(`data/tcgpx/${encodeURIComponent(pre)}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+const tcgpxSet = pre => jsonOnce(tcgpxSets, pre, `data/tcgpx/${encodeURIComponent(pre)}.json`);
 async function tpTrend(p){
   if (!p || p.ocg || p.link || !p.code) return null;
   const code = String(p.code).toUpperCase(), m = await tcgpxSet(code.split('-')[0]);
@@ -2564,9 +2590,9 @@ const specLabel = (k, l) => k === 'ball' ? 'Reverse ' + (BALL_FR[String(l).toLow
 let TCGPV = null;
 fetch('data/tcgpv.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : {}).then(j => { TCGPV = j || {}; }).catch(() => { TCGPV = {}; });
 const _pv = {}, _pp = {};
-const tcgpvSet = sid => _pv[sid] ||= fetch(`data/tcgpv/${encodeURIComponent(sid)}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+const tcgpvSet = sid => jsonOnce(_pv, sid, `data/tcgpv/${encodeURIComponent(sid)}.json`);
 const tpPrice = async pid => { const b = Math.floor(pid / 20000);
-  const m = await (_pp[b] ||= fetch(`data/tcgpp/${b}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({})));
+  const m = await jsonOnce(_pp, b, `data/tcgpp/${b}.json`);
   return m[pid] ? Math.round(m[pid][0] * FX * 100) / 100 : null; };
 const pkNumKey = c => String(c.num || c.localId || String(c.id).split('-').pop()).split('/')[0].trim().toLowerCase().replace(/^([a-z]*)0+(\d)/, '$1$2');
 // Complète la carte avec ses versions spéciales (une seule par type et libellé, de préférence avec photo)
@@ -3590,7 +3616,7 @@ let trjP = null;
 const trjIndex = () => trjP ||= fetch('data/trj.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
 // Index des visuels PriceCharting (images seulement) : pcj = cartes japonaises, pced = 1re édition / illimitée (Wizards)
 const pcP = {};
-const pcIndex = n => pcP[n] ||= fetch(`data/${n}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+const pcIndex = n => jsonOnce(pcP, n, `data/${n}.json`);
 const pcImg = (id, size) => `https://storage.googleapis.com/images.pricecharting.com/${id}/${size}.jpg`;
 // Noms anglais des anciennes extensions japonaises (absentes du catalogue TCGplayer)
 const JA_SET_EN = { pmcg1: 'Expansion Pack', pmcg2: 'Pokémon Jungle', pmcg3: 'Mystery of the Fossils', pmcg4: 'Rocket Gang', pmcg5: "Leaders' Stadium",
@@ -4372,7 +4398,7 @@ async function realCmProduct(c, basePid, lang){
 const cmpgSets = {};
 const cmpgOf = async (game, pid) => { pid = Number(pid); if (!pid) return null;
   const f = `${game}-${Math.floor(pid / 20000)}`;
-  const m = await (cmpgSets[f] ||= fetch(`data/cmpg/${f}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({})));
+  const m = await jsonOnce(cmpgSets, f, `data/cmpg/${f}.json`);
   return m[pid] || null; };
 // Carte reliée à son produit Cardmarket : prix = moyenne des ventes 7 j de ce produit, tendance 7 j vs 30 j
 async function applyCmGuide(it){
