@@ -688,6 +688,11 @@ nav button.on{box-shadow:none;background:#23262e}
 .dside .vars.big .var.on,.dside .vars.big .var.on *{color:var(--accent-ink)}
 /* Extension ouverte : « ← Sets » au-dessus du titre */
 .stitle #setBack{justify-self:start;margin-bottom:6px}
+.pxc.main #cpx,.pxc.main .big{font-family:var(--disp);font-weight:800;font-size:26px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+
+.backsq{width:42px;height:42px;padding:0;border-radius:12px;display:inline-grid;place-items:center;background:var(--surface);border:1px solid rgba(255,255,255,.1)}
+.backsq:hover{background:var(--surface2);border-color:rgba(255,255,255,.18)}
+.stitle #setBack{margin-bottom:10px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
 </head>
@@ -704,7 +709,7 @@ nav button.on{box-shadow:none;background:#23262e}
     </div>
     <nav id="nav">
       <button data-view="explore">Explore</button>
-      <button data-view="sets">Sets</button>
+      <button data-view="sets">Extensions</button>
       <button data-view="wishlist" class="on">Wishlist</button>
       <button data-view="collection">Collection</button>
     </nav>
@@ -766,6 +771,8 @@ const STORE_KEY = 'wlc.v1';
 // Fichier JSON du site gardé en mémoire ; un échec passager (429 de GitHub Pages, réseau) n'est pas retenu : on réessaiera
 const jsonOnce = (map, key, url) => map[key] ||= fetch(url).then(r => { if (r.ok) return r.json(); if (r.status !== 404) delete map[key]; return {}; })
   .catch(() => { delete map[key]; return {}; });
+// Dates de sortie des extensions que la liste TCGdex ne donne pas (relevées sur TCGdex le 08/12/2026)
+const SET_DATES = {"swsh12.5gg":"2023-01-20","swsh12tg":"2022-11-11","swsh11":"2022-09-09","svp":"2023-03-31","swsh12.5":"2023-01-20","swsh12":"2022-11-11","swsh11tg":"2022-09-09","swsh10.5":"2022-07-01","swsh10tg":"2022-05-27","swsh9":"2022-02-25","swsh10":"2022-05-27","swsh9tg":"2022-02-25","swsh8":"2021-11-12","cel25":"2021-10-08","cel25cc":"2021-10-08","swsh6":"2021-06-18","swsh7":"2021-08-27","swsh4.5sv":"2021-02-19","swsh4.5":"2021-02-19","swsh5":"2021-03-19","swsh4":"2020-11-13","swsh3":"2020-08-14","swsh3.5":"2020-09-25","swsh2":"2020-05-01","swshp":"2019-11-15","swsh1":"2020-02-07","sm12":"2019-11-01","sm115":"2019-08-23","sma":"2019-08-23","det1":"2019-03-29","sm10":"2019-05-03","sm11":"2019-08-02","sm9":"2019-01-31","sm8":"2018-11-02","sm7.5":"2018-09-07","sm6":"2018-05-04","sm5":"2018-02-02","sm4":"2017-11-03","sm3":"2017-08-04","sm2":"2017-05-05","sm7":"2018-08-03","sm1":"2017-02-03","smp":"2017-02-03","xy12":"2016-11-02","sm3.5":"2017-10-06","xy11":"2016-08-03","xy10":"2016-05-02","g1":"2016-02-22","xy9":"2016-02-03","xy8":"2015-11-04","xy7":"2015-08-12","xy6":"2015-05-06","dc1":"2015-03-25","xy5":"2015-02-04","xy4":"2014-11-05","xya":"2014-02-05","xy3":"2014-08-13","xy2":"2014-05-07","xy1":"2014-02-05","xyp":"2013-10-12","xy0":"2013-11-08","bw9":"2013-05-08","rc":"2013-11-06","bw10":"2013-08-14","bw8":"2013-02-06","bw7":"2012-11-07","bw6":"2012-08-15","dv1":"2012-10-05","bw5":"2012-05-09","bw4":"2012-02-08","bw3":"2011-11-16","bw2":"2011-08-31","bwp":"2011-04-26","bw1":"2011-04-25","col1":"2011-02-09","hgss4":"2010-11-03","hgss3":"2010-08-18","hgss2":"2010-05-12","hgssp":"2010-02-11","hgss1":"2010-02-10","pl3":"2009-08-19","pl1":"2009-02-11","pl2":"2009-05-16","dp5":"2008-05-01","dp6":"2008-08-01","dp7":"2008-11-01","dp2":"2007-08-01","dp4":"2008-02-01","dp3":"2007-11-01","dpp":"2007-05-01","dp1":"2007-05-01","ex13":"2006-05-03","ex15":"2006-11-08","ex14":"2006-08-30","ex12":"2006-02-13","ex11":"2005-10-31","ex8":"2005-02-01","exu":"2005-08-22","ex10":"2005-08-22","ex9":"2005-05-09","ex16":"2007-02-17","ex6":"2004-09-01","ex5":"2004-06-01","ex2":"2003-09-18","ex4":"2004-03-01","ex3":"2003-11-24","ex1":"2003-07-01","ecard2":"2003-01-15","neo3":"2001-09-21","neo2":"2001-06-01","neo1":"2000-12-16","neo4":"2002-02-28","ecard1":"2002-09-15","base5":"2000-04-24","base3":"1999-10-10","wp":"1999-09-01","basep":"1999-07-01","base2":"1999-06-16","base1":"1999-01-09","2022swsh":"2022-08-03","2019sm-fr":"2019-10-30","2018sm-fr":"2018-06-13","2021swsh":"2021-02-09","2017sm":"2017-08-03","2015xy":"2015-11-27","2016xy":"2016-08-20","2014xy":"2014-05-23","2013bw":"2013-11-01","2012bw":"2012-06-15","2011bw":"2011-06-17","tk-xy-p":"2016-04-27","tk-xy-su":"2016-04-27","tk-sm-r":"2017-04-21","tk-xy-latia":"2015-04-29","tk-sm-l":"2017-04-21","tk-xy-latio":"2015-04-29","tk-xy-w":"2014-11-01","tk-xy-sy":"2014-03-12","tk-xy-b":"2014-11-01","tk-xy-n":"2014-03-12","tk-bw-e":"2011-09-01","tk-bw-z":"2011-09-01","tk-hs-r":"2010-05-01","tk-hs-g":"2010-05-01","tk-dp-m":"2007-09-01","tk-dp-l":"2007-09-01","tk-ex-p":"2006-03-01","pop7":"2008-03-01","tk-ex-latia":"2004-07-01","tk-ex-m":"2006-03-01","pop9":"2009-03-01","tk-ex-latio":"2004-07-01","pop4":"2006-08-01","jumbo":"2000-02-01","pop1":"2004-09-01","pop2":"2005-08-01","pop3":"2006-04-01","np":"2003-10-01"};
 const PCREV = {};   // tranches de data/pcrev (visuels Reverse Holo), chargées à la demande
 // Vrai visuel de la version Reverse Holo (photo PriceCharting rattachée au produit TCGplayer de la carte), hors mémoire de 24 h
 async function withRev(card){
@@ -1828,14 +1835,15 @@ const jpSymCode = (sid, name) => {
   const c = (String(name || '').match(/^([A-Za-z0-9+-]+)(?::|\s+Promotional)/i) || [])[1];
   return c && SYMJP[jpKey(c)] || null;
 };
+const setTitle = name => String(name || '').replace(/^[A-Za-z0-9+.-]+:\s+/, '');
 const symHTML = (sid, name) => {
   const src = sid && SYM[sid] ? `data/sym/${encodeURIComponent(sid)}.png` : (c => c ? `data/symjp/${encodeURIComponent(c)}.png` : '')(jpSymCode(sid, name));
-  return src ? `<img class="sicon" src="${src}" alt="${esc(name || '')}" title="${esc(name || '')}" loading="lazy" onerror="this.remove()">` : ''; };
+  return src ? `<img class="sicon" src="${src}" alt="${esc(setTitle(name))}" title="${esc(setTitle(name))}" loading="lazy" onerror="this.remove()">` : ''; };
 // Extension : son symbole seul quand on l'a (nom en info-bulle), sinon son nom
 const setLabel = (sid, name) => symHTML(sid, name) || esc(name || '');
 // Yu-Gi-Oh! : pas d'icônes d'extension, on affiche le sigle du code d'impression (« MAMS-EN050 » → MAMS), nom complet en infobulle
 const ygoAbbr = (code, name) => { const a = (String(code || '').match(/^([A-Z0-9]{2,6})-/i) || [])[1];
-  return a ? `<span class="sabbr" title="${esc(name || '')}">${esc(a.toUpperCase())}</span>` : esc(name || ''); };
+  return a ? `<span class="sabbr" title="${esc(setTitle(name))}">${esc(a.toUpperCase())}</span>` : esc(name || ''); };
 
 /* ========= Raretés Pokémon : nom français corrigé et icône (Poképédia, page « Rareté », data/rar) =========
    TCGdex mélange les noms (anglais / français) et a des erreurs connues : « Magnifique rare » y désigne en réalité
@@ -2115,7 +2123,7 @@ function render(){
     migrateOwned();
     const n = new Set(Object.keys(owned()).map(cardOf)).size, nv = Object.keys(owned()).length;
     if (!n){ main.innerHTML = `<div class="wip"><h2 style="margin:0 0 6px">Ta collection est vide</h2>
-      <p style="color:var(--muted);margin:0 0 16px">Ouvre une extension dans <b>Sets</b> et coche ✓ sur les cartes que tu possèdes : la progression de chaque extension se met à jour.</p>
+      <p style="color:var(--muted);margin:0 0 16px">Ouvre une extension dans <b>Extensions</b> et coche ✓ sur les cartes que tu possèdes : la progression de chaque extension se met à jour.</p>
       <button class="btn primary" id="toSets">Voir les extensions</button></div>`;
       $('#toSets').onclick = () => goView('sets'); return; }
     // Extensions commencées (mémorisées quand on coche une carte), les plus avancées d'abord
@@ -2638,7 +2646,7 @@ async function bindVarChips(c, o, onPick){
   const box = $('#cvars'); if (!box) return;
   const draw = () => { if (!$('#cvars')) return; const cur = curVarKey(c, o);
     // Une seule version : rien à choisir, la rareté figure déjà dans les infos de la carte → section masquée
-    $('#cvars').innerHTML = pkVars(c).map(x => `<button type="button" class="var ${x.k === cur ? 'on' : ''}" data-var="${x.k}" title="${esc(x.label || VLABEL[x.k])}${x.price != null ? ' · ' + eur(x.price) : ''}">${vIcon(x) || x.icon || ''}${esc(x.label || VLABEL[x.k])}</button>`).join('') || '<span class="hint">Version unique</span>'; };
+    $('#cvars').innerHTML = pkVars(c).map(x => `<button type="button" class="var ${x.k === cur ? 'on' : ''}" data-var="${x.k}">${vIcon(x) || x.icon || ''}${esc(x.label || VLABEL[x.k])}</button>`).join('') || '<span class="hint">Version unique</span>'; };
   draw();
   $('#cvars').onclick = e => { const b = e.target.closest('.var'); if (!b) return; const x = pkVars(c).find(y => y.k === b.dataset.var); if (!x) return;
     o.special = x.pid ? { kind: x.kind, label: x.label, pid: x.pid, img: x.img, imgHi: x.imgHi, price: x.price } : null;
@@ -2819,7 +2827,7 @@ async function getHomeSets(){
     .catch(() => null)));
   const dates = Object.fromEntries(recent.filter(Boolean).map(x => [x.id, x]));
   const blocs = (series || []).map(s => ({ ...s, sets: s.sets.filter(x => x.n && !(dates[x.id] && dates[x.id].date > today))
-      .map(x => ({ ...x, date: dates[x.id] ? dates[x.id].date : '', img: x.img || (dates[x.id] && dates[x.id].img) || '', card: !x.img && !!(dates[x.id] && dates[x.id].img) })).reverse() }))
+      .map(x => ({ ...x, date: dates[x.id] ? dates[x.id].date : SET_DATES[x.id] || '', img: x.img || (dates[x.id] && dates[x.id].img) || '', card: !x.img && !!(dates[x.id] && dates[x.id].img) })).reverse() }))
     .filter(s => s.sets.length)
     .sort((a, b) => (SIDE_SERIES.includes(a.id) - SIDE_SERIES.includes(b.id)) || b.date.localeCompare(a.date));
   // Yu-Gi-Oh! : extensions classiques (boosters, decks, coffrets…) et extensions de tournoi (packs OTS, lots de tournoi, cartes de championnat…)
@@ -2872,7 +2880,7 @@ function renderSets(){
   if (!homeSets) getHomeSets().then(d => { homeSets = d; if (view === 'sets') renderSets(); });
   const title = setsGame === 'pkm' ? 'Pokémon' : setsGame === 'ygo' ? 'Yu-Gi-Oh!' : 'Extensions';
   $('#main').innerHTML = `<section class="xhead"><div class="gridhead" style="margin:0">
-      ${setsGame ? '<button class="btn ghost sm" id="setsBackG">← Jeux</button>' : ''}<h2 style="margin:0;font-size:22px">${title}</h2>
+      ${setsGame ? '<button class="btn ghost backsq" id="setsBackG" aria-label="Retour aux jeux" title="Retour aux jeux"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' : ''}<h2 style="margin:0;font-size:22px">${title}</h2>
       ${setsGame ? '' : '<span class="hint">Choisis un jeu pour voir ses extensions</span>'}</div></section>
     <section style="padding:20px 0 80px" id="setsBody">${setsGame ? setsHTML() : gamePickHTML()}</section>`;
   if ($('#setsBackG')) $('#setsBackG').onclick = () => { setsGame = null; renderSets(); window.scrollTo(0, 0); };
@@ -3014,7 +3022,7 @@ function renderResults(msg){
   if (sset && setView === 'all' && sset.g === 'pkm'){ const tk = s.token, todo = cards.filter(c => c.game === 'pkm' && c.spec === undefined);
     if (todo.length && TCGPV) Promise.all(todo.map(c => loadSpecials(c).catch(() => []))).then(r => { if (tk === s.token && setView === 'all' && r.some(x => x.length)) renderResults(); }); }
   const head = sset ? `<div class="shead"><div class="gridhead">
-        <div class="stitle"><button class="btn ghost sm" id="setBack">← Sets</button><div class="cover">Extensions · ${GAMES[sset.g].label}</div><h3 class="xh">${esc(s.label)}</h3></div>
+        <div class="stitle"><button class="btn ghost backsq" id="setBack" aria-label="Retour aux extensions" title="Retour aux extensions"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="cover">Extensions · ${GAMES[sset.g].label}</div><h3 class="xh">${esc(s.label)}</h3></div>
         <span class="count">${(n => `${n} carte${n > 1 ? 's' : ''}`)(stotal || cards.length)}${shown.length !== cards.length ? ` · ${shown.length} versions affichées` : ''}${sset.x.date ? ` · sortie le ${new Date(sset.x.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}</span>
         <div class="seg vmode" role="group" aria-label="Affichage des versions"><button type="button" data-m="stack" class="${setView === 'stack' ? 'on' : ''}">${VM_ICON.stack}Empilées</button><button type="button" data-m="all" class="${setView === 'all' ? 'on' : ''}">${VM_ICON.all}Toutes les raretés</button></div>${busy.length ? `<span class="hint">Recherche : ${busy.join(', ')}…</span>` : ''}</div>
       <div class="sstats"><div class="sgroup" id="setprog">${setProgHTML()}</div>
@@ -3235,7 +3243,7 @@ function bindPrintPicker(prints, onPick, nameEn, getLang, owner){
       same.sort((a, b) => (!!a.ocg - !!b.ocg) * (cur.ocg ? -1 : 1) || rarityRank(a.rarity) - rarityRank(b.rarity) || (!!(a.ea || a.eaOnly) - !!(b.ea || b.eaOnly)));
       const ck = printKey(findPrint(list, $('#cprint').value) || cur);
       { const cp = findPrint(list, $('#cprint').value); if (cp && $('#ygRar')) $('#ygRar').textContent = rarityLabel(cp) + (cp.ea || cp.eaOnly ? ' · illustration étendue' : ''); }
-      const chip = x => `<button type="button" class="var txt ${printKey(x) === ck ? 'on' : ''}" data-k="${esc(printKey(x))}" title="${esc(x.code)} · ${esc(x.rarity)}${yEaTxt(x)}${x.ocg ? ' · OCG (japonais)' : ''}">${yChipH(same.filter(y => !!y.ocg === !!x.ocg), x)} <small>${esc(x.rarity)}${x.ea || x.eaOnly ? ' · étendue' : ''}</small></button>`;
+      const chip = x => `<button type="button" class="var txt ${printKey(x) === ck ? 'on' : ''}" data-k="${esc(printKey(x))}">${yChipH(same.filter(y => !!y.ocg === !!x.ocg), x)} <small>${esc(x.rarity)}${x.ea || x.eaOnly ? ' · étendue' : ''}</small></button>`;
       const mine = same.filter(x => !!x.ocg === !!cur.ocg), other = same.filter(x => !!x.ocg !== !!cur.ocg);
       $('#ygvars').style.display = same.length > 1 ? '' : 'none';   // une seule rareté : pas de pastille
       { const pp = $('#ygvars').closest('.pp'); if (pp) pp.style.display = same.length > 1 ? '' : 'none'; }
