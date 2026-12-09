@@ -3940,10 +3940,9 @@ async function withCmMeta(card, ref, me, vs, keep, res){
   };
   const out = [...res], add = [];
   const refRow = rows.find(r => r[0] === Number(ctp || me.cm || ref.cmId));
-  // Versions « Additionals » (motif Poké Ball, Master Ball… de la même carte) : ce sont des raretés de la fiche, pas des éditions
-  const adds = new Set((await Promise.all(rows.map(r => cmAddOf(r[0]).catch(() => null)))).flat().filter(Boolean).map(Number));
   for (const r of rows){
-    if (r === refRow || adds.has(r[0]) || /\s-\s.*(ball|reverse|pattern|cosmos)/i.test(r[1])) continue;
+    // versions « Additionals » (motif Poké Ball, Master Ball… : « 151 - Poké Ball Reverse Holo ») : des raretés de la fiche, pas des éditions
+    if (r === refRow || /\s-\s.*(ball|reverse|pattern|cosmos)/i.test(r[1])) continue;
     const hit = vs.map((v, i) => i).filter(i => match(r, vs[i], info[i] || {}));
     if (hit.some(i => vs[i].id === ref.id)) continue;
     if (hit.length){
