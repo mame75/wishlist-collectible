@@ -913,6 +913,10 @@ async function translateJa(name, dexIds){
 const POCKET_SET = /^(A\d+[a-z]?|B\d+[a-z]?|P-[A-Z])$/;
 // Visuels français de TCGdex coupés à mi-hauteur (fichier tronqué), relevés le 09/12/2026 sur les 17 285 visuels français
 const CUT_IMG = new Set(['ecard2-8', 'ecard2-H21', 'ex2-8', 'ex4-12', 'ex11-38', 'pl1-25', 'pl2-RT5', 'pl3-17', 'xyp-XY176', 'sm1-44']);
+// Set de Base : scans Dex de l'édition illimitée (images/pokemon/base1/<n>.webp) et de quelques tirages (4th print, métal, Shadowless)
+const B1IMG = (n, v = '') => `images/pokemon/base1/${parseInt(n, 10)}${v}.webp`;
+const B1VAR = { '-4th': [4], '-metal': [4, 58], '-shadowless': [8] };
+const b1Var = (n, v) => (B1VAR[v] || []).includes(parseInt(n, 10)) ? B1IMG(n, v) : null;
 const EN_IMG_SET = /^(base\d|basep|wp|gym\d|neo\d|si1|lc|ecard\d|sp|bog|ex\d+(\.5)?|exu|np|pop\d|jumbo)$/;
 const isPocketCard = id => POCKET_SET.test(String(id || '').slice(0, String(id || '').lastIndexOf('-')) || String(id || ''));
 const API = {
@@ -954,7 +958,7 @@ const API = {
     const has = x => x.image || CUSTOM_IMG[x.id] ? 1 : 0;
     return list.filter(b => !isPocketCard(b.id)).map(b => ({id:b.id, name:b.name, image:b.image})).sort((a, b) => has(b) - has(a));
   },
-  pkmCard(id, lang){ return cached(`pc40:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
+  pkmCard(id, lang){ return cached(`pc41:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
   async _pkmCard(id, lang){
     const c = await this.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`);
     if (!c) return null;
@@ -987,6 +991,8 @@ const API = {
         // Vrais scans de chaque édition (PriceCharting), pour les cartes anglaises
         if (lang === 'en'){ const pe = (await pcIndex('pced'))[c.id];
           if (pe) card.edImgs = Object.fromEntries(Object.entries(pe).map(([e, id]) => [e, { lo: pcImg(id, 240), hi: pcImg(id, 1600) }])); }
+        // Set de Base : scan de l'édition illimitée (Dex), le scan TCGdex est celui de la 1re édition
+        if (c.set && c.set.id === 'base1' && card.editions.includes('unl')){ const u = B1IMG(c.localId); card.edImgs = { ...(card.edImgs || {}), unl: { lo: u, hi: u } }; }
       } }
     // Sigle officiel de l'extension (OBF, PAF…) pour l'afficher devant son nom
     if (c.set && c.set.id){
@@ -2649,16 +2655,19 @@ async function cmFamilySpecs(c){
   const rows = pid ? await cmMetaOf(pid) : null; if (!rows) return [];
   const me = rows.find(r => r[0] === Number(pid)); if (!me) return [];
   const out = [];
+  const b1 = pkSid(c) === 'base1', n = String(c.id || '').split('-').pop();
   for (const r of rows){
     const lab = cmFamilyOf(me, r); if (!lab) continue;
-    const g = await cmpgOf('pkm', r[0]).catch(() => null), img = r[4] ? r[4].replace('/preview_', '/show_') : null;
+    const g = await cmpgOf('pkm', r[0]).catch(() => null);
+    // visuel : scan Dex du tirage quand on l'a (Set de Base), sinon photo CardTrader
+    const img = (b1 && b1Var(n, /metal/i.test(lab) ? '-metal' : /shadowless/i.test(lab) ? '-shadowless' : '')) || (r[4] ? r[4].replace('/preview_', '/show_') : null);
     const sp = { kind: 'cmv', cmPid: r[0], img, imgHi: img, price: g ? g[0] ?? g[1] ?? g[3] ?? null : null };
     out.push({ ...sp, k: 'c' + r[0], pid: 'c' + r[0], label: lab });
-    // 1re édition Shadowless (Set de Base) : même produit Cardmarket, filtre « 1re édition »
-    if (/shadowless/i.test(lab)) out.push({ ...sp, k: 'f' + r[0], pid: 'f' + r[0], label: '1re édition ' + lab, first: true, price: null });
+    // 1re édition Shadowless (Set de Base) : même produit Cardmarket, filtre « 1re édition » ; scan TCGdex (1re édition, sans ombre)
+    if (/shadowless/i.test(lab)) out.push({ ...sp, k: 'f' + r[0], pid: 'f' + r[0], label: '1re édition ' + lab, first: true, price: null, img: c.img || img, imgHi: c.imgHi || c.img || img });
   }
-  // Set de Base : 4th print (réimpression britannique de 1999-2000), sans produit à part chez Cardmarket
-  if (pkSid(c) === 'base1') out.push({ kind: 'cmv', k: 'p' + me[0], pid: 'p' + me[0], cmPid: me[0], label: '4th print', img: null, imgHi: null, price: null });
+  // Set de Base : 4th print (réimpression britannique de 1999-2000), sans produit à part chez Cardmarket ; même visuel que l'illimitée
+  if (b1){ const img = b1Var(n, '-4th') || B1IMG(n); out.push({ kind: 'cmv', k: 'p' + me[0], pid: 'p' + me[0], cmPid: me[0], label: '4th print', img, imgHi: img, price: null }); }
   return out;
 }
 function pkVars(c){
@@ -2685,7 +2694,7 @@ function varsHTML(c){
 }
 // Pastilles de version dans la fiche d'une carte Pokémon (ajout ou wishlist) : o porte la version choisie
 // (o.variant normale / reverse, o.edition 1re / illimitée, o.special version spéciale) ; onPick reçoit la version cliquée
-const curVarKey = (c, o) => o.special ? 's' + o.special.pid : (c.editions || []).length ? (o.edition || c.editions[0]) : o.variant === 'reverse' ? 'reverse' : (pkVars(c)[0] || {}).k;
+const curVarKey = (c, o) => o.special ? o.special.k || 's' + o.special.pid : (c.editions || []).length ? (o.edition || c.editions[0]) : o.variant === 'reverse' ? 'reverse' : (pkVars(c)[0] || {}).k;
 async function bindVarChips(c, o, onPick){
   const box = $('#cvars'); if (!box) return;
   const draw = () => { if (!$('#cvars')) return; const cur = curVarKey(c, o);
@@ -2693,7 +2702,7 @@ async function bindVarChips(c, o, onPick){
     $('#cvars').innerHTML = pkVars(c).map(x => `<button type="button" class="var ${x.k === cur ? 'on' : ''}" data-var="${x.k}">${vIcon(x) || x.icon || ''}${esc(x.label || VLABEL[x.k])}</button>`).join('') || '<span class="hint">Version unique</span>'; };
   draw();
   $('#cvars').onclick = e => { const b = e.target.closest('.var'); if (!b) return; const x = pkVars(c).find(y => y.k === b.dataset.var); if (!x) return;
-    o.special = x.pid ? { kind: x.kind, label: x.label, pid: x.pid, img: x.img, imgHi: x.imgHi, price: x.price, cmPid: x.cmPid || null, first: !!x.first } : null;
+    o.special = x.pid ? { k: x.k, kind: x.kind, label: x.label, pid: x.pid, img: x.img, imgHi: x.imgHi, price: x.price, cmPid: x.cmPid || null, first: !!x.first } : null;
     if (x.k === 'reverse') o.variant = 'reverse'; else { o.variant = 'normal'; if (x.k === '1st' || x.k === 'unl') o.edition = x.k; }
     draw(); onPick && onPick(x); };
   if (c.spec === undefined){ const base = c.base || c; await loadSpecials(base); c.spec = base.spec; draw(); }
