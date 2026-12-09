@@ -3869,7 +3869,8 @@ async function pkmReprints(card){
       if (!jid) return 'unk';   // impossible de vérifier que c'est le même visuel : seulement si Cardmarket la range avec la carte
       const o = await pkSigOf(jid, 'ja');
       if (o.none) return 'unk';
-      return o.l === me.l && (!o.il || !me.il || o.il === me.il);
+      // TCGdex japonais omet souvent les « Pouvoirs Pokémon » des anciennes cartes : comparées alors sans les talents
+      return (o.l === me.l || (o.la === me.la && JSON.parse(o.l)[2] === 0 && me.at === '["pp"]')) && (!o.il || !me.il || o.il === me.il);
     }
     const vl = v.ocg ? 'ja' : v.lang, o = await pkSigOf(v.id, vl);
     // rareté connue par TCGplayer (édition japonaise sans rareté chez TCGdex, ex. SSR) : même famille d'illustration exigée
