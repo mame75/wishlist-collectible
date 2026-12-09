@@ -3925,13 +3925,17 @@ async function withCmMeta(card, ref, me, vs, keep, res){
   const enSets = await cached('psets:en', () => API.getJSON('https://api.tcgdex.net/v2/en/sets')).catch(() => []);
   const enName = Object.fromEntries((enSets || []).map(x => [x.id, x.name]));
   const match = (r, v, o) => {
-    const [pid, exp, code, num, , , tp] = r;
+    const [pid, exp, code, num, , rar, tp, ver] = r;
     if (tp && o.tp && Number(o.tp) === Number(tp)) return true;
     if (!v.ocg && o.cm && Number(o.cm) === pid) return true;
-    const n = cmNum(num), vn = cmNum(v.localId), numOk = n == null || vn == null || n === vn;
+    // Jumbo, métal, avant-première, tampon : produits à part, reconnus seulement par leur n° de produit
+    if (/oversized|jumbo|metal|prerelease|stamp/i.test(`${rar} ${ver}`)) return false;
+    const n = cmNum(num), vn = cmNum(v.localId);
     if (code && v.sid && String(code).toLowerCase() === String(v.sid).toLowerCase() && n != null && n === vn) return true;
     const a = cmSetKey(exp), b = cmSetKey(v.ocg ? v.set : enName[v.sid] || v.set);
-    return a.length >= 6 && b.length >= 6 && (a.startsWith(b) || b.startsWith(a)) && numOk && (n != null || !num);
+    if (a.length < 6 || b.length < 6) return false;
+    // même extension et même numéro ; sans numéro chez CardTrader (anciennes cartes japonaises), extension qui commence pareil
+    return n != null ? a === b && n === vn : a.startsWith(b) || b.startsWith(a);
   };
   const out = [...res], add = [];
   const refRow = rows.find(r => r[0] === Number(ctp || me.cm || ref.cmId));
