@@ -915,6 +915,8 @@ const POCKET_SET = /^(A\d+[a-z]?|B\d+[a-z]?|P-[A-Z])$/;
 const CUT_IMG = new Set(['ecard2-8', 'ecard2-H21', 'ex2-8', 'ex4-12', 'ex11-38', 'pl1-25', 'pl2-RT5', 'pl3-17', 'xyp-XY176', 'sm1-44']);
 // Set de Base : scans Dex de l'édition illimitée (images/pokemon/base1/<n>.webp) et de quelques tirages (4th print, métal, Shadowless)
 const B1IMG = (n, v = '') => `images/pokemon/base1/${parseInt(n, 10)}${v}.webp`;
+const UNL_DEX = new Set(['base1', 'base2', 'base3', 'base5', 'gym1', 'gym2', 'neo1', 'neo2', 'neo3', 'neo4']);
+const UNL_MISS = new Set([]);   // cartes sans scan Dex de l'illimitée
 const B1VAR = { '-4th': [4], '-metal': [4, 58], '-shadowless': [8] };
 const b1Var = (n, v) => (B1VAR[v] || []).includes(parseInt(n, 10)) ? B1IMG(n, v) : null;
 const EN_IMG_SET = /^(base\d|basep|wp|gym\d|neo\d|si1|lc|ecard\d|sp|bog|ex\d+(\.5)?|exu|np|pop\d|jumbo)$/;
@@ -958,7 +960,7 @@ const API = {
     const has = x => x.image || CUSTOM_IMG[x.id] ? 1 : 0;
     return list.filter(b => !isPocketCard(b.id)).map(b => ({id:b.id, name:b.name, image:b.image})).sort((a, b) => has(b) - has(a));
   },
-  pkmCard(id, lang){ return cached(`pc41:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
+  pkmCard(id, lang){ return cached(`pc42:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
   async _pkmCard(id, lang){
     const c = await this.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`);
     if (!c) return null;
@@ -991,8 +993,10 @@ const API = {
         // Vrais scans de chaque édition (PriceCharting), pour les cartes anglaises
         if (lang === 'en'){ const pe = (await pcIndex('pced'))[c.id];
           if (pe) card.edImgs = Object.fromEntries(Object.entries(pe).map(([e, id]) => [e, { lo: pcImg(id, 240), hi: pcImg(id, 1600) }])); }
-        // Set de Base : scan de l'édition illimitée (Dex), le scan TCGdex est celui de la 1re édition
-        if (c.set && c.set.id === 'base1' && card.editions.includes('unl')){ const u = B1IMG(c.localId); card.edImgs = { ...(card.edImgs || {}), unl: { lo: u, hi: u } }; }
+        // Séries Wizards (Set de Base, Jungle, Fossile, Team Rocket, Gym, Neo) : scan Dex de l'édition illimitée
+        // (le scan TCGdex est celui de la 1re édition, avec son tampon)
+        if (c.set && UNL_DEX.has(c.set.id) && card.editions.includes('unl') && !UNL_MISS.has(c.id)){ const u = `images/pokemon/${c.set.id}/${parseInt(c.localId, 10)}.webp`;
+          card.edImgs = { ...(card.edImgs || {}), unl: { lo: u, hi: u } }; }
       } }
     // Sigle officiel de l'extension (OBF, PAF…) pour l'afficher devant son nom
     if (c.set && c.set.id){
