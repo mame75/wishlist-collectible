@@ -32,7 +32,7 @@ const MANUAL = { svp: 'promosv', mep: 'promome', basep: 'promowizards', '30th': 
   sve: 'ecarlateetvioletenergiedebase', mee: 'megaevolutionenergiedebase' };
 // Sous-extensions : symbole de l'extension principale
 const PARENT = { swsh9tg: 'swsh9', swsh10tg: 'swsh10', swsh11tg: 'swsh11', swsh12tg: 'swsh12', 'swsh12.5gg': 'swsh12.5', 'swsh4.5sv': 'swsh4.5',
-  sma: 'sm115', cel25cc: 'cel25', '30th-c': '30th', rc: 'bw11', exu: 'ex10' };
+  sma: 'sm115', cel25cc: 'cel25', '30th-c': '30th', rc: 'bw11', exu: 'ex10', '2018sm': '2018sm-fr', '2019sm': '2019sm-fr' };
 const sets = (await J('https://api.tcgdex.net/v2/fr/sets')).filter(s => !/^([AB]\d|P-A)/.test(s.id));
 const out = {}, miss = [];
 await mkdir('data/sym', { recursive: true });
@@ -73,6 +73,27 @@ for (const s of sets.filter(s => !out[s.id] && !PARENT[s.id])){
   }
   if (ok){ const i = miss.findIndex(m => m.startsWith(s.id + ' ')); if (i >= 0) miss.splice(i, 1); }
   await sleep(300);
+}
+// 3b) Extensions qui n'existent qu'en anglais chez TCGdex (Set de Base 2, Skyridge, Arceus…) : symbole TCGdex anglais, sinon Bulbagarden
+{
+  const frIds = new Set(sets.map(s => s.id));
+  for (const s of (enSets || []).filter(s => !frIds.has(s.id) && !/^([AB]\d|P-A)/.test(s.id) && !out[s.id] && !PARENT[s.id])){
+    let ok = false;
+    const d = await J(`https://api.tcgdex.net/v2/en/sets/${encodeURIComponent(s.id)}`).catch(() => null);
+    for (const u of d && d.symbol ? [d.symbol + '.png', d.symbol + '.webp'] : []){
+      const r = await fetch(u, { headers: UA }).catch(() => null);
+      if (r && r.ok){ await writeFile(`data/sym/${s.id}.png`, Buffer.from(await r.arrayBuffer())); out[s.id] = 'tcgdex-en'; ok = true; break; }
+    }
+    if (!ok){
+      const names = [...new Set([cp(s.name), cp(String(s.name).replace(/\bBlack Star\b/i, ''))])];
+      const j = await J(`https://archives.bulbagarden.net/w/api.php?action=query&prop=imageinfo&iiprop=url&format=json&titles=${encodeURIComponent(names.map(n => `File:SetSymbol${n}.png`).join('|'))}`).catch(() => null);
+      const url = j && j.query && Object.values(j.query.pages).map(p => p.imageinfo && p.imageinfo[0].url).find(Boolean);
+      const r = url ? await fetch(url, { headers: UA }).catch(() => null) : null;
+      if (r && r.ok){ await writeFile(`data/sym/${s.id}.png`, Buffer.from(await r.arrayBuffer())); out[s.id] = 'bulbagarden'; ok = true; }
+    }
+    if (!ok) miss.push(`${s.id} ${s.name} (anglaise)`);
+    await sleep(300);
+  }
 }
 // 4) Logos Poképédia (« Logo_<même nom>_JCC.png ») pour les extensions sans logo chez TCGdex : data/logo/<id>.png
 await mkdir('data/logo', { recursive: true });

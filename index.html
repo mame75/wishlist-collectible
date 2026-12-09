@@ -911,6 +911,8 @@ async function translateJa(name, dexIds){
 /* ========= Sources de données ========= */
 // Pokémon TCG Pocket (jeu mobile) : présent dans TCGdex, mais ce ne sont pas des cartes physiques → écarté partout
 const POCKET_SET = /^(A\d+[a-z]?|B\d+[a-z]?|P-[A-Z])$/;
+// Visuels français de TCGdex coupés à mi-hauteur (fichier tronqué), relevés le 09/12/2026 sur les 17 285 visuels français
+const CUT_IMG = new Set(['ecard2-8', 'ecard2-H21', 'ex2-8', 'ex4-12', 'ex11-38', 'pl1-25', 'pl2-RT5', 'pl3-17', 'xyp-XY176', 'sm1-44']);
 const EN_IMG_SET = /^(base\d|basep|wp|gym\d|neo\d|si1|lc|ecard\d|sp|bog|ex\d+(\.5)?|exu|np|pop\d|jumbo)$/;
 const isPocketCard = id => POCKET_SET.test(String(id || '').slice(0, String(id || '').lastIndexOf('-')) || String(id || ''));
 const API = {
@@ -952,15 +954,18 @@ const API = {
     const has = x => x.image || CUSTOM_IMG[x.id] ? 1 : 0;
     return list.filter(b => !isPocketCard(b.id)).map(b => ({id:b.id, name:b.name, image:b.image})).sort((a, b) => has(b) - has(a));
   },
-  pkmCard(id, lang){ return cached(`pc38:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
+  pkmCard(id, lang){ return cached(`pc39:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
   async _pkmCard(id, lang){
     const c = await this.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`);
     if (!c) return null;
     const card = this.pkmNorm(c, lang);
     // Anciennes séries (Wizards, e-Card, EX, POP) : les visuels français de TCGdex sont souvent des photos, le scan anglais est net
-    if (lang !== 'en' && lang !== 'ja' && EN_IMG_SET.test((c.set && c.set.id) || '')){
+    if (lang !== 'en' && lang !== 'ja' && (EN_IMG_SET.test((c.set && c.set.id) || '') || CUT_IMG.has(id))){
       const en = await this.getJSON(`https://api.tcgdex.net/v2/en/cards/${encodeURIComponent(id)}`).catch(() => null);
       if (en && en.image){ card.img = en.image + '/low.webp'; card.imgHi = en.image + '/high.webp'; card.imgLang = 'en'; }
+      // visuel coupé sans scan anglais : photo TCGplayer de la carte
+      else if (CUT_IMG.has(id)){ const tp = Object.values((en && en.pricing && en.pricing.tcgplayer) || (c.pricing && c.pricing.tcgplayer) || {}).map(x => x && x.productId).find(Boolean);
+        if (tp){ card.img = `${TCGP}${tp}_400w.jpg`; card.imgHi = `${TCGP}${tp}_in_1000x1000.jpg`; card.imgLang = 'en'; card.tcgp = true; } }
     }
     // 1re édition / édition illimitée (cartes anciennes) : d'après TCGdex, prix TCGplayer de chaque édition
     { const tp = {}; for (const [k, v] of Object.entries((c.pricing && c.pricing.tcgplayer) || {})) if (v && typeof v === 'object') tp[k.toLowerCase().replace(/[^a-z0-9]/g, '')] = v;
@@ -2856,14 +2861,14 @@ async function getHomeSets(){
     const sets = s.sets.filter(x => x.n && !(dates[x.id] && dates[x.id].date > today))
       .map(x => ({ ...x, date: dates[x.id] ? dates[x.id].date : x.date0 || SET_DATES[x.id] || '', img: x.img || (dates[x.id] && dates[x.id].img) || '', card: x.card || (!x.img && !!(dates[x.id] && dates[x.id].img)) }))
       .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-    // Promos (Black Star Promos…) : en tête du bloc, datées de la sortie de la première extension du bloc
+    // Promos (Black Star Promos…) : en fin de bloc (à côté de la première extension), datées de la sortie de la première extension du bloc
     const first = sets.filter(x => !PROMO_SET(x) && x.date).map(x => x.date).sort()[0];
     const promos = sets.filter(x => PROMO_SET(x)).map(x => ({ ...x, date: first || x.date }));
-    return { ...s, logoEn: enLogo[s.id] || '', sets: [...promos, ...sets.filter(x => !PROMO_SET(x))] };
+    return { ...s, logoEn: enLogo[s.id] || '', sets: [...sets.filter(x => !PROMO_SET(x)), ...promos] };
   })
     .filter(s => s.sets.length)
     .sort((a, b) => (SIDE_SERIES.includes(a.id) - SIDE_SERIES.includes(b.id)) || b.date.localeCompare(a.date));
-  // Sous-extensions sans logo : celui de leur extension (Galerie de Zénith Suprême, Collection Radiante, Forces Cachées Zarbi)
+  // Sous-extensions sans logo : celui de leur extension (Galerie de Zénith Suprême, Collection Radiante de Trésors Légendaires, Forces Cachées Zarbi)
   const allSets = blocs.flatMap(s => s.sets);
   for (const [sub, main] of Object.entries(LOGO_OF)){ const a = allSets.find(x => x.id === sub), b = allSets.find(x => x.id === main);
     if (a && b && !a.img && !LOGO[a.id]) a.img = LOGO[b.id] && (b.card || !b.img) ? `data/logo/${b.id}.png` : b.img; }
@@ -2876,7 +2881,7 @@ const EN_SET_FR = { base4: 'Set de Base 2', lc: 'Collection Légendaire', bw11: 
   '2018sm': "Collection McDonald's 2018 (anglaise)", '2019sm': "Collection McDonald's 2019 (anglaise)", mfb: 'Mon Premier Combat', bog: 'Best of Game' };
 const EN_SERIE_FR = { lc: 'Collection Légendaire', gym: 'Gym' };
 const EN_SKIP = new Set(['miscp', 'sp']);   // une carte isolée, cartes d'exemple
-const LOGO_OF = { 'swsh12.5gg': 'swsh12.5', rc: 'g1', exu: 'ex10', xya: 'xy1', '2018sm': '2018sm-fr', '2019sm': '2019sm-fr' };
+const LOGO_OF = { 'swsh12.5gg': 'swsh12.5', rc: 'bw11', exu: 'ex10', xya: 'xy1', '2018sm': '2018sm-fr', '2019sm': '2019sm-fr' };
 const openBlocs = new Set();   // blocs dépliés (gardés en revenant d'une extension)
 let homeSets = null, setsGame = null;   // null : choix du jeu d'abord
 // Séries promos (Black Star Promos de chaque bloc) : toutes avec le même logo « Promo »
@@ -3863,7 +3868,7 @@ const ART_SPECIAL = /super rare|ultra|illustration|secr|hyper|full|chromatique|s
 const artCls = r => ART_SPECIAL.test(String(r || '').trim()) ? 'special' : 'regular';
 // Type de talent, comparable d'une langue à l'autre (Pouvoir Pokémon, Poké-Power, Poké-Body, Talent…)
 const abType = t => { t = String(t || ''); return /vstar/i.test(t) ? 'vs' : /body|ボディ/i.test(t) ? 'pb' : /pok[eé]-power|ポケパワー/i.test(t) ? 'pkp' : /pok[eé]mon power|pouvoir|ポケモンパワー/i.test(t) ? 'pp' : 'ab'; };
-const pkSigOf = (id, lang) => cached(`rsig5:${lang}:${id}`, async () => {
+const pkSigOf = (id, lang) => cached(`rsig6:${lang}:${id}`, async () => {
   const c = await API.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`).catch(() => null);
   if (!c) return { none: 1 };
   const ab = (c.abilities || []).map(x => sigTxt(x.name));
@@ -3871,7 +3876,7 @@ const pkSigOf = (id, lang) => cached(`rsig5:${lang}:${id}`, async () => {
     la: JSON.stringify([c.hp || null, (c.attacks || []).map(a => parseInt(a.damage, 10) || null), c.retreat ?? null]),
     cm: (c.pricing && c.pricing.cardmarket && c.pricing.cardmarket.idProduct) || null,
     tp: Object.values((c.pricing && c.pricing.tcgplayer) || {}).map(x => x && x.productId).find(Boolean) || null,
-    nm: JSON.stringify([(c.attacks || []).map(a => sigTxt(a.name)), ab]), at: JSON.stringify((c.abilities || []).map(x => abType(x.type))),
+    nm: JSON.stringify([(c.attacks || []).map(a => sigTxt(a.name)), ab]), an: JSON.stringify((c.attacks || []).map(a => sigTxt(a.name))), at: JSON.stringify((c.abilities || []).map(x => abType(x.type))),
     il: sigTxt(c.illustrator), c: artCls(c.rarity), r: c.rarity || '', cat: c.category || '' };
 }).catch(() => ({ none: 1 }));
 // Niveau de rareté comparable entre la France / l'anglais et le japon (ère Écarlate et Violet / Méga-Évolution) :
@@ -3887,6 +3892,7 @@ const jaSetCards = code => cached(`jaset1:${code}`, () => API.getJSON(`https://a
 // Deux cartes des séries d'origine entre elles restent des illustrations différentes (Pikachu du Set de Base ≠ Pikachu de Jungle).
 const VINT_ORIG = new Set(['base1', 'base2', 'base3', 'base5', 'basep']);
 const VINT_RE = new Set(['base4', 'lc', 'xy12', 'cel25cc', '30th-c']);
+const CLASSIC = new Set(['cel25cc', '30th-c']);
 const vintSid = id => String(id).slice(0, String(id).lastIndexOf('-'));
 async function pkmReprints(card){
   const vs = await pkmVersions(card);
@@ -3931,6 +3937,9 @@ async function pkmReprints(card){
         if (a.s === b.s && a.at === b.at) return true;
         const x = vintSid(ref.id), y = vintSid(v.id);
         if (a.nm === b.nm && (VINT_RE.has(x) || VINT_RE.has(y)) && (VINT_ORIG.has(x) || VINT_ORIG.has(y) || (VINT_RE.has(x) && VINT_RE.has(y)))) return true;
+        // Collections classiques (Célébrations, 30ᵉ anniversaire) : TCGdex y oublie souvent les talents (Poké-Body…) ;
+        // même illustrateur, mêmes PV et mêmes attaques suffisent
+        if ((CLASSIC.has(x) || CLASSIC.has(y)) && a.an === b.an && a.an !== '[]' && JSON.parse(a.la)[0] === JSON.parse(b.la)[0]) return true;
       }
       if (vl === rl) return false;
     }
