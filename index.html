@@ -2842,17 +2842,19 @@ async function getHomeSets(){
       .map(s => ({ id: s.id, name: s.name, logo: s.logo ? s.logo + '.png' : '', date: s.releaseDate || '', sets: (s.sets || []).map(x => ({ id: x.id, name: x.name, n: x.cardCount && (x.cardCount.total || x.cardCount.official), img: x.logo ? x.logo + '.png' : '' })) })); }).catch(() => []);
   const ser = (series || []).map(s => ({ ...s, sets: [...s.sets] })), frIds = new Set(ser.flatMap(s => s.sets.map(x => x.id)));
   const enOnly = (enSeries || []).flatMap(s => s.sets.filter(x => !frIds.has(x.id) && !EN_SKIP.has(x.id)).map(x => ({ ...x, serie: s })));
-  const enDates = Object.fromEntries((await Promise.all(enOnly.map(x => cached(`pset1en:${x.id}`, () => API.getJSON(`https://api.tcgdex.net/v2/en/sets/${encodeURIComponent(x.id)}`)
-    .then(d => d && [x.id, d.releaseDate || ''])).catch(() => null)))).filter(Boolean));
+  const enDates = Object.fromEntries((await Promise.all(enOnly.map(x => cached(`pset2en:${x.id}`, () => API.getJSON(`https://api.tcgdex.net/v2/en/sets/${encodeURIComponent(x.id)}`)
+    .then(d => d && [x.id, d.releaseDate || '', (((d.cards || []).find(c => c.image) || {}).image || '')])).catch(() => null)))).filter(Boolean).map(([k, ...v]) => [k, v]));
   for (const x of enOnly){
     let b = ser.find(s => s.id === x.serie.id);
     if (!b){ b = { id: x.serie.id, name: EN_SERIE_FR[x.serie.id] || x.serie.name, logo: x.serie.logo, date: x.serie.date, sets: [] }; ser.push(b); }
-    b.sets.push({ id: x.id, name: EN_SET_FR[x.id] || x.name, n: x.n, img: x.img, lang: 'en', date0: enDates[x.id] || '' });
+    // pas de logo (Mon Premier Combat, Best of Game…) : première carte de l'extension, comme pour les extensions françaises
+    const [dt, c1] = enDates[x.id] || [];
+    b.sets.push({ id: x.id, name: EN_SET_FR[x.id] || x.name, n: x.n, img: x.img || (c1 ? c1 + '/low.webp' : ''), card: !x.img && !!c1, lang: 'en', date0: dt || '' });
   }
   const enLogo = Object.fromEntries((enSeries || []).map(s => [s.id, s.logo]));
   const blocs = ser.map(s => {
     const sets = s.sets.filter(x => x.n && !(dates[x.id] && dates[x.id].date > today))
-      .map(x => ({ ...x, date: dates[x.id] ? dates[x.id].date : x.date0 || SET_DATES[x.id] || '', img: x.img || (dates[x.id] && dates[x.id].img) || '', card: !x.img && !!(dates[x.id] && dates[x.id].img) }))
+      .map(x => ({ ...x, date: dates[x.id] ? dates[x.id].date : x.date0 || SET_DATES[x.id] || '', img: x.img || (dates[x.id] && dates[x.id].img) || '', card: x.card || (!x.img && !!(dates[x.id] && dates[x.id].img)) }))
       .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     // Promos (Black Star Promos…) : en tête du bloc, datées de la sortie de la première extension du bloc
     const first = sets.filter(x => !PROMO_SET(x) && x.date).map(x => x.date).sort()[0];
@@ -2864,7 +2866,7 @@ async function getHomeSets(){
   // Sous-extensions sans logo : celui de leur extension (Galerie de Zénith Suprême, Collection Radiante, Forces Cachées Zarbi)
   const allSets = blocs.flatMap(s => s.sets);
   for (const [sub, main] of Object.entries(LOGO_OF)){ const a = allSets.find(x => x.id === sub), b = allSets.find(x => x.id === main);
-    if (a && b && !a.img && !LOGO[a.id]) a.img = b.img; }
+    if (a && b && !a.img && !LOGO[a.id]) a.img = LOGO[b.id] && (b.card || !b.img) ? `data/logo/${b.id}.png` : b.img; }
   // Yu-Gi-Oh! : extensions classiques (boosters, decks, coffrets…) et extensions de tournoi (packs OTS, lots de tournoi, cartes de championnat…)
   const yr = (ys || []).filter(x => x.date <= today).map(x => ({ ...x, tour: YGO_TOURNEY.test(x.name) || /^(OP|UP|TP|WI|TYP|YCS|WCS|WCP)\d/i.test(x.code || '') }));
   return { blocs, pkm: blocs.flatMap(s => s.sets), ygo: [...yr.filter(x => !x.tour).slice(0, 36), ...yr.filter(x => x.tour).slice(0, 18)] };
@@ -2874,7 +2876,7 @@ const EN_SET_FR = { base4: 'Set de Base 2', lc: 'Collection Légendaire', bw11: 
   '2018sm': "Collection McDonald's 2018 (anglaise)", '2019sm': "Collection McDonald's 2019 (anglaise)", mfb: 'Mon Premier Combat', bog: 'Best of Game' };
 const EN_SERIE_FR = { lc: 'Collection Légendaire', gym: 'Gym' };
 const EN_SKIP = new Set(['miscp', 'sp']);   // une carte isolée, cartes d'exemple
-const LOGO_OF = { 'swsh12.5gg': 'swsh12.5', rc: 'g1', exu: 'ex10' };
+const LOGO_OF = { 'swsh12.5gg': 'swsh12.5', rc: 'g1', exu: 'ex10', xya: 'xy1', '2018sm': '2018sm-fr', '2019sm': '2019sm-fr' };
 const openBlocs = new Set();   // blocs dépliés (gardés en revenant d'une extension)
 let homeSets = null, setsGame = null;   // null : choix du jeu d'abord
 // Séries promos (Black Star Promos de chaque bloc) : toutes avec le même logo « Promo »
