@@ -4140,8 +4140,10 @@ function renderConfigure(card, pre){
   // Reverse Holo : sa vraie photo quand on l'a
   if (!pre.special && o.variant === 'reverse' && card.revImg && !card.userImg) card = { ...card, img: card.revImg, imgHi: card.revImgHi || card.revImg, printArt: true };
   // 1re édition / illimitée : le prix affiché suit l'édition choisie
+  // Cardmarket ne sépare pas les éditions dans son guide des prix : illimitée = moyenne Cardmarket de la carte ;
+  // 1re édition = même produit, lien filtré « 1re édition », sans prix à part
   if ((card.editions || []).length > 1 && card.edPrices){ const ed = o.edition || card.editions[0];
-    card = { ...card, prices: { ...card.prices, normal: card.edPrices[ed] }, priceSrc: 'tcgp', trend: null, edition: ed }; }
+    card = ed === '1st' ? { ...card, prices: { ...card.prices, normal: null }, priceSrc: null, trend: null, edition: ed, cmFirst: !!card.cmId } : { ...card, edition: ed }; }
   const market = marketOf(card.game, card.lang);
   const langs = langChoices(card.game, card.lang);
   const srcLab = card.game === 'ygo' ? 'Cardmarket' : card.priceSrc === 'tcgp' ? 'TCGplayer' : card.priceSrc === 'cm7' ? 'Cardmarket · moy. 7 j (édition)' : 'Cardmarket · moy. 7 j';
