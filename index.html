@@ -954,7 +954,7 @@ const API = {
     const has = x => x.image || CUSTOM_IMG[x.id] ? 1 : 0;
     return list.filter(b => !isPocketCard(b.id)).map(b => ({id:b.id, name:b.name, image:b.image})).sort((a, b) => has(b) - has(a));
   },
-  pkmCard(id, lang){ return cached(`pc39:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
+  pkmCard(id, lang){ return cached(`pc40:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
   async _pkmCard(id, lang){
     const c = await this.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`);
     if (!c) return null;
@@ -1038,6 +1038,14 @@ const API = {
       const en = await this.getJSON(`https://api.tcgdex.net/v2/en/cards/${encodeURIComponent(id)}`).catch(() => null);
       if (en && en.image){ card.img = en.image + '/low.webp'; card.imgHi = en.image + '/high.webp'; card.imgLang = 'en'; }
     }
+    // Photo TCGplayer de cette carte exacte (impression anglaise) : avant le visuel d'une autre impression, qui n'a pas ses marques
+    // (tampon 30ᵉ anniversaire des Collections classiques…)
+    if (!card.img){
+      const tpid = Object.values((c.pricing && c.pricing.tcgplayer) || {}).map(x => x && x.productId).find(Boolean) || (c.thirdParty && c.thirdParty.tcgplayer);
+      if (tpid && await cached(`tpimg2:${tpid}`, () => imgExists(`${TCGP}${tpid}_400w.jpg`).then(ok => ok ? 1 : 0)).catch(() => 0)){
+        card.img = `${TCGP}${tpid}_400w.jpg`; card.imgHi = `${TCGP}${tpid}_in_1000x1000.jpg`; card.imgLang = 'en'; card.tcgp = true;
+      }
+    }
     // Toujours rien : même carte (mêmes PV, type, attaques, talent et illustrateur) imprimée dans une autre extension
     if (!card.img){
       const sc = await sameCardImg(c, lang).catch(() => null);
@@ -1058,13 +1066,6 @@ const API = {
       const m = await fetch(`data/tcgpjn/${encodeURIComponent(String(c.set.id).toLowerCase())}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
       const pid = m[parseInt(c.localId, 10)];
       if (pid){ card.img = `${TCGP}${pid}_400w.jpg`; card.imgHi = `${TCGP}${pid}_in_1000x1000.jpg`; card.tcgp = true; }
-    }
-    // Dernier recours : photo TCGplayer de cette carte exacte (impression anglaise), si elle existe
-    if (!card.img){
-      const tpid = Object.values((c.pricing && c.pricing.tcgplayer) || {}).map(x => x && x.productId).find(Boolean) || (c.thirdParty && c.thirdParty.tcgplayer);
-      if (tpid && await cached(`tpimg:${tpid}`, () => imgExists(`${TCGP}${tpid}_400w.jpg`).then(ok => ok ? 1 : 0)).catch(() => 0)){
-        card.img = `${TCGP}${tpid}_400w.jpg`; card.imgHi = `${TCGP}${tpid}_in_1000x1000.jpg`; card.imgLang = 'en'; card.tcgp = true;
-      }
     }
     // Vrai visuel de la version Reverse Holo (photo PriceCharting, rattachée au produit TCGplayer de la carte : data/pcrev)
     card.tpid = Object.values((c.pricing && c.pricing.tcgplayer) || {}).map(x => x && x.productId).find(Boolean) || null;
@@ -1849,9 +1850,15 @@ const jpSymCode = (sid, name) => {
   return c && SYMJP[jpKey(c)] || null;
 };
 const setTitle = name => String(name || '').replace(/^[A-Za-z0-9+.-]+:\s+/, '');
+// Extension japonaise équivalente à une extension TCG (même nom, ou mêmes cartes) : symbole de l'extension TCG, « <nom> JP » au survol
+const OCG_EQ = { pmcg1: 'base1', pmcg2: 'base2', pmcg3: 'base3', pmcg4: 'base5', pmcg5: 'gym1', pmcg6: 'gym2' };
+let EN_SET_ID = {};   // nom anglais normalisé → identifiant de l'extension TCG
+cached('psets:en', () => API.getJSON('https://api.tcgdex.net/v2/en/sets')).then(l => { EN_SET_ID = Object.fromEntries((l || []).map(x => [norm(x.name), x.id])); }).catch(() => {});
+const ocgTwin = (sid, name) => { const t = OCG_EQ[jpKey(sid)] || EN_SET_ID[norm(setTitle(name))]; return t && t !== sid && SYM[t] ? t : null; };
 const symHTML = (sid, name) => {
-  const src = sid && SYM[sid] ? `data/sym/${encodeURIComponent(sid)}.png` : (c => c ? `data/symjp/${encodeURIComponent(c)}.png` : '')(jpSymCode(sid, name));
-  return src ? `<img class="sicon" src="${src}" alt="${esc(setTitle(name))}" title="${esc(setTitle(name))}" loading="lazy" onerror="this.remove()">` : ''; };
+  let src = sid && SYM[sid] ? `data/sym/${encodeURIComponent(sid)}.png` : (c => c ? `data/symjp/${encodeURIComponent(c)}.png` : '')(jpSymCode(sid, name)), t = setTitle(name);
+  if (!src){ const tw = ocgTwin(sid, name); if (tw){ src = `data/sym/${encodeURIComponent(tw)}.png`; t = `${JA_SET_EN[jpKey(sid)] || t} JP`; } }
+  return src ? `<img class="sicon" src="${src}" alt="${esc(t)}" title="${esc(t)}" loading="lazy" onerror="this.remove()">` : ''; };
 // Extension : son symbole seul quand on l'a (nom en info-bulle), sinon son nom
 const setLabel = (sid, name) => symHTML(sid, name) || esc(name || '');
 // Yu-Gi-Oh! : pas d'icônes d'extension, on affiche le sigle du code d'impression (« MAMS-EN050 » → MAMS), nom complet en infobulle
