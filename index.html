@@ -1854,10 +1854,14 @@ const setTitle = name => String(name || '').replace(/^[A-Za-z0-9+.-]+:\s+/, '');
 const OCG_EQ = { pmcg1: 'base1', pmcg2: 'base2', pmcg3: 'base3', pmcg4: 'base5', pmcg5: 'gym1', pmcg6: 'gym2' };
 let EN_SET_ID = {};   // nom anglais normalisé → identifiant de l'extension TCG
 cached('psets:en', () => API.getJSON('https://api.tcgdex.net/v2/en/sets')).then(l => { EN_SET_ID = Object.fromEntries((l || []).map(x => [norm(x.name), x.id])); }).catch(() => {});
-const ocgTwin = (sid, name) => { const t = OCG_EQ[jpKey(sid)] || EN_SET_ID[norm(setTitle(name))]; return t && t !== sid && SYM[t] ? t : null; };
+const JP_SUFFIX = /\s*(\(japanese\)|japanese|\bjp\b)\s*$/i;
+const ocgTwin = (sid, name) => { const t = OCG_EQ[jpKey(sid)] || EN_SET_ID[norm(setTitle(name).replace(JP_SUFFIX, ''))]; return t && t !== sid && SYM[t] ? t : null; };
 const symHTML = (sid, name) => {
   let src = sid && SYM[sid] ? `data/sym/${encodeURIComponent(sid)}.png` : (c => c ? `data/symjp/${encodeURIComponent(c)}.png` : '')(jpSymCode(sid, name)), t = setTitle(name);
-  if (!src){ const tw = ocgTwin(sid, name); if (tw){ src = `data/sym/${encodeURIComponent(tw)}.png`; t = `${JA_SET_EN[jpKey(sid)] || t} JP`; } }
+  if (!src){ const tw = ocgTwin(sid, name);
+    if (tw){ src = `data/sym/${encodeURIComponent(tw)}.png`; const base = JA_SET_EN[jpKey(sid)] || t.replace(JP_SUFFIX, '');
+      // édition japonaise (extension TCGdex japonaise, ou nom en « … JP ») ; sinon version TCG (Cardmarket) de la même extension
+      t = (sid && !SYM[sid]) || JP_SUFFIX.test(t) ? `${base} JP` : base; } }
   return src ? `<img class="sicon" src="${src}" alt="${esc(t)}" title="${esc(t)}" loading="lazy" onerror="this.remove()">` : ''; };
 // Extension : son symbole seul quand on l'a (nom en info-bulle), sinon son nom
 const setLabel = (sid, name) => symHTML(sid, name) || esc(name || '');
