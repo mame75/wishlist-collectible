@@ -1849,7 +1849,7 @@ const jpSymCode = (sid, name) => {
   const c = (String(name || '').match(/^([A-Za-z0-9+-]+)(?::|\s+Promotional)/i) || [])[1];
   return c && SYMJP[jpKey(c)] || null;
 };
-const setTitle = name => String(name || '').replace(/^[A-Za-z0-9+.-]+:\s+/, '');
+const setTitle = name => String(name || '').replace(/^(?:[A-Za-z0-9+.-]+:)+\s+/, '');   // « CEL:CC: Célébrations… » → « Célébrations… »
 // Extension japonaise équivalente à une extension TCG (même nom, ou mêmes cartes) : symbole de l'extension TCG, « <nom> JP » au survol
 const OCG_EQ = { pmcg1: 'base1', pmcg2: 'base2', pmcg3: 'base3', pmcg4: 'base5', pmcg5: 'gym1', pmcg6: 'gym2' };
 let EN_SET_ID = {};   // nom anglais normalisé → identifiant de l'extension TCG
