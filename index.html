@@ -2660,7 +2660,7 @@ async function cmFamilySpecs(c){
     const lab = cmFamilyOf(me, r); if (!lab) continue;
     const g = await cmpgOf('pkm', r[0]).catch(() => null);
     // visuel : scan Dex du tirage quand on l'a (Set de Base), sinon photo CardTrader
-    const img = (b1 && b1Var(n, /metal/i.test(lab) ? '-metal' : /shadowless/i.test(lab) ? '-shadowless' : '')) || (r[4] ? r[4].replace('/preview_', '/show_') : null);
+    const img = (b1 && b1Var(n, /m[ée]tal/i.test(lab) ? '-metal' : /shadowless/i.test(lab) ? '-shadowless' : '')) || (r[4] ? r[4].replace('/preview_', '/show_') : null);
     const sp = { kind: 'cmv', cmPid: r[0], img, imgHi: img, price: g ? g[0] ?? g[1] ?? g[3] ?? null : null };
     out.push({ ...sp, k: 'c' + r[0], pid: 'c' + r[0], label: lab });
     // 1re édition Shadowless (Set de Base) : même produit Cardmarket, filtre « 1re édition » ; scan TCGdex (1re édition, sans ombre)
