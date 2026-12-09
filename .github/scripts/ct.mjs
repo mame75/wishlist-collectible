@@ -48,11 +48,14 @@ for (const [k, parts] of Object.entries(out)){ await mkdir(`data/ct/${k}`, { rec
   for (let k = 0; k < 3 && !pl.length; k++){ try { const r = await fetch('https://downloads.s3.cardmarket.com/productCatalog/productList/products_singles_6.json'); if (r.ok) pl = (await r.json()).products || []; } catch {} if (!pl.length) await sleep(3000); }
   const byMeta = new Map();
   for (const p of pl) if (p.idMetacard){ if (!byMeta.has(p.idMetacard)) byMeta.set(p.idMetacard, []); byMeta.get(p.idMetacard).push(p); }
+  // Produit sans fiche CardTrader : nom de son extension Cardmarket d'après les autres produits de la même extension
+  const expName = new Map();
+  for (const p of pl){ const i = info.get(p.idProduct); if (i && i[0] && !expName.has(p.idExpansion)) expName.set(p.idExpansion, [i[0], i[1]]); }
   const meta = {}, mc = {}; let nm = 0;
   for (const [m, list] of byMeta){
     if (list.length < 2) continue; nm++;
     for (const p of list) (meta[Math.floor(p.idProduct / 20000)] ||= {})[p.idProduct] = m;
-    (mc[Math.floor(m / 5000)] ||= {})[m] = list.sort((a, b) => a.idProduct - b.idProduct).map(p => [p.idProduct, ...(info.get(p.idProduct) || ['', '', '', '', '', null, ''])]);
+    (mc[Math.floor(m / 5000)] ||= {})[m] = list.sort((a, b) => a.idProduct - b.idProduct).map(p => [p.idProduct, ...(info.get(p.idProduct) || [...(expName.get(p.idExpansion) || ['', '']), '', '', '', null, ''])]);
   }
   for (const [d, parts] of [['meta', meta], ['mc', mc]]){ await mkdir(`data/ct/${d}`, { recursive: true });
     for (const [b, m] of Object.entries(parts)) await writeFile(`data/ct/${d}/${b}.json`, JSON.stringify(m)); }
