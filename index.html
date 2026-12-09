@@ -2636,8 +2636,8 @@ const pkNumKey = c => String(c.num || c.localId || String(c.id).split('-').pop()
 // Complète la carte avec ses versions spéciales (une seule par type et libellé, de préférence avec photo)
 async function loadSpecials(c){
   if (c.spec !== undefined || c.game !== 'pkm') return c.spec || [];
-  const sid = pkSid(c); if (!sid || !TCGPV || !TCGPV[sid]){ c.spec = []; return []; }
-  const list = ((await tcgpvSet(sid))[pkNumKey(c)] || []).slice().sort((a, b) => b[3] - a[3]);
+  const sid = pkSid(c);
+  const list = sid && TCGPV && TCGPV[sid] ? ((await tcgpvSet(sid))[pkNumKey(c)] || []).slice().sort((a, b) => b[3] - a[3]) : [];
   const seen = new Set(), out = [];
   for (const [k, l, pid, photo] of list){ const lab = specLabel(k, l); if (seen.has(k + lab)) continue; seen.add(k + lab);
     out.push({ k: 's' + pid, kind: k, label: lab, pid, img: photo ? `${TCGP}${pid}_400w.jpg` : null, imgHi: photo ? `${TCGP}${pid}_in_1000x1000.jpg` : null, price: await tpPrice(pid) }); }
