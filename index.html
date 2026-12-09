@@ -3939,8 +3939,10 @@ async function withCmMeta(card, ref, me, vs, keep, res){
   };
   const out = [...res], add = [];
   const refRow = rows.find(r => r[0] === Number(ctp || me.cm || ref.cmId));
+  // Versions « Additionals » (motif Poké Ball, Master Ball… de la même carte) : ce sont des raretés de la fiche, pas des éditions
+  const adds = new Set((await Promise.all(rows.map(r => cmAddOf(r[0]).catch(() => null)))).flat().filter(Boolean).map(Number));
   for (const r of rows){
-    if (r === refRow) continue;
+    if (r === refRow || adds.has(r[0]) || /\s-\s.*(ball|reverse|pattern|cosmos)/i.test(r[1])) continue;
     const hit = vs.map((v, i) => i).filter(i => match(r, vs[i], info[i] || {}));
     if (hit.some(i => vs[i].id === ref.id)) continue;
     if (hit.length){
@@ -3950,9 +3952,10 @@ async function withCmMeta(card, ref, me, vs, keep, res){
     }
     const [pid, exp, , num, img, rar, , ver] = r;
     if (!exp) continue;
-    let lab = String(ver || '').split('|')[0].trim().replace(/\s*(No\.)?\d+(\/\S+)?$/, '').trim();
-    if (!lab || norm(lab) === norm(rar)) lab = rar || '';
-    const ocg = /\bjp\b|japan|chinese|korean|-jp-/i.test(`${exp} ${img}`);
+    // libellé de la version : « Jumbo Oversized », « Gold Metal », « Shadowless »… sinon la rareté (« Fixed » = carte de deck : rien)
+    let lab = String(ver || '').split('|').map(x => x.trim().replace(/\s*(No\.)?\d+(\/\S+)?$/, '').trim()).find(x => x && !/^[A-Z0-9.\-]+$/.test(x)) || '';
+    if (!lab || norm(lab) === norm(rar)) lab = /^fixed$/i.test(rar) ? '' : rar || '';
+    const ocg = /\bjp\b|japan|chinese|korean|simplified|traditional|-jp-/i.test(`${exp} ${img} ${ver}`) || /^(cs|cbb|151c|30thc|pcg|unpromo)/i.test(r[2] || '');
     const big = img ? img.replace('/preview_', '/show_') : '';
     add.push({ id: `cm-${pid}`, cmOnly: true, cmPid: pid, name: card.name, localId: num || '', set: exp, rarity: lab, ocg, lang: ocg ? 'ja' : (ref.lang || 'fr'),
       img: big || card.img || null, imgHi: big || card.imgHi || card.img || null });
