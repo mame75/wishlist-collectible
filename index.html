@@ -3820,12 +3820,14 @@ const ART_SPECIAL = /super rare|ultra|illustration|secr|hyper|full|chromatique|s
 const artCls = r => ART_SPECIAL.test(String(r || '').trim()) ? 'special' : 'regular';
 // Type de talent, comparable d'une langue à l'autre (Pouvoir Pokémon, Poké-Power, Poké-Body, Talent…)
 const abType = t => { t = String(t || ''); return /vstar/i.test(t) ? 'vs' : /body|ボディ/i.test(t) ? 'pb' : /pok[eé]-power|ポケパワー/i.test(t) ? 'pkp' : /pok[eé]mon power|pouvoir|ポケモンパワー/i.test(t) ? 'pp' : 'ab'; };
-const pkSigOf = (id, lang) => cached(`rsig4:${lang}:${id}`, async () => {
+const pkSigOf = (id, lang) => cached(`rsig5:${lang}:${id}`, async () => {
   const c = await API.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`).catch(() => null);
   if (!c) return { none: 1 };
   const ab = (c.abilities || []).map(x => sigTxt(x.name));
   return { s: cardSig(c) + JSON.stringify(ab), l: JSON.stringify([c.hp || null, (c.attacks || []).map(a => parseInt(a.damage, 10) || null), (c.abilities || []).length, c.retreat ?? null]),
     la: JSON.stringify([c.hp || null, (c.attacks || []).map(a => parseInt(a.damage, 10) || null), c.retreat ?? null]),
+    cm: (c.pricing && c.pricing.cardmarket && c.pricing.cardmarket.idProduct) || null,
+    tp: Object.values((c.pricing && c.pricing.tcgplayer) || {}).map(x => x && x.productId).find(Boolean) || null,
     nm: JSON.stringify([(c.attacks || []).map(a => sigTxt(a.name)), ab]), at: JSON.stringify((c.abilities || []).map(x => abType(x.type))),
     il: sigTxt(c.illustrator), c: artCls(c.rarity), r: c.rarity || '', cat: c.category || '' };
 }).catch(() => ({ none: 1 }));
@@ -3859,12 +3861,14 @@ async function pkmReprints(card){
       // Édition japonaise connue seulement de TCGplayer (ex. Dresseurs, sans n° de Pokédex) : même niveau de rareté exigé,
       // puis comparaison avec la carte TCGdex du même sigle et du même numéro quand elle existe
       const ctx = { ocg: true, tp: true, name: v.name || '' };
-      if (!rTier(v.rarity, ctx) || !myTier || rTier(v.rarity, ctx) !== myTier) return false;
+      const vt = rTier(v.rarity, ctx);
+      if (vt && myTier && vt !== myTier) return false;
+      if (!vt || !myTier) return 'unk';   // rareté inconnue : ni retenue ni écartée (Cardmarket peut trancher, plus bas)
       const code = (String(v.set).match(/^([A-Za-z0-9+-]+)(?::|\s+Promotional)/i) || [])[1];
       const jid = code ? (await jaSetCards(code.replace(/\+$/, 'p')))[parseInt(v.localId, 10)] : null;
-      if (!jid) return false;   // impossible de vérifier que c'est le même visuel : on ne la montre pas
+      if (!jid) return 'unk';   // impossible de vérifier que c'est le même visuel : seulement si Cardmarket la range avec la carte
       const o = await pkSigOf(jid, 'ja');
-      if (o.none) return false;
+      if (o.none) return 'unk';
       return o.l === me.l && (!o.il || !me.il || o.il === me.il);
     }
     const vl = v.ocg ? 'ja' : v.lang, o = await pkSigOf(v.id, vl);
@@ -3895,8 +3899,61 @@ async function pkmReprints(card){
   const ok = vs.filter((v, i) => keep[i] === true);
   const okPid = new Set(ok.map(v => v.tcgpjId).filter(Boolean));
   const myOcg = rl === 'ja', mySet = pkSid(ref) || ref.set;
-  return vs.filter((v, i) => (keep[i] === true || (keep[i] === null && v.mirror && okPid.has(v.basePid)))
+  const res = vs.filter((v, i) => (keep[i] === true || (keep[i] === null && v.mirror && okPid.has(v.basePid)))
     && v.id !== ref.id && (!!v.ocg !== myOcg || (v.sid || v.set) !== mySet));
+  if (/dresseur|trainer|énergie|energy/i.test(me.cat)) return res;
+  return withCmMeta(card, ref, me, vs, keep, res).catch(() => res);
+}
+// Toutes les versions que Cardmarket range sous la même carte (sa « métacarte » : même nom et même texte) :
+// Jumbo, métal, promos d'avant-première, decks Classic, éditions japonaises ou chinoises… (data/ct/meta et data/ct/mc, CardTrader).
+// Une version déjà connue de TCGdex garde son verdict (même illustration ou non) ; les autres sont ajoutées, avec la photo
+// CardTrader, ou à défaut celle de la carte (même illustration).
+const CMMETA = {}, CMMC = {};
+async function cmMetaOf(pid){
+  pid = Number(pid); if (!pid) return null;
+  const b = Math.floor(pid / 20000), mid = (await jsonOnce(CMMETA, b, `data/ct/meta/${b}.json`))[pid];
+  if (!mid) return null;
+  const b2 = Math.floor(mid / 5000); return (await jsonOnce(CMMC, b2, `data/ct/mc/${b2}.json`))[mid] || null;
+}
+const cmNum = x => { const m = String(x || '').split('/')[0].match(/(\d+)\s*$/); return m ? +m[1] : null; };
+const cmSetKey = x => norm(String(x || '').replace(/^[A-Za-z0-9+.-]+:\s+/, ''));
+async function withCmMeta(card, ref, me, vs, keep, res){
+  const ctp = await ctOf('pkm', me.tp).catch(() => null);
+  const rows = await cmMetaOf(ctp || me.cm || ref.cmId);
+  if (!rows || rows.length < 2) return res;
+  const info = await mapLimit(vs, 8, async v => /^tcgpj-/.test(v.id) ? { tp: Number(v.id.slice(6)) } : await pkSigOf(v.id, v.ocg ? 'ja' : v.lang));
+  const enSets = await cached('psets:en', () => API.getJSON('https://api.tcgdex.net/v2/en/sets')).catch(() => []);
+  const enName = Object.fromEntries((enSets || []).map(x => [x.id, x.name]));
+  const match = (r, v, o) => {
+    const [pid, exp, code, num, , , tp] = r;
+    if (tp && o.tp && Number(o.tp) === Number(tp)) return true;
+    if (!v.ocg && o.cm && Number(o.cm) === pid) return true;
+    const n = cmNum(num), vn = cmNum(v.localId), numOk = n == null || vn == null || n === vn;
+    if (code && v.sid && String(code).toLowerCase() === String(v.sid).toLowerCase() && n != null && n === vn) return true;
+    const a = cmSetKey(exp), b = cmSetKey(v.ocg ? v.set : enName[v.sid] || v.set);
+    return a.length >= 6 && b.length >= 6 && (a.startsWith(b) || b.startsWith(a)) && numOk && (n != null || !num);
+  };
+  const out = [...res], add = [];
+  const refRow = rows.find(r => r[0] === Number(ctp || me.cm || ref.cmId));
+  for (const r of rows){
+    if (r === refRow) continue;
+    const hit = vs.map((v, i) => i).filter(i => match(r, vs[i], info[i] || {}));
+    if (hit.some(i => vs[i].id === ref.id)) continue;
+    if (hit.length){
+      // déjà retenue : rien à ajouter ; invérifiable (édition japonaise TCGplayer) : Cardmarket la range avec la carte, on la garde
+      for (const i of hit) if (keep[i] === 'unk' && !out.includes(vs[i])) out.push(vs[i]);
+      continue;   // autre illustration (écartée) : Cardmarket regroupe par texte, pas par visuel
+    }
+    const [pid, exp, , num, img, rar, , ver] = r;
+    if (!exp) continue;
+    let lab = String(ver || '').split('|')[0].trim().replace(/\s*(No\.)?\d+(\/\S+)?$/, '').trim();
+    if (!lab || norm(lab) === norm(rar)) lab = rar || '';
+    const ocg = /\bjp\b|japan|chinese|korean|-jp-/i.test(`${exp} ${img}`);
+    const big = img ? img.replace('/preview_', '/show_') : '';
+    add.push({ id: `cm-${pid}`, cmOnly: true, cmPid: pid, name: card.name, localId: num || '', set: exp, rarity: lab, ocg, lang: ocg ? 'ja' : (ref.lang || 'fr'),
+      img: big || card.img || null, imgHi: big || card.imgHi || card.img || null });
+  }
+  return [...out.filter(v => !v.ocg), ...add.filter(v => !v.ocg), ...out.filter(v => v.ocg), ...add.filter(v => v.ocg)];
 }
 
 async function openPkmVersions(card, onPick){
@@ -3939,7 +3996,7 @@ async function openPkmVersions(card, onPick){
     if (b && !b.querySelector('img')) b.insertAdjacentHTML('afterbegin', `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer"${!v.ocg && !v.tcgpj ? ` data-cid="${esc(v.id)}" data-clang="${esc(v.lang)}"` : ''} onerror="wlcImgFail(this)">`);
   });
   // Raretés : la liste de TCGdex ne les donne pas, on les complète carte par carte (mémorisées)
-  await mapLimit(vs.filter(v => !v.rarity && !v.tcgpj), 6, async v => {
+  await mapLimit(vs.filter(v => !v.rarity && !v.tcgpj && !v.cmOnly), 6, async v => {
     if (tok !== edToken) return;
     const r = await cached(`prr:${v.lang}:${v.id}`, () => API.getJSON(`https://api.tcgdex.net/v2/${v.lang}/cards/${encodeURIComponent(v.id)}`)
       .then(d => d && !/^(none|sans raret[ée])$/i.test(d.rarity || '') ? (d.rarity || '') : '')).catch(() => '');
@@ -4034,6 +4091,13 @@ function renderConfigure(card, pre){
     pkmReprints(card).then(vs => { if ($('#pvOpen')) $('#pvOpen').textContent = `Voir les éditions (${vs.length})`; }).catch(() => {});
     $('#pvOpen').onclick = () => openPkmVersions(card, async v => {
       const opts = readVersionFields(o);
+      // Version connue seulement de Cardmarket (Jumbo, métal, promo…) : fiche créée d'après le catalogue, prix du guide Cardmarket
+      if (v.cmOnly){
+        const g = await cmpgOf('pkm', v.cmPid).catch(() => null);
+        renderConfigure({ game:'pkm', id: v.id, lang: v.lang, name: card.name, set: v.set, num: v.localId, rarity: v.rarity, img: v.img, imgHi: v.imgHi || v.img, baseImg: v.img, baseImgHi: v.imgHi || v.img,
+          prices: { normal: g ? (g[0] ?? g[1]) : null, reverse: null }, trend: g && g[0] && g[1] ? { normal: g[0] / g[1] - 1, reverse: null } : null,
+          cmId: v.cmPid, cmPid: v.cmPid, priceSrc: g ? 'cm7' : null, variant: 'normal', prints: null, dexId: card.dexId || [], manual: true,
+          nameEn: card.nameEn || null, vsOf: card.vsOf || card }, { variant: 'normal', note: opts.note }); return; }
       // Édition japonaise connue seulement de TCGplayer : fiche créée à partir du catalogue (pas de prix Cardmarket)
       if (v.tcgpj){
         // Produit Cardmarket de cette édition japonaise (data/cmjp, relié chaque semaine) : lien exact et moyenne des ventes 7 j
