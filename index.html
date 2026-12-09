@@ -911,6 +911,7 @@ async function translateJa(name, dexIds){
 /* ========= Sources de données ========= */
 // Pokémon TCG Pocket (jeu mobile) : présent dans TCGdex, mais ce ne sont pas des cartes physiques → écarté partout
 const POCKET_SET = /^(A\d+[a-z]?|B\d+[a-z]?|P-[A-Z])$/;
+const EN_IMG_SET = /^(base\d|basep|wp|gym\d|neo\d|si1|lc|ecard\d|sp|bog|ex\d+(\.5)?|exu|np|pop\d|jumbo)$/;
 const isPocketCard = id => POCKET_SET.test(String(id || '').slice(0, String(id || '').lastIndexOf('-')) || String(id || ''));
 const API = {
   async getJSON(url){
@@ -951,11 +952,16 @@ const API = {
     const has = x => x.image || CUSTOM_IMG[x.id] ? 1 : 0;
     return list.filter(b => !isPocketCard(b.id)).map(b => ({id:b.id, name:b.name, image:b.image})).sort((a, b) => has(b) - has(a));
   },
-  pkmCard(id, lang){ return cached(`pc37:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
+  pkmCard(id, lang){ return cached(`pc38:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
   async _pkmCard(id, lang){
     const c = await this.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`);
     if (!c) return null;
     const card = this.pkmNorm(c, lang);
+    // Anciennes séries (Wizards, e-Card, EX, POP) : les visuels français de TCGdex sont souvent des photos, le scan anglais est net
+    if (lang !== 'en' && lang !== 'ja' && EN_IMG_SET.test((c.set && c.set.id) || '')){
+      const en = await this.getJSON(`https://api.tcgdex.net/v2/en/cards/${encodeURIComponent(id)}`).catch(() => null);
+      if (en && en.image){ card.img = en.image + '/low.webp'; card.imgHi = en.image + '/high.webp'; card.imgLang = 'en'; }
+    }
     // 1re édition / édition illimitée (cartes anciennes) : d'après TCGdex, prix TCGplayer de chaque édition
     { const tp = {}; for (const [k, v] of Object.entries((c.pricing && c.pricing.tcgplayer) || {})) if (v && typeof v === 'object') tp[k.toLowerCase().replace(/[^a-z0-9]/g, '')] = v;
       // Relevé quotidien TCGplayer (prix par sous-type) en priorité, sinon le prix transmis par TCGdex
@@ -2829,25 +2835,59 @@ async function getHomeSets(){
       img: d.logo ? d.logo + '.png' : (((d.cards || []).find(c => c.image) || {}).image || '') && ((d.cards || []).find(c => c.image).image + '/low.webp'), card: !d.logo }))
     .catch(() => null)));
   const dates = Object.fromEntries(recent.filter(Boolean).map(x => [x.id, x]));
-  const blocs = (series || []).map(s => ({ ...s, sets: s.sets.filter(x => x.n && !(dates[x.id] && dates[x.id].date > today))
-      .map(x => ({ ...x, date: dates[x.id] ? dates[x.id].date : SET_DATES[x.id] || '', img: x.img || (dates[x.id] && dates[x.id].img) || '', card: !x.img && !!(dates[x.id] && dates[x.id].img) })).reverse() }))
+  // Extensions qui n'existent qu'en anglais chez TCGdex (Set de Base 2, Skyridge, Team Rocket Returns, Arceus…) : ajoutées à leur bloc,
+  // ouvertes en anglais ; blocs anglais seulement (Gym, Collection Légendaire) ajoutés aussi
+  const enSeries = await cached('home1:pseries:en', async () => { const l = await API.getJSON('https://api.tcgdex.net/v2/en/series');
+    return (await Promise.all((l || []).filter(s => s.id !== 'tcgp').map(s => API.getJSON(`https://api.tcgdex.net/v2/en/series/${encodeURIComponent(s.id)}`).catch(() => null)))).filter(Boolean)
+      .map(s => ({ id: s.id, name: s.name, logo: s.logo ? s.logo + '.png' : '', date: s.releaseDate || '', sets: (s.sets || []).map(x => ({ id: x.id, name: x.name, n: x.cardCount && (x.cardCount.total || x.cardCount.official), img: x.logo ? x.logo + '.png' : '' })) })); }).catch(() => []);
+  const ser = (series || []).map(s => ({ ...s, sets: [...s.sets] })), frIds = new Set(ser.flatMap(s => s.sets.map(x => x.id)));
+  const enOnly = (enSeries || []).flatMap(s => s.sets.filter(x => !frIds.has(x.id) && !EN_SKIP.has(x.id)).map(x => ({ ...x, serie: s })));
+  const enDates = Object.fromEntries((await Promise.all(enOnly.map(x => cached(`pset1en:${x.id}`, () => API.getJSON(`https://api.tcgdex.net/v2/en/sets/${encodeURIComponent(x.id)}`)
+    .then(d => d && [x.id, d.releaseDate || ''])).catch(() => null)))).filter(Boolean));
+  for (const x of enOnly){
+    let b = ser.find(s => s.id === x.serie.id);
+    if (!b){ b = { id: x.serie.id, name: EN_SERIE_FR[x.serie.id] || x.serie.name, logo: x.serie.logo, date: x.serie.date, sets: [] }; ser.push(b); }
+    b.sets.push({ id: x.id, name: EN_SET_FR[x.id] || x.name, n: x.n, img: x.img, lang: 'en', date0: enDates[x.id] || '' });
+  }
+  const enLogo = Object.fromEntries((enSeries || []).map(s => [s.id, s.logo]));
+  const blocs = ser.map(s => {
+    const sets = s.sets.filter(x => x.n && !(dates[x.id] && dates[x.id].date > today))
+      .map(x => ({ ...x, date: dates[x.id] ? dates[x.id].date : x.date0 || SET_DATES[x.id] || '', img: x.img || (dates[x.id] && dates[x.id].img) || '', card: !x.img && !!(dates[x.id] && dates[x.id].img) }))
+      .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    // Promos (Black Star Promos…) : en tête du bloc, datées de la sortie de la première extension du bloc
+    const first = sets.filter(x => !PROMO_SET(x) && x.date).map(x => x.date).sort()[0];
+    const promos = sets.filter(x => PROMO_SET(x)).map(x => ({ ...x, date: first || x.date }));
+    return { ...s, logoEn: enLogo[s.id] || '', sets: [...promos, ...sets.filter(x => !PROMO_SET(x))] };
+  })
     .filter(s => s.sets.length)
     .sort((a, b) => (SIDE_SERIES.includes(a.id) - SIDE_SERIES.includes(b.id)) || b.date.localeCompare(a.date));
+  // Sous-extensions sans logo : celui de leur extension (Galerie de Zénith Suprême, Collection Radiante, Forces Cachées Zarbi)
+  const allSets = blocs.flatMap(s => s.sets);
+  for (const [sub, main] of Object.entries(LOGO_OF)){ const a = allSets.find(x => x.id === sub), b = allSets.find(x => x.id === main);
+    if (a && b && !a.img && !LOGO[a.id]) a.img = b.img; }
   // Yu-Gi-Oh! : extensions classiques (boosters, decks, coffrets…) et extensions de tournoi (packs OTS, lots de tournoi, cartes de championnat…)
   const yr = (ys || []).filter(x => x.date <= today).map(x => ({ ...x, tour: YGO_TOURNEY.test(x.name) || /^(OP|UP|TP|WI|TYP|YCS|WCS|WCP)\d/i.test(x.code || '') }));
   return { blocs, pkm: blocs.flatMap(s => s.sets), ygo: [...yr.filter(x => !x.tour).slice(0, 36), ...yr.filter(x => x.tour).slice(0, 18)] };
 }
+// Extensions anglaises : nom français quand il existe, sinon le nom anglais (le jeu n'est pas sorti en France)
+const EN_SET_FR = { base4: 'Set de Base 2', lc: 'Collection Légendaire', bw11: 'Trésors Légendaires', pop5: 'POP Série 5', pop6: 'POP Série 6', pop8: 'POP Série 8',
+  '2018sm': "Collection McDonald's 2018 (anglaise)", '2019sm': "Collection McDonald's 2019 (anglaise)", mfb: 'Mon Premier Combat', bog: 'Best of Game' };
+const EN_SERIE_FR = { lc: 'Collection Légendaire', gym: 'Gym' };
+const EN_SKIP = new Set(['miscp', 'sp']);   // une carte isolée, cartes d'exemple
+const LOGO_OF = { 'swsh12.5gg': 'swsh12.5', rc: 'g1', exu: 'ex10' };
 const openBlocs = new Set();   // blocs dépliés (gardés en revenant d'une extension)
 let homeSets = null, setsGame = null;   // null : choix du jeu d'abord
 // Séries promos (Black Star Promos de chaque bloc) : toutes avec le même logo « Promo »
 const PROMO_SET = x => /promo/i.test(x.name || '') || /^(svp|swshp|smp|xyp|bwp|hgssp|dpp|np|basep|wp|mep)$/.test(x.id || '');
+const enAlt = u => /assets\.tcgdex\.net\/(fr|de|it|es)\//.test(u || '') ? u.replace(/assets\.tcgdex\.net\/(fr|de|it|es)\//, 'assets.tcgdex.net/en/') : null;
 function setTileHTML(g, x, k){
   const yimg = g === 'ygo' ? ygoSetImg(x) : null, alt = g === 'ygo' ? x.img || `https://images.ygoprodeck.com/images/sets/${x.code}.jpg` : null;
-  const src = g === 'pkm' ? (PROMO_SET(x) ? 'data/logo/promo.png' : (x.card || !x.img) && LOGO[x.id] ? `data/logo/${x.id}.png` : x.img) : yimg || alt;
+  const src = g === 'pkm' ? (PROMO_SET(x) || x.id === 'jumbo' ? 'data/logo/promo.png' : (x.card || !x.img) && LOGO[x.id] ? `data/logo/${x.id}.png` : x.img) : yimg || alt;
+  const fb = g === 'pkm' ? enAlt(src) : yimg ? alt : null;   // logo français introuvable : logo anglais
   const sym = g === 'pkm' ? symHTML(x.id, x.name) : x.code ? `<span class="sabbr">${esc(x.code)}</span>` : '';
   const own = ownCount(g, x), mt = masterTot(g, x), pc = x.n ? Math.min(100, own / x.n * 100) : 0;
   return `<button class="settile${g === 'ygo' ? ' yg' : ''}" data-g="${g}" data-k="${esc(k)}">
-      <div class="lg">${src ? `${g === 'pkm' ? `<img class="lgbg" src="${esc(src)}" alt="" aria-hidden="true" loading="lazy" onerror="this.remove()">` : ''}<img class="lgi${yimg ? ' ybanner' : ''}" src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer"${yimg ? ` data-fb="${esc(alt)}"` : ''} onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.classList.remove('ybanner');delete this.dataset.fb}else{const b=this.previousElementSibling;if(b&&b.classList.contains('lgbg'))b.remove();this.remove()}">` : g === 'pkm' ? sym : ''}</div>
+      <div class="lg">${src ? `${g === 'pkm' ? `<img class="lgbg" src="${esc(src)}" alt="" aria-hidden="true" loading="lazy"${fb ? ` data-fb="${esc(fb)}"` : ''} onerror="if(this.dataset.fb){this.src=this.dataset.fb;delete this.dataset.fb}else this.remove()">` : ''}<img class="lgi${yimg ? ' ybanner' : ''}" src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer"${fb ? ` data-fb="${esc(fb)}"` : ''} onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.classList.remove('ybanner');delete this.dataset.fb}else{const b=this.previousElementSibling;if(b&&b.classList.contains('lgbg'))b.remove();this.remove()}">` : g === 'pkm' ? sym : ''}</div>
       <div class="sinfo">
         <div class="tname" title="${esc(x.name)}">${esc(x.name)}</div>
         <div class="tsub">${x.date ? new Date(x.date).toLocaleDateString('fr-FR', { day:'numeric', month:'short', year:'numeric' }) : ''}</div>
@@ -2862,7 +2902,7 @@ function setsHTML(){
     return '<div class="status">Chargement des extensions…</div>';
   }
   const pk = setsGame === 'ygo' ? '' : (homeSets.blocs || []).map((s, i) => { const own = s.sets.reduce((t, x) => t + ownCount('pkm', x), 0), tot = s.sets.reduce((t, x) => t + (x.n || 0), 0);
-    return `<details class="bloc" ${openBlocs.has(s.id) ? 'open' : ''} data-b="${esc(s.id)}"><summary><h3 title="${esc(s.name)}">${s.logo || SERIE[s.id] ? `<img class="blogo" src="${esc(SERIE[s.id] ? `data/serie/${s.id}.png` : s.logo)}" alt="${esc(s.name)}" loading="lazy" onerror="this.replaceWith(document.createTextNode(this.alt))">` : esc(s.name)}</h3><span class="hint">${s.sets.length} extension${s.sets.length > 1 ? 's' : ''}${own ? ` · ${own} / ${tot} cartes possédées` : ''}</span></summary>
+    return `<details class="bloc" ${openBlocs.has(s.id) ? 'open' : ''} data-b="${esc(s.id)}"><summary><h3 title="${esc(s.name)}">${(b => b ? `<img class="blogo" src="${esc(b)}" alt="${esc(s.name)}" loading="lazy"${s.logoEn && s.logoEn !== b ? ` data-fb="${esc(s.logoEn)}"` : ''} onerror="if(this.dataset.fb){this.src=this.dataset.fb;delete this.dataset.fb}else this.replaceWith(document.createTextNode(this.alt))">` : esc(s.name))(SERIE[s.id] ? `data/serie/${s.id}.png` : s.logo || s.logoEn || (s.id === 'mc' ? 'data/logo/2024sv.png' : ''))}</h3><span class="hint">${s.sets.length} extension${s.sets.length > 1 ? 's' : ''}${own ? ` · ${own} / ${tot} cartes possédées` : ''}</span></summary>
       <div class="sets">${s.sets.map(x => setTileHTML('pkm', x, x.id)).join('')}</div></details>`; }).join('') || (setsGame === 'pkm' ? '<div class="status">Indisponible pour le moment.</div>' : '');
   const ygBlock = (title, tour, open) => { const l = (homeSets.ygo || []).map((x, i) => [x, i]).filter(([x]) => !!x.tour === tour);
     return l.length ? `<details class="bloc" ${openBlocs.has('ygo' + tour) ? 'open' : ''} data-b="ygo${tour}"><summary><h3>${title}</h3><span class="hint">${l.length} extension${l.length > 1 ? 's' : ''}</span></summary>
@@ -2937,9 +2977,10 @@ async function openSet(g, x){
   window.scrollTo(0, 0);
   if (g === 'pkm'){
     s.pkmBusy = true; s.ygoAll = [];
-    const d = await cached(`pset:${x.id}`, () => API.getJSON(`https://api.tcgdex.net/v2/fr/sets/${encodeURIComponent(x.id)}`)).catch(() => null);
+    const sl = x.lang || 'fr';
+    const d = await cached(`pset:${sl === 'fr' ? '' : sl + ':'}${x.id}`, () => API.getJSON(`https://api.tcgdex.net/v2/${sl}/sets/${encodeURIComponent(x.id)}`)).catch(() => null);
     if (tok !== s.token) return;
-    s.groups.intl.briefs = ((d && d.cards) || []).map(b => ({ id: b.id, name: b.name, image: b.image, lang: 'fr' }));
+    s.groups.intl.briefs = ((d && d.cards) || []).map(b => ({ id: b.id, name: b.name, image: b.image, lang: sl }));
     s.groups.asia.loaded = true;
     await loadMore('intl', tok);
     if (tok !== s.token) return;
