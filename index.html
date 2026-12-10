@@ -961,7 +961,7 @@ const API = {
     const has = x => x.image || CUSTOM_IMG[x.id] ? 1 : 0;
     return list.filter(b => !isPocketCard(b.id)).map(b => ({id:b.id, name:b.name, image:b.image})).sort((a, b) => has(b) - has(a));
   },
-  pkmCard(id, lang){ return cached(`pc45:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
+  pkmCard(id, lang){ return cached(`pc46:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
   async _pkmCard(id, lang){
     const c = await this.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`);
     if (!c) return null;
@@ -1052,8 +1052,13 @@ const API = {
         if (n){
           const ct = await jsonOnce(JPIMG, 'ct:' + c.set.id, `data/jpimg/ct/${f}.json`);
           const tp = ct[n] ? null : await jsonOnce(JPIMG, 'tp:' + c.set.id, `data/jpimg/tp/${f}.json`);
+          // sinon produit TCGplayer relié par Dex (cartes anciennes sans numéro), sinon scan Dex copié dans images/pokemon-ja
+          const dx = ct[n] || (tp && tp[n]) ? {} : await jsonOnce(JPIMG, 'dx:' + c.set.id, `data/jpimg/dx/${f}.json`);
+          const lo = ct[n] || (tp && tp[n]) || dx[n] ? null : await jsonOnce(JPIMG, 'local', 'data/jpimg/local.json');
+          const pid = (tp && tp[n]) || dx[n];
           if (ct[n]){ const big = ct[n].replace('/preview_', '/show_'); card.img = big; card.imgHi = big; card.imgSrc = 'cardtrader'; }
-          else if (tp && tp[n]){ card.img = `${TCGP}${tp[n]}_400w.jpg`; card.imgHi = `${TCGP}${tp[n]}_in_1000x1000.jpg`; card.tcgp = true; }
+          else if (pid){ card.img = `${TCGP}${pid}_400w.jpg`; card.imgHi = `${TCGP}${pid}_in_1000x1000.jpg`; card.tcgp = true; }
+          else if (lo && (lo[c.set.id] || []).includes(n)){ card.img = card.imgHi = `images/pokemon-ja/${f}/${n}.webp`; card.imgSrc = 'dex'; }
         }
       }
     }
