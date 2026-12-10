@@ -961,7 +961,7 @@ const API = {
     const has = x => x.image || CUSTOM_IMG[x.id] ? 1 : 0;
     return list.filter(b => !isPocketCard(b.id)).map(b => ({id:b.id, name:b.name, image:b.image})).sort((a, b) => has(b) - has(a));
   },
-  pkmCard(id, lang){ return cached(`pc44:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
+  pkmCard(id, lang){ return cached(`pc45:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
   async _pkmCard(id, lang){
     const c = await this.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`);
     if (!c) return null;
@@ -1045,6 +1045,17 @@ const API = {
       if (c.set && c.set.id){ const en = await jpSetName(c.set.id); if (en) card.set = `${c.set.id}: ${en}`; }
       const fr = await translateJa(card.name, card.dexId).catch(() => null);
       if (fr){ card.nameJa = card.name; card.name = fr; }
+      // Pas de visuel chez TCGdex : scan CardTrader de la même extension et du même numéro (plus propre), sinon photo TCGplayer
+      // (data/jpimg, construits par les GitHub Actions d'après data/jpsetlist.json)
+      if (!card.img && c.set && c.set.id){
+        const n = parseInt(c.localId, 10), f = encodeURIComponent(c.set.id);
+        if (n){
+          const ct = await jsonOnce(JPIMG, 'ct:' + c.set.id, `data/jpimg/ct/${f}.json`);
+          const tp = ct[n] ? null : await jsonOnce(JPIMG, 'tp:' + c.set.id, `data/jpimg/tp/${f}.json`);
+          if (ct[n]){ const big = ct[n].replace('/preview_', '/show_'); card.img = big; card.imgHi = big; card.imgSrc = 'cardtrader'; }
+          else if (tp && tp[n]){ card.img = `${TCGP}${tp[n]}_400w.jpg`; card.imgHi = `${TCGP}${tp[n]}_in_1000x1000.jpg`; card.tcgp = true; }
+        }
+      }
     }
     // Pas de visuel dans cette langue : on essaie le visuel anglais de la même carte
     if (!card.img && lang !== 'en'){
@@ -1533,6 +1544,7 @@ async function setUserArt(c, key, d){
 const tcgpSets = {};
 const tcgpSet = pre => jsonOnce(tcgpSets, pre, `data/tcgp/${encodeURIComponent(pre)}.json`);
 const TCGP = 'https://tcgplayer-cdn.tcgplayer.com/product/';
+const JPIMG = {};
 async function tcgpImg(p){
   if (!p || p.ocg || p.link || !p.code) return null;
   const code = String(p.code).toUpperCase(), map = await tcgpSet(code.split('-')[0]);
