@@ -4258,7 +4258,7 @@ function renderConfigure(card, pre){
       <div class="sec">Détails</div>
       <dl class="kv">
         ${dt('mk', 'Marché')}<dd>${market === 'asia' ? 'OCG (Asie)' : 'TCG (international)'}</dd>
-        ${card.set ? `${dt('set', 'Extension')}<dd class="icn">${symHTML(pkSid(card), card.set)}${esc(card.set)}</dd>` : ''}
+        ${card.set ? `${dt('set', 'Extension')}<dd class="icn">${symHTML(pkSid(card), card.set)}${esc(setTitle(card.set))}</dd>` : ''}
         ${card.num ? `${dt('num', 'Numéro')}<dd>${esc(card.num)}</dd>` : ''}
         ${card.rarity ? `${dt('rar', 'Rareté')}<dd class="icn">${rarFull(card)}</dd>` : ''}
         ${card.game === 'ygo' && withExtra(card).length ? `${dt('set', 'Extension')}<dd id="ygSet">—</dd>${dt('num', 'Numéro')}<dd id="ygCode">—</dd>${dt('rar', 'Rareté')}<dd id="ygRar">—</dd>` : ''}
@@ -4452,7 +4452,7 @@ async function openDetail(i){
       <div class="sec">Détails</div>
       <dl class="kv">
         ${it.nameJa ? `${dt('ja', 'Nom japonais')}<dd>${esc(it.nameJa)}</dd>` : ''}
-        ${it.set ? `${dt('set', 'Extension')}<dd class="icn">${it.game === 'ygo' && it.printCode ? ygoAbbr(it.printCode, it.set) + esc(it.set) : symHTML(pkSid(it), it.set) + esc(it.set)}</dd>` : ''}
+        ${it.set ? `${dt('set', 'Extension')}<dd class="icn">${it.game === 'ygo' && it.printCode ? ygoAbbr(it.printCode, it.set) + esc(it.set) : symHTML(pkSid(it), it.set) + esc(setTitle(it.set))}</dd>` : ''}
         ${it.num || it.printCode ? `${dt('num', 'Numéro')}<dd>${esc(it.num || it.printCode)}</dd>` : ''}
         ${it.rarity ? `${dt('rar', 'Rareté')}<dd class="icn">${it.game === 'pkm' ? rarFull(it) : esc(it.extraPrint && it.extraPrint.ocg ? rarityLabel(it.extraPrint) : it.rarity)}</dd>` : ''}
         ${dt('lang', 'Langues')}<dd>${ro ? esc(langsOf(it).map(l => (FLAG[l] || '') + ' ' + langLabel(it.game, l)).join(' · ')) : langPickHTML(it.game, langsOf(it), it.lang)}</dd>
