@@ -695,6 +695,7 @@ nav button.on{box-shadow:none;background:#23262e}
 .stitle #setBack{grid-row:1 / span 2;width:48px;height:48px;border-radius:14px}
 .stitle #setBack svg{width:24px;height:24px}
 .stitle .cover,.stitle .xh{grid-column:2}
+.mktsw{margin-left:auto}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
 </head>
@@ -2951,6 +2952,42 @@ const EN_SET_FR = { base4: 'Set de Base 2', lc: 'Collection Légendaire', bw11: 
 const EN_SERIE_FR = { lc: 'Collection Légendaire', gym: 'Gym' };
 const EN_SKIP = new Set(['miscp', 'sp']);   // une carte isolée, cartes d'exemple
 const LOGO_OF = { 'swsh12.5gg': 'swsh12.5', rc: 'bw11', exu: 'ex10', xya: 'xy1', '2018sm': '2018sm-fr', '2019sm': '2019sm-fr' };
+// ---- Extensions japonaises (TCGdex japonais ; noms anglais et dates : data/jpsets.json, catalogue TCGplayer) ----
+let setsMkt = 'intl', jpBlocs = null, jpLoading = false;
+const JP_SERIE = { PMCG: ['Pocket Monsters Card Game', 'base'], neo: ['Neo', 'neo'], VS: ['VS', ''], web: ['web', ''], e: ['e-Card', 'ecard'], ADV: ['ADV', 'ex'],
+  PCG: ['PCG', 'ex'], L: ['LEGEND', 'hgss'], BW: ['Noir & Blanc', 'bw'], XY: ['XY', 'xy'], XYb: ['XY BREAK', 'xy'], SM: ['Soleil et Lune', 'sm'],
+  S: ['Épée et Bouclier', 'swsh'], M: ['Méga-Évolution', 'me'], SV: ['Écarlate et Violet', 'sv'] };
+const TPJN = {};
+async function getJpBlocs(){
+  const [series, names] = await Promise.all([
+    cached('home1:pseries:ja', async () => { const l = await API.getJSON('https://api.tcgdex.net/v2/ja/series');
+      return (await Promise.all((l || []).map(s => API.getJSON(`https://api.tcgdex.net/v2/ja/series/${encodeURIComponent(s.id)}`).catch(() => null)))).filter(Boolean)
+        .map(s => ({ id: s.id, name: s.name, sets: (s.sets || []).map(x => ({ id: x.id, name: x.name, n: x.cardCount && (x.cardCount.total || x.cardCount.official) })) })); }).catch(() => []),
+    fetch('data/jpsets.json').then(r => r.ok ? r.json() : {}).catch(() => ({}))]);
+  const all = (series || []).flatMap(s => s.sets);
+  // date de sortie et visuel : première carte illustrée de l'extension (TCGdex), sinon photo TCGplayer de la carte n° 1
+  const det = await mapLimit(all, 8, x => cached(`pset2ja:${x.id}`, () => API.getJSON(`https://api.tcgdex.net/v2/ja/sets/${encodeURIComponent(x.id)}`)
+    .then(d => d && [d.releaseDate || '', ((d.cards || []).find(c => c.image) || {}).image || ''])).catch(() => null));
+  const di = Object.fromEntries(all.map((x, i) => [x.id, det[i] || []]));
+  const tcgLogo = Object.fromEntries(((homeSets && homeSets.blocs) || []).map(b => [b.id, SERIE[b.id] ? `data/serie/${b.id}.png` : b.logo || b.logoEn || '']));
+  const out = [];
+  for (const s of series || []){
+    const m = JP_SERIE[s.id] || [s.name, ''];
+    const sets = [];
+    for (const x of s.sets.filter(x => x.n)){
+      const k = jpKey(x.id), [d, im] = di[x.id] || [], en = (names[k] || [])[0] || JA_SET_EN[k] || '';
+      let img = im ? im + '/low.webp' : '';
+      if (!img){ const t = await jsonOnce(TPJN, k, `data/tcgpjn/${encodeURIComponent(k)}.json`); const n = Object.keys(t).map(Number).sort((a, b) => a - b)[0]; if (n) img = `${TCGP}${t[n]}_400w.jpg`; }
+      sets.push({ id: x.id, key: 'jp:' + x.id, jp: true, lang: 'ja', name: en || x.name, nameJa: x.name, n: x.n, date: d || (names[k] || [])[1] || '', img, card: !!img });
+    }
+    sets.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    // promos en fin de bloc, comme pour le TCG
+    const first = sets.filter(x => !PROMO_SET(x) && x.date).map(x => x.date).sort()[0];
+    const list = [...sets.filter(x => !PROMO_SET(x)), ...sets.filter(x => PROMO_SET(x)).map(x => ({ ...x, date: first || x.date }))];
+    if (list.length) out.push({ id: 'jp-' + s.id, name: m[0] + ' (Japon)', logo: tcgLogo[m[1]] || '', sets: list, date: first || '' });
+  }
+  return out.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+}
 const openBlocs = new Set();   // blocs dépliés (gardés en revenant d'une extension)
 let homeSets = null, setsGame = null;   // null : choix du jeu d'abord
 // Séries promos (Black Star Promos de chaque bloc) : toutes avec le même logo « Promo »
@@ -2977,16 +3014,20 @@ function setsHTML(){
     getHomeSets().then(d => { homeSets = d; if (view === 'sets' || view === 'collection') render(); });
     return '<div class="status">Chargement des extensions…</div>';
   }
-  const pk = setsGame === 'ygo' ? '' : (homeSets.blocs || []).map((s, i) => { const own = s.sets.reduce((t, x) => t + ownCount('pkm', x), 0), tot = s.sets.reduce((t, x) => t + (x.n || 0), 0);
+  if (setsGame === 'pkm' && setsMkt === 'jp' && !jpBlocs){
+    if (!jpLoading){ jpLoading = true; getJpBlocs().then(b => { jpBlocs = b; jpLoading = false; if (view === 'sets') renderSets(); }).catch(() => { jpLoading = false; }); }
+    return '<div class="status">Chargement des extensions japonaises…</div>';
+  }
+  const pk = setsGame === 'ygo' ? '' : ((setsGame === 'pkm' && setsMkt === 'jp' ? jpBlocs : homeSets.blocs) || []).map((s, i) => { const own = s.sets.reduce((t, x) => t + ownCount('pkm', x), 0), tot = s.sets.reduce((t, x) => t + (x.n || 0), 0);
     return `<details class="bloc" ${openBlocs.has(s.id) ? 'open' : ''} data-b="${esc(s.id)}"><summary><h3 title="${esc(s.name)}">${(b => b ? `<img class="blogo" src="${esc(b)}" alt="${esc(s.name)}" loading="lazy"${s.logoEn && s.logoEn !== b ? ` data-fb="${esc(s.logoEn)}"` : ''} onerror="if(this.dataset.fb){this.src=this.dataset.fb;delete this.dataset.fb}else this.replaceWith(document.createTextNode(this.alt))">` : esc(s.name))(SERIE[s.id] ? `data/serie/${s.id}.png` : s.logo || s.logoEn || (s.id === 'mc' ? 'data/logo/2024sv.png' : ''))}</h3><span class="hint">${s.sets.length} extension${s.sets.length > 1 ? 's' : ''}${own ? ` · ${own} / ${tot} cartes possédées` : ''}</span></summary>
-      <div class="sets">${s.sets.map(x => setTileHTML('pkm', x, x.id)).join('')}</div></details>`; }).join('') || (setsGame === 'pkm' ? '<div class="status">Indisponible pour le moment.</div>' : '');
+      <div class="sets">${s.sets.map(x => setTileHTML('pkm', x, x.key || x.id)).join('')}</div></details>`; }).join('') || (setsGame === 'pkm' ? '<div class="status">Indisponible pour le moment.</div>' : '');
   const ygBlock = (title, tour, open) => { const l = (homeSets.ygo || []).map((x, i) => [x, i]).filter(([x]) => !!x.tour === tour);
     return l.length ? `<details class="bloc" ${openBlocs.has('ygo' + tour) ? 'open' : ''} data-b="ygo${tour}"><summary><h3>${title}</h3><span class="hint">${l.length} extension${l.length > 1 ? 's' : ''}</span></summary>
       <div class="sets">${l.map(([x, i]) => setTileHTML('ygo', x, i)).join('')}</div></details>` : ''; };
   const yg = setsGame === 'pkm' ? '' : (ygBlock('Extensions classiques', false, true) + ygBlock('Extensions de tournoi', true, true)) || '<div class="status">Indisponible pour le moment.</div>';
   return pk + yg;
 }
-const setOf = (g, k) => g === 'pkm' ? (homeSets.pkm || []).find(x => x.id === k) : homeSets.ygo[+k];
+const setOf = (g, k) => g === 'pkm' ? (String(k).startsWith('jp:') ? (jpBlocs || []).flatMap(b => b.sets).find(x => x.key === k) : (homeSets.pkm || []).find(x => x.id === k)) : homeSets.ygo[+k];
 // Choix du jeu (comme Collectr) : une grande tuile par jeu, avec ses dernières extensions
 function gamePickHTML(){
   const pk = homeSets ? homeSets.pkm || [] : [], yg = homeSets ? homeSets.ygo || [] : [];
@@ -3000,9 +3041,11 @@ function renderSets(){
   const title = setsGame === 'pkm' ? 'Pokémon' : setsGame === 'ygo' ? 'Yu-Gi-Oh!' : 'Extensions';
   $('#main').innerHTML = `<section class="xhead"><div class="gridhead" style="margin:0">
       ${setsGame ? '<button class="btn ghost backsq" id="setsBackG" aria-label="Retour aux jeux" title="Retour aux jeux"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' : ''}<h2 style="margin:0;font-size:22px">${title}</h2>
-      ${setsGame ? '' : '<span class="hint">Choisis un jeu pour voir ses extensions</span>'}</div></section>
+      ${setsGame ? '' : '<span class="hint">Choisis un jeu pour voir ses extensions</span>'}
+      ${setsGame === 'pkm' ? `<div class="chips mktsw">${[['intl', 'International'], ['jp', 'Japon']].map(([m, l]) => `<button class="chip ${setsMkt === m ? 'on' : ''}" data-mkt="${m}">${l}</button>`).join('')}</div>` : ''}</div></section>
     <section style="padding:20px 0 80px" id="setsBody">${setsGame ? setsHTML() : gamePickHTML()}</section>`;
   if ($('#setsBackG')) $('#setsBackG').onclick = () => { setsGame = null; renderSets(); window.scrollTo(0, 0); };
+  document.querySelectorAll('.mktsw .chip').forEach(b => b.onclick = () => { setsMkt = b.dataset.mkt; renderSets(); window.scrollTo(0, 0); });
   $('#setsBody').querySelectorAll('.gametile').forEach(b => b.onclick = () => { setsGame = b.dataset.g; renderSets(); window.scrollTo(0, 0); });
   $('#setsBody').querySelectorAll('.settile').forEach(b => b.onclick = () => openSet(b.dataset.g, setOf(b.dataset.g, b.dataset.k)));
   $('#setsBody').querySelectorAll('.bloc').forEach(d => d.addEventListener('toggle', () => { if (d.open) openBlocs.add(d.dataset.b); else openBlocs.delete(d.dataset.b); }));
@@ -3056,9 +3099,10 @@ async function openSet(g, x){
     const sl = x.lang || 'fr';
     const d = await cached(`pset:${sl === 'fr' ? '' : sl + ':'}${x.id}`, () => API.getJSON(`https://api.tcgdex.net/v2/${sl}/sets/${encodeURIComponent(x.id)}`)).catch(() => null);
     if (tok !== s.token) return;
-    s.groups.intl.briefs = ((d && d.cards) || []).map(b => ({ id: b.id, name: b.name, image: b.image, lang: sl }));
-    s.groups.asia.loaded = true;
-    await loadMore('intl', tok);
+    const grp = sl === 'ja' ? 'asia' : 'intl';
+    s.groups[grp].briefs = ((d && d.cards) || []).map(b => ({ id: b.id, name: b.name, image: b.image, lang: sl }));
+    s.groups[grp === 'asia' ? 'intl' : 'asia'].loaded = true;
+    await loadMore(grp, tok);
     if (tok !== s.token) return;
     s.pkmBusy = false;
   } else {
