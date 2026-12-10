@@ -68,6 +68,9 @@ if (jp){
   const idx = {}, jg = {};   // jg : extension japonaise TCGplayer → cartes (pour le lien avec Cardmarket)
   // Par sigle d'extension et numéro (« sv-p » → { 216: n° produit }) : photo d'une carte japonaise de TCGdex sans visuel
   const byNum = {}, gcode = n => ((String(n).match(/^([A-Za-z0-9+-]+)(?::|\s+Promotional)/i) || [])[1] || '').replace(/\+$/, 'p').toLowerCase();
+  // Noms anglais et dates des extensions japonaises (onglet Extensions → Japon) : data/jpsets.json { "<sigle>": [nom anglais, date] }
+  { const jpsets = {}; for (const g of jgroups){ const c = gcode(g.name); if (c && !jpsets[c]) jpsets[c] = [String(g.name).replace(/^[A-Za-z0-9+-]+:\s*/, '').trim(), String(g.publishedOn || '').slice(0, 10)]; }
+    await writeFile('data/jpsets.json', JSON.stringify(jpsets)); console.log('extensions japonaises nommées :', Object.keys(jpsets).length); }
   const q = jgroups.slice();
   await Promise.all(Array.from({ length: 4 }, async () => {
     while (q.length){
