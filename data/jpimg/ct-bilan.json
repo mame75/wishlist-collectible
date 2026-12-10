@@ -5,12 +5,6 @@
   110,
   "jp"
  ],
- "SM3p": [
-  "Shining Legends",
-  "slg",
-  78,
-  "?"
- ],
  "neo3": [
   "Awakening Legends",
   "awl",
@@ -58,6 +52,12 @@
   "ec5",
   91,
   "?"
+ ],
+ "ADV1": [
+  "ADV Expansion Pack",
+  "exp",
+  55,
+  "jp"
  ],
  "ADV3": [
   "Rulers of the Heavens",
@@ -347,6 +347,12 @@
   64,
   "jp"
  ],
+ "SM3p": [
+  "Strength Expansion Pack Shining Legends",
+  "sm3",
+  82,
+  "jp"
+ ],
  "SM4S": [
   "Awakened Heroes",
   "sm4s",
@@ -400,6 +406,12 @@
   "sm11",
   115,
   "?"
+ ],
+ "SM8b": [
+  "High Class Pack GX Ultra Shiny",
+  "sm8b",
+  250,
+  "jp"
  ],
  "SM12": [
   "Alter Genesis",
@@ -845,18 +857,6 @@
   92,
   "?"
  ],
- "SV11B": [
-  "Black Bolt",
-  "blk",
-  172,
-  "?"
- ],
- "SV11W": [
-  "White Flare",
-  "wht",
-  173,
-  "?"
- ],
  "M1L": [
   "Mega Brave",
   "m1l",
@@ -892,6 +892,12 @@
   "m5",
   118,
   "?"
+ ],
+ "M6a": [
+  "30th Celebration JP",
+  "m6a",
+  165,
+  "jp"
  ],
  "M6": [
   "Storm Emeralda",
