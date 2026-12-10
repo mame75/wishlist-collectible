@@ -2958,9 +2958,18 @@ const JP_SERIE = { PMCG: ['Pocket Monsters Card Game', 'base'], neo: ['Neo', 'ne
   PCG: ['PCG', 'ex'], L: ['LEGEND', 'hgss'], BW: ['Noir & Blanc', 'bw'], XY: ['XY', 'xy'], XYb: ['XY BREAK', 'xy'], SM: ['Soleil et Lune', 'sm'],
   S: ['Épée et Bouclier', 'swsh'], M: ['Méga-Évolution', 'me'], SV: ['Écarlate et Violet', 'sv'] };
 const TPJN = {};
+// Noms anglais des extensions japonaises que le catalogue TCGplayer ne range pas sous leur sigle
+const JP_SET_EN2 = { 'm-p': 'MEGA Promos', 'sv-p': 'Scarlet & Violet Promos', svln: 'Starter Set Stellar Tera Type Sylveon ex', svls: 'Starter Set Stellar Tera Type Ceruledge ex',
+  svk: 'Deck Build Box Stellar Miracle', xy11a: 'Explosive Fighter', xy11b: 'Cruel Traitor', xy8a: 'Blue Shock', xy8b: 'Red Flash', xy5a: 'Gaia Volcano', xy5b: 'Tidal Storm',
+  xy1a: 'Collection X', xy1b: 'Collection Y', ebb: 'EX Battle Boost', bw8a: 'Spiral Force', bw8b: 'Thunder Knuckle', bw6a: 'Freeze Bolt', bw6b: 'Cold Flare',
+  bw5a: 'Dragon Blast', bw5b: 'Dragon Blade', ds: 'Dragon Selection', bw3a: 'Psycho Drive', bw3b: 'Hail Blizzard', bw1a: 'Black Collection', bw1b: 'White Collection',
+  l1a: 'HeartGold Collection', l1b: 'SoulSilver Collection', pcg10: 'World Champions Pack', pcg9: 'Offense and Defense of the Furthest Ends', pcg8: 'Miracle Crystal',
+  pcg7: 'Holon Phantom', pcg6: 'Holon Research Tower', pcg5: 'Mirage Forest', pcg4: 'Golden Sky, Silvery Ocean', pcg3: 'Rocket Gang Strikes Back',
+  pcg2: 'Clash of the Blue Sky', pcg1: 'Flight of Legends', adv5: 'Undone Seal', adv4: 'Magma vs Aqua: Two Ambitions', adv3: 'Rulers of the Heavens',
+  adv2: 'Miracle of the Desert', adv1: 'Expansion Pack (ADV)', web1: 'Pokémon Card ★web' };
 async function getJpBlocs(){
   const [series, names] = await Promise.all([
-    cached('home1:pseries:ja', async () => { const l = await API.getJSON('https://api.tcgdex.net/v2/ja/series');
+    cached('home2:pseries:ja', async () => { const l = await API.getJSON('https://api.tcgdex.net/v2/ja/series');
       return (await Promise.all((l || []).map(s => API.getJSON(`https://api.tcgdex.net/v2/ja/series/${encodeURIComponent(s.id)}`).catch(() => null)))).filter(Boolean)
         .map(s => ({ id: s.id, name: s.name, sets: (s.sets || []).map(x => ({ id: x.id, name: x.name, n: x.cardCount && (x.cardCount.total || x.cardCount.official) })) })); }).catch(() => []),
     fetch('data/jpsets.json').then(r => r.ok ? r.json() : {}).catch(() => ({}))]);
@@ -2974,8 +2983,8 @@ async function getJpBlocs(){
   for (const s of series || []){
     const m = JP_SERIE[s.id] || [s.name, ''];
     const sets = [];
-    for (const x of s.sets.filter(x => x.n)){
-      const k = jpKey(x.id), [d, im] = di[x.id] || [], en = (names[k] || [])[0] || JA_SET_EN[k] || '';
+    for (const x of s.sets.filter(x => x.n && !/^CS/i.test(x.id))){
+      const k = jpKey(x.id), [d, im] = di[x.id] || [], en = JP_SET_EN2[String(x.id).toLowerCase()] || (names[k] || [])[0] || JA_SET_EN[k] || '';
       let img = im ? im + '/low.webp' : '';
       if (!img){ const t = await jsonOnce(TPJN, k, `data/tcgpjn/${encodeURIComponent(k)}.json`); const n = Object.keys(t).map(Number).sort((a, b) => a - b)[0]; if (n) img = `${TCGP}${t[n]}_400w.jpg`; }
       sets.push({ id: x.id, key: 'jp:' + x.id, jp: true, lang: 'ja', name: en || x.name, nameJa: x.name, n: x.n, date: d || (names[k] || [])[1] || '', img, card: !!img });
