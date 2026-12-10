@@ -961,7 +961,7 @@ const API = {
     const has = x => x.image || CUSTOM_IMG[x.id] ? 1 : 0;
     return list.filter(b => !isPocketCard(b.id)).map(b => ({id:b.id, name:b.name, image:b.image})).sort((a, b) => has(b) - has(a));
   },
-  pkmCard(id, lang){ return cached(`pc47:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
+  pkmCard(id, lang){ return cached(`pc48:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
   async _pkmCard(id, lang){
     const c = await this.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`);
     if (!c) return null;
@@ -2682,23 +2682,8 @@ async function loadSpecials(c){
   const seen = new Set(), out = [];
   for (const [k, l, pid, photo] of list){ const lab = specLabel(k, l); if (seen.has(k + lab)) continue; seen.add(k + lab);
     out.push({ k: 's' + pid, kind: k, label: lab, pid, img: photo ? `${TCGP}${pid}_400w.jpg` : null, imgHi: photo ? `${TCGP}${pid}_in_1000x1000.jpg` : null, price: await tpPrice(pid) }); }
-  out.push(...await twinSpecs(c).catch(() => []));
   out.push(...await cmFamilySpecs(c).catch(() => []));
   c.spec = out; return out;
-}
-// Aquapolis et Skyridge : cartes H01…H32 = version Holo Rare (illustration holographique) d'une Rare de l'extension
-// (vérifié : même nom, mêmes PV, mêmes attaques et talents) ; ECARD_H[extension][i] = numéro de la Rare de H(i+1)
-const ECARD_H = { ecard2: [1, 2, 3, 4, 5, 6, 8, 10, 11, 12, 15, 16, 17, 19, 21, 22, 23, 24, 25, 26, 32, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44],
-  ecard3: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35] };
-const ecardTwin = id => { const sid = String(id).slice(0, String(id).lastIndexOf('-')), loc = String(id).slice(sid.length + 1), L = ECARD_H[sid]; if (!L) return null;
-  const h = (loc.match(/^H(\d+)$/) || [])[1];
-  if (h) return L[+h - 1] ? `${sid}-${L[+h - 1]}` : null;
-  const i = L.indexOf(parseInt(loc, 10)); return i >= 0 && /^\d+$/.test(loc) ? `${sid}-H${String(i + 1).padStart(2, '0')}` : null; };
-async function twinSpecs(c){
-  const tid = ecardTwin(c.id); if (!tid) return [];
-  const t = (await API.pkmCard(tid, c.lang || 'fr').catch(() => null)) || await API.pkmCard(tid, 'en').catch(() => null); if (!t) return [];
-  return [{ kind: 'twin', k: 't' + tid, pid: 't' + tid, label: /-H\d+$/.test(tid) ? (t.rarity ? rarLabel(t.rarity, rarCtx(t)) : 'Holographique Rare') : 'Normale', icon: t.rarity ? rarIcon(t.rarity, rarCtx(t)) || null : null,
-    img: t.img, imgHi: t.imgHi || t.img, price: t.prices ? t.prices.normal : null, cmPid: t.cmId || null }];
 }
 async function cmFamilySpecs(c){
   const pid = Number(c.cmId) || await ctOf('pkm', c.tpid).catch(() => null);
