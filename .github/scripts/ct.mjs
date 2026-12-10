@@ -76,7 +76,7 @@ for (const [k, parts] of Object.entries(out)){ await mkdir(`data/ct/${k}`, { rec
   const jpMark = x => /\bjp\b|japan/i.test(x.name) || Object.values(x.cards).slice(0, 5).some(u => /-jp-|_jp_|japanese/i.test(u));
   // Noms CardTrader différents du nom anglais TCGdex, et noms partagés avec une extension internationale (Shining Legends : /73 = anglaise)
   const ALIAS = { strengthexpansionpackshininglegends: ['SM3p'], '30thcelebration': ['M6a'], highclasspackgxultrashiny: ['SM8b'], advexpansionpack: ['ADV1'] };
-  const NOT_JP = new Set(['shininglegends']);
+  const NOT_JP = new Set(['shininglegends', 'blackbolt', 'whiteflare']);
   const pick = {};
   for (const x of Object.values(ctExp)){
     const k = nk(x.name), sids = jpMark(x) && ALIAS[k] ? ALIAS[k] : NOT_JP.has(k) && !jpMark(x) ? null : want[k]; if (!sids) continue;
