@@ -960,7 +960,7 @@ const API = {
     const has = x => x.image || CUSTOM_IMG[x.id] ? 1 : 0;
     return list.filter(b => !isPocketCard(b.id)).map(b => ({id:b.id, name:b.name, image:b.image})).sort((a, b) => has(b) - has(a));
   },
-  pkmCard(id, lang){ return cached(`pc42:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
+  pkmCard(id, lang){ return cached(`pc43:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
   async _pkmCard(id, lang){
     const c = await this.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`);
     if (!c) return null;
@@ -1079,6 +1079,17 @@ const API = {
     }
     // Vrai visuel de la version Reverse Holo (photo PriceCharting, rattachée au produit TCGplayer de la carte : data/pcrev)
     card.tpid = Object.values((c.pricing && c.pricing.tcgplayer) || {}).map(x => x && x.productId).find(Boolean) || null;
+    // Produit Cardmarket d'après CardTrader (correspondance exacte TCGplayer → Cardmarket) quand TCGdex en donne un autre
+    // (ex. Pharamp Aquapolis : TCGdex lui donne le produit de sa Holo Rare H01)
+    if (card.tpid && card.cmId && !card.cmShared && lang !== 'ja'){
+      const ct = await ctOf('pkm', card.tpid).catch(() => null);
+      if (ct && Number(ct) !== Number(card.cmId)){
+        const g = await cmpgOf('pkm', ct).catch(() => null);
+        card.cmId = ct;
+        if (g) Object.assign(card, { prices: { normal: g[0] ?? g[1] ?? null, reverse: g[4] ?? null },
+          trend: { normal: g[0] && g[1] ? g[0] / g[1] - 1 : null, reverse: g[4] && g[5] ? g[4] / g[5] - 1 : null }, priceSrc: null });
+      }
+    }
     return card;
   },
   /* --- Yu-Gi-Oh! : YGOPRODeck (prix Cardmarket en €) --- */
