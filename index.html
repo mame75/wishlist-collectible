@@ -1898,12 +1898,12 @@ let RAR = {};
 const RK = {   // clé → [nom français, icône]
   common: ['Commune', 'Rareté_Commune_JCC.svg'], uncommon: ['Peu commune', 'Rareté_Peu_commune_JCC.svg'],
   rare: ['Rare', 'Rareté_Rare_JCC.svg'], rare1: ['Rare', 'Rareté_Rare_JCC-v1.svg'],
-  holo: ['Holographique rare', 'Rareté_Holographique_rare_JCC.svg'], holoEx: ['Holographique rare ex', 'Rareté_Holographique_ex_rare_JCC.svg'],
-  star: ['Holographique rare ☆', 'Rareté_Holographique_rare_☆_JCC.svg'], lvx: ['Holographique rare NIV.X', 'Rareté_Holographique_rare_JCC.svg'],
+  holo: ['Holographique Rare', 'Rareté_Holographique_rare_JCC.svg'], holoEx: ['Holographique Rare ex', 'Rareté_Holographique_ex_rare_JCC.svg'],
+  star: ['Holographique Rare ☆', 'Rareté_Holographique_rare_☆_JCC.svg'], lvx: ['Holographique Rare NIV.X', 'Rareté_Holographique_rare_JCC.svg'],
   legend: ['LÉGENDE', 'Rareté_LÉGENDE_JCC.svg'], prime: ['Rare Prime', 'Rareté_Rare_Prime_JCC.svg'],
-  holoEX: ['Holographique rare EX', 'Rareté_Holographique_rare_EX_JCC.svg'], holoGX: ['Holographique rare GX', 'Rareté_Holographique_rare_GX_JCC.svg'],
-  holoV: ['Holographique rare V', 'Rareté_Holographique_rare_GX_JCC.svg'], holoVMAX: ['Holographique rare VMAX', 'Rareté_Holographique_rare_VMAX_JCC.svg'],
-  holoVSTAR: ['Holographique rare VSTAR', 'Rareté_Holographique_rare_VSTAR_JCC.svg'],
+  holoEX: ['Holographique Rare EX', 'Rareté_Holographique_rare_EX_JCC.svg'], holoGX: ['Holographique Rare GX', 'Rareté_Holographique_rare_GX_JCC.svg'],
+  holoV: ['Holographique Rare V', 'Rareté_Holographique_rare_GX_JCC.svg'], holoVMAX: ['Holographique Rare VMAX', 'Rareté_Holographique_rare_VMAX_JCC.svg'],
+  holoVSTAR: ['Holographique Rare VSTAR', 'Rareté_Holographique_rare_VSTAR_JCC.svg'],
   ultra1: ['Ultra rare', 'Rareté_Ultra_rare_JCC-v1.svg'], ultra: ['Ultra rare', 'Rareté_Ultra_rare_JCC.svg'], secret: ['Secrète rare', 'Rareté_Secrète_rare_JCC.svg'],
   amazing: ['Magnifique rare', 'Rareté_Magnifique_rare_JCC.svg'], radiant: ['Radieux rare', 'Rareté_Radieux_rare_JCC.svg'],
   shiny1: ['Chromatique rare', 'Rareté_Chromatique_rare_JCC-v1.svg'], shiny: ['Chromatique rare', 'Rareté_Chromatique_rare_JCC.svg'],
@@ -2677,8 +2677,7 @@ const ecardTwin = id => { const sid = String(id).slice(0, String(id).lastIndexOf
 async function twinSpecs(c){
   const tid = ecardTwin(c.id); if (!tid) return [];
   const t = (await API.pkmCard(tid, c.lang || 'fr').catch(() => null)) || await API.pkmCard(tid, 'en').catch(() => null); if (!t) return [];
-  c.twinLabel = c.rarity ? rarLabel(c.rarity, rarCtx(c)) : null;   // la version Normale porte le nom de sa rareté (« Rare »)
-  return [{ kind: 'twin', k: 't' + tid, pid: 't' + tid, label: t.rarity ? rarLabel(t.rarity, rarCtx(t)) : 'Holo Rare', icon: t.rarity ? rarIcon(t.rarity, rarCtx(t)) || null : null,
+  return [{ kind: 'twin', k: 't' + tid, pid: 't' + tid, label: /-H\d+$/.test(tid) ? (t.rarity ? rarLabel(t.rarity, rarCtx(t)) : 'Holographique Rare') : 'Normale', icon: t.rarity ? rarIcon(t.rarity, rarCtx(t)) || null : null,
     img: t.img, imgHi: t.imgHi || t.img, price: t.prices ? t.prices.normal : null, cmPid: t.cmId || null }];
 }
 async function cmFamilySpecs(c){
@@ -2707,7 +2706,7 @@ function pkVars(c){
   if ((c.editions || []).length){
     c.editions.forEach(e => out.push({ k: e, price: c.edPrices ? c.edPrices[e] ?? null : (e === c.editions[0] ? c.prices.normal : null), img: c.edImgs && c.edImgs[e] ? c.edImgs[e].lo : null }));
   } else {
-    if (!v || v.normal || (!v.holo && !v.reverse)) out.push({ k: 'normal', price: c.prices.normal, ...(c.twinLabel ? { label: c.twinLabel } : {}) });   // carte seulement en Reverse (Southern Islands) : pas de Normale
+    if (!v || v.normal || (!v.holo && !v.reverse)) out.push({ k: 'normal', price: c.prices.normal });   // carte seulement en Reverse (Southern Islands) : pas de Normale
     // TCGdex note « holo » des communes qui n'existent en holo qu'en Holo Cosmos (decks, coffrets) : la pastille Cosmos suffit
     if (v && v.holo && !(v.normal && (c.spec || []).some(s => s.kind === 'cosmos'))){
       // Carte qui n'existe qu'en holo (Ultra Rare, Illustration rare…) : la pastille porte le nom et l'icône de sa rareté
