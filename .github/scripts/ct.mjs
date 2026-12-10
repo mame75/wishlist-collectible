@@ -2,7 +2,7 @@
 // correspondance exacte n° produit TCGplayer → n° produit(s) Cardmarket, pour chaque version / rareté.
 //   data/ct/pkm/<tranche>.json et data/ct/ygo/<tranche>.json : { "<n° TCGplayer>": [n° Cardmarket…] }
 //   Yu-Gi-Oh! : le site passe par data/tcgp (code + rareté → n° TCGplayer) puis par ce fichier
-import { writeFile, rm, mkdir } from 'node:fs/promises';
+import { writeFile, rm, mkdir, readFile } from 'node:fs/promises';
 const T = process.env.CT_TOKEN;
 if (!T){ console.log('Pas de jeton CardTrader (secret CARDTRADER_TOKEN) : rien à faire'); process.exit(0); }
 const H = { Authorization: `Bearer ${T}` }, API = 'https://api.cardtrader.com/api/v2';
@@ -18,6 +18,9 @@ const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ
 const out = { pkm: {}, ygo: {} }, stats = {};
 // Pokémon : fiche CardTrader de chaque produit Cardmarket (extension, numéro, rareté, visuel) pour les métacartes
 const info = new Map();
+// Visuels par extension et numéro (pour les cartes japonaises sans image chez TCGdex) : ctExp[id extension] = { name, code, cards: { n: url } }
+const ctExp = {};
+const SPECIAL_V = /reverse|ball|stamp|staff|prerelease|jumbo|oversized|metal|error|misprint/i;
 const imgOf = b => { const u = b.image_url || (b.image && ((b.image.show && b.image.show.url) || b.image.url)) || ''; return u && u.startsWith('/') ? 'https://www.cardtrader.com' + u : u; };
 for (const [g, game] of Object.entries(G)){
   if (!game){ console.log('jeu introuvable', g); continue; }
@@ -32,6 +35,9 @@ for (const [g, game] of Object.entries(G)){
       if (!cm.length) continue;
       stats[g].linked++;
       if (tp) (out[g][Math.floor(tp / 20000)] ||= {})[tp] = cm;
+      if (g === 'pkm'){ const fp0 = b.fixed_properties || {}, n0 = parseInt(String(fp0.collector_number || '').split('/')[0].replace(/^[A-Za-z]+\s*/, ''), 10), im0 = imgOf(b);
+        if (n0 && im0){ const x = (ctExp[e.id] ||= { name: e.name || '', code: e.code || '', cards: {}, alt: {} });
+          if (!SPECIAL_V.test(String(b.version || ''))){ if (!x.cards[n0]) x.cards[n0] = im0; } else if (!x.alt[n0]) x.alt[n0] = im0; } }
       if (g === 'pkm'){ const fp = b.fixed_properties || {};
         for (const id of cm) if (!info.has(id)) info.set(id, [e.name || '', e.code || '', fp.collector_number || '', imgOf(b), fp.pokemon_rarity || '', tp || null, b.version || '']); }
     }
@@ -60,6 +66,25 @@ for (const [k, parts] of Object.entries(out)){ await mkdir(`data/ct/${k}`, { rec
   for (const [d, parts] of [['meta', meta], ['mc', mc]]){ await mkdir(`data/ct/${d}`, { recursive: true });
     for (const [b, m] of Object.entries(parts)) await writeFile(`data/ct/${d}/${b}.json`, JSON.stringify(m)); }
   stats.meta = { products: pl.length, metacards: nm, withInfo: [...info.keys()].length };
+}
+// Extensions japonaises de TCGdex (data/jpsetlist.json : id → [sigle, nom anglais, …]) ↔ extensions CardTrader, par nom
+// (« … JP » / « Japanese » retirés ; une extension marquée japonaise passe avant celle du même nom sans marque)
+{
+  const JPL = JSON.parse(await readFile('data/jpsetlist.json', 'utf8').catch(() => '{}'));
+  const nk = s => norm(String(s || '').replace(/\s*\(?(japanese|jp)\)?\s*$/i, ''));
+  const want = {}; for (const [sid, v] of Object.entries(JPL)) if (v[1]) (want[nk(v[1])] ||= []).push(sid);
+  const jpMark = x => /\bjp\b|japan/i.test(x.name) || Object.values(x.cards).slice(0, 5).some(u => /-jp-|_jp_|japanese/i.test(u));
+  const pick = {};
+  for (const x of Object.values(ctExp)){
+    const sids = want[nk(x.name)]; if (!sids) continue;
+    for (const sid of sids){ const cur = pick[sid]; if (!cur || (jpMark(x) && !jpMark(cur))) pick[sid] = x; }
+  }
+  await rm('data/jpimg/ct', { recursive: true, force: true }); await mkdir('data/jpimg/ct', { recursive: true });
+  const rep = {};
+  for (const [sid, x] of Object.entries(pick)){ const cards = { ...x.alt, ...x.cards }; await writeFile(`data/jpimg/ct/${encodeURIComponent(sid)}.json`, JSON.stringify(cards)); rep[sid] = [x.name, x.code, Object.keys(cards).length, jpMark(x) ? 'jp' : '?']; }
+  await writeFile('data/jpimg/ct-bilan.json', JSON.stringify(rep, null, 1));
+  const used = new Set(Object.values(pick)); await writeFile('data/jpimg/ct-libres.json', JSON.stringify(Object.entries(ctExp).filter(([, x]) => !used.has(x)).map(([id, x]) => [id, x.name, x.code, Object.keys(x.cards).length, jpMark(x) ? 'jp' : ''])));
+  stats.jpimg = Object.keys(pick).length;
 }
 await writeFile('data/ct/bilan.json', JSON.stringify({ date: new Date().toISOString().slice(0, 10), ...stats }, null, 1));
 console.log('bilan', JSON.stringify(stats));

@@ -71,6 +71,7 @@ if (jp){
   // Noms anglais et dates des extensions japonaises (onglet Extensions → Japon) : data/jpsets.json { "<sigle>": [nom anglais, date] }
   { const jpsets = {}; for (const g of jgroups){ const c = gcode(g.name); if (c && !jpsets[c]) jpsets[c] = [String(g.name).replace(/^[A-Za-z0-9+-]+:\s*/, '').trim(), String(g.publishedOn || '').slice(0, 10)]; }
     await writeFile('data/jpsets.json', JSON.stringify(jpsets)); console.log('extensions japonaises nommées :', Object.keys(jpsets).length); }
+  const tpGroups = {};
   const q = jgroups.slice();
   await Promise.all(Array.from({ length: 4 }, async () => {
     while (q.length){
@@ -84,6 +85,8 @@ if (jp){
         // Numéro du nom (« Mew ex - 002/043 ») différent du champ Number (151/165) : réimpression d'un deck/coffret rangée dans l'extension du moment
         const nn = (p.name.match(/ - ([A-Z]*\d+\/[A-Z]*\d+)\s*$/) || [])[1], tot = s => parseInt(String(s).split('/')[1], 10), odd = nn && tot(nn) !== tot(ex.Number);   // total différent seulement (sinon simple faute de frappe)
         ((idx[f] ||= {})[k] ||= []).push([p.productId, odd ? `Deck ou coffret (${g.name})` : g.name, odd ? nn : String(ex.Number), ex.Rarity || '', p.imageCount > 0 ? 1 : 0, /mirror|reverse/i.test(p.name) ? 1 : 0, ...(odd ? [String(ex.Number).trim()] : [])]);
+        { const n = parseInt(String(ex.Number).replace(/^[A-Za-z]+/, ''), 10);
+          if (n && p.imageCount > 0 && !/mirror|reverse/i.test(p.name)){ const x = (tpGroups[g.groupId] ||= { name: g.name, cards: {} }); if (!x.cards[n]) x.cards[n] = p.productId; } }
         { const gc = gcode(g.name), n = parseInt(String(ex.Number), 10);
           if (gc && n && p.imageCount > 0 && !/mirror|reverse/i.test(p.name)){ const m = (byNum[gc] ||= {}); if (!m[n]) m[n] = p.productId; } }
         if (!/mirror|reverse/i.test(p.name)) (jg[g.groupId] ||= []).push({ pid: p.productId, k, num: parseInt(String(ex.Number), 10) || 0 });   // versions miroir : même produit Cardmarket (prix reverse)
@@ -95,6 +98,18 @@ if (jp){
   await rm('data/tcgpjn', { recursive: true, force: true }); await mkdir('data/tcgpjn', { recursive: true });
   for (const [c, m] of Object.entries(byNum)) await writeFile(`data/tcgpjn/${encodeURIComponent(c)}.json`, JSON.stringify(m));
   console.log('Pokémon japonais :', jgroups.length, 'extensions');
+  // Photos TCGplayer des cartes japonaises par extension TCGdex (data/jpsetlist.json) : data/jpimg/tp/<id>.json { n: n° produit }
+  { const JPL = JSON.parse(await readFile('data/jpsetlist.json', 'utf8').catch(() => '{}'));
+    const nk = s => key(String(s || '').replace(/^[A-Za-z0-9+-]+:\s*/, ''));
+    const byCode = {}, byName = {}; for (const [sid, v] of Object.entries(JPL)){ byCode[v[0]] = sid; if (v[1]) (byName[nk(v[1])] ||= []).push(sid); }
+    const out = {};
+    for (const x of Object.values(tpGroups)){
+      const c = gcode(x.name), sids = new Set([...(c && byCode[c.replace(/[^a-z0-9]/g, '')] ? [byCode[c.replace(/[^a-z0-9]/g, '')]] : []), ...(byName[nk(x.name)] || [])]);
+      for (const sid of sids) out[sid] = { ...(out[sid] || {}), ...x.cards };
+    }
+    await rm('data/jpimg/tp', { recursive: true, force: true }); await mkdir('data/jpimg/tp', { recursive: true });
+    for (const [sid, m] of Object.entries(out)) await writeFile(`data/jpimg/tp/${encodeURIComponent(sid)}.json`, JSON.stringify(m));
+    console.log('photos TCGplayer japonaises reliées :', Object.keys(out).length, 'extensions'); }
 
   // ---- Lien avec Cardmarket : data/cmjp/<tranche>.json (n° de produit TCGplayer japonais → n° de produit Cardmarket)
   // Extension Cardmarket = celle qui partage le plus de cartes (même nom anglais) avec l'extension TCGplayer, à taille comparable ;
