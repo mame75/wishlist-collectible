@@ -1,0 +1,902 @@
+{
+ "SM6": [
+  "Forbidden Light JP",
+  "sm6",
+  110,
+  "jp"
+ ],
+ "SM3p": [
+  "Shining Legends",
+  "slg",
+  78,
+  "?"
+ ],
+ "neo3": [
+  "Awakening Legends",
+  "awl",
+  1,
+  "?"
+ ],
+ "neo4": [
+  "Darkness, and to Light...",
+  "del",
+  1,
+  "?"
+ ],
+ "VS1": [
+  "Pokémon VS",
+  "pvs",
+  3,
+  "jp"
+ ],
+ "E1": [
+  "Base Expansion Pack",
+  "ec1",
+  128,
+  "jp"
+ ],
+ "E2": [
+  "The Town on No Map",
+  "ec2",
+  92,
+  "?"
+ ],
+ "E3": [
+  "Wind from the Sea",
+  "ec3",
+  90,
+  "?"
+ ],
+ "E4": [
+  "Split Earth",
+  "ec4",
+  91,
+  "?"
+ ],
+ "E5": [
+  "Mysterious Mountains",
+  "ec5",
+  91,
+  "?"
+ ],
+ "ADV3": [
+  "Rulers of the Heavens",
+  "roh",
+  54,
+  "jp"
+ ],
+ "ADV4": [
+  "Magma VS Aqua: Two Ambitions",
+  "mvsa",
+  80,
+  "?"
+ ],
+ "ADV5": [
+  "Undone Seal",
+  "uns",
+  83,
+  "?"
+ ],
+ "PCG1": [
+  "Flight of Legends",
+  "fol",
+  82,
+  "jp"
+ ],
+ "PCG3": [
+  "Rocket Gang Strikes Back",
+  "rgsb",
+  85,
+  "?"
+ ],
+ "PCG2": [
+  "Clash of the Blue Sky",
+  "cbs",
+  82,
+  "jp"
+ ],
+ "PCG4": [
+  "Golden Sky, Silvery Ocean",
+  "gsso",
+  106,
+  "jp"
+ ],
+ "PCG6": [
+  "Holon Research Tower",
+  "hrt",
+  86,
+  "jp"
+ ],
+ "PCG8": [
+  "Miracle Crystal",
+  "mic",
+  75,
+  "?"
+ ],
+ "PCG9": [
+  "Offense and Defense of the Furthest Ends",
+  "odffe",
+  68,
+  "?"
+ ],
+ "PCG10": [
+  "World Champions Pack",
+  "wcp",
+  108,
+  "jp"
+ ],
+ "L1a": [
+  "HeartGold Collection",
+  "l1",
+  71,
+  "jp"
+ ],
+ "L1b": [
+  "SoulSilver Collection",
+  "l1ss",
+  71,
+  "jp"
+ ],
+ "L3": [
+  "Clash at the Summit",
+  "l3",
+  81,
+  "jp"
+ ],
+ "BW1a": [
+  "Black Collection",
+  "bw1b",
+  56,
+  "?"
+ ],
+ "BW1b": [
+  "White Collection",
+  "bw1",
+  56,
+  "jp"
+ ],
+ "BW2": [
+  "Red Collection",
+  "bw2",
+  71,
+  "jp"
+ ],
+ "BW3a": [
+  "Psycho Drive",
+  "bw3",
+  55,
+  "jp"
+ ],
+ "BW3b": [
+  "Hail Blizzard",
+  "hab",
+  51,
+  "jp"
+ ],
+ "BW4": [
+  "Dark Rush",
+  "bw4",
+  76,
+  "?"
+ ],
+ "BW5a": [
+  "Dragon Blast",
+  "bw5b",
+  55,
+  "jp"
+ ],
+ "BW5b": [
+  "Dragon Blade",
+  "bw5",
+  55,
+  "jp"
+ ],
+ "BW6a": [
+  "Freeze Bolt",
+  "bw6",
+  65,
+  "jp"
+ ],
+ "BW6b": [
+  "Cold Flare",
+  "bw6b",
+  65,
+  "?"
+ ],
+ "BW7": [
+  "Plasma Gale",
+  "bw7",
+  79,
+  "jp"
+ ],
+ "BW8a": [
+  "Spiral Force",
+  "bw8b",
+  58,
+  "?"
+ ],
+ "BW8b": [
+  "Thunder Knuckle",
+  "bw8",
+  58,
+  "?"
+ ],
+ "BW9": [
+  "Megalo Cannon",
+  "bw9",
+  86,
+  "?"
+ ],
+ "EBB": [
+  "EX Battle Boost",
+  "ebb",
+  99,
+  "?"
+ ],
+ "XY1a": [
+  "Collection X",
+  "xy1",
+  63,
+  "?"
+ ],
+ "XY1b": [
+  "Collection Y",
+  "xy1y",
+  63,
+  "?"
+ ],
+ "XY2": [
+  "Wild Blaze",
+  "xy2",
+  90,
+  "?"
+ ],
+ "XY4": [
+  "Phantom Gate",
+  "xy4",
+  97,
+  "?"
+ ],
+ "XY5a": [
+  "Gaia Volcano",
+  "xy5",
+  80,
+  "?"
+ ],
+ "XY5b": [
+  "Tidal Storm",
+  "xy5t",
+  80,
+  "?"
+ ],
+ "XY6": [
+  "Emerald Break",
+  "xy6",
+  91,
+  "?"
+ ],
+ "XY7": [
+  "Bandit Ring",
+  "xy7",
+  97,
+  "?"
+ ],
+ "XY8a": [
+  "Blue Shock",
+  "xy8",
+  65,
+  "?"
+ ],
+ "XY8b": [
+  "Red Flash",
+  "xy8r",
+  65,
+  "jp"
+ ],
+ "XY9": [
+  "Rage of the Broken Heavens",
+  "xy9",
+  89,
+  "jp"
+ ],
+ "XY10": [
+  "Awakening Psychic King",
+  "xy10",
+  88,
+  "jp"
+ ],
+ "XY11b": [
+  "Cruel Traitor",
+  "xy11",
+  59,
+  "jp"
+ ],
+ "CP6": [
+  "Expansion Pack 20th Anniversary",
+  "ep20",
+  103,
+  "?"
+ ],
+ "SM1S": [
+  "Collection Sun",
+  "sm1s",
+  73,
+  "?"
+ ],
+ "SM1M": [
+  "Collection Moon",
+  "sm1m",
+  73,
+  "?"
+ ],
+ "SM2L": [
+  "Alolan Moonlight",
+  "sm2l",
+  62,
+  "jp"
+ ],
+ "SM3H": [
+  "To Have Seen the Battle Rainbow",
+  "sm3h",
+  64,
+  "jp"
+ ],
+ "SM3N": [
+  "Darkness that Consumes Light",
+  "sm3n",
+  64,
+  "jp"
+ ],
+ "SM4S": [
+  "Awakened Heroes",
+  "sm4s",
+  62,
+  "jp"
+ ],
+ "SM4A": [
+  "Ultradimensional Beasts",
+  "sm4a",
+  62,
+  "?"
+ ],
+ "SM5S": [
+  "Ultra Sun",
+  "sm5s",
+  78,
+  "?"
+ ],
+ "SM5M": [
+  "Ultra Moon",
+  "sm5m",
+  78,
+  "?"
+ ],
+ "SM7": [
+  "Sky-Splitting Charisma",
+  "sm7",
+  112,
+  "jp"
+ ],
+ "SM8": [
+  "Super-Burst Impact",
+  "sm8",
+  111,
+  "jp"
+ ],
+ "SM9": [
+  "Tag Bolt",
+  "sm9",
+  116,
+  "jp"
+ ],
+ "SM10": [
+  "Double Blaze",
+  "sm10",
+  116,
+  "jp"
+ ],
+ "SM11": [
+  "Miracle Twin",
+  "sm11",
+  115,
+  "?"
+ ],
+ "SM12": [
+  "Alter Genesis",
+  "sm12",
+  117,
+  "jp"
+ ],
+ "S1W": [
+  "Sword",
+  "s1w",
+  75,
+  "jp"
+ ],
+ "S1H": [
+  "Shield",
+  "s1h",
+  75,
+  "jp"
+ ],
+ "S2": [
+  "Rebellion Crash",
+  "s2",
+  115,
+  "jp"
+ ],
+ "S3": [
+  "Infinity Zone",
+  "s3",
+  119,
+  "jp"
+ ],
+ "LL": [
+  "Lost Link",
+  "ll",
+  39,
+  "jp"
+ ],
+ "S3a": [
+  "Legendary Heartbeat",
+  "ls3",
+  94,
+  "?"
+ ],
+ "S4a": [
+  "Shiny Star V",
+  "s4a",
+  330,
+  "?"
+ ],
+ "S6K": [
+  "Jet Black Spirit",
+  "s6k",
+  95,
+  "?"
+ ],
+ "S6H": [
+  "Silver Lance",
+  "s6h",
+  95,
+  "?"
+ ],
+ "CP5": [
+  "Mythical & Legendary Dream Shine Collection",
+  "cp5",
+  38,
+  "?"
+ ],
+ "S7R": [
+  "Blue Sky Stream",
+  "s7r",
+  90,
+  "?"
+ ],
+ "S8a": [
+  "25th Anniversary Collection",
+  "s8a",
+  30,
+  "?"
+ ],
+ "S8": [
+  "Fusion Arts",
+  "s8",
+  129,
+  "?"
+ ],
+ "SM6a": [
+  "Dragon Storm",
+  "sm6a",
+  66,
+  "?"
+ ],
+ "CP2": [
+  "Legendary Shine Collection",
+  "cp2",
+  27,
+  "?"
+ ],
+ "S8b": [
+  "VMAX Climax",
+  "s8b",
+  285,
+  "?"
+ ],
+ "S10D": [
+  "Time Gazer",
+  "s10d",
+  88,
+  "?"
+ ],
+ "S10P": [
+  "Space Juggler",
+  "s10p",
+  88,
+  "?"
+ ],
+ "S12a": [
+  "VSTAR Universe",
+  "s12a",
+  262,
+  "?"
+ ],
+ "S12": [
+  "Paradigm Trigger",
+  "s12",
+  125,
+  "?"
+ ],
+ "S11a": [
+  "Incandescent Arcana",
+  "s11a",
+  94,
+  "?"
+ ],
+ "S11": [
+  "Lost Abyss",
+  "s11",
+  127,
+  "?"
+ ],
+ "S6a": [
+  "Eevee Heroes",
+  "s6a",
+  101,
+  "?"
+ ],
+ "S10a": [
+  "Dark Phantasma",
+  "s10a",
+  99,
+  "?"
+ ],
+ "S9a": [
+  "Battle Region",
+  "s9a",
+  93,
+  "?"
+ ],
+ "S9": [
+  "Star Birth",
+  "s9",
+  127,
+  "?"
+ ],
+ "SV1V": [
+  "Violet ex",
+  "sv1v",
+  108,
+  "?"
+ ],
+ "SV1S": [
+  "Scarlet ex",
+  "sv1s",
+  108,
+  "?"
+ ],
+ "SV1a": [
+  "Triplet Beat",
+  "sv1a",
+  103,
+  "?"
+ ],
+ "SV-P": [
+  "Scarlet & Violet Promos",
+  "promosv",
+  263,
+  "?"
+ ],
+ "S5R": [
+  "Rapid Strike Master",
+  "s5r",
+  91,
+  "?"
+ ],
+ "S5I": [
+  "Single Strike Master",
+  "s5l",
+  91,
+  "?"
+ ],
+ "SM11a": [
+  "Remix Bout",
+  "sm11a",
+  80,
+  "?"
+ ],
+ "SV2D": [
+  "Clay Burst",
+  "sv2d",
+  99,
+  "?"
+ ],
+ "SV2P": [
+  "Snow Hazard",
+  "sv2p",
+  99,
+  "?"
+ ],
+ "SM9a": [
+  "Night Unison",
+  "sm9a",
+  70,
+  "?"
+ ],
+ "SV2a": [
+  "Pokémon Card 151",
+  "sv2a",
+  210,
+  "?"
+ ],
+ "SV3": [
+  "Ruler of the Black Flame",
+  "sv3",
+  141,
+  "?"
+ ],
+ "SM7b": [
+  "Fairy Rise",
+  "sm7b",
+  62,
+  "?"
+ ],
+ "SMP2": [
+  "Great Detective Pikachu",
+  "smp2",
+  25,
+  "?"
+ ],
+ "SM12a": [
+  "Tag Team GX: Tag All Stars",
+  "sm12a",
+  226,
+  "?"
+ ],
+ "SM6b": [
+  "Champion Road",
+  "sm6b",
+  86,
+  "?"
+ ],
+ "S1a": [
+  "VMAX Rising",
+  "s1a",
+  86,
+  "?"
+ ],
+ "SM8a": [
+  "Dark Order",
+  "sm8a",
+  65,
+  "?"
+ ],
+ "SM11b": [
+  "Dream League",
+  "sm11b",
+  75,
+  "?"
+ ],
+ "SM10a": [
+  "GG End",
+  "sm10a",
+  69,
+  "?"
+ ],
+ "SM10b": [
+  "Sky Legend",
+  "sm10b",
+  69,
+  "?"
+ ],
+ "SV3a": [
+  "Raging Surf",
+  "sv3a",
+  92,
+  "?"
+ ],
+ "SV4M": [
+  "Future Flash",
+  "sv4m",
+  95,
+  "?"
+ ],
+ "SV4K": [
+  "Ancient Roar",
+  "sv4k",
+  95,
+  "?"
+ ],
+ "SV4a": [
+  "Shiny Treasure ex",
+  "sv4a",
+  360,
+  "?"
+ ],
+ "CP3": [
+  "PokéKyun Collection",
+  "cp3",
+  32,
+  "?"
+ ],
+ "CP4": [
+  "Premium Champion Pack",
+  "cp4",
+  130,
+  "?"
+ ],
+ "SV5M": [
+  "Cyber Judge",
+  "sv5m",
+  100,
+  "?"
+ ],
+ "SV5K": [
+  "Wild Force",
+  "sv5k",
+  100,
+  "?"
+ ],
+ "SM9b": [
+  "Full Metal Wall",
+  "sm9b",
+  69,
+  "?"
+ ],
+ "SV5a": [
+  "Crimson Haze",
+  "sv5a",
+  96,
+  "?"
+ ],
+ "SM4+": [
+  "GX Battle Boost",
+  "sm4",
+  124,
+  "?"
+ ],
+ "SM4p": [
+  "GX Battle Boost",
+  "sm4",
+  124,
+  "?"
+ ],
+ "SV6a": [
+  "Night Wanderer",
+  "sv6a",
+  94,
+  "?"
+ ],
+ "SV7": [
+  "Stellar Miracle",
+  "sv7",
+  135,
+  "?"
+ ],
+ "SM7a": [
+  "Thunderclap Spark",
+  "sm7a",
+  73,
+  "?"
+ ],
+ "SV7a": [
+  "Paradise Dragona",
+  "sv7a",
+  94,
+  "?"
+ ],
+ "SV8": [
+  "Super Electric Breaker",
+  "sv8",
+  138,
+  "?"
+ ],
+ "CP1": [
+  "Magma Gang VS Aqua Gang: Double Crisis",
+  "cp1",
+  34,
+  "?"
+ ],
+ "DS": [
+  "Dragon Selection",
+  "ds1",
+  20,
+  "?"
+ ],
+ "SM5+": [
+  "Ultra Force",
+  "sm5plus",
+  63,
+  "?"
+ ],
+ "SM5p": [
+  "Ultra Force",
+  "sm5plus",
+  63,
+  "?"
+ ],
+ "SV9": [
+  "Battle Partners",
+  "sv9",
+  132,
+  "?"
+ ],
+ "sm2+": [
+  "Facing a New Trial",
+  "sm2plus",
+  66,
+  "?"
+ ],
+ "SM2p": [
+  "Facing a New Trial",
+  "sm2plus",
+  66,
+  "?"
+ ],
+ "SV10": [
+  "The Glory of Team Rocket",
+  "sv10",
+  132,
+  "?"
+ ],
+ "SV9a": [
+  "Heat Wave Arena",
+  "sv9a",
+  92,
+  "?"
+ ],
+ "SV11B": [
+  "Black Bolt",
+  "blk",
+  172,
+  "?"
+ ],
+ "SV11W": [
+  "White Flare",
+  "wht",
+  173,
+  "?"
+ ],
+ "M1L": [
+  "Mega Brave",
+  "m1l",
+  92,
+  "?"
+ ],
+ "M1S": [
+  "Mega Symphonia",
+  "m1s",
+  92,
+  "?"
+ ],
+ "M2": [
+  "Inferno X",
+  "m2",
+  116,
+  "?"
+ ],
+ "M3": [
+  "Nihil Zero",
+  "m3",
+  117,
+  "?"
+ ],
+ "M4": [
+  "Ninja Spinner",
+  "m4",
+  120,
+  "?"
+ ],
+ "M5": [
+  "Abyss Eye",
+  "m5",
+  118,
+  "?"
+ ],
+ "M6": [
+  "Storm Emeralda",
+  "m6",
+  113,
+  "?"
+ ]
+}
