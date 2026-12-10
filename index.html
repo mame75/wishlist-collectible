@@ -4312,7 +4312,7 @@ function cardTabsHTML(card, market, pre){
         ${dt('lang', 'Langues')}<dd>${langPickHTML(card.game, pre.langs || [card.lang], card.lang)}</dd>
         ${dt('cond', 'État')}<dd><select class="field sm" id="ccond">${CONDS.map(([v, l]) => `<option value="${v}" ${(pre.cond || '') === v ? 'selected' : ''}>${v ? v + ' · ' : ''}${l}</option>`).join('')}</select></dd>
         ${dt('grad', 'Gradée')}<dd><div class="seg sm" id="cgr"><button type="button" data-g="0" class="${g ? '' : 'on'}">Non</button><button type="button" data-g="1" class="${g ? 'on' : ''}">Oui</button></div></dd>
-        <dt class="gradeRow" ${g ? '' : 'hidden'}>${DI.grad2 || ''}Note</dt><dd class="gradeRow" ${g ? '' : 'hidden'}>
+        <dt class="gradeRow" ${g ? '' : 'hidden'}>${DI.grad2 || ''}Grade</dt><dd class="gradeRow" ${g ? '' : 'hidden'}>
           <select class="field sm" id="cgrader" aria-label="Société de gradation">${GRADERS.map(x => `<option ${x === (pre.grader || 'PSA') ? 'selected' : ''}>${x}</option>`).join('')}</select>
           <select class="field sm" id="cgrade" aria-label="Note">${GRADES.map(x => `<option ${x === (pre.grade || '10') ? 'selected' : ''}>${x}</option>`).join('')}</select></dd>
         ${dt('eur', 'Prix souhaité')}<dd><label class="eurin"><input class="field sm" id="cwant" type="number" min="0" step="0.01" inputmode="decimal" placeholder="${card.prices && card.prices.normal != null ? String(card.prices.normal).replace('.', ',') : '—'}" value="${pre.wantPrice ?? ''}"><span>€</span></label></dd>
