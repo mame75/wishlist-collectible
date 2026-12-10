@@ -961,7 +961,7 @@ const API = {
     const has = x => x.image || CUSTOM_IMG[x.id] ? 1 : 0;
     return list.filter(b => !isPocketCard(b.id)).map(b => ({id:b.id, name:b.name, image:b.image})).sort((a, b) => has(b) - has(a));
   },
-  pkmCard(id, lang){ return cached(`pc43:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
+  pkmCard(id, lang){ return cached(`pc44:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
   async _pkmCard(id, lang){
     const c = await this.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`);
     if (!c) return null;
@@ -1041,6 +1041,8 @@ const API = {
       if (br){ card.rarity = br; card.rarityFrom = 'bulbapedia'; }
     }
     if (lang === 'ja'){
+      // extension : sigle + nom anglais (« SV2a: Pokemon Card 151 ») → symbole et nom lisible
+      if (c.set && c.set.id){ const en = await jpSetName(c.set.id); if (en) card.set = `${c.set.id}: ${en}`; }
       const fr = await translateJa(card.name, card.dexId).catch(() => null);
       if (fr){ card.nameJa = card.name; card.name = fr; }
     }
@@ -2958,6 +2960,9 @@ const JP_SERIE = { PMCG: ['Pocket Monsters Card Game', 'base'], neo: ['Neo', 'ne
   PCG: ['PCG', 'ex'], L: ['LEGEND', 'hgss'], BW: ['Noir & Blanc', 'bw'], XY: ['XY', 'xy'], XYb: ['XY BREAK', 'xy'], SM: ['Soleil et Lune', 'sm'],
   S: ['Épée et Bouclier', 'swsh'], M: ['Méga-Évolution', 'me'], SV: ['Écarlate et Violet', 'sv'] };
 const TPJN = {};
+let JPSETS_P = null;
+const jpSetName = async id => { JPSETS_P ||= fetch('data/jpsets.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  const k = jpKey(id); return JP_SET_EN2[String(id).toLowerCase()] || ((await JPSETS_P)[k] || [])[0] || JA_SET_EN[k] || ''; };
 // Noms anglais des extensions japonaises que le catalogue TCGplayer ne range pas sous leur sigle
 const JP_SET_EN2 = { 'm-p': 'MEGA Promos', 'sv-p': 'Scarlet & Violet Promos', svln: 'Starter Set Stellar Tera Type Sylveon ex', svls: 'Starter Set Stellar Tera Type Ceruledge ex',
   svk: 'Deck Build Box Stellar Miracle', xy11a: 'Explosive Fighter', xy11b: 'Cruel Traitor', xy8a: 'Blue Shock', xy8b: 'Red Flash', xy5a: 'Gaia Volcano', xy5b: 'Tidal Storm',
