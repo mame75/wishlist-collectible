@@ -3121,6 +3121,7 @@ async function getJpBlocs(){
   const S = await dexJpSets();
   if (!S) throw new Error('liste japonaise indisponible');
   const tcgLogo = Object.fromEntries(((homeSets && homeSets.blocs) || []).map(b => [b.id, SERIE[b.id] ? `data/serie/${b.id}.png` : b.logo || b.logoEn || '']));
+  const tcgLogoEn = Object.fromEntries(((homeSets && homeSets.blocs) || []).map(b => [b.id, SERIE[b.id] ? '' : b.logoEn || '']));
   const out = [];
   for (const b of S.order){
     const m = DEX_SERIE[b] || [b, ''];
@@ -3133,7 +3134,7 @@ async function getJpBlocs(){
     // promos en fin de bloc, comme pour le TCG
     const first = sets.filter(x => !x.promo && x.date).map(x => x.date).sort()[0];
     const list = [...sets.filter(x => !x.promo), ...sets.filter(x => x.promo)];
-    if (list.length) out.push({ id: 'jp-' + b, name: m[0] + ' (Japon)', logo: tcgLogo[m[1]] || '', sets: list, date: first || '', side: DEX_SIDE.includes(b) });
+    if (list.length) out.push({ id: 'jp-' + b, name: m[0] + ' (Japon)', logo: tcgLogo[m[1]] || '', logoEn: tcgLogoEn[m[1]] || '', sets: list, date: first || '', side: DEX_SIDE.includes(b) });
   }
   const main = out.filter(x => !x.side).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   return [...main, ...out.filter(x => x.side)];
