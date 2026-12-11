@@ -515,7 +515,7 @@ nav button.on{box-shadow:none;background:#23262e}
 .coverset.off{display:none}
 .kv dd.types{gap:12px;flex-wrap:wrap;justify-content:flex-end}
 .ptype{display:inline-flex;align-items:center;gap:7px}
-.ptype svg{flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.ptype img{flex:none;width:20px;height:20px;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
 .dside .form{margin:18px 0 0;gap:18px}
 .sec,.dside label.l{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
 .sec{margin:26px 0 10px}
@@ -1181,6 +1181,7 @@ const API = {
       prints: (c.card_sets || []).filter(s => !/^(new|reprint)$/i.test(String(s.set_rarity || '').trim()))
         .map(s => ({code:s.set_code, set:s.set_name, rarity:s.set_rarity})),
       cmId: null, nameEn: c.name_en || c.name,
+      ytype: c.type || null, race: c.race || null, attribute: c.attribute || null,
       priceDate: null
     };
   },
@@ -1214,7 +1215,7 @@ const API = {
     return loc.map(c => this.ygoNorm(c, lang)).concat(more.map(c => ({ ...this.ygoNorm(c, lang), noLocalName: true })));
   },
   // Carte pas encore traduite dans cette langue : on garde la version anglaise (nom anglais), avec la langue demandée
-  ygoCard(id, lang){ return cached(`yc3:${lang}:${id}`, async () => (await this._ygoCard(id, lang))
+  ygoCard(id, lang){ return cached(`yc4:${lang}:${id}`, async () => (await this._ygoCard(id, lang))
     || (lang !== 'en' ? await this._ygoCard(id, 'en').then(c => c && { ...c, lang }) : null)); },
   async _ygoCard(id, lang){
     const r = await this.getJSON(this.ygoUrl(`id=${encodeURIComponent(id)}`, lang));
@@ -3450,27 +3451,43 @@ const ED_LABEL = { '1st': '1re édition', unl: 'Illimitée' };
 // Lignes « Détails » de la fiche : petite icône devant chaque intitulé
 const DI_RAW = {};
 // Types Pokémon : nom français et icône (couleurs des énergies du jeu)
-const PK_TYPES = {
-  fire:      ['Feu', '#E4572E', '<path d="M12 4c1 3 4 4.5 4 8.2A4 4 0 0 1 8 12.4c0-1.6.8-2.7 1.7-3.5.1 1.5.9 2.4 1.8 2.6C11 9 11.2 6.3 12 4z" fill="#fff"/>'],
-  water:     ['Eau', '#3A8DDE', '<path d="M12 4.5c2.6 3.4 4 5.7 4 7.8a4 4 0 0 1-8 0c0-2.1 1.4-4.4 4-7.8z" fill="#fff"/>'],
-  grass:     ['Plante', '#45A048', '<path d="M17 6c-6 .3-9.5 3-9.5 7.3 0 1.3.4 2.3 1 3.1L7 18l1 .9 1.6-1.6c.8.5 1.7.7 2.7.7C16.3 18 17.6 12.6 17 6zm-6.3 8.6 3.5-4" fill="#fff" stroke="#45A048" stroke-width=".6"/>'],
-  lightning: ['Électrique', '#F2C318', '<path d="M13.4 4 7.5 13h4l-1.2 7 6.2-9.3h-4.1z" fill="#fff"/>'],
-  psychic:   ['Psy', '#9A58C6', '<path d="M5.5 12s2.4-4.2 6.5-4.2 6.5 4.2 6.5 4.2-2.4 4.2-6.5 4.2S5.5 12 5.5 12z" fill="#fff"/><circle cx="12" cy="12" r="2.1" fill="#9A58C6"/>'],
-  fighting:  ['Combat', '#C0713A', '<path d="M8 10.5V8.3a1.1 1.1 0 0 1 2.2 0v-.6a1.1 1.1 0 0 1 2.2 0v.3a1.1 1.1 0 0 1 2.2 0v.4a1.1 1.1 0 0 1 2.1.3v4.3c0 2.6-1.7 4.5-4.4 4.5-2.4 0-4.3-1.8-4.3-4.1v-1.4c0-.7.5-1.2 1.1-1.2z" fill="#fff"/>'],
-  darkness:  ['Obscurité', '#353B48', '<path d="M14.6 5.6a6.5 6.5 0 1 0 3.8 10.6 5.4 5.4 0 0 1-3.8-10.6z" fill="#fff"/>'],
-  metal:     ['Métal', '#8E99A6', '<path d="M12 5.2 17.9 8.6v6.8L12 18.8l-5.9-3.4V8.6z" fill="#fff"/><circle cx="12" cy="12" r="2.4" fill="#8E99A6"/>'],
-  dragon:    ['Dragon', '#B0912F', '<path d="M7 16.5c2.5-1 3.5-3.6 3.3-7.5 1.3 1.1 2 2.4 2.1 4 1.1-.9 1.6-2.3 1.6-4 2.2 2 2.9 4.5 2.1 7.5z" fill="#fff"/>'],
-  fairy:     ['Fée', '#E06FAF', '<path d="m12 5 1.8 4.7 4.7 1.8-4.7 1.8L12 18l-1.8-4.7L5.5 11.5l4.7-1.8z" fill="#fff"/>'],
-  colorless: ['Incolore', '#D9D6CF', '<path d="m12 5.5 1.9 4.2 4.6.4-3.5 3 1.1 4.5L12 15.2l-4.1 2.4 1.1-4.5-3.5-3 4.6-.4z" fill="#8a8578"/>'] };
+const PK_TYPES = { fire: 'Feu', water: 'Eau', grass: 'Plante', lightning: 'Électrique', psychic: 'Psy', fighting: 'Combat',
+  darkness: 'Obscurité', metal: 'Métal', dragon: 'Dragon', fairy: 'Fée', colorless: 'Incolore' };   // icônes officielles : data/type/pkm (Pokécardex)
 const PK_TYPE_ALIAS = { feu:'fire', eau:'water', plante:'grass', electrique:'lightning', psy:'psychic', combat:'fighting', obscurite:'darkness', metal:'metal', fee:'fairy', incolore:'colorless',
   '炎':'fire', '水':'water', '草':'grass', '雷':'lightning', '超':'psychic', '闘':'fighting', '悪':'darkness', '鋼':'metal', 'ドラゴン':'dragon', 'フェアリー':'fairy', '無色':'colorless', '無':'colorless' };
 const typeKey = t => { const k = String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); return PK_TYPES[k] ? k : PK_TYPE_ALIAS[k] || PK_TYPE_ALIAS[String(t || '').trim()] || null; };
-const typeChip = t => { const k = typeKey(t), d = k && PK_TYPES[k]; if (!d) return `<span class="ptype">${esc(t)}</span>`;
-  return `<span class="ptype"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="${d[1]}"/>${d[2]}</svg>${d[0]}</span>`; };
+const typeChip = t => { const k = typeKey(t); if (!k) return `<span class="ptype">${esc(t)}</span>`;
+  return `<span class="ptype"><img src="data/type/pkm/${k}.png" width="20" height="20" alt="">${PK_TYPES[k]}</span>`; };
+// Yu-Gi-Oh! : type de monstre, attribut, type de Magie / Piège (icônes officielles : data/type/ygo, Yugipedia)
+const YG_RACE = { 'aqua':'Aqua', 'beast':'Bête', 'beast-warrior':'Bête-Guerrier', 'creator god':'Divinité Créatrice', 'cyberse':'Cyberse', 'dinosaur':'Dinosaure',
+  'divine-beast':'Bête Divine', 'dragon':'Dragon', 'fairy':'Elfe', 'fiend':'Démon', 'fish':'Poisson', 'illusion':'Illusion', 'insect':'Insecte', 'machine':'Machine',
+  'plant':'Plante', 'psychic':'Psychique', 'pyro':'Pyro', 'reptile':'Reptile', 'rock':'Rocher', 'sea serpent':'Serpent de Mer', 'spellcaster':'Magicien',
+  'thunder':'Tonnerre', 'warrior':'Guerrier', 'winged beast':'Bête Ailée', 'wyrm':'Wyrm', 'zombie':'Zombie' };
+const YG_ICON = new Set(['aqua','beast','beast-warrior','dinosaur','divine-beast','dragon','fairy','fiend','fish','insect','machine','plant','psychic','pyro','reptile','rock','sea serpent','spellcaster','thunder','warrior','winged beast','zombie',
+  'continuous','counter','equip','field','quick-play','ritual']);
+const YG_PROP = { normal:'Normale', continuous:'Continue', equip:'Équipement', field:'Terrain', 'quick-play':'Jeu-Rapide', ritual:'Rituelle', counter:'Contre-Piège' };
+const YG_ATTR = { dark:'TÉNÈBRES', light:'LUMIÈRE', earth:'TERRE', water:'EAU', fire:'FEU', wind:'VENT', divine:'DIVIN', spell:'MAGIE', trap:'PIÈGE' };
+const YG_KIND = [['normal','Normal'],['effect','Effet'],['fusion','Fusion'],['ritual','Rituel'],['synchro','Synchro'],['xyz','Xyz'],['link','Lien'],['pendulum','Pendule'],
+  ['tuner','Syntoniseur'],['flip','Flip'],['toon','Toon'],['spirit','Spirit'],['union','Union'],['gemini','Gémeau']];
+const ygIcon = k => YG_ICON.has(k) ? `<img src="data/type/ygo/${k.replace(/ /g, '-')}.webp" width="20" height="20" alt="">` : '';
+function ygTypeRows(card){
+  const t = String(card.ytype || ''), race = String(card.race || '').toLowerCase(), isSpell = /spell/i.test(t), isTrap = /trap/i.test(t);
+  if (!t && !race) return '';
+  if (isSpell || isTrap){
+    const prop = YG_PROP[race] || card.race || '';
+    return `${dt('type', 'Type')}<dd class="icn types"><span class="ptype">${ygIcon(race)}${isSpell ? 'Magie' : 'Piège'}${prop && race !== 'normal' ? ' ' + esc(prop) : race === 'normal' ? (isSpell ? ' Normale' : ' Normal') : ''}</span></dd>
+      ${dt('attr', 'Attribut')}<dd class="icn types"><span class="ptype"><img src="data/type/ygo/${isSpell ? 'spell' : 'trap'}.webp" width="20" height="20" alt="">${isSpell ? 'MAGIE' : 'PIÈGE'}</span></dd>`;
+  }
+  const kinds = YG_KIND.filter(([k]) => new RegExp(`\\b${k}\\b`, 'i').test(t)).map(([, l]) => l);
+  const attr = String(card.attribute || '').toLowerCase();
+  return `${dt('type', 'Type')}<dd class="icn types"><span class="ptype">${ygIcon(race)}${esc(YG_RACE[race] || card.race || '')}${kinds.length ? ' / ' + kinds.join(' / ') : ''}</span></dd>
+    ${attr ? `${dt('attr', 'Attribut')}<dd class="icn types"><span class="ptype"><img src="data/type/ygo/${attr}.webp" width="20" height="20" alt="">${YG_ATTR[attr] || esc(card.attribute)}</span></dd>` : ''}`;
+}
 const DI = (d => Object.fromEntries(Object.entries(Object.assign(DI_RAW, d)).map(([k, v]) => [k, `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${v}</svg>`])))({
   list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
   type: '<path d="M12 3c2.5 3.2 6 5.6 6 10a6 6 0 0 1-12 0c0-4.4 3.5-6.8 6-10z"/>',
   art: '<path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="M13.5 7.5l3 3"/>',
+  attr: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M7.5 12h9"/>',
   qty: '<rect x="3" y="7" width="10" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/>',
   cond: '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="m9 12 2 2 4-4"/>',
   grad: '<path d="M12 3 4 7v6c0 4 3.5 7 8 8 4.5-1 8-4 8-8V7z"/><path d="M9.5 12.5h5M12 10v5"/>',
@@ -4383,10 +4400,10 @@ function cardTabsHTML(card, market, pre){
         ${dt('mk', 'Marché')}<dd>${market === 'asia' ? 'OCG (Asie)' : 'TCG (international)'}</dd>
         ${card.set ? `${dt('set', 'Extension')}<dd class="icn">${symHTML(pkSid(card), card.set)}${esc(setTitle(card.set))}</dd>` : ''}
         ${card.num ? `${dt('num', 'Numéro')}<dd>${esc(card.num)}</dd>` : ''}
-        ${card.rarity ? `${dt('rar', 'Rareté')}<dd class="icn">${rarFull(card)}</dd>` : ''}
         ${card.game === 'pkm' && card.types ? `${dt('type', card.types.length > 1 ? 'Types' : 'Type')}<dd class="icn types">${card.types.map(typeChip).join('')}</dd>` : ''}
+        ${card.rarity ? `${dt('rar', 'Rareté')}<dd class="icn">${rarFull(card)}</dd>` : ''}
         ${card.game === 'pkm' && card.illustrator ? `${dt('art', 'Illustrateur')}<dd>${esc(card.illustrator)}</dd>` : ''}
-        ${card.game === 'ygo' && ygN ? `${dt('set', 'Extension')}<dd id="ygSet">—</dd>${dt('num', 'Numéro')}<dd id="ygCode">—</dd>${dt('rar', 'Rareté')}<dd id="ygRar">—</dd>` : ''}
+        ${card.game === 'ygo' && ygN ? `${dt('set', 'Extension')}<dd id="ygSet">—</dd>${dt('num', 'Numéro')}<dd id="ygCode">—</dd>${ygTypeRows(card)}${dt('rar', 'Rareté')}<dd id="ygRar">—</dd>` : ''}
       </dl></div>
       <div class="cpane" data-p="rep" ${cardTab === 'rep' ? '' : 'hidden'}>${card.game === 'pkm' || ygN ? '<div id="repPanel" class="reppanel"></div>'
         : '<div class="status">Aucune autre édition connue.</div>'}</div>
