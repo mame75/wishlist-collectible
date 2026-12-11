@@ -1017,7 +1017,7 @@ const API = {
     const has = x => x.image || CUSTOM_IMG[x.id] ? 1 : 0;
     return list.filter(b => !isPocketCard(b.id)).map(b => ({id:b.id, name:b.name, image:b.image})).sort((a, b) => has(b) - has(a));
   },
-  pkmCard(id, lang){ return cached(`pc51:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
+  pkmCard(id, lang){ return cached(`${/^dx:/.test(id) ? 'pdx2' : 'pc51'}:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
   async _pkmCard(id, lang){
     if (/^dx:/.test(id)) return dexCard(id);
     const c = await this.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`);
@@ -3095,7 +3095,7 @@ async function dexCard(id){
   // Nom français : espèce traduite (Pokéapi), énergies de base traduites ; le reste (Dresseurs) reste en anglais
   let name = nameEn;
   for (const [d, en] of poks || []){ const sp = d ? await speciesNames(d).catch(() => null) : null; if (sp && sp.fr && en && name.includes(en)) name = name.replace(en, sp.fr); }
-  { const e = name.match(/^(\w+) Energy$/); if (e && DEX_NRJ[e[1].toLowerCase()]) name = 'Énergie ' + DEX_NRJ[e[1].toLowerCase()]; }
+  { const e = name.match(/^(?:Basic )?(\w+) Energy$/); if (e && DEX_NRJ[e[1].toLowerCase()]) name = 'Énergie ' + DEX_NRJ[e[1].toLowerCase()]; }
   const v = new Set(vars || []);
   const card = { game: 'pkm', id, lang: 'ja', name, nameEn, img: null, imgHi: null,
     set: st ? `${st[2] ? st[2] + ': ' : ''}${st[1]}` : k, num: String(n), rarity: rar in DEX_RAR ? DEX_RAR[rar] : (rar || ''),
