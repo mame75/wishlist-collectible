@@ -1562,7 +1562,7 @@ function scanFile(files, code, rarity, region, ea, text){
   // Galerie Yugipedia : « RA04-EN001; …; QCScR; 1E » puis « RA04-EN106; …; QCScR; 1E; AA » — le fichier dépend du numéro de la carte,
   // pas seulement de l'extension et de la rareté (deux Dark Magician différents dans Quarter Century Stampede)
   if (text && !ea){
-    const num = String(code).split('-')[1] || '', loc = `${prefix}-${region}${num.replace(/^[A-Z]+/i, '')}`.toUpperCase();
+    const num = String(code).split('-')[1] || '', loc = `${prefix}-${region}${num.replace(/^(EN|FR|DE|IT|PT|SP|JP|E|F|G|I|P|S|J)(?=[A-Z]{0,2}\d)/i, '')}`.toUpperCase();   // MVP1-ENSV3 → MVP1-FRSV3
     for (const ln of text.split('\n')){
       const m = ln.match(/^\s*([A-Z0-9]+-[A-Z0-9]+)\s*;[^;]*;\s*([A-Za-z]+)\s*;\s*([A-Za-z0-9]*)\s*(?:;\s*([A-Za-z0-9]+))?/);
       if (!m || m[1].toUpperCase() !== loc || m[2] !== abbr || /^EA$/i.test(m[4] || '')) continue;
@@ -1577,8 +1577,10 @@ async function tcgScans(nameEn, prints, lang){
   const g = await ygoGallery(nameEn); if (!g) return {};
   // Un fichier peut être cité dans la galerie sans avoir été mis en ligne : on essaie la langue de la carte, puis l'anglais
   const want = {};
-  prints.forEach(p => { if (p.ocg || p.link || !p.code) return;
-    const fs = [...new Set([scanFile(g.files, p.code, p.rarity, YP_REGION[lang] || 'EN', p.ea, g.text), scanFile(g.files, p.code, p.rarity, 'EN', p.ea, g.text)].filter(Boolean))];
+  prints.forEach(p => { if (p.link || !p.code) return;
+    // impression japonaise : scan « -JP- » de la galerie (même numéro, même rareté)
+    const fs = p.ocg ? [scanFile(g.files, p.code, p.rarity, 'JP', p.ea, g.text)].filter(Boolean)
+      : [...new Set([scanFile(g.files, p.code, p.rarity, YP_REGION[lang] || 'EN', p.ea, g.text), scanFile(g.files, p.code, p.rarity, 'EN', p.ea, g.text)].filter(Boolean))];
     if (fs.length) want[printKey(p)] = fs; });
   const urls = await fileUrls([...new Set(Object.values(want).flat())]);
   return Object.fromEntries(Object.entries(want).map(([k, fs]) => [k, fs.map(f => urls[f]).find(Boolean)]).filter(([, u]) => u));
@@ -3657,9 +3659,12 @@ async function openEditions(prints, selKey, onPick, nameEn, lang, owner, box){
     const have = new Set(all.map(p => p.key));
     all = all.concat(jp.filter(p => !have.has(printKey(p))).map(dec));
     ocgState = 'done'; draw();
-    // Impressions japonaises sans scan Yugipedia : photo PriceCharting (même code, même rareté)
-    Promise.all(all.filter(p => p.ocg && !p.img && p.code).map(async p => { const pc = await pcYgoImg(p).catch(() => null); if (pc){ p.img = pc.img; p.pc = true; } }))
-      .then(() => { if (tok === edToken) draw(); });
+    // Impressions japonaises sans scan : galerie Yugipedia (scan « -JP- »), sinon photo PriceCharting (même code, même rareté)
+    (async () => { const miss = all.filter(p => p.ocg && !p.img && p.code);
+      const sc = miss.length ? await tcgScans(nameEn, miss, 'ja').catch(() => ({})) : {};
+      miss.forEach(p => { if (sc[p.key]) p.img = sc[p.key]; });
+      await Promise.all(miss.filter(p => !p.img).map(async p => { const pc = await pcYgoImg(p).catch(() => null); if (pc){ p.img = pc.img; p.pc = true; } }));
+      if (tok === edToken) draw(); })();
   });
   // Variantes « illustration étendue » placées juste après leur version normale
   const eaList = nameEn ? await tcgVariants(nameEn).catch(() => []) : [];
