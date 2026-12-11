@@ -3501,8 +3501,8 @@ function bindPrintPicker(prints, onPick, nameEn, getLang, owner){
       { const cp = findPrint(list, $('#cprint').value); if (cp && $('#ygRar')) $('#ygRar').textContent = rarityLabel(cp) + (cp.ea || cp.eaOnly ? ' · illustration étendue' : ''); }
       const chip = x => `<button type="button" class="var txt ${printKey(x) === ck ? 'on' : ''}" data-k="${esc(printKey(x))}">${yChipH(same.filter(y => !!y.ocg === !!x.ocg), x)} <small>${esc(x.rarity)}${x.ea || x.eaOnly ? ' · étendue' : ''}</small></button>`;
       const mine = same.filter(x => !!x.ocg === !!cur.ocg), other = same.filter(x => !!x.ocg !== !!cur.ocg);
-      $('#ygvars').style.display = same.length > 1 ? '' : 'none';   // une seule rareté : pas de pastille
-      { const pp = $('#ygvars').closest('.pp'); if (pp) pp.style.display = same.length > 1 ? '' : 'none'; }
+      $('#ygvars').style.display = same.length ? '' : 'none';   // même une seule rareté : sa pastille, comme pour Pokémon
+      { const pp = $('#ygvars').closest('.pp'); if (pp) pp.style.display = same.length ? '' : 'none'; }
       $('#ygvars').innerHTML = mine.map(chip).join('') + (other.length ? `<span class="vsep">${cur.ocg ? 'TCG' : 'OCG'}</span>` + other.map(chip).join('') : '');
       $('#ygvars').onclick = e => { const b = e.target.closest('.var'); if (!b) return; const x = same.find(y => printKey(y) === b.dataset.k); if (x) select(x); };
     };
@@ -3525,8 +3525,8 @@ function bindPrintPicker(prints, onPick, nameEn, getLang, owner){
     const keys = new Set([...list, ...ea, ...jp].map(printKey));
     if ($('#ppOpen')) $('#ppOpen').textContent = `Voir les éditions (${keys.size})`;
     // Onglet Réimpressions : une par carte (extension et marché), pas une par rareté ; sans l'édition affichée
-    const cur = findPrint(list, $('#cprint') ? $('#cprint').value : ''), cards = new Set([...list, ...jp.map(x => ({ ...x, ocg: true }))].filter(x => !x.link).map(x => (x.ocg ? 'J|' : 'T|') + x.set));
-    if (cur && !cur.link) cards.delete((cur.ocg ? 'J|' : 'T|') + cur.set);
+    const cur = findPrint(list, $('#cprint') ? $('#cprint').value : ''), cards = new Set([...list, ...jp.map(x => ({ ...x, ocg: true }))].filter(x => !x.link).map(edCardKey));
+    if (cur && !cur.link) cards.delete(edCardKey(cur));
     const n = $('#cardTabs [data-t="rep"] .n'); if (n) n.textContent = cards.size;
   });
   // Illustration normale / étendue (Ultra Rare, Starlight Rare, ou toute édition qui a une variante étendue)
@@ -3588,6 +3588,8 @@ function bindLinkField(c, getLang, picker, onOther){
 }
 
 let edToken = 0;
+// Une carte = une extension et un code (RA04-EN001 et RA04-EN106 sont deux Dark Magician différents) ; ses raretés en pastilles
+const edCardKey = p => (p.ocg ? 'J|' : 'T|') + (p.link ? 'link|' + printKey(p) : `${p.set}|${String(p.code || '').toUpperCase()}`);
 async function openEditions(prints, selKey, onPick, nameEn, lang, owner, box){
   const tok = ++edToken;
   const dates = await getYgoDates().catch(() => ({})) || {};
@@ -3605,7 +3607,7 @@ async function openEditions(prints, selKey, onPick, nameEn, lang, owner, box){
     <div class="edgrid" id="edgrid"></div>`;
   const chips = () => {
     // une par carte (extension et marché), pas une par rareté
-    const n = m => new Set(all.filter(p => m === 'all' || (m === 'ocg') === !!p.ocg).map(p => (p.ocg ? 'J|' : 'T|') + (p.link ? 'link|' + p.key : p.set))).size;
+    const n = m => new Set(all.filter(p => m === 'all' || (m === 'ocg') === !!p.ocg).map(edCardKey)).size;
     $('#edm').innerHTML = [['all','Toutes'],['tcg','TCG'],['ocg','OCG']].map(([m, l]) =>
       `<button class="chip ${mkt===m?'on':''}" data-m="${m}">${l}<span>${m === 'ocg' && ocgState === 'loading' ? '…' : n(m)}</span></button>`).join('');
     $('#edinfo').textContent = ocgState === 'loading' ? 'Recherche des éditions japonaises sur Yugipedia…'
@@ -3618,7 +3620,7 @@ async function openEditions(prints, selKey, onPick, nameEn, lang, owner, box){
     const rows0 = all.filter(p => (mkt === 'all' || (mkt === 'ocg') === !!p.ocg) && (!q || `${p.set} ${p.code} ${p.rarity} ${p.yr}`.toLowerCase().includes(q)));
     // Une tuile par extension (TCG puis OCG, de la plus récente à la plus ancienne), ses raretés en pastilles
     const gmap = new Map();
-    rows0.forEach(p => { const k = (p.ocg ? 'J|' : 'T|') + (p.link ? 'link|' + p.key : p.set); if (!gmap.has(k)) gmap.set(k, []); gmap.get(k).push(p); });
+    rows0.forEach(p => { const k = edCardKey(p); if (!gmap.has(k)) gmap.set(k, []); gmap.get(k).push(p); });
     groups = [...gmap.values()].map(g => g.sort((a, b) => rarityRank(a.rarity) - rarityRank(b.rarity) || (!!a.ea - !!b.ea)))
       .sort((a, b) => !!a[0].ocg - !!b[0].ocg || (b[0].d || '').localeCompare(a[0].d || ''));
     const rows = groups.map((g, gi) => { const s = gsel[gi] != null && g[gsel[gi]] ? g[gsel[gi]] : g.find(x => x.key === selKey) || g[g.length - 1]; s._g = gi; s._n = g.length; return s; });
