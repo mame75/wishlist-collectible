@@ -3468,7 +3468,7 @@ function printSummary(prints, key){
   return `<b>${esc(p.set)}</b><span>${esc(bits.filter(Boolean).join(' · '))}</span>`;
 }
 function bindPrintPicker(prints, onPick, nameEn, getLang, owner){
-  if (!$('#ppOpen') && !$('#repPanel')) return;
+  if (!$('#cprint') || (!$('#ppOpen') && !$('#repPanel'))) return;   // Pokémon : pas de choix d'impression
   let list = prints.slice();
   const sum = () => { if ($('#ppsumT')) $('#ppsumT').innerHTML = printSummary(list, $('#cprint').value);
     // Infos de l'impression choisie dans la liste du haut (extension, numéro, rareté)
