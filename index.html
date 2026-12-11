@@ -2811,7 +2811,7 @@ function pkVars(c){
 const varFirst = c => { const vs = pkVars(c); return vs.find(x => x.price != null) || vs[0] || null; };
 function varsHTML(c){
   const vs = pkVars(c), f = varFirst(c); if (!vs.length) return '';
-  return `<div class="vars">${vs.map(x => `<span class="var ${x === f ? 'on' : ''}" role="button" data-var="${x.k}" title="${esc(x.label || VLABEL[x.k])}${x.price != null ? ' · ' + eur(x.price) : ''}">${x.icon || vIcon(x)}</span>`).join('')}<span class="vlab">${esc(f.label || VLABEL[f.k])}</span></div>`;
+  return `<div class="vars">${vs.map(x => `<span class="var ${x.k === f.k ? 'on' : ''}" role="button" data-var="${x.k}" title="${esc(x.label || VLABEL[x.k])}${x.price != null ? ' · ' + eur(x.price) : ''}">${x.icon || vIcon(x)}</span>`).join('')}<span class="vlab">${esc(f.label || VLABEL[f.k])}</span></div>`;
 }
 // Pastilles de version dans la fiche d'une carte Pokémon (ajout ou wishlist) : o porte la version choisie
 // (o.variant normale / reverse, o.edition 1re / illimitée, o.special version spéciale) ; onPick reçoit la version cliquée
