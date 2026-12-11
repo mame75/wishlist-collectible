@@ -1186,7 +1186,7 @@ const API = {
     };
   },
   ygoUrl(params, lang){ return `https://db.ygoprodeck.com/api/v7/cardinfo.php?${params}${lang && lang !== 'en' ? '&language=' + lang : ''}`; },
-  ygoSearch(q, lang){ return cached(`ys5:${lang}:${q.toLowerCase()}`, () => this._ygoSearch(q, lang)); },
+  ygoSearch(q, lang){ return cached(`ys6:${lang}:${q.toLowerCase()}`, () => this._ygoSearch(q, lang)); },
   async _ygoSearch(q, lang){
     const get = (l, term = q) => this.getJSON(this.ygoUrl(`fname=${encodeURIComponent(term)}&num=60&offset=0`, l)).then(r => r && Array.isArray(r.data) ? r.data : []);
     if (lang === 'en') return (await get('en')).map(c => this.ygoNorm(c, lang));
@@ -3219,7 +3219,7 @@ async function openSet(g, x){
     s.groups.intl.loaded = s.groups.asia.loaded = true; s.ygoLoading = true;
     const get = l => API.getJSON(API.ygoUrl(`cardset=${encodeURIComponent(x.name)}`, l)).then(r => r && Array.isArray(r.data) ? r.data : []).catch(() => []);
     // Cartes de l'extension (nom français si traduit, sinon anglais)
-    const cards = await cached(`yset:${x.name}`, async () => { const [fr, en] = await Promise.all([get('fr'), get('en')]);
+    const cards = await cached(`yset2:${x.name}`, async () => { const [fr, en] = await Promise.all([get('fr'), get('en')]);
       const seen = new Set(fr.map(c => String(c.id)));
       return fr.map(c => API.ygoNorm(c, 'fr')).concat(en.filter(c => !seen.has(String(c.id))).map(c => ({ ...API.ygoNorm(c, 'fr'), noLocalName: true }))); }).catch(() => []);
     if (tok !== s.token) return;
@@ -4643,6 +4643,10 @@ function renderConfigure(card, pre){
     async () => { await setUserArt(card, curKey(), null); card.userImg = null; card.img = card.baseImg; card.imgHi = card.baseImgHi; card.printArt = false;
                   swapImg('#cardPage', card); if (card.game === 'ygo' && curKey()) applyArt(curKey()); render(); });
   bindListPick(); bindCardTabs(card);
+  // Carte Yu-Gi-Oh! venue d'une liste (Explore, wishlist) sans son type : complété depuis la fiche complète
+  if (card.game === 'ygo' && !card.ytype && !card.manual) API.ygoCard(card.id, card.lang || 'fr').then(c2 => {
+    if (!c2 || !c2.ytype || !$('#ygRar')) return; Object.assign(card, { ytype: c2.ytype, race: c2.race, attribute: c2.attribute });
+    $('#ygRar').previousElementSibling.insertAdjacentHTML('beforebegin', ygTypeRows(card)); }).catch(() => {});
   $('#confirmAdd').onclick = () => {
     const opts = readVersionFields(o);
     const chk = checkCmLink(opts.cmLinkInput ?? pre.cmLink ?? '', card.lang);
