@@ -3148,7 +3148,12 @@ function trendingHTML(){
     </button>`).join('')}</div>`;
 }
 async function openTrending(c){
-  if (!c.id){ closeModal('#cardScrim'); search.q = c.q || c.name; runSearch(); return; }   // carte pas encore reliée à nos bases : on la cherche
+  // Carte pas encore reliée à nos bases : d'abord l'extension et le numéro TCGplayer (« R/RGB » → 30th-R), sinon une recherche sur son nom
+  if (!c.id && c.game === 'pkm' && c.tid && c.number){ const n = String(c.number).split('/')[0].trim();
+    for (const id of [...new Set([n, n.replace(/^0+(?=\d)/, ''), /^\d+$/.test(n) ? n.padStart(3, '0') : n])].map(x => `${c.tid}-${x}`)){
+      const card = await API.pkmCard(id, 'fr').catch(() => null);
+      if (card){ c.id = id; break; } } }
+  if (!c.id){ closeModal('#cardScrim'); search.q = String(c.q || c.name).replace(/\s+-\s+[A-Z0-9]+\/[A-Z0-9]+\s*$/i, '').trim(); runSearch(); return; }
   toast('Chargement de la carte…');
   const card = await (c.game === 'pkm' ? API.pkmCard(c.id, 'fr') : API.ygoCard(c.id, 'fr')).catch(() => null);
   if (!card){ toast('Carte indisponible pour le moment'); return; }

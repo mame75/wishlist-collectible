@@ -99,7 +99,8 @@ async function movers(cat){
 
 // ---- Liens avec nos bases
 // « Mega Golurk ex - 137/103 », « Rainbow Bridge Bifrost (Starlight Rare) » → nom de la carte
-const clean = s => String(s || '').replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+-\s+[A-Z]*\d+\/[A-Z]*\d+\s*$/i, '').replace(/\s+/g, ' ').trim();
+// (« Mew - R/RGB » : numéro fait de lettres, carte à lettre de la Collection 30ᵉ anniversaire)
+const clean = s => String(s || '').replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+-\s+[A-Z0-9]+\/[A-Z0-9]+\s*$/i, '').replace(/\s+/g, ' ').trim();
 async function linkYgo(c){
   const s = await get(`https://db.ygoprodeck.com/api/v7/cardsetsinfo.php?setcode=${encodeURIComponent(c.number)}`);
   return s && s.id ? { id: s.id } : null;
@@ -107,7 +108,8 @@ async function linkYgo(c){
 async function linkPkm(c){
   const num = c.number.split('/')[0].replace(/^0+(?=\d)/, '');
   const all = await get(`https://api.tcgdex.net/v2/en/cards?name=eq:${encodeURIComponent(clean(c.name))}`);
-  const list = (Array.isArray(all) ? all : []).filter(b => Number(b.localId) === Number(num));
+  const eqNum = (x, y) => /^\d+$/.test(x) && /^\d+$/.test(y) ? Number(x) === Number(y) : String(x).toUpperCase() === String(y).toUpperCase();
+  const list = (Array.isArray(all) ? all : []).filter(b => eqNum(b.localId, num));
   if (!list.length) return null;
   const same = c.tid && list.find(b => b.id.startsWith(c.tid + '-'));   // même extension que chez TCGplayer
   if (same || list.length === 1) return { id: (same || list[0]).id };
