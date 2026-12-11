@@ -20,6 +20,8 @@ const out = { pkm: {}, ygo: {} }, stats = {};
 const info = new Map();
 // Visuels par extension et numéro (pour les cartes japonaises sans image chez TCGdex) : ctExp[id extension] = { name, code, cards: { n: url } }
 const ctExp = {};
+// Cartes japonaises relevées sur Dex sans photo TCGplayer : n° de fiche CardTrader (data/dexjp/ctneed.json) → visuel (data/dexjp/ctimg.json)
+const DEXNEED = JSON.parse(await readFile('data/dexjp/ctneed.json', 'utf8').catch(() => '{}')), dexImg = {};
 const SPECIAL_V = /reverse|ball|stamp|staff|prerelease|jumbo|oversized|metal|error|misprint/i;
 const imgOf = b => { const u = b.image_url || (b.image && ((b.image.show && b.image.show.url) || b.image.url)) || ''; return u && u.startsWith('/') ? 'https://www.cardtrader.com' + u : u; };
 for (const [g, game] of Object.entries(G)){
@@ -30,6 +32,7 @@ for (const [g, game] of Object.entries(G)){
     const bps = (await get(`/blueprints/export?expansion_id=${e.id}`)) || []; await sleep(120);
     for (const b of bps){
       stats[g].blueprints++;
+      if (g === 'pkm' && DEXNEED[b.id]){ const im = imgOf(b); if (im){ const [k, n] = DEXNEED[b.id].split('|'); (dexImg[k] ||= {})[n] = im.replace('/preview_', '/show_'); } }
       const cm = (b.card_market_ids || []).filter(Boolean), tp = b.tcg_player_id ? Number(b.tcg_player_id) : null;
       if (shown < 3 && cm.length){ console.log(g, JSON.stringify({ ...b, editable_properties: undefined, image: undefined })); shown++; }
       if (!cm.length) continue;
@@ -43,6 +46,9 @@ for (const [g, game] of Object.entries(G)){
     }
   }
 }
+await mkdir('data/dexjp', { recursive: true });
+await writeFile('data/dexjp/ctimg.json', JSON.stringify(dexImg));
+stats.dexImg = Object.values(dexImg).reduce((t, m) => t + Object.keys(m).length, 0);
 await rm('data/ct', { recursive: true, force: true });
 for (const [k, parts] of Object.entries(out)){ await mkdir(`data/ct/${k}`, { recursive: true });
   for (const [b, m] of Object.entries(parts)) await writeFile(`data/ct/${k}/${b}.json`, JSON.stringify(m)); }

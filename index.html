@@ -3112,6 +3112,8 @@ async function dexCard(id){
     else { const t = (await jsonOnce(TPPD, Math.floor(tp / 20000), `data/tcgpp/${Math.floor(tp / 20000)}.json`))[tp];
       if (t && t[0] > 0) Object.assign(card, { prices: { normal: Math.round(t[0] * FX * 100) / 100, reverse: null }, priceSrc: 'tcgp' }); }
   }
+  // Pas de photo TCGplayer : visuel CardTrader de la même carte (fiche donnée par Dex, data/dexjp/ctimg.json, relevé par la tâche CardTrader)
+  if (!card.img){ const ci = ((await jsonOnce(CMJP, 'ctimg', 'data/dexjp/ctimg.json'))[k] || {})[n]; if (ci){ card.img = card.imgHi = ci; card.imgSrc = 'cardtrader'; } }
   if (!card.cmId && cm) card.cmDirect = withLang('https://www.cardmarket.com/fr/Pokemon/Products/Singles/' + cm, 'ja');
   return card;
 }
