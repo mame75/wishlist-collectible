@@ -1311,6 +1311,7 @@ function cmUrl(it){
   { const s = savedLink(it, it.printKey != null ? it.printKey : ''); if (s) return withLang(s, it.lang); }
   const base = 'https://www.cardmarket.com/fr/';
   if (it.game === 'pkm'){
+    if (!it.cmId && it.cmDirect) return it.cmDirect;   // fiche Cardmarket donnée par Dex (cartes japonaises relevées sur Dex)
     if (it.cmId){
       const lg = CM_LANG[it.lang];
       return `${base}Pokemon/Products?idProduct=${encodeURIComponent(it.cmId)}${lg ? '&language=' + lg : ''}${it.variant === 'reverse' && !it.special ? '&isReverseHolo=Y' : ''}${it.cmFirst ? '&isFirstEd=Y' : ''}`;
@@ -1772,7 +1773,7 @@ function makeItem(card, opts){
     set: print ? print.set : card.set, num: card.num, rarity: print ? print.rarity : card.rarity,
     printCode: print ? print.code : '', printKey: printKey(print), prints: (card.prints || []).filter(p => !p.link && !p.ocg),
     extraPrint: print && (print.link || print.ocg || print.ea) ? print : null,
-    cmId: card.cmId || null, cmPid: card.cmPid || null, cmY: card.cmY || null, cmShared: !!card.cmShared, nameEn: card.nameEn || null, nameJa: card.nameJa || null,
+    cmId: card.cmId || null, cmPid: card.cmPid || null, cmDirect: card.cmDirect || null, cmY: card.cmY || null, cmShared: !!card.cmShared, nameEn: card.nameEn || null, nameJa: card.nameJa || null,
     variant, priceRaw: card.prices[variant] ?? card.prices.normal ?? null,
     trend: card.trend ? (card.trend[variant] ?? null) : null, printArt: !!card.printArt,
     hasReverse: card.prices.reverse != null,
@@ -1944,7 +1945,7 @@ async function computeMaster(x, briefs, onDone){
   const spec = TCGPV && TCGPV[x.id] ? await tcgpvSet(x.id) : {};
   let tot = 0; const vals = [];
   SETVAL['pkm:' + x.id] ||= { busy: true };
-  await mapLimit(briefs, 6, async b => { const c = await API.pkmCard(b.id, 'fr').catch(() => null) || await API.pkmCard(b.id, 'en').catch(() => null);
+  await mapLimit(briefs, 6, async b => { const c = b.lang === 'ja' ? await API.pkmCard(b.id, 'ja').catch(() => null) : await API.pkmCard(b.id, 'fr').catch(() => null) || await API.pkmCard(b.id, 'en').catch(() => null);
     if (!c){ tot += 1; return; }
     { const v = c.prices && (c.prices.normal ?? c.prices.reverse); if (v > 0) vals.push({ id: c.id, name: c.name, img: c.img, price: v }); }
     const seen = new Set(); ((spec[pkNumKey(c)]) || []).forEach(([k, l]) => seen.add(k + '|' + specLabel(k, l)));
@@ -3111,7 +3112,7 @@ async function dexCard(id){
     else { const t = (await jsonOnce(TPPD, Math.floor(tp / 20000), `data/tcgpp/${Math.floor(tp / 20000)}.json`))[tp];
       if (t && t[0] > 0) Object.assign(card, { prices: { normal: Math.round(t[0] * FX * 100) / 100, reverse: null }, priceSrc: 'tcgp' }); }
   }
-  if (!card.cmId && cm) card.cmLink = withLang('https://www.cardmarket.com/fr/Pokemon/Products/Singles/' + cm, 'ja');
+  if (!card.cmId && cm) card.cmDirect = withLang('https://www.cardmarket.com/fr/Pokemon/Products/Singles/' + cm, 'ja');
   return card;
 }
 async function getJpBlocs(){
@@ -3334,10 +3335,10 @@ function renderResults(msg){
     return `<div class="ov">Prix du marché</div><div class="svtop"><div class="snum"><b>${eur(v.tot)}</b><span>set complet<small>${v.n} carte${v.n > 1 ? 's' : ''} cotée${v.n > 1 ? 's' : ''}${sset.g === 'ygo' ? ' · TCGplayer' : ''}</small></span></div></div>
       <div class="stop3">${v.top.map(c => `<button type="button" class="topc" data-id="${esc(c.id)}"><span class="ti">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span><span class="tn">${esc(c.name)}</span><b>${eur(c.price)}</b></button>`).join('')}</div>`; };
   // Total master set : toutes les versions de toutes les cartes (calculé une fois par ouverture, en arrière-plan)
-  if (sset && sset.g === 'pkm' && s.masterFor !== sset.x.id && s.groups.intl.briefs.length){
+  if (sset && sset.g === 'pkm' && s.masterFor !== sset.x.id && (s.groups.intl.briefs.length || s.groups.asia.briefs.length)){
     s.masterFor = sset.x.id;
     const tok = s.token;
-    computeMaster(sset.x, s.groups.intl.briefs, () => { if (tok !== s.token) return; if ($('#setprog')) $('#setprog').innerHTML = setProgHTML(); if ($('#setval')) $('#setval').innerHTML = setValHTML(); });
+    computeMaster(sset.x, s.groups.intl.briefs.length ? s.groups.intl.briefs : s.groups.asia.briefs, () => { if (tok !== s.token) return; if ($('#setprog')) $('#setprog').innerHTML = setProgHTML(); if ($('#setval')) $('#setval').innerHTML = setValHTML(); });
   }
   const shown = sset && setView === 'all' ? expandAll(cards) : cards;
   if (sset && setView === 'all' && sset.g === 'pkm'){ const tk = s.token, todo = cards.filter(c => c.game === 'pkm' && c.spec === undefined);
