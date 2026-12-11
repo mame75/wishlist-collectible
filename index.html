@@ -432,6 +432,8 @@ nav button.on{box-shadow:none;background:#23262e}
 .empty,.wip{border-radius:26px}
 .gametile{border-radius:28px;border-color:var(--soft);box-shadow:var(--shadow)}
 .bloc{border-radius:26px;border-color:var(--soft);margin-bottom:18px;box-shadow:var(--shadow)}
+.blocsec{font:700 20px/1.2 Poppins,sans-serif;margin:34px 4px 14px;color:var(--text)}
+.dtag{margin-left:12px;padding:4px 10px;border-radius:8px;background:var(--soft);font:600 12px/1 Poppins,sans-serif;color:var(--muted);vertical-align:middle}
 .bloc[open]>summary{border-bottom-color:var(--soft)}
 .bloc .sets{padding:24px 26px 28px}
 .modal{border-radius:28px;border-color:rgba(255,255,255,.07);background:#0f1115}
@@ -3134,10 +3136,17 @@ async function getJpBlocs(){
     // promos en fin de bloc, comme pour le TCG
     const first = sets.filter(x => !x.promo && x.date).map(x => x.date).sort()[0];
     const list = [...sets.filter(x => !x.promo), ...sets.filter(x => x.promo)];
-    if (list.length) out.push({ id: 'jp-' + b, name: m[0] + ' (Japon)', logo: tcgLogo[m[1]] || '', logoEn: tcgLogoEn[m[1]] || '', sets: list, date: first || '', side: DEX_SIDE.includes(b) });
+    // Decks (starters, decks à construire, coffrets dresseur…) : section à part, par génération, comme sur Pokécardex
+    const ext = list.filter(x => x.type !== 'deck'), decks = list.filter(x => x.type === 'deck');
+    if (ext.length) out.push({ id: 'jp-' + b, name: m[0] + ' (Japon)', logo: tcgLogo[m[1]] || '', logoEn: tcgLogoEn[m[1]] || '', sets: ext, date: first || '', side: DEX_SIDE.includes(b) });
+    if (decks.length) out.push({ id: 'jp-D-' + b, name: 'Decks ' + m[0] + ' (Japon)', logo: tcgLogo[m[1]] || '', logoEn: tcgLogoEn[m[1]] || '', sets: decks, date: first || decks.map(x => x.date).sort()[0] || '', deck: true, unit: 'deck' });
   }
-  const main = out.filter(x => !x.side).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  return [...main, ...out.filter(x => x.side)];
+  const byDate = l => l.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const main = byDate(out.filter(x => !x.side && !x.deck)), decks = byDate(out.filter(x => x.deck));
+  if (decks.length) decks[0] = { ...decks[0], head: 'Decks' };
+  const side = out.filter(x => x.side);
+  if (side.length) side[0] = { ...side[0], head: 'Autres collections' };
+  return [...main, ...decks, ...side];
 }
 const openBlocs = new Set();   // blocs dépliés (gardés en revenant d'une extension)
 let homeSets = null, setsGame = null;   // null : choix du jeu d'abord
@@ -3170,7 +3179,7 @@ function setsHTML(){
     return '<div class="status">Chargement des extensions japonaises…</div>';
   }
   const pk = setsGame === 'ygo' ? '' : ((setsGame === 'pkm' && setsMkt === 'jp' ? jpBlocs : homeSets.blocs) || []).map((s, i) => { const own = s.sets.reduce((t, x) => t + ownCount('pkm', x), 0), tot = s.sets.reduce((t, x) => t + (x.n || 0), 0);
-    return `<details class="bloc" ${openBlocs.has(s.id) ? 'open' : ''} data-b="${esc(s.id)}"><summary><h3 title="${esc(s.name)}">${(b => b ? `<img class="blogo" src="${esc(b)}" alt="${esc(s.name)}" loading="lazy"${s.logoEn && s.logoEn !== b ? ` data-fb="${esc(s.logoEn)}"` : ''} onerror="if(this.dataset.fb){this.src=this.dataset.fb;delete this.dataset.fb}else this.replaceWith(document.createTextNode(this.alt))">` : esc(s.name))(SERIE[s.id] ? `data/serie/${s.id}.png` : s.logo || s.logoEn || (s.id === 'mc' ? 'data/logo/2024sv.png' : ''))}</h3><span class="hint">${s.sets.length} extension${s.sets.length > 1 ? 's' : ''}${own ? ` · ${own} / ${tot} cartes possédées` : ''}</span></summary>
+    return `${s.head ? `<h2 class="blocsec">${esc(s.head)}</h2>` : ''}<details class="bloc${s.deck ? ' deckbloc' : ''}" ${openBlocs.has(s.id) ? 'open' : ''} data-b="${esc(s.id)}"><summary><h3 title="${esc(s.name)}">${(b => b ? `<img class="blogo" src="${esc(b)}" alt="${esc(s.name)}" loading="lazy"${s.logoEn && s.logoEn !== b ? ` data-fb="${esc(s.logoEn)}"` : ''} onerror="if(this.dataset.fb){this.src=this.dataset.fb;delete this.dataset.fb}else this.replaceWith(document.createTextNode(this.alt))">` : esc(s.name))(SERIE[s.id] ? `data/serie/${s.id}.png` : s.logo || s.logoEn || (s.id === 'mc' ? 'data/logo/2024sv.png' : ''))}${s.deck ? '<span class="dtag">Decks</span>' : ''}</h3><span class="hint">${s.sets.length} ${s.unit || 'extension'}${s.sets.length > 1 ? 's' : ''}${own ? ` · ${own} / ${tot} cartes possédées` : ''}</span></summary>
       <div class="sets">${s.sets.map(x => setTileHTML('pkm', x, x.key || x.id)).join('')}</div></details>`; }).join('') || (setsGame === 'pkm' ? '<div class="status">Indisponible pour le moment.</div>' : '');
   const ygBlock = (title, tour, open) => { const l = (homeSets.ygo || []).map((x, i) => [x, i]).filter(([x]) => !!x.tour === tour);
     return l.length ? `<details class="bloc" ${openBlocs.has('ygo' + tour) ? 'open' : ''} data-b="ygo${tour}"><summary><h3>${title}</h3><span class="hint">${l.length} extension${l.length > 1 ? 's' : ''}</span></summary>
