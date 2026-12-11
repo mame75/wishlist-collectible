@@ -3260,7 +3260,10 @@ async function openSet(g, x){
     if (sl === 'ja' && x.dx){ const rows = await dexRows(x.dx);
       if (tok !== s.token) return;
       const have = new Set(s.groups[grp].briefs.map(b => String(parseInt(String(b.id).split('-').pop(), 10))));
-      s.groups[grp].briefs.push(...rows.filter(r => !s.groups[grp].briefs.length || !have.has(String(parseInt(r[0], 10)))).map(r => ({ id: `dx:${x.dx}-${r[0]}`, name: r[1], image: null, lang: 'ja' }))); }
+      const had = s.groups[grp].briefs.length;
+      s.groups[grp].briefs.push(...rows.filter(r => !had || !have.has(String(parseInt(r[0], 10)))).map(r => ({ id: `dx:${x.dx}-${r[0]}`, name: r[1], image: null, lang: 'ja' })));
+      // cartes ajoutées à une liste TCGdex : rangées à leur numéro
+      if (had){ const nb = b => parseInt(String(b.id).split('-').pop(), 10) || 0; s.groups[grp].briefs.sort((a, b) => nb(a) - nb(b)); } }
     s.groups[grp === 'asia' ? 'intl' : 'asia'].loaded = true;
     await loadMore(grp, tok);
     if (tok !== s.token) return;
