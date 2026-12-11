@@ -1019,7 +1019,7 @@ const API = {
     const has = x => x.image || CUSTOM_IMG[x.id] ? 1 : 0;
     return list.filter(b => !isPocketCard(b.id)).map(b => ({id:b.id, name:b.name, image:b.image})).sort((a, b) => has(b) - has(a));
   },
-  pkmCard(id, lang){ return cached(`${/^dx:/.test(id) ? 'pdx2' : 'pc51'}:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
+  pkmCard(id, lang){ return cached(`${/^dx:/.test(id) ? 'pdx3' : 'pc51'}:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
   async _pkmCard(id, lang){
     if (/^dx:/.test(id)) return dexCard(id);
     const c = await this.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`);
@@ -3116,6 +3116,8 @@ async function dexCard(id){
   }
   // Pas de photo TCGplayer : visuel CardTrader de la même carte (fiche donnée par Dex, data/dexjp/ctimg.json, relevé par la tâche CardTrader)
   if (!card.img){ const ci = ((await jsonOnce(CMJP, 'ctimg', 'data/dexjp/ctimg.json'))[k] || {})[n]; if (ci){ card.img = card.imgHi = ci; card.imgSrc = 'cardtrader'; } }
+  // Sinon scan Dex copié dans images/pokemon-jdx (data/dexjp/scans.json)
+  if (!card.img && ((await jsonOnce(CMJP, 'dxscan', 'data/dexjp/scans.json'))[k] || []).includes(String(n))){ card.img = card.imgHi = `images/pokemon-jdx/${encodeURIComponent(k)}/${encodeURIComponent(n)}.webp`; card.imgSrc = 'dex'; }
   if (!card.cmId && cm) card.cmDirect = withLang('https://www.cardmarket.com/fr/Pokemon/Products/Singles/' + cm, 'ja');
   return card;
 }
