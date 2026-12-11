@@ -567,6 +567,12 @@ nav button.on{box-shadow:none;background:#23262e}
 .reppanel .edgrid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;max-height:560px;overflow:auto;padding:2px 2px 4px;margin-top:12px}
 .reppanel .ed{background:var(--inset);border-color:var(--soft)}
 .reppanel .ed .st{font-size:12px}
+.reppanel .ed.mini{background:none;border:0;padding:0;box-shadow:none;position:relative;gap:0}
+.reppanel .ed.mini .img{border-radius:10px;overflow:hidden}
+.reppanel .ed.mini.on .img{outline:2px solid var(--accent);outline-offset:2px}
+.edsym{position:absolute;left:6px;bottom:6px;display:flex;align-items:center;background:rgba(10,11,14,.78);border-radius:7px;padding:3px 5px;pointer-events:none}
+.edsym .sicon{height:15px;width:auto;max-width:44px;margin:0}
+.edsab{font-size:10px;font-weight:800;color:var(--ink);white-space:nowrap}
 .wantkv dd{min-height:34px}
 .wantkv .lpick{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin:0}
 .field.sm{height:34px;border-radius:10px;font-size:13px;padding:0 12px;font-weight:700}
@@ -2803,7 +2809,7 @@ function pkVars(c){
   if (v ? v.reverse : c.prices.reverse != null) out.push({ k: 'reverse', price: c.prices.reverse, img: c.revImg || null, imgHi: c.revImgHi || null });   // version connue même sans prix relevé
   const all = out.concat(c.spec || []);
   // Une seule version (simple Normale) : la pastille porte la rareté de la carte (« C Commune ») plutôt que « Normale »
-  if (all.length === 1 && all[0].k === 'normal' && c.rarity){ const ctx = rarCtx(c), ic = rarIcon(c.rarity, ctx);
+  if (all.length === 1 && (all[0].k === 'normal' || all[0].k === 'holo') && c.rarity){ const ctx = rarCtx(c), ic = rarIcon(c.rarity, ctx);
     if (ic) all[0] = { ...all[0], label: rarLabel(c.rarity, ctx), icon: ic, own: true }; }
   return all;
 }
@@ -4420,7 +4426,12 @@ async function openPkmVersions(card, onPick, box){
     q$('#pvm').innerHTML = [['all','Toutes'],['tcg','TCG'],['ocg','OCG']].map(([m, l]) =>
       `<button class="chip ${mk === m ? 'on' : ''}" data-m="${m}">${l}<span>${n(m)}</span></button>`).join('');
     const rows = vs.filter(v => (mk === 'all' || (mk === 'ocg') === v.ocg) && (!q || `${v.set} ${v.localId} ${v.rarity || ''} ${v.name}`.toLowerCase().includes(q)));
-    q$('#pvgrid').innerHTML = rows.map(v => `<button class="ed ${v.id === card.id ? 'on' : ''}" data-i="${vs.indexOf(v)}">
+    // Onglet Réimpressions de la fiche : visuels seuls, symbole de l'extension en bas à gauche (nom et rareté au survol)
+    if (box) q$('#pvgrid').innerHTML = rows.map(v => `<button class="ed mini ${v.id === card.id ? 'on' : ''}" data-i="${vs.indexOf(v)}" title="${esc(`${v.name} · ${setTitle(v.set)}${v.localId ? ' · ' + v.localId : ''}${v.rarity ? ' · ' + rarLabel(v.rarity, rarCtx(v)) : ''}`)}">
+        ${imgBox({ name: v.name, img: v.img, baseImg: v.baseImg, set: v.set, game: "pkm", id: v.id, lang: v.lang }, false, v.ocg ? '<span class="bdg">OCG</span>' : '')}
+        <span class="edsym">${symHTML(v.tcgpj ? null : v.sid, v.set) || `<span class="edsab">${esc(setTitle(v.set).slice(0, 18))}</span>`}</span></button>`).join('')
+      || '<div class="status" style="grid-column:1/-1">Aucune édition ne correspond.</div>';
+    else q$('#pvgrid').innerHTML = rows.map(v => `<button class="ed ${v.id === card.id ? 'on' : ''}" data-i="${vs.indexOf(v)}">
         ${imgBox({ name: v.name, img: v.img, baseImg: v.baseImg, set: v.set, game: "pkm", id: v.id, lang: v.lang }, false, v.ocg ? '<span class="bdg">OCG</span>' : '')}
         <div>${v.name !== card.name ? `<div class="st"><b>${esc(v.name)}</b></div>` : ''}<div class="st">${setLabel(v.tcgpj ? null : v.sid, v.set)}${v.rarity ? rarIcon(v.rarity, rarCtx(v)) : ''}</div><div class="rr" data-rr="${esc(v.id)}">${esc(v.rarity ? rarLabel(v.rarity, rarCtx(v)) : '')}</div>${v.mirror ? '<div class="rr">Mirror Holo</div>' : ''}</div></button>`).join('')
       || '<div class="status" style="grid-column:1/-1">Aucune édition ne correspond.</div>';
