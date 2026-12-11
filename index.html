@@ -3474,7 +3474,9 @@ function ygTypeRows(card){
   const t = String(card.ytype || ''), race = String(card.race || '').toLowerCase(), isSpell = /spell/i.test(t), isTrap = /trap/i.test(t);
   if (!t && !race) return '';
   if (isSpell || isTrap){
-    const prop = YG_PROP[race] || card.race || '';
+    if (isTrap && race === 'counter') return `${dt('type', 'Type')}<dd class="icn types"><span class="ptype">${ygIcon(race)}Piège-Contre</span></dd>
+      ${dt('attr', 'Attribut')}<dd class="icn types"><span class="ptype"><img src="data/type/ygo/trap.webp" width="20" height="20" alt="">PIÈGE</span></dd>`;
+    const prop = isTrap && race === 'continuous' ? 'Continu' : YG_PROP[race] || card.race || '';
     return `${dt('type', 'Type')}<dd class="icn types"><span class="ptype">${ygIcon(race)}${isSpell ? 'Magie' : 'Piège'}${prop && race !== 'normal' ? ' ' + esc(prop) : race === 'normal' ? (isSpell ? ' Normale' : ' Normal') : ''}</span></dd>
       ${dt('attr', 'Attribut')}<dd class="icn types"><span class="ptype"><img src="data/type/ygo/${isSpell ? 'spell' : 'trap'}.webp" width="20" height="20" alt="">${isSpell ? 'MAGIE' : 'PIÈGE'}</span></dd>`;
   }
