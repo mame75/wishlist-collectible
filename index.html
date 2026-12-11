@@ -1019,6 +1019,7 @@ const API = {
   },
   pkmCard(id, lang){ return cached(`pc51:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
   async _pkmCard(id, lang){
+    if (/^dx:/.test(id)) return dexCard(id);
     const c = await this.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`);
     if (!c) return null;
     const card = this.pkmNorm(c, lang);
@@ -1961,7 +1962,9 @@ const jpKey = s => String(s || '').toLowerCase().replace(/\+$/, 'p').replace(/[^
 // Sigles TCGdex japonais → sigles Pokécardex quand ils diffèrent (extensions doubles : même symbole, couleur différente)
 const JP_ALIAS = { e1: 'ES1', e2: 'ES2', e3: 'ES3', e4: 'ES4', e5: 'ES5', vs1: 'VS', l1a: 'L1HG', l1b: 'L1SS', bw1a: 'BW1B', bw3a: 'BW3B', bw5a: 'BW5G', bw5b: 'BW5O',
   bw6a: 'BW6B', bw8a: 'BW8B', xy1a: 'XY1B', xy5a: 'XY5G', xy5b: 'XY5Y', xy8a: 'XY8B', xy11a: 'XY11B' };
+const DEX_PLAY = {};   // extension Dex → sigle officiel (« SVOD »)
 const jpSymCode = (sid, name) => {
+  if (/^dx:/.test(sid || '')){ const k = sid.slice(3); return SYMJP[jpKey(DEX_PLAY[k])] || SYMJP[jpKey(k)] || null; }
   if (sid && !INTL_NOJP.has(sid) && SYMJP[jpKey(sid)]) return SYMJP[jpKey(sid)];
   if (sid && JP_ALIAS[jpKey(sid)] && Object.values(SYMJP).includes(JP_ALIAS[jpKey(sid)])) return JP_ALIAS[jpKey(sid)];
   const c = (String(name || '').match(/^([A-Za-z0-9+-]+)(?::|\s+Promotional)/i) || [])[1];
@@ -3063,35 +3066,74 @@ const JP_SET_EN2 = { 'm-p': 'MEGA Promos', 'sv-p': 'Scarlet & Violet Promos', sv
   pcg7: 'Holon Phantom', pcg6: 'Holon Research Tower', pcg5: 'Mirage Forest', pcg4: 'Golden Sky, Silvery Ocean', pcg3: 'Rocket Gang Strikes Back',
   pcg2: 'Clash of the Blue Sky', pcg1: 'Flight of Legends', adv5: 'Undone Seal', adv4: 'Magma vs Aqua: Two Ambitions', adv3: 'Rulers of the Heavens',
   adv2: 'Miracle of the Desert', adv1: 'Expansion Pack (ADV)', web1: 'Pokémon Card ★web' };
+// Liste japonaise rangée comme Dex (app.dextcg.com) : séries, extensions, logos ; cartes TCGdex quand il les a,
+// sinon liste de cartes relevée sur Dex (data/dexjp/c/<extension>.json)
+const DEX_SERIE = { M: ['Méga-Évolution', 'me'], SV: ['Écarlate et Violet', 'sv'], S: ['Épée et Bouclier', 'swsh'], SM: ['Soleil et Lune', 'sm'], XY: ['XY', 'xy'],
+  BW: ['Noir & Blanc', 'bw'], L: ['LEGEND', 'hgss'], PT: ['Platine', 'pl'], DP: ['Diamant & Perle', 'dp'], EX: ['EX', 'ex'], e: ['e-Card', 'ecard'], web: ['Web', ''],
+  VS: ['VS', ''], neo: ['Neo', 'neo'], PMCG: ['Base', 'base'], MOV: ['Sets commémoratifs des films', ''], NRJ: ['Énergies de base', ''], MISC: ['Collections diverses', ''],
+  UNN: ['Cartes non numérotées', ''] };
+const DEX_SIDE = ['MOV', 'NRJ', 'MISC', 'UNN'];
+let DEXJP_P = null;
+const dexJpSets = () => DEXJP_P ||= fetch('data/dexjp/sets.json').then(r => r.ok ? r.json() : null).catch(() => { DEXJP_P = null; return null; });
+const DEXC = {};
+const dexRows = k => jsonOnce(DEXC, k, `data/dexjp/c/${encodeURIComponent(k)}.json`).then(r => Array.isArray(r) ? r : []);
+// Carte d'une extension relevée sur Dex : « dx:<extension>-<numéro> » (nom, rareté, versions, illustrateur, type, produits TCGplayer et Cardmarket)
+const DEX_RAR = { 'No Rarity': '', 'Holo Rare': 'Rare Holo', 'Holo Rare LV.X': 'Rare Holo LV.X', 'Holo Rare ex': 'Rare Holo ex', 'Holo Rare ☆': 'Rare Holo Star',
+  'Rare Holo LEGEND': 'LEGEND', 'Shining Holo': 'Rare Shining' };
+const DEX_NRJ = { grass: 'Plante', fire: 'Feu', water: 'Eau', lightning: 'Électrique', psychic: 'Psy', fighting: 'Combat', darkness: 'Obscurité', metal: 'Métal',
+  dragon: 'Dragon', fairy: 'Fée', colorless: 'Incolore' };
+const DEX_CAT = { pokemon: 'Pokémon', trainer: 'Dresseur', energy: 'Énergie' };
+const CMJP = {}, TPPD = {};
+async function dexCard(id){
+  const m = String(id).match(/^dx:(.+)-([^-]+)$/); if (!m) return null;
+  const [, k, num] = m, rows = await dexRows(k), r = rows.find(x => String(x[0]) === num);
+  if (!r) return null;
+  const [n, nameEn, rar, vars, tp, cm, poks, sup, nrj, artist] = r;
+  const S = await dexJpSets(); let st = null;
+  for (const l of Object.values((S && S.series) || {})){ st = l.find(x => x[0] === k); if (st) break; }
+  // Nom français : espèce traduite (Pokéapi), énergies de base traduites ; le reste (Dresseurs) reste en anglais
+  let name = nameEn;
+  for (const [d, en] of poks || []){ const sp = d ? await speciesNames(d).catch(() => null) : null; if (sp && sp.fr && en && name.includes(en)) name = name.replace(en, sp.fr); }
+  { const e = name.match(/^(\w+) Energy$/); if (e && DEX_NRJ[e[1].toLowerCase()]) name = 'Énergie ' + DEX_NRJ[e[1].toLowerCase()]; }
+  const v = new Set(vars || []);
+  const card = { game: 'pkm', id, lang: 'ja', name, nameEn, img: null, imgHi: null,
+    set: st ? `${st[2] ? st[2] + ': ' : ''}${st[1]}` : k, num: String(n), rarity: rar in DEX_RAR ? DEX_RAR[rar] : (rar || ''),
+    variants: { normal: v.has('normal') || v.has('firstEdition') || !v.size, holo: v.has('holo') || v.has('firstEditionHolo'), reverse: v.has('reverseHolo') || v.has('firstEditionReverseHolo') },
+    prices: { normal: null, reverse: null }, trend: null, prints: null, cmId: null, dexId: (poks || []).map(p => p[0]).filter(Boolean),
+    types: nrj && DEX_NRJ[nrj] && sup === 'pokemon' ? [DEX_NRJ[nrj]] : null, illustrator: artist || null, category: DEX_CAT[sup] || null, fromDex: true };
+  if ([...v].some(x => /^firstEdition/.test(x))) card.editions = ['1st', ...(['normal', 'holo', 'reverseHolo'].some(x => v.has(x)) ? ['unl'] : [])];
+  if (tp){ card.img = `${TCGP}${tp}_400w.jpg`; card.imgHi = `${TCGP}${tp}_in_1000x1000.jpg`; card.tcgp = true; card.tcgpId = tp;
+    // Produit Cardmarket (data/cmjp, relié chaque semaine) : prix moyen des ventes sur 7 jours ; sinon prix TCGplayer du jour
+    const cmPid = (await jsonOnce(CMJP, Math.floor(tp / 20000), `data/cmjp/${Math.floor(tp / 20000)}.json`))[tp] || null;
+    const g = cmPid ? await cmpgOf('pkm', cmPid).catch(() => null) : null;
+    if (cmPid) Object.assign(card, { cmId: cmPid, cmPid });
+    if (g && (g[0] ?? g[1]) != null) Object.assign(card, { prices: { normal: g[0] ?? g[1], reverse: g[4] ?? null }, trend: { normal: g[0] && g[1] ? g[0] / g[1] - 1 : null, reverse: null }, priceSrc: 'cm7' });
+    else { const t = (await jsonOnce(TPPD, Math.floor(tp / 20000), `data/tcgpp/${Math.floor(tp / 20000)}.json`))[tp];
+      if (t && t[0] > 0) Object.assign(card, { prices: { normal: Math.round(t[0] * FX * 100) / 100, reverse: null }, priceSrc: 'tcgp' }); }
+  }
+  if (!card.cmId && cm) card.cmLink = withLang('https://www.cardmarket.com/fr/Pokemon/Products/Singles/' + cm, 'ja');
+  return card;
+}
 async function getJpBlocs(){
-  const [series, names] = await Promise.all([
-    cached('home2:pseries:ja', async () => { const l = await API.getJSON('https://api.tcgdex.net/v2/ja/series');
-      return (await Promise.all((l || []).map(s => API.getJSON(`https://api.tcgdex.net/v2/ja/series/${encodeURIComponent(s.id)}`).catch(() => null)))).filter(Boolean)
-        .map(s => ({ id: s.id, name: s.name, sets: (s.sets || []).map(x => ({ id: x.id, name: x.name, n: x.cardCount && (x.cardCount.total || x.cardCount.official) })) })); }).catch(() => []),
-    fetch('data/jpsets.json').then(r => r.ok ? r.json() : {}).catch(() => ({}))]);
-  const all = (series || []).flatMap(s => s.sets);
-  // date de sortie et visuel : première carte illustrée de l'extension (TCGdex), sinon photo TCGplayer de la carte n° 1
-  const det = await mapLimit(all, 8, x => cached(`pset3ja:${x.id}`, () => API.getJSON(`https://api.tcgdex.net/v2/ja/sets/${encodeURIComponent(x.id)}`)
-    .then(d => d && [d.releaseDate || '', ((d.cards || []).find(c => c.image) || {}).image || '', (d.cards || []).length])).catch(() => null));
-  const di = Object.fromEntries(all.map((x, i) => [x.id, det[i] || []]));
+  const S = await dexJpSets();
+  if (!S) throw new Error('liste japonaise indisponible');
   const tcgLogo = Object.fromEntries(((homeSets && homeSets.blocs) || []).map(b => [b.id, SERIE[b.id] ? `data/serie/${b.id}.png` : b.logo || b.logoEn || '']));
   const out = [];
-  for (const s of series || []){
-    const m = JP_SERIE[s.id] || [s.name, ''];
-    const sets = [];
-    for (const x of s.sets.filter(x => x.n && !/^CS/i.test(x.id))){
-      const k = jpKey(x.id), [d, im, nc] = di[x.id] || [], en = JP_SET_EN2[String(x.id).toLowerCase()] || (names[k] || [])[0] || JA_SET_EN[k] || '';
-      let img = im ? im + '/low.webp' : '';
-      if (!img){ const t = await jsonOnce(TPJN, k, `data/tcgpjn/${encodeURIComponent(k)}.json`); const n = Object.keys(t).map(Number).sort((a, b) => a - b)[0]; if (n) img = `${TCGP}${t[n]}_400w.jpg`; }
-      sets.push({ id: x.id, key: 'jp:' + x.id, jp: true, lang: 'ja', name: en || x.name, nameJa: x.name, n: x.n, empty: nc === 0, date: d || (names[k] || [])[1] || '', img, card: !!img });
-    }
-    sets.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  for (const b of S.order){
+    const m = DEX_SERIE[b] || [b, ''];
+    const sets = (S.series[b] || []).map(([k, name, play, type, n, date, tid, hasC]) => {
+      const id = tid || 'dx:' + k; DEX_PLAY[k] = play;
+      return { id, key: 'jp:' + id, jp: true, lang: 'ja', name, n, date, img: `images/jp-logo/${encodeURIComponent(k)}.webp`, jlogo: true, card: false,
+        dx: hasC ? k : null, play, type, promo: type === 'promo' };
+    });
+    sets.sort((x, y) => (y.date || '').localeCompare(x.date || ''));
     // promos en fin de bloc, comme pour le TCG
-    const first = sets.filter(x => !PROMO_SET(x) && x.date).map(x => x.date).sort()[0];
-    const list = [...sets.filter(x => !PROMO_SET(x)), ...sets.filter(x => PROMO_SET(x)).map(x => ({ ...x, date: first || x.date }))];
-    if (list.length) out.push({ id: 'jp-' + s.id, name: m[0] + ' (Japon)', logo: tcgLogo[m[1]] || '', sets: list, date: first || '' });
+    const first = sets.filter(x => !x.promo && x.date).map(x => x.date).sort()[0];
+    const list = [...sets.filter(x => !x.promo), ...sets.filter(x => x.promo)];
+    if (list.length) out.push({ id: 'jp-' + b, name: m[0] + ' (Japon)', logo: tcgLogo[m[1]] || '', sets: list, date: first || '', side: DEX_SIDE.includes(b) });
   }
-  return out.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const main = out.filter(x => !x.side).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  return [...main, ...out.filter(x => x.side)];
 }
 const openBlocs = new Set();   // blocs dépliés (gardés en revenant d'une extension)
 let homeSets = null, setsGame = null;   // null : choix du jeu d'abord
@@ -3100,7 +3142,7 @@ const PROMO_SET = x => /promo/i.test(x.name || '') || /^(svp|swshp|smp|xyp|bwp|h
 const enAlt = u => /assets\.tcgdex\.net\/(fr|de|it|es)\//.test(u || '') ? u.replace(/assets\.tcgdex\.net\/(fr|de|it|es)\//, 'assets.tcgdex.net/en/') : null;
 function setTileHTML(g, x, k){
   const yimg = g === 'ygo' ? ygoSetImg(x) : null, alt = g === 'ygo' ? x.img || `https://images.ygoprodeck.com/images/sets/${x.code}.jpg` : null;
-  const src = g === 'pkm' ? (PROMO_SET(x) || x.id === 'jumbo' ? 'data/logo/promo.png' : (x.card || !x.img) && LOGO[x.id] ? `data/logo/${x.id}.png` : x.img) : yimg || alt;
+  const src = g === 'pkm' ? (x.jlogo ? x.img : PROMO_SET(x) || x.id === 'jumbo' ? 'data/logo/promo.png' : (x.card || !x.img) && LOGO[x.id] ? `data/logo/${x.id}.png` : x.img) : yimg || alt;
   const fb = g === 'pkm' ? enAlt(src) : yimg ? alt : null;   // logo français introuvable : logo anglais
   const sym = g === 'pkm' ? symHTML(x.id, x.name) : x.code ? `<span class="sabbr">${esc(x.code)}</span>` : '';
   const own = ownCount(g, x), mt = masterTot(g, x), pc = x.n ? Math.min(100, own / x.n * 100) : 0;
@@ -3207,10 +3249,15 @@ async function openSet(g, x){
   if (g === 'pkm'){
     s.pkmBusy = true; s.ygoAll = [];
     const sl = x.lang || 'fr';
-    const d = await cached(`pset:${sl === 'fr' ? '' : sl + ':'}${x.id}`, () => API.getJSON(`https://api.tcgdex.net/v2/${sl}/sets/${encodeURIComponent(x.id)}`)).catch(() => null);
+    const d = /^dx:/.test(x.id) ? null : await cached(`pset:${sl === 'fr' ? '' : sl + ':'}${x.id}`, () => API.getJSON(`https://api.tcgdex.net/v2/${sl}/sets/${encodeURIComponent(x.id)}`)).catch(() => null);
     if (tok !== s.token) return;
     const grp = sl === 'ja' ? 'asia' : 'intl';
     s.groups[grp].briefs = ((d && d.cards) || []).map(b => ({ id: b.id, name: b.name, image: b.image, lang: sl }));
+    // Liste relevée sur Dex : toute l'extension (absente de TCGdex), ou les cartes que TCGdex n'a pas encore
+    if (sl === 'ja' && x.dx){ const rows = await dexRows(x.dx);
+      if (tok !== s.token) return;
+      const have = new Set(s.groups[grp].briefs.map(b => String(parseInt(String(b.id).split('-').pop(), 10))));
+      s.groups[grp].briefs.push(...rows.filter(r => !s.groups[grp].briefs.length || !have.has(String(parseInt(r[0], 10)))).map(r => ({ id: `dx:${x.dx}-${r[0]}`, name: r[1], image: null, lang: 'ja' }))); }
     s.groups[grp === 'asia' ? 'intl' : 'asia'].loaded = true;
     await loadMore(grp, tok);
     if (tok !== s.token) return;
@@ -4434,7 +4481,7 @@ async function openCardSet(card, ygSet){
     closeModal('#cardScrim'); openSet('ygo', ((h && h.ygo) || []).find(x => x.name === name) || { name }); return; }
   const sid = pkSid(card); if (!sid){ toast('Extension introuvable'); return; }
   let x = null;
-  if (card.lang === 'ja'){ const b = jpBlocs || await getJpBlocs().catch(() => null); if (b) jpBlocs = b; x = (b || []).flatMap(y => y.sets).find(y => y.id === sid); }
+  if (card.lang === 'ja'){ const b = jpBlocs || await getJpBlocs().catch(() => null); if (b) jpBlocs = b; x = (b || []).flatMap(y => y.sets).find(y => y.id === sid || (/^dx:/.test(sid) && y.dx === sid.slice(3))); }
   else { const h = homeSets || await getHomeSets().catch(() => null); if (h) homeSets = h; x = ((h && h.pkm) || []).find(y => y.id === sid); }
   closeModal('#cardScrim');
   openSet('pkm', x || { id: sid, name: setTitle(card.set), lang: card.lang === 'ja' ? 'ja' : card.imgLang === 'en' && card.lang === 'en' ? 'en' : 'fr' });
