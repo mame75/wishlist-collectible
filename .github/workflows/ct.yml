@@ -25,5 +25,5 @@ jobs:
           git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
           [ -d data/ct ] && git add -A data/ct || true
           [ -d data/jpimg ] && git add -A data/jpimg || true
-          [ -f data/dexjp/ctimg.json ] && git add data/dexjp/ctimg.json || true
+          [ -f data/dexjp/ctimg.json ] && git add data/dexjp/ctimg.json data/dexjp/ctrar.json || true
           git diff --cached --quiet || (git commit -m "CardTrader : correspondances Cardmarket" && (git push || (git pull --rebase && git push)))
