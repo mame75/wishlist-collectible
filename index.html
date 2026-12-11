@@ -2801,7 +2801,11 @@ function pkVars(c){
       out.push({ k: 'holo', price: v.normal ? null : c.prices.normal, ...own }); }
   }
   if (v ? v.reverse : c.prices.reverse != null) out.push({ k: 'reverse', price: c.prices.reverse, img: c.revImg || null, imgHi: c.revImgHi || null });   // version connue même sans prix relevé
-  return out.concat(c.spec || []);
+  const all = out.concat(c.spec || []);
+  // Une seule version (simple Normale) : la pastille porte la rareté de la carte (« C Commune ») plutôt que « Normale »
+  if (all.length === 1 && all[0].k === 'normal' && c.rarity){ const ctx = rarCtx(c), ic = rarIcon(c.rarity, ctx);
+    if (ic) all[0] = { ...all[0], label: rarLabel(c.rarity, ctx), icon: ic, own: true }; }
+  return all;
 }
 // Version montrée d'abord : la première qui a un prix (ex. Illimitée si la 1re édition n'a pas de prix relevé)
 const varFirst = c => { const vs = pkVars(c); return vs.find(x => x.price != null) || vs[0] || null; };
@@ -2816,7 +2820,7 @@ async function bindVarChips(c, o, onPick){
   const box = $('#cvars'); if (!box) return;
   const draw = () => { if (!$('#cvars')) return; const cur = curVarKey(c, o);
     // Une seule version : rien à choisir, la rareté figure déjà dans les infos de la carte → section masquée
-    $('#cvars').innerHTML = pkVars(c).map(x => `<button type="button" class="var ${x.k === cur ? 'on' : ''}" data-var="${x.k}">${vIcon(x) || x.icon || ''}${esc(x.label || VLABEL[x.k])}</button>`).join('') || '<span class="hint">Version unique</span>'; };
+    $('#cvars').innerHTML = pkVars(c).map(x => `<button type="button" class="var ${x.k === cur ? 'on' : ''}" data-var="${x.k}">${x.own ? x.icon : vIcon(x) || x.icon || ''}${esc(x.label || VLABEL[x.k])}</button>`).join('') || '<span class="hint">Version unique</span>'; };
   draw();
   $('#cvars').onclick = e => { const b = e.target.closest('.var'); if (!b) return; const x = pkVars(c).find(y => y.k === b.dataset.var); if (!x) return;
     o.special = x.pid ? { k: x.k, kind: x.kind, label: x.label, pid: x.pid, img: x.img, imgHi: x.imgHi, price: x.price, cmPid: x.cmPid || null, first: !!x.first } : null;
