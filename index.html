@@ -1562,16 +1562,18 @@ function scanFile(files, code, rarity, region, ea, text){
   // Galerie Yugipedia : « RA04-EN001; …; QCScR; 1E » puis « RA04-EN106; …; QCScR; 1E; AA » — le fichier dépend du numéro de la carte,
   // pas seulement de l'extension et de la rareté (deux Dark Magician différents dans Quarter Century Stampede)
   if (text && !ea){
-    const num = String(code).split('-')[1] || '', loc = `${prefix}-${region}${num.replace(/^(EN|FR|DE|IT|PT|SP|JP|E|F|G|I|P|S|J)(?=[A-Z]{0,2}\d)/i, '')}`.toUpperCase();   // MVP1-ENSV3 → MVP1-FRSV3
+    // MVP1-ENSV3 → MVP1-FRSV3 ; anciens codes européens à une lettre (LOB-E003, LOB-F003) ou sans langue (PCY-004)
+    const num = String(code).split('-')[1] || '', rest0 = num.replace(/^(EN|FR|DE|IT|PT|SP|JP|E|F|G|I|P|S|J)(?=[A-Z]{0,2}\d)/i, '').toUpperCase();
+    const SHORT = { EN: 'E', FR: 'F', DE: 'G', IT: 'I', SP: 'S', PT: 'P', JP: 'J' };
+    const locRe = new RegExp(`^${prefix}-(${region}|${SHORT[region] || region})?${rest0}$`, 'i');
     for (const ln of text.split('\n')){
-      const m = ln.match(/^\s*([A-Z0-9]+-[A-Z0-9]+)\s*;[^;]*;\s*([A-Za-z]+)\s*;\s*([A-Za-z0-9]*)\s*(?:;\s*([A-Za-z0-9]+))?/);
-      if (!m || m[1].toUpperCase() !== loc || m[2] !== abbr || /^EA$/i.test(m[4] || '')) continue;
+      const m = ln.match(/^\s*([A-Z0-9]+-[A-Z0-9]+)\s*;[^;]*;\s*([A-Za-z]+)\s*(?:;\s*([A-Za-z0-9]*)\s*)?(?:;\s*([A-Za-z0-9]+))?/);   // (japonais : pas d'édition)
+      if (!m || !locRe.test(m[1]) || m[2] !== abbr || /^EA$/i.test(m[4] || '')) continue;
       const f = `-${prefix}-${region}-${abbr}${m[3] ? '-' + m[3] : ''}${m[4] ? '-' + m[4] : ''}.`;
       const hit = files.find(x => x.includes(f)); if (hit) return hit;
     }
     // la galerie connaît ce numéro dans une autre langue seulement : pas de scan approximatif (on essaiera l'anglais)
-    const rest = num.replace(/^(EN|FR|DE|IT|PT|SP|JP|E|F|G|I|P|S|J)(?=[A-Z]{0,2}\d)/i, '').toUpperCase();
-    if (rest && new RegExp(`^\\s*${prefix}-[A-Z]{1,2}${rest}\\s*;`, 'mi').test(text)) return null;
+    if (rest0 && new RegExp(`^\\s*${prefix}-[A-Z]{0,2}${rest0}\\s*;`, 'mi').test(text)) return null;
   }
   return files.filter(f => f.includes(`-${prefix}-${region}-${abbr}`) && !/artwork|-NC\b/i.test(f) && (ea ? /-EA\b/.test(f) : !/-EA\b/.test(f)))
     .sort((a, b) => (/-1E\b/.test(b) - /-1E\b/.test(a)) || a.length - b.length)[0] || null;
