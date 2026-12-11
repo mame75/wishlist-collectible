@@ -3071,10 +3071,11 @@ const JP_SET_EN2 = { 'm-p': 'MEGA Promos', 'sv-p': 'Scarlet & Violet Promos', sv
   adv2: 'Miracle of the Desert', adv1: 'Expansion Pack (ADV)', web1: 'Pokémon Card ★web' };
 // Liste japonaise rangée comme Dex (app.dextcg.com) : séries, extensions, logos ; cartes TCGdex quand il les a,
 // sinon liste de cartes relevée sur Dex (data/dexjp/c/<extension>.json)
-const DEX_SERIE = { M: ['Méga-Évolution', 'me'], SV: ['Écarlate et Violet', 'sv'], S: ['Épée et Bouclier', 'swsh'], SM: ['Soleil et Lune', 'sm'], XY: ['XY', 'xy'],
-  BW: ['Noir & Blanc', 'bw'], L: ['LEGEND', 'hgss'], PT: ['Platine', 'pl'], DP: ['Diamant & Perle', 'dp'], EX: ['EX', 'ex'], e: ['e-Card', 'ecard'], web: ['Web', ''],
-  VS: ['VS', ''], neo: ['Neo', 'neo'], PMCG: ['Base', 'base'], MOV: ['Sets commémoratifs des films', ''], NRJ: ['Énergies de base', ''], MISC: ['Collections diverses', ''],
-  UNN: ['Cartes non numérotées', ''] };
+// Noms des séries japonaises comme sur Pokécardex / Dex (« Diamond & Pearl Era »)
+const DEX_SERIE = { M: ['Mega Evolution'], SV: ['Scarlet & Violet'], S: ['Sword & Shield Era'], SM: ['Sun & Moon Era'], XY: ['XY Era'],
+  BW: ['Black & White Era'], L: ['LEGEND Era'], PT: ['Platinum Era'], DP: ['Diamond & Pearl Era'], PCG: ['PCG Era'], ADV: ['ADV Era'], e: ['e-Series Era'],
+  web: ['Web Era'], VS: ['VS Era'], neo: ['Neo Era'], PMCG: ['Original Era'], MOV: ['Movies Commemoration'], NRJ: ['Energies'],
+  MISC: ['Miscellaneous Collections'], UNN: ['Unnumbered Releases'] };
 const DEX_SIDE = ['MOV', 'NRJ', 'MISC', 'UNN'];
 let DEXJP_P = null;
 const dexJpSets = () => DEXJP_P ||= fetch('data/dexjp/sets.json').then(r => r.ok ? r.json() : null).catch(() => { DEXJP_P = null; return null; });
@@ -3140,8 +3141,8 @@ async function getJpBlocs(){
     const list = [...sets.filter(x => !x.promo), ...sets.filter(x => x.promo)];
     // Decks (starters, decks à construire, coffrets dresseur…) : section à part, par génération, comme sur Pokécardex
     const ext = list.filter(x => x.type !== 'deck'), decks = list.filter(x => x.type === 'deck');
-    if (ext.length) out.push({ id: 'jp-' + b, name: m[0] + ' (Japon)', logo: tcgLogo[m[1]] || '', logoEn: tcgLogoEn[m[1]] || '', sets: ext, date: first || '', side: DEX_SIDE.includes(b) });
-    if (decks.length) out.push({ id: 'jp-D-' + b, name: 'Decks ' + m[0] + ' (Japon)', logo: tcgLogo[m[1]] || '', logoEn: tcgLogoEn[m[1]] || '', sets: decks, date: first || decks.map(x => x.date).sort()[0] || '', deck: true, unit: 'deck' });
+    if (ext.length) out.push({ id: 'jp-' + b, name: m[0], logo: tcgLogo[m[1]] || '', logoEn: tcgLogoEn[m[1]] || '', sets: ext, date: first || '', side: DEX_SIDE.includes(b) });
+    if (decks.length) out.push({ id: 'jp-D-' + b, name: m[0], logo: tcgLogo[m[1]] || '', logoEn: tcgLogoEn[m[1]] || '', sets: decks, date: first || decks.map(x => x.date).sort()[0] || '', deck: true, unit: 'deck' });
   }
   const byDate = l => l.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   const main = byDate(out.filter(x => !x.side && !x.deck)), decks = byDate(out.filter(x => x.deck));
@@ -3181,7 +3182,7 @@ function setsHTML(){
     return '<div class="status">Chargement des extensions japonaises…</div>';
   }
   const pk = setsGame === 'ygo' ? '' : ((setsGame === 'pkm' && setsMkt === 'jp' ? jpBlocs : homeSets.blocs) || []).map((s, i) => { const own = s.sets.reduce((t, x) => t + ownCount('pkm', x), 0), tot = s.sets.reduce((t, x) => t + (x.n || 0), 0);
-    return `${s.head ? `<h2 class="blocsec">${esc(s.head)}</h2>` : ''}<details class="bloc${s.deck ? ' deckbloc' : ''}" ${openBlocs.has(s.id) ? 'open' : ''} data-b="${esc(s.id)}"><summary><h3 title="${esc(s.name)}">${(b => b ? `<img class="blogo" src="${esc(b)}" alt="${esc(s.name)}" loading="lazy"${s.logoEn && s.logoEn !== b ? ` data-fb="${esc(s.logoEn)}"` : ''} onerror="if(this.dataset.fb){this.src=this.dataset.fb;delete this.dataset.fb}else this.replaceWith(document.createTextNode(this.alt))">` : esc(s.name))(SERIE[s.id] ? `data/serie/${s.id}.png` : s.logo || s.logoEn || (s.id === 'mc' ? 'data/logo/2024sv.png' : ''))}${s.deck ? '<span class="dtag">Decks</span>' : ''}</h3><span class="hint">${s.sets.length} ${s.unit || 'extension'}${s.sets.length > 1 ? 's' : ''}${own ? ` · ${own} / ${tot} cartes possédées` : ''}</span></summary>
+    return `${s.head ? `<h2 class="blocsec">${esc(s.head)}</h2>` : ''}<details class="bloc${s.deck ? ' deckbloc' : ''}" ${openBlocs.has(s.id) ? 'open' : ''} data-b="${esc(s.id)}"><summary><h3 title="${esc(s.name)}">${esc(s.name)}${s.deck ? '<span class="dtag">Decks</span>' : ''}</h3><span class="hint">${s.sets.length} ${s.unit || 'extension'}${s.sets.length > 1 ? 's' : ''}${own ? ` · ${own} / ${tot} cartes possédées` : ''}</span></summary>
       <div class="sets">${s.sets.map(x => setTileHTML('pkm', x, x.key || x.id)).join('')}</div></details>`; }).join('') || (setsGame === 'pkm' ? '<div class="status">Indisponible pour le moment.</div>' : '');
   const ygBlock = (title, tour, open) => { const l = (homeSets.ygo || []).map((x, i) => [x, i]).filter(([x]) => !!x.tour === tour);
     return l.length ? `<details class="bloc" ${openBlocs.has('ygo' + tour) ? 'open' : ''} data-b="ygo${tour}"><summary><h3>${title}</h3><span class="hint">${l.length} extension${l.length > 1 ? 's' : ''}</span></summary>
