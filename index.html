@@ -951,7 +951,8 @@ function frSuffix(s){
   if ((m = s.match(/^([XY])(ex|EX)$/))) return ` ${m[1]}-${m[2]}`;
   if (/^[（(]デルタ種[)）]$/.test(s)) return ' δ';
   if (/^(ex|EX|GX|TAG ?TEAM)$/.test(s)) return '-' + s;
-  if (/^(V|VMAX|VSTAR|V-UNION|BREAK|LEGEND|☆|◇|δ|プリズムスター)$/.test(s)) return ' ' + s.replace('プリズムスター', '◇');
+  if (s === 'LEGEND') return ' LÉGENDE';   // nom français officiel (HeartGold SoulSilver : « Darkrai & Cresselia LÉGENDE »)
+  if (/^(V|VMAX|VSTAR|V-UNION|BREAK|☆|◇|δ|プリズムスター)$/.test(s)) return ' ' + s.replace('プリズムスター', '◇');
   if (/^LV\.?X$/i.test(s)) return ' NIV.X';
   return null;   // suffixe inconnu : on ne traduit pas
 }
@@ -961,7 +962,8 @@ async function translateJa(name, dexIds){
   if (sp.some(x => !x || !x.ja || !x.fr)) return null;
   let rest = name, pre = '', post = '';
   // Préfixe connu (かがやく, メガ…) ou propriétaire (« X の ») qu'on ne sait pas traduire
-  for (const k of Object.keys(JA_PREFIX)) if (rest.startsWith(k)){ [pre, post] = JA_PREFIX[k]; rest = rest.slice(k.length).trim(); break; }
+  // (sauf si l'espèce elle-même commence ainsi : « ダーク » dans « ダークライ » = Darkrai)
+  for (const k of Object.keys(JA_PREFIX)) if (rest.startsWith(k) && !rest.startsWith(sp[0].ja)){ [pre, post] = JA_PREFIX[k]; rest = rest.slice(k.length).trim(); break; }
   if (rest.indexOf(sp[0].ja) !== 0) return null;   // texte inconnu avant l'espèce (ex. nom d'un dresseur) : on garde le japonais
   let fr = sp.map(x => x.fr).join(' & ');
   let tail = rest;
@@ -1032,7 +1034,7 @@ const API = {
     const has = x => x.image || CUSTOM_IMG[x.id] ? 1 : 0;
     return list.filter(b => !isPocketCard(b.id)).map(b => ({id:b.id, name:b.name, image:b.image})).sort((a, b) => has(b) - has(a));
   },
-  pkmCard(id, lang){ return cached(`${/^dx:/.test(id) ? 'pdx5' : 'pc53'}:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
+  pkmCard(id, lang){ return cached(`${/^dx:/.test(id) ? 'pdx6' : 'pc54'}:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
   async _pkmCard(id, lang){
     if (/^dx:/.test(id)) return dexCard(id);
     const c = await this.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`);
@@ -1116,7 +1118,9 @@ const API = {
     if (lang === 'ja'){
       // extension : sigle + nom anglais (« SV2a: Pokemon Card 151 ») → symbole et nom lisible
       if (c.set && c.set.id){ const en = await jpSetName(c.set.id); if (en) card.set = `${c.set.id}: ${en}`; }
-      const fr = await translateJa(card.name, card.dexId).catch(() => null);
+      // Énergies de base japonaises (基本悪エネルギー → « Énergie Obscurité de base », comme TCGdex en français)
+      const nrj = /^基本(.+)エネルギー$/.exec(card.name || ''), JA_NRJ = { 草: 'Plante', 炎: 'Feu', 水: 'Eau', 雷: 'Electrik', 超: 'Psy', 闘: 'Combat', 悪: 'Obscurité', 鋼: 'Métal', フェアリー: 'Fée', ドラゴン: 'Dragon' };
+      const fr = nrj && JA_NRJ[nrj[1]] ? `Énergie ${JA_NRJ[nrj[1]]} de base` : await translateJa(card.name, card.dexId).catch(() => null);
       if (fr){ card.nameJa = card.name; card.name = fr; }
       // Pas de visuel chez TCGdex : scan CardTrader de la même extension et du même numéro (plus propre), sinon photo TCGplayer
       // (data/jpimg, construits par les GitHub Actions d'après data/jpsetlist.json)
@@ -1124,13 +1128,15 @@ const API = {
         // numéro, ou lettres pour les cartes à lettre (Mew R/G/B, énergies « DAR »…) : photo TCGplayer seulement
         const n = parseInt(c.localId, 10) || (/^[A-Za-z]+$/.test(c.localId || '') ? String(c.localId).toUpperCase() : 0), f = encodeURIComponent(c.set.id);
         if (n){
-          const ct = await jsonOnce(JPIMG, 'ct:' + c.set.id, `data/jpimg/ct/${f}.json`);
+          // Visuel corrigé à la main (data/jpimg/fix.json), ex. M6a 152 : CardTrader montre Darkrai (moitié haute) au lieu de Cresselia
+          const fix = ((await jsonOnce(JPIMG, 'fix', 'data/jpimg/fix.json'))[c.set.id] || {})[n];
+          const ct = fix ? { [n]: fix } : await jsonOnce(JPIMG, 'ct:' + c.set.id, `data/jpimg/ct/${f}.json`);
           const tp = ct[n] ? null : await jsonOnce(JPIMG, 'tp:' + c.set.id, `data/jpimg/tp/${f}.json`);
           // sinon produit TCGplayer relié par Dex (cartes anciennes sans numéro), sinon scan Dex copié dans images/pokemon-ja
           const dx = ct[n] || (tp && tp[n]) ? {} : await jsonOnce(JPIMG, 'dx:' + c.set.id, `data/jpimg/dx/${f}.json`);
           const lo = ct[n] || (tp && tp[n]) || dx[n] ? null : await jsonOnce(JPIMG, 'local', 'data/jpimg/local.json');
           const pid = (tp && tp[n]) || dx[n];
-          if (ct[n]){ const big = ct[n].replace('/preview_', '/show_'); card.img = big; card.imgHi = big; card.imgSrc = 'cardtrader'; }
+          if (ct[n]){ const big = ct[n].replace('/preview_', '/show_'); card.img = big; card.imgHi = big; card.imgSrc = fix ? 'pokecardex' : 'cardtrader'; }
           else if (pid){ card.img = `${TCGP}${pid}_400w.jpg`; card.imgHi = `${TCGP}${pid}_in_1000x1000.jpg`; card.tcgp = true; }
           else if (lo && (lo[c.set.id] || []).includes(n)){ card.img = card.imgHi = `images/pokemon-ja/${f}/${n}.webp`; card.imgSrc = 'dex'; }
         }
@@ -3217,6 +3223,16 @@ async function getJpBlocs(){
   if (side.length) side[0] = { ...side[0], head: 'Autres collections' };
   return [...main, ...decks, ...side];
 }
+// Cartes à lettre en fin d'extension (TCGdex les range par ordre alphabétique) : Mew R / G / B d'abord, puis les énergies
+// dans l'ordre des types (Plante, Feu, Eau, Électrique, Psy, Combat, Obscurité, Métal, Fée) ; les autres gardent leur place
+const LETTER_RANK = { R: 0, G: 1, B: 2, GRA: 10, FIR: 11, WAT: 12, LIG: 13, PSY: 14, FIG: 15, DAR: 16, MET: 17, FAI: 18, DRA: 19 };
+function letterOrder(list){
+  const lid = b => String(b.id).slice(String(b.id).lastIndexOf('-') + 1), pos = [];
+  list.forEach((b, i) => { if (lid(b) in LETTER_RANK) pos.push(i); });
+  const sorted = pos.map(i => list[i]).sort((a, b) => LETTER_RANK[lid(a)] - LETTER_RANK[lid(b)]), out = [...list];
+  pos.forEach((i, k) => { out[i] = sorted[k]; });
+  return out;
+}
 const openBlocs = new Set();   // blocs dépliés (gardés en revenant d'une extension)
 let homeSets = null, setsGame = null;   // null : choix du jeu d'abord
 // Séries promos (Black Star Promos de chaque bloc) : toutes avec le même logo « Promo »
@@ -3334,7 +3350,7 @@ async function openSet(g, x){
     const d = /^dx:/.test(x.id) ? null : await cached(`pset:${sl === 'fr' ? '' : sl + ':'}${x.id}`, () => API.getJSON(`https://api.tcgdex.net/v2/${sl}/sets/${encodeURIComponent(x.id)}`)).catch(() => null);
     if (tok !== s.token) return;
     const grp = sl === 'ja' ? 'asia' : 'intl';
-    s.groups[grp].briefs = ((d && d.cards) || []).map(b => ({ id: b.id, name: b.name, image: b.image, lang: sl }));
+    s.groups[grp].briefs = letterOrder(((d && d.cards) || []).map(b => ({ id: b.id, name: b.name, image: b.image, lang: sl })));
     // Liste relevée sur Dex : toute l'extension (absente de TCGdex), ou les cartes que TCGdex n'a pas encore
     if (sl === 'ja' && x.dx){ const rows = await dexRows(x.dx);
       if (tok !== s.token) return;
