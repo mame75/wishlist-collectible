@@ -3659,6 +3659,7 @@ const DI = (d => Object.fromEntries(Object.entries(Object.assign(DI_RAW, d)).map
   mk: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
   set: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
   num: '<path d="M9 4 7 20M17 4l-2 16M4 9h16M3 15h16"/>',
+  date: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
   rar: '<path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
   lang: '<path d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c0 4-3 7-7 8"/><path d="m13 20 4-9 4 9M14.5 17h5"/>',
   rep: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
@@ -3702,6 +3703,8 @@ function bindPrintPicker(prints, onPick, nameEn, getLang, owner){
     const p = findPrint(list, $('#cprint').value);
     if ($('#ygSet')) $('#ygSet').innerHTML = p ? (p.code ? ygoAbbr(p.code, p.set) : '') + esc(p.set || '') : '—';
     if ($('#ygCode')) $('#ygCode').textContent = p ? (p.link ? 'Lien Cardmarket' : p.code || '—') : '—';
+    if ($('#cDate') && $('#ygSet')){ const el = $('#cDate'), fill = () => { el.textContent = frDate(p && p.set ? (ygoDates || {})[p.set] : null); };
+      fill(); if (!ygoDates && p && p.set) getYgoDates().then(fill).catch(() => {}); }
     if ($('#ygRar')) $('#ygRar').textContent = p ? rarityLabel(p) + (p.ea || p.eaOnly ? ' · illustration étendue' : '') : '—';
     { const cv = document.querySelector('#cardPage #coverSet'); if (cv && $('#ygSet') && p && p.set){ cv.outerHTML = `<button type="button" class="coverset" id="coverSet" title="Voir l'extension" data-set="${esc(p.set)}">${esc(p.set)}${ICON_GO}</button>`; bindCoverSet(); } }
     drawEa(); drawRar(); };
@@ -3831,14 +3834,15 @@ async function openEditions(prints, selKey, onPick, nameEn, lang, owner, box){
   (box || $('#edBody')).innerHTML = `<div class="edhead">
       <div class="search">${ICON_SEARCH}<input class="field" id="edq" type="search" placeholder="Filtrer : extension, code, rareté, année…" autocomplete="off"></div>
       <div class="chips" id="edm"></div></div>
-    <div class="hint" id="edinfo" style="margin-top:8px"></div>
+    <div class="hint" id="edinfo" style="margin-top:8px"${box ? ' hidden' : ''}></div>
     <div class="edgrid" id="edgrid"></div>`;
   const chips = () => {
     // une par carte (extension et marché), pas une par rareté
-    const n = m => new Set(all.filter(p => m === 'all' || (m === 'ocg') === !!p.ocg).map(edCardKey)).size;
+    const curK = box ? (all.find(p => p.key === selKey) ? edCardKey(all.find(p => p.key === selKey)) : null) : null;
+    const n = m => new Set(all.filter(p => m === 'all' || (m === 'ocg') === !!p.ocg).map(edCardKey).filter(k => k !== curK)).size;
     $('#edm').innerHTML = [['all','Toutes'],['tcg','TCG'],['ocg','OCG']].map(([m, l]) =>
       `<button class="chip ${mkt===m?'on':''}" data-m="${m}">${l}<span>${m === 'ocg' && ocgState === 'loading' ? '…' : n(m)}</span></button>`).join('');
-    $('#edinfo').textContent = ocgState === 'loading' ? 'Recherche des éditions japonaises sur Yugipedia…' : box ? ''
+    $('#edinfo').textContent = box ? '' : ocgState === 'loading' ? 'Recherche des éditions japonaises sur Yugipedia…'
       : mkt === 'ocg' ? 'Éditions japonaises et scans : Yugipedia' : 'Une tuile par extension, de la plus récente à la plus ancienne · clique une rareté pour la voir';
   };
   const draw = () => {
@@ -3853,9 +3857,9 @@ async function openEditions(prints, selKey, onPick, nameEn, lang, owner, box){
       .sort((a, b) => !!a[0].ocg - !!b[0].ocg || (b[0].d || '').localeCompare(a[0].d || ''));
     const rows = groups.map((g, gi) => { const s = gsel[gi] != null && g[gsel[gi]] ? g[gsel[gi]] : g.find(x => x.key === selKey) || g[g.length - 1]; s._g = gi; s._n = g.length; return s; });
     // Onglet Réimpressions de la fiche (comme Pokémon) : visuels seuls, sigle de l'extension en bas à gauche (nom, code et raretés au survol)
-    if (box){ $('#edgrid').innerHTML = rows.map(p => { const g = groups[p._g], tip = `${setTitle(p.set)}${p.code ? ' · ' + p.code : ''}${p.yr ? ' · ' + p.yr : ''} · ${g.map(x => rarityLabel(x) + yEaTxt(x)).join(', ')}`;
+    if (box){ $('#edgrid').innerHTML = rows.filter(p => !groups[p._g].some(x => x.key === selKey)).map(p => {
         const ab = (String(p.code || '').match(/^([A-Z0-9]{2,6})-/i) || [])[1];
-        return `<button class="ed mini ${g.some(x => x.key === selKey) ? 'on' : ''}" data-k="${esc(p.key)}" data-g="${p._g}" data-code="${esc(p.code)}" title="${esc(tip)}">
+        return `<button class="ed mini" data-k="${esc(p.key)}" data-g="${p._g}" data-code="${esc(p.code)}" title="${esc(setTitle(p.set))}">
           ${imgBox({ name: p.set, set: p.code, img: p.img || (arts[p.code] && arts[p.code].img), holo: p.holo, holoR: p.rarity }, false, (p.ocg ? '<span class="bdg">OCG</span>' : '') + (p.user ? '<span class="bdg grade">Ta photo</span>' : ''))}
           <span class="edsym"><span class="edsab">${esc(ab ? ab.toUpperCase() : setTitle(p.set).slice(0, 18))}</span></span></button>`; }).join('')
         || '<div class="status" style="grid-column:1/-1">Aucune édition ne correspond.</div>';
@@ -4514,12 +4518,12 @@ async function openPkmVersions(card, onPick, box){
     <div class="edgrid" id="pvgrid"></div>`;
   const draw = () => {
     const q = (q$('#pvq').value || '').trim().toLowerCase();
-    const n = m => new Set(vs.filter(v => m === 'all' || (m === 'ocg') === v.ocg).map(v => `${v.ocg ? 'J' : 'T'}|${v.set}|${String(v.localId || v.id).replace(/^0+(?=\d)/, '')}`)).size;
+    const n = m => new Set(vs.filter(v => (m === 'all' || (m === 'ocg') === v.ocg) && !(box && v.id === card.id)).map(v => `${v.ocg ? 'J' : 'T'}|${v.set}|${String(v.localId || v.id).replace(/^0+(?=\d)/, '')}`)).size;
     q$('#pvm').innerHTML = [['all','Toutes'],['tcg','TCG'],['ocg','OCG']].map(([m, l]) =>
       `<button class="chip ${mk === m ? 'on' : ''}" data-m="${m}">${l}<span>${n(m)}</span></button>`).join('');
     const rows = vs.filter(v => (mk === 'all' || (mk === 'ocg') === v.ocg) && (!q || `${v.set} ${v.localId} ${v.rarity || ''} ${v.name}`.toLowerCase().includes(q)));
     // Onglet Réimpressions de la fiche : visuels seuls, symbole de l'extension en bas à gauche (nom et rareté au survol)
-    if (box) q$('#pvgrid').innerHTML = rows.map(v => `<button class="ed mini ${v.id === card.id ? 'on' : ''}" data-i="${vs.indexOf(v)}" title="${esc(`${v.name} · ${setTitle(v.set)}${v.localId ? ' · ' + v.localId : ''}${v.rarity ? ' · ' + rarLabel(v.rarity, rarCtx(v)) : ''}`)}">
+    if (box) q$('#pvgrid').innerHTML = rows.filter(v => v.id !== card.id).map(v => `<button class="ed mini" data-i="${vs.indexOf(v)}" title="${esc(setTitle(v.set))}">
         ${imgBox({ name: v.name, img: v.img, baseImg: v.baseImg, set: v.set, game: "pkm", id: v.id, lang: v.lang }, false, v.ocg ? '<span class="bdg">OCG</span>' : '')}
         <span class="edsym">${symHTML(v.tcgpj ? null : v.sid, v.set) || `<span class="edsab">${esc(setTitle(v.set).slice(0, 18))}</span>`}</span></button>`).join('')
       || '<div class="status" style="grid-column:1/-1">Aucune édition ne correspond.</div>';
@@ -4573,12 +4577,12 @@ function cardTabsHTML(card, market, pre){
     <div class="cpanel" data-on="${cardTab}">
       <div class="cpane" data-p="det" ${cardTab === 'det' ? '' : 'hidden'}><dl class="kv">
         ${dt('mk', 'Marché')}<dd>${market === 'asia' ? 'OCG (Asie)' : 'TCG (international)'}</dd>
-        ${card.set ? `${dt('set', 'Extension')}<dd class="icn">${symHTML(pkSid(card), card.set)}${esc(setTitle(card.set))}</dd>` : ''}
+        ${card.set ? `${dt('set', 'Extension')}<dd class="icn">${symHTML(pkSid(card), card.set)}${esc(setTitle(card.set))}</dd>${dt('date', 'Sortie')}<dd id="cDate">—</dd>` : ''}
         ${card.num ? `${dt('num', 'Numéro')}<dd>${esc(card.num)}</dd>` : ''}
         ${card.game === 'pkm' && card.types ? `${dt('type', card.types.length > 1 ? 'Types' : 'Type')}<dd class="icn types">${card.types.map(typeChip).join('')}</dd>` : ''}
         ${card.rarity ? `${dt('rar', 'Rareté')}<dd class="icn">${rarFull(card)}</dd>` : ''}
         ${card.game === 'pkm' && card.illustrator ? `${dt('art', 'Illustrateur')}<dd>${esc(card.illustrator)}</dd>` : ''}
-        ${card.game === 'ygo' && ygN ? `${dt('set', 'Extension')}<dd id="ygSet">—</dd>${dt('num', 'Numéro')}<dd id="ygCode">—</dd>${ygTypeRows(card)}${dt('rar', 'Rareté')}<dd id="ygRar">—</dd>` : ''}
+        ${card.game === 'ygo' && ygN ? `${dt('set', 'Extension')}<dd id="ygSet">—</dd>${dt('date', 'Sortie')}<dd id="cDate">—</dd>${dt('num', 'Numéro')}<dd id="ygCode">—</dd>${ygTypeRows(card)}${dt('rar', 'Rareté')}<dd id="ygRar">—</dd>` : ''}
       </dl></div>
       <div class="cpane" data-p="rep" ${cardTab === 'rep' ? '' : 'hidden'}>${card.game === 'pkm' || ygN ? '<div id="repPanel" class="reppanel"></div>'
         : '<div class="status">Aucune autre édition connue.</div>'}</div>
@@ -4612,8 +4616,21 @@ async function openCardSet(card, ygSet){
   closeModal('#cardScrim');
   openSet('pkm', x || { id: sid, name: setTitle(card.set), lang: card.lang === 'ja' ? 'ja' : card.imgLang === 'en' && card.lang === 'en' ? 'en' : 'fr' });
 }
+// Date de sortie d'une carte = date de sortie de son extension (TCGdex ; cartes japonaises : liste de Dex)
+const frDate = d => d ? new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
+async function pkmSetDate(card){
+  const dx = String(card.id || '').match(/^dx:(.+)-[^-]+$/), sid = pkSid(card);
+  if (dx || card.lang === 'ja'){ const S = await dexJpSets();
+    for (const l of Object.values((S && S.series) || {})){ const x = l.find(y => dx ? y[0] === dx[1] : y[6] && String(y[6]).toLowerCase() === String(sid).toLowerCase()); if (x && x[5]) return x[5]; } }
+  if (!sid || dx) return null;
+  const l = card.lang === 'ja' ? 'ja' : 'fr';
+  const get = lg => cached(`pset:${lg === 'fr' ? '' : lg + ':'}${sid}`, () => API.getJSON(`https://api.tcgdex.net/v2/${lg}/sets/${encodeURIComponent(sid)}`)).catch(() => null);
+  const d = await get(l) || (l === 'fr' ? await get('en') : null);
+  return d && d.releaseDate || null;
+}
 function bindCardTabs(card){
   coverCard = card; bindCoverSet();
+  if (card.game === 'pkm' && $('#cDate')){ const el = $('#cDate'); pkmSetDate(card).then(d => { if (el.isConnected) el.textContent = frDate(d); }).catch(() => {}); }
   const box = $('#cardTabs'); if (!box) return;
   box.onclick = e => { const b = e.target.closest('.ctab'); if (!b) return; cardTab = b.dataset.t;
     box.dataset.on = cardTab; box.querySelectorAll('.ctab').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); });
@@ -4694,7 +4711,7 @@ function renderConfigure(card, pre){
     const p = findPrint(withExtra(card), $('#cprint') ? $('#cprint').value : ''); return p && p.set && !p.link ? `ygo:${p.set}|${card.id}#${yRarKey(p)}` : null; });
   // Pokémon : version de la carte (extension, numéro) et accès aux autres versions
   if (card.game === 'pkm' && $('#repPanel')){
-    pkmReprints(card).then(vs => { const n = $('#cardTabs [data-t="rep"] .n'); if (n) n.textContent = new Set(vs.map(v => `${v.ocg ? 'J' : 'T'}|${v.set}|${String(v.localId || v.id).replace(/^0+(?=\d)/, '')}`)).size; }).catch(() => {});
+    pkmReprints(card).then(vs => { const n = $('#cardTabs [data-t="rep"] .n'); if (n) n.textContent = new Set(vs.filter(v => v.id !== card.id).map(v => `${v.ocg ? 'J' : 'T'}|${v.set}|${String(v.localId || v.id).replace(/^0+(?=\d)/, '')}`)).size; }).catch(() => {});
     cardTabRep = () => openPkmVersions(card, async v => {
       const opts = readVersionFields(o);
       // Version connue seulement de Cardmarket (Jumbo, métal, promo…) : fiche créée d'après le catalogue, prix du guide Cardmarket
