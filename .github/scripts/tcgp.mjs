@@ -86,7 +86,9 @@ if (jp){
         const nn = (p.name.match(/ - ([A-Z]*\d+\/[A-Z]*\d+)\s*$/) || [])[1], tot = s => parseInt(String(s).split('/')[1], 10), odd = nn && tot(nn) !== tot(ex.Number);   // total différent seulement (sinon simple faute de frappe)
         ((idx[f] ||= {})[k] ||= []).push([p.productId, odd ? `Deck ou coffret (${g.name})` : g.name, odd ? nn : String(ex.Number), ex.Rarity || '', p.imageCount > 0 ? 1 : 0, /mirror|reverse/i.test(p.name) ? 1 : 0, ...(odd ? [String(ex.Number).trim()] : [])]);
         { const n = parseInt(String(ex.Number).replace(/^[A-Za-z]+/, ''), 10);
-          if (n && p.imageCount > 0 && !/mirror|reverse/i.test(p.name)){ const x = (tpGroups[g.groupId] ||= { name: g.name, cards: {} }); if (!x.cards[n]) x.cards[n] = p.productId; } }
+          // cartes à lettre (Mew R/G/B « R/RGB », énergies « DAR », « FIR »…) : clé = lettres, comme le localId de TCGdex
+          const L = /^\s*([A-Za-z]+)\s*(?:\/|$)/.exec(String(ex.Number)), k2 = n || (L ? L[1].toUpperCase() : null);
+          if (k2 && p.imageCount > 0 && !/mirror|reverse/i.test(p.name)){ const x = (tpGroups[g.groupId] ||= { name: g.name, cards: {} }); if (!x.cards[k2]) x.cards[k2] = p.productId; } }
         { const gc = gcode(g.name), n = parseInt(String(ex.Number), 10);
           if (gc && n && p.imageCount > 0 && !/mirror|reverse/i.test(p.name)){ const m = (byNum[gc] ||= {}); if (!m[n]) m[n] = p.productId; } }
         if (!/mirror|reverse/i.test(p.name)) (jg[g.groupId] ||= []).push({ pid: p.productId, k, num: parseInt(String(ex.Number), 10) || 0 });   // versions miroir : même produit Cardmarket (prix reverse)

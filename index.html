@@ -1114,7 +1114,8 @@ const API = {
       // Pas de visuel chez TCGdex : scan CardTrader de la même extension et du même numéro (plus propre), sinon photo TCGplayer
       // (data/jpimg, construits par les GitHub Actions d'après data/jpsetlist.json)
       if (!card.img && c.set && c.set.id){
-        const n = parseInt(c.localId, 10), f = encodeURIComponent(c.set.id);
+        // numéro, ou lettres pour les cartes à lettre (Mew R/G/B, énergies « DAR »…) : photo TCGplayer seulement
+        const n = parseInt(c.localId, 10) || (/^[A-Za-z]+$/.test(c.localId || '') ? String(c.localId).toUpperCase() : 0), f = encodeURIComponent(c.set.id);
         if (n){
           const ct = await jsonOnce(JPIMG, 'ct:' + c.set.id, `data/jpimg/ct/${f}.json`);
           const tp = ct[n] ? null : await jsonOnce(JPIMG, 'tp:' + c.set.id, `data/jpimg/tp/${f}.json`);
