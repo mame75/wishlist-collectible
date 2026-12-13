@@ -3360,7 +3360,7 @@ function renderResults(msg){
   // Pokémon : « Voir plus » charge d'abord la suite TCG, puis la suite OCG
   const moreMk = xf.game === 'ygo' ? null : xf.market !== 'all' ? (s.groups[xf.market].shown < s.groups[xf.market].briefs.length ? xf.market : null)
     : ['intl','asia'].find(m => s.groups[m].shown < s.groups[m].briefs.length) || null;
-  const busy = [s.pkmBusy && 'Pokémon', s.ygoLoading && 'Yu-Gi-Oh!', s.ocgLoading && 'éditions OCG', s.eaLoading && 'illustrations étendues'].filter(Boolean);
+  const busy = [s.pkmBusy && 'Pokémon', !s.isSet && s.groups.asia.loading && 'cartes japonaises', s.ygoLoading && 'Yu-Gi-Oh!', s.ocgLoading && 'éditions OCG', s.eaLoading && 'illustrations étendues'].filter(Boolean);
   const sset = s.isSet && s.set, stotal = sset ? Math.max(sset.x.n || 0, list.length) : 0;
   if (sset && sset.g === 'ygo' && !s.ygoLoading && list.length){   // Yu-Gi-Oh! : toutes les raretés de l'extension, connues tout de suite
     const tot = list.reduce((t, c) => t + Math.max(1, new Set((c.prints || []).filter(pr => pr.set === sset.x.name).map(yRarKey)).size), 0);
@@ -3405,7 +3405,10 @@ function renderResults(msg){
       <span class="count">${cards.length} carte${cards.length > 1 ? 's' : ''}</span>
       ${busy.length ? `<span class="hint">Recherche : ${busy.join(', ')}…</span>` : ''}</div>`;
   let body;
-  if (!cards.length) body = `<div class="status">${busy.length ? 'Recherche…' : 'Aucune carte ne correspond. Modifie la recherche ou les filtres.'}</div>`;
+  // Filtre TCG / OCG sans carte encore chargée de ce marché (les cartes OCG viennent après les cartes TCG) : on charge la suite tout de suite
+  if (!cards.length && moreMk && !s.autoMore){ s.autoMore = true; const tk = s.token;
+    loadMore(moreMk, tk).finally(() => { s.autoMore = false; if (tk === s.token) renderResults(); }); }
+  if (!cards.length) body = `<div class="status">${busy.length || s.autoMore ? 'Recherche…' : 'Aucune carte ne correspond. Modifie la recherche ou les filtres.'}</div>`;
   else {
     const left = moreMk ? s.groups[moreMk].briefs.length - s.groups[moreMk].shown : 0;
     body = resultTiles(shown, xf.market, sset || null) + (moreMk ? `<div style="text-align:center;margin-top:16px"><button class="btn" id="moreBtn">Voir plus de cartes Pokémon (${left} restantes${xf.market === 'all' ? ' en ' + MARKET_LABEL[moreMk] : ''})</button></div>` : '')
