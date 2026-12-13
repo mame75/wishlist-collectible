@@ -2529,6 +2529,27 @@ const ygoOcgOpen = c => { const L = c.ocgPrints, ur = x => /^ultra rare$/i.test(
   return [{ ...c, lang:'ja', extraPrint: p, img: p.img || c.img, imgHi: p.img || c.imgHi }, { printKey: printKey(p), printCode: p.code }]; };
 
 // Les noms japonais ne ressemblent pas aux noms FR/EN : on passe par le numéro de Pokédex des cartes trouvées
+// Recherche dans les cartes japonaises relevées sur Dex (data/dexjp/idx.json, construit par .github/scripts/dexidx.py)
+// dexIds : n° Pokédex des résultats TCG ; nom anglais de la carte qui contient la recherche (Dresseurs, noms anglais).
+// Extensions que TCGdex a aussi (S12a, SV-P…) : seulement les cartes qu'il n'a pas encore, comme dans la page de l'extension.
+let DEXIDX_P = null;
+const dexIdx = () => DEXIDX_P ||= fetch('data/dexjp/idx.json').then(r => r.ok ? r.json() : []).catch(() => { DEXIDX_P = null; return []; });
+async function dexSearch(q, dexIds){
+  const idx = await dexIdx(), nq = norm(q), want = new Set((dexIds || []).map(Number)), out = [], bySet = new Map();
+  for (const [k, tid, cards] of idx){
+    for (const [n, name, img, ...dx] of cards){
+      if (!(nq.length >= 3 && norm(name).includes(nq)) && !dx.some(d => want.has(d))) continue;
+      const b = { id: `dx:${k}-${n}`, name, image: null, dxImg: !!img, lang: 'ja', tid, n };
+      if (tid){ if (!bySet.has(tid)) bySet.set(tid, []); bySet.get(tid).push(b); } else out.push(b);
+    }
+  }
+  await Promise.all([...bySet].map(async ([tid, l]) => {
+    const d = await cached(`pset:ja:${tid}`, () => API.getJSON(`https://api.tcgdex.net/v2/ja/sets/${encodeURIComponent(tid)}`)).catch(() => null);
+    const have = new Set(((d && d.cards) || []).map(b => String(parseInt(String(b.id).split('-').pop(), 10))));
+    out.push(...l.filter(b => !have.has(String(parseInt(b.n, 10)))));
+  }));
+  return out.map(({ tid, n, ...b }) => b);
+}
 async function findAsia(tok){
   const s = search, g = s.groups.asia;
   g.loading = true;
@@ -2541,9 +2562,12 @@ async function findAsia(tok){
       API.getJSON(`https://api.tcgdex.net/v2/ja/cards?dexId=eq:${d}`)).catch(() => [])));
     if (tok !== s.token) return;
     const seen = new Set();
-    const has = x => x.image ? 1 : 0;
-    g.briefs = lists.flat().filter(b => b && !isPocketCard(b.id) && !seen.has(b.id) && seen.add(b.id)).map(b => ({ id:b.id, name:b.name, image:b.image, lang:'ja' }))
-      .sort((a, b) => has(b) - has(a));
+    const has = x => x.image || x.dxImg ? 1 : 0;
+    const tcgdex = lists.flat().filter(b => b && !isPocketCard(b.id) && !seen.has(b.id) && seen.add(b.id)).map(b => ({ id:b.id, name:b.name, image:b.image, lang:'ja' }));
+    // + cartes japonaises relevées sur Dex (absentes de TCGdex) : même Pokémon, ou nom anglais qui contient la recherche
+    const dx = await dexSearch(s.q, dex).catch(() => []);
+    if (tok !== s.token) return;
+    g.briefs = [...tcgdex, ...dx].sort((a, b) => has(b) - has(a));
   } catch(e){ g.briefs = []; }
   g.loading = false; g.loaded = true;
   if (tok !== s.token) return;
