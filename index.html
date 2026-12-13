@@ -1184,7 +1184,7 @@ const API = {
       }
     }
     // LEGEND : moitié haute / basse (deux cartes de numéros voisins au même nom)
-    if (/LEGEND/.test(c.name || '') && c.set && c.set.id){
+    if (/L[EÉ]GENDE?$/i.test(c.name || '') && c.set && c.set.id){
       const d = await cached(`pset:${lang === 'fr' ? '' : lang + ':'}${c.set.id}`, () => this.getJSON(`https://api.tcgdex.net/v2/${lang}/sets/${encodeURIComponent(c.set.id)}`)).catch(() => null);
       legendName(card, ((d && d.cards) || []).map(x => [x.localId, x.name]), c.localId, c.name);
     }
