@@ -3838,7 +3838,7 @@ async function openEditions(prints, selKey, onPick, nameEn, lang, owner, box){
     const n = m => new Set(all.filter(p => m === 'all' || (m === 'ocg') === !!p.ocg).map(edCardKey)).size;
     $('#edm').innerHTML = [['all','Toutes'],['tcg','TCG'],['ocg','OCG']].map(([m, l]) =>
       `<button class="chip ${mkt===m?'on':''}" data-m="${m}">${l}<span>${m === 'ocg' && ocgState === 'loading' ? '…' : n(m)}</span></button>`).join('');
-    $('#edinfo').textContent = ocgState === 'loading' ? 'Recherche des éditions japonaises sur Yugipedia…'
+    $('#edinfo').textContent = ocgState === 'loading' ? 'Recherche des éditions japonaises sur Yugipedia…' : box ? ''
       : mkt === 'ocg' ? 'Éditions japonaises et scans : Yugipedia' : 'Une tuile par extension, de la plus récente à la plus ancienne · clique une rareté pour la voir';
   };
   const draw = () => {
@@ -3852,6 +3852,14 @@ async function openEditions(prints, selKey, onPick, nameEn, lang, owner, box){
     groups = [...gmap.values()].map(g => g.sort((a, b) => rarityRank(a.rarity) - rarityRank(b.rarity) || (!!a.ea - !!b.ea)))
       .sort((a, b) => !!a[0].ocg - !!b[0].ocg || (b[0].d || '').localeCompare(a[0].d || ''));
     const rows = groups.map((g, gi) => { const s = gsel[gi] != null && g[gsel[gi]] ? g[gsel[gi]] : g.find(x => x.key === selKey) || g[g.length - 1]; s._g = gi; s._n = g.length; return s; });
+    // Onglet Réimpressions de la fiche (comme Pokémon) : visuels seuls, sigle de l'extension en bas à gauche (nom, code et raretés au survol)
+    if (box){ $('#edgrid').innerHTML = rows.map(p => { const g = groups[p._g], tip = `${setTitle(p.set)}${p.code ? ' · ' + p.code : ''}${p.yr ? ' · ' + p.yr : ''} · ${g.map(x => rarityLabel(x) + yEaTxt(x)).join(', ')}`;
+        const ab = (String(p.code || '').match(/^([A-Z0-9]{2,6})-/i) || [])[1];
+        return `<button class="ed mini ${g.some(x => x.key === selKey) ? 'on' : ''}" data-k="${esc(p.key)}" data-g="${p._g}" data-code="${esc(p.code)}" title="${esc(tip)}">
+          ${imgBox({ name: p.set, set: p.code, img: p.img || (arts[p.code] && arts[p.code].img), holo: p.holo, holoR: p.rarity }, false, (p.ocg ? '<span class="bdg">OCG</span>' : '') + (p.user ? '<span class="bdg grade">Ta photo</span>' : ''))}
+          <span class="edsym"><span class="edsab">${esc(ab ? ab.toUpperCase() : setTitle(p.set).slice(0, 18))}</span></span></button>`; }).join('')
+        || '<div class="status" style="grid-column:1/-1">Aucune édition ne correspond.</div>';
+      return; }
     $('#edgrid').innerHTML = ''
       + rows.map(p => `<button class="ed ${groups[p._g].some(x => x.key === selKey) ? 'on' : ''}" data-k="${esc(p.key)}" data-g="${p._g}" data-code="${esc(p.code)}">
           ${imgBox({ name: p.set, set: p.code, img: p.img || (arts[p.code] && arts[p.code].img), holo: p.holo, holoR: p.rarity }, false, (p.ocg ? '<span class="bdg">OCG</span>' : '') + (p.user ? '<span class="bdg grade">Ta photo</span>' : ''))}
