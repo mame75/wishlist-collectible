@@ -1122,7 +1122,7 @@ const API = {
       // Énergies de base japonaises (基本悪エネルギー → « Énergie Obscurité de base », comme TCGdex en français)
       const nrj = /^基本(.+)エネルギー$/.exec(card.name || ''), JA_NRJ = { 草: 'Plante', 炎: 'Feu', 水: 'Eau', 雷: 'Électrique', 超: 'Psy', 闘: 'Combat', 悪: 'Obscur', 鋼: 'Métal', フェアリー: 'Fée', ドラゴン: 'Dragon' };
       const fr = nrj && JA_NRJ[nrj[1]] ? `Énergie ${JA_NRJ[nrj[1]]} de base` : await translateJa(card.name, card.dexId).catch(() => null);
-      if (fr){ card.nameJa = card.name; card.name = fr; }
+      if (fr){ card.nameJa = card.name; card.name = pcxName(fr); }
       // Noms relevés sur Pokécardex (data/jpimg/names.json) : prioritaires sur la traduction automatique (Dresseurs, Niv.X, δ…)
       { const lid = String(c.localId || ''), k = parseInt(lid, 10) ? String(parseInt(lid, 10)) : lid.toUpperCase();
         const pn = ((await jsonOnce(JPIMG, 'names', 'data/jpimg/names.json'))[c.set && c.set.id] || {})[k];
@@ -3209,7 +3209,7 @@ async function dexCard(id){
   // Nom français : espèce traduite (Pokéapi), énergies de base traduites ; le reste (Dresseurs) reste en anglais
   let name = nameEn;
   for (const [d, en] of poks || []){ const sp = d ? await speciesNames(d).catch(() => null) : null; if (sp && sp.fr && en && name.includes(en)) name = name.replace(en, sp.fr); }
-  name = dexFrName(name);
+  name = pcxName(dexFrName(name));
   const v = new Set(vars || []);
   const card = { game: 'pkm', id, lang: 'ja', name, nameEn, img: null, imgHi: null,
     set: st ? `${st[2] ? st[2] + ': ' : ''}${st[1]}` : k, num: String(n), rarity: rar in DEX_RAR ? DEX_RAR[rar] : (rar || ''),
