@@ -1033,7 +1033,7 @@ const API = {
     const has = x => x.image || CUSTOM_IMG[x.id] ? 1 : 0;
     return list.filter(b => !isPocketCard(b.id)).map(b => ({id:b.id, name:b.name, image:b.image})).sort((a, b) => has(b) - has(a));
   },
-  pkmCard(id, lang){ return cached(`${/^dx:/.test(id) ? 'pdx8' : 'pc56'}:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
+  pkmCard(id, lang){ return cached(`${/^dx:/.test(id) ? 'pdx9' : 'pc56'}:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
   async _pkmCard(id, lang){
     if (/^dx:/.test(id)) return dexCard(id);
     const c = await this.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`);
@@ -3157,6 +3157,18 @@ const DEX_NRJ = { grass: 'Plante', fire: 'Feu', water: 'Eau', lightning: 'Élect
   dragon: 'Dragon', fairy: 'Fée', colorless: 'Incolore' };
 const DEX_CAT = { pokemon: 'Pokémon', trainer: 'Dresseur', energy: 'Énergie' };
 const CMJP = {}, TPPD = {};
+// Nom d'une carte relevée sur Dex (anglais, espèce déjà traduite) mis en forme comme Pokécardex :
+// « Dracaufeu-V », « Dracaufeu-VMAX », « Dracaufeu radieux », « Amphinobi TURBO », « Palkia Niv.X », « … Légende », « Méga Gardevoir-EX »
+const DEX_NRJ_BASE = { grass: 'Plante', fire: 'Feu', water: 'Eau', lightning: 'Électrique', psychic: 'Psy', fighting: 'Combat', darkness: 'Obscur', metal: 'Métal', fairy: 'Fée', dragon: 'Dragon' };
+function dexFrName(name){
+  const e = name.match(/^(Basic )?(\w+) Energy$/);
+  // énergie de base (« Énergie Obscur de base ») ; « Darkness Energy » sans « Basic » = énergie spéciale (« Énergie Obscurité »)
+  if (e && DEX_NRJ_BASE[e[2].toLowerCase()]) return e[1] || /^(grass|fire|water|lightning|psychic|fighting)$/i.test(e[2])
+    ? `Énergie ${DEX_NRJ_BASE[e[2].toLowerCase()]} de base` : `Énergie ${DEX_NRJ[e[2].toLowerCase()] || DEX_NRJ_BASE[e[2].toLowerCase()]}`;
+  return name.replace(/^Mega /, 'Méga-').replace(/^M (.+) EX$/, 'Méga $1-EX')
+    .replace(/^Radiant (.+)$/, '$1 radieux').replace(/^Shining (.+)$/, '$1 Brillant').replace(/^Dark (.+)$/, '$1 Obscur')
+    .replace(/ (V|VMAX|VSTAR|EX|GX)$/, '-$1').replace(/ BREAK$/, ' TURBO').replace(/ LV\.?X$/i, ' Niv.X').replace(/ LEGEND$/, ' Légende');
+}
 async function dexCard(id){
   const m = String(id).match(/^dx:(.+)-([^-]+)$/); if (!m) return null;
   const [, k, num] = m, rows = await dexRows(k), r = rows.find(x => String(x[0]) === num);
@@ -3167,7 +3179,7 @@ async function dexCard(id){
   // Nom français : espèce traduite (Pokéapi), énergies de base traduites ; le reste (Dresseurs) reste en anglais
   let name = nameEn;
   for (const [d, en] of poks || []){ const sp = d ? await speciesNames(d).catch(() => null) : null; if (sp && sp.fr && en && name.includes(en)) name = name.replace(en, sp.fr); }
-  name = name.replace(/^Mega /, 'Méga-'); { const e = name.match(/^(?:Basic )?(\w+) Energy$/); if (e && DEX_NRJ[e[1].toLowerCase()]) name = 'Énergie ' + DEX_NRJ[e[1].toLowerCase()]; }
+  name = dexFrName(name);
   const v = new Set(vars || []);
   const card = { game: 'pkm', id, lang: 'ja', name, nameEn, img: null, imgHi: null,
     set: st ? `${st[2] ? st[2] + ': ' : ''}${st[1]}` : k, num: String(n), rarity: rar in DEX_RAR ? DEX_RAR[rar] : (rar || ''),
