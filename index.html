@@ -2816,9 +2816,10 @@ const specLabel = (k, l) => k === 'ball' ? 'Reverse ' + (BALL_FR[String(l).toLow
 let TCGPV = null;
 fetch('data/tcgpv.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : {}).then(j => { TCGPV = j || {}; }).catch(() => { TCGPV = {}; });
 const _pv = {}, _pp = {};
-const tcgpvSet = sid => jsonOnce(_pv, sid, `data/tcgpv/${encodeURIComponent(sid)}.json`);
+// ?h= (change toutes les heures) : évite qu'un fichier vide ou ancien resté dans le cache du navigateur bloque les prix
+const tcgpvSet = sid => jsonOnce(_pv, sid, `data/tcgpv/${encodeURIComponent(sid)}.json?h=${Math.floor(Date.now() / 36e5)}`);
 const tpPrice = async pid => { const b = Math.floor(pid / 20000);
-  const m = await jsonOnce(_pp, b, `data/tcgpp/${b}.json`);
+  const m = await jsonOnce(_pp, b, `data/tcgpp/${b}.json?h=${Math.floor(Date.now() / 36e5)}`);
   return m[pid] ? Math.round(m[pid][0] * FX * 100) / 100 : null; };
 const pkNumKey = c => String(c.num || c.localId || String(c.id).split('-').pop()).split('/')[0].trim().toLowerCase().replace(/^([a-z]*)0+(\d)/, '$1$2');
 // Complète la carte avec ses versions spéciales (une seule par type et libellé, de préférence avec photo)
