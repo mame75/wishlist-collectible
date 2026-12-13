@@ -948,9 +948,10 @@ function frSuffix(s){
   s = s.trim();
   if (!s) return '';
   let m;
-  if ((m = s.match(/^([XY])(ex|EX)$/))) return ` ${m[1]}-${m[2]}`;
+  if ((m = s.match(/^([XY])(ex|EX)$/))) return m[2] === 'ex' ? ` ${m[1]} ex` : ` ${m[1]}-${m[2]}`;
   if (/^[（(]デルタ種[)）]$/.test(s)) return ' δ';
-  if (/^(ex|EX|GX|TAG ?TEAM)$/.test(s)) return '-' + s;
+  if (s === 'ex') return ' ex';   // « Pikachu ex » comme Pokécardex (cartes japonaises) ; « Rayquaza-EX », « Solgaleo-GX »
+  if (/^(EX|GX|TAG ?TEAM)$/.test(s)) return '-' + s;
   // Noms comme sur Pokécardex : « Darkrai & Cresselia Légende », « Zacian-V », « Amphinobi TURBO », « Palkia Niv.X », « Nostenfer G »
   if (s === 'LEGEND') return ' Légende';
   if (/^(V|VMAX|VSTAR)$/.test(s)) return '-' + s;
@@ -990,13 +991,6 @@ const B1VAR = { '-4th': [4], '-metal': [4, 58], '-shadowless': [8] };
 const b1Var = (n, v) => (B1VAR[v] || []).includes(parseInt(n, 10)) ? B1IMG(n, v) : null;
 const EN_IMG_SET = /^(base\d|basep|wp|gym\d|neo\d|si1|lc|ecard\d|sp|bog|ex\d+(\.5)?|exu|np|pop\d|jumbo)$/;
 const isPocketCard = id => POCKET_SET.test(String(id || '').slice(0, String(id || '').lastIndexOf('-')) || String(id || ''));
-// Carte LEGEND : deux cartes à part (moitié haute, moitié basse) au même nom et aux numéros qui se suivent
-// → « (haut) » / « (bas) » ajouté au nom (choix d'Ivan, 13/12/2026). list : [[numéro, nom]…] de l'extension
-function legendName(card, list, num, name){
-  const i = list.findIndex(x => String(x[0]) === String(num)); if (i < 0) return;
-  const same = j => list[j] && list[j][1] === name, h = same(i + 1) ? 'haut' : same(i - 1) ? 'bas' : '';
-  if (h && !/\((haut|bas)\)$/.test(card.name)){ card.half = h; card.name += ` (${h})`; }
-}
 const API = {
   async getJSON(url){
     const r = await fetch(url);
@@ -1039,7 +1033,7 @@ const API = {
     const has = x => x.image || CUSTOM_IMG[x.id] ? 1 : 0;
     return list.filter(b => !isPocketCard(b.id)).map(b => ({id:b.id, name:b.name, image:b.image})).sort((a, b) => has(b) - has(a));
   },
-  pkmCard(id, lang){ return cached(`${/^dx:/.test(id) ? 'pdx7' : 'pc55'}:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
+  pkmCard(id, lang){ return cached(`${/^dx:/.test(id) ? 'pdx8' : 'pc56'}:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
   async _pkmCard(id, lang){
     if (/^dx:/.test(id)) return dexCard(id);
     const c = await this.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`);
@@ -1197,11 +1191,6 @@ const API = {
         if (g) Object.assign(card, { prices: { normal: g[0] ?? g[1] ?? null, reverse: g[4] ?? null },
           trend: { normal: g[0] && g[1] ? g[0] / g[1] - 1 : null, reverse: g[4] && g[5] ? g[4] / g[5] - 1 : null }, priceSrc: null });
       }
-    }
-    // LEGEND : moitié haute / basse (deux cartes de numéros voisins au même nom)
-    if (/L[EÉ]GENDE?$/i.test(c.name || '') && c.set && c.set.id){
-      const d = await cached(`pset:${lang === 'fr' ? '' : lang + ':'}${c.set.id}`, () => this.getJSON(`https://api.tcgdex.net/v2/${lang}/sets/${encodeURIComponent(c.set.id)}`)).catch(() => null);
-      legendName(card, ((d && d.cards) || []).map(x => [x.localId, x.name]), c.localId, c.name);
     }
     return card;
   },
@@ -3200,7 +3189,6 @@ async function dexCard(id){
   // Sinon scan Dex copié dans images/pokemon-jdx (data/dexjp/scans.json)
   if (!card.img && ((await jsonOnce(CMJP, 'dxscan', 'data/dexjp/scans.json'))[k] || []).includes(String(n))){ card.img = card.imgHi = `images/pokemon-jdx/${encodeURIComponent(k)}/${encodeURIComponent(n)}.webp`; card.imgSrc = 'dex'; }
   if (!card.cmId && cm) card.cmDirect = withLang('https://www.cardmarket.com/fr/Pokemon/Products/Singles/' + cm, 'ja');
-  if (/LEGEND/.test(nameEn || '')) legendName(card, rows, n, nameEn);
   return card;
 }
 async function getJpBlocs(){
