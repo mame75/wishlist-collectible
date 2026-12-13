@@ -942,7 +942,7 @@ async function speciesNames(dex){
     return { fr: n('fr'), ja: n('ja') || n('ja-Hrkt') };
   });
 }
-const JA_PREFIX = { 'かがやく':[ '', ' radieux' ], 'メガ':[ 'Méga-', '' ], 'ダーク':[ '', ' obscur' ], 'わるい':[ '', ' obscur' ], '暗い':[ '', ' obscur' ], '輝く':[ '', ' brillant' ], 'ひかる':[ '', ' brillant' ], 'ガラル':[ '', ' de Galar' ],
+const JA_PREFIX = { 'かがやく':[ '', ' radieux' ], 'メガ':[ 'Méga-', '' ], 'ダーク':[ '', ' Obscur' ], 'わるい':[ '', ' Obscur' ], '暗い':[ '', ' Obscur' ], '輝く':[ '', ' Brillant' ], 'ひかる':[ '', ' Brillant' ], 'M':[ 'Méga ', '' ], 'ガラル':[ '', ' de Galar' ],
   'アローラ':[ '', " d'Alola" ], 'ヒスイ':[ '', ' de Hisui' ], 'パルデア':[ '', ' de Paldea' ], 'ロケット団の':[ '', ' de la Team Rocket' ] };
 function frSuffix(s){
   s = s.trim();
@@ -951,9 +951,13 @@ function frSuffix(s){
   if ((m = s.match(/^([XY])(ex|EX)$/))) return ` ${m[1]}-${m[2]}`;
   if (/^[（(]デルタ種[)）]$/.test(s)) return ' δ';
   if (/^(ex|EX|GX|TAG ?TEAM)$/.test(s)) return '-' + s;
-  if (s === 'LEGEND') return ' LÉGENDE';   // nom français officiel (HeartGold SoulSilver : « Darkrai & Cresselia LÉGENDE »)
-  if (/^(V|VMAX|VSTAR|V-UNION|BREAK|☆|◇|δ|プリズムスター)$/.test(s)) return ' ' + s.replace('プリズムスター', '◇');
-  if (/^LV\.?X$/i.test(s)) return ' NIV.X';
+  // Noms comme sur Pokécardex : « Darkrai & Cresselia Légende », « Zacian-V », « Amphinobi TURBO », « Palkia Niv.X », « Nostenfer G »
+  if (s === 'LEGEND') return ' Légende';
+  if (/^(V|VMAX|VSTAR)$/.test(s)) return '-' + s;
+  if (s === 'BREAK') return ' TURBO';
+  if (/^(G|GL|C|FB|4)$/.test(s)) return ' ' + s;
+  if (/^(V-UNION|☆|◇|δ|プリズムスター)$/.test(s)) return ' ' + s.replace('プリズムスター', '◇');
+  if (/^LV\.?X$/i.test(s)) return ' Niv.X';
   return null;   // suffixe inconnu : on ne traduit pas
 }
 async function translateJa(name, dexIds){
@@ -965,7 +969,7 @@ async function translateJa(name, dexIds){
   // (sauf si l'espèce elle-même commence ainsi : « ダーク » dans « ダークライ » = Darkrai)
   for (const k of Object.keys(JA_PREFIX)) if (rest.startsWith(k) && !rest.startsWith(sp[0].ja)){ [pre, post] = JA_PREFIX[k]; rest = rest.slice(k.length).trim(); break; }
   if (rest.indexOf(sp[0].ja) !== 0) return null;   // texte inconnu avant l'espèce (ex. nom d'un dresseur) : on garde le japonais
-  let fr = sp.map(x => x.fr).join(' & ');
+  let fr = sp.map(x => x.fr).join(/GX|TAG ?TEAM/.test(name) ? ' et ' : ' & ');   // « Pikachu et Zekrom-GX », « Darkrai & Cresselia Légende »
   let tail = rest;
   for (const x of sp){ const i = tail.indexOf(x.ja); if (i < 0) return null; tail = tail.slice(i + x.ja.length).replace(/^[&＆]/, ''); }
   const suf = frSuffix(tail);
@@ -1011,7 +1015,8 @@ const API = {
       game:'pkm', id:c.id, lang, name:c.name,
       img: c.image ? c.image + '/low.webp' : (CUSTOM_IMG[c.id] || null),
       imgHi: c.image ? c.image + '/high.webp' : (CUSTOM_IMG[c.id] || null),
-      set: c.set ? c.set.name : '', num: c.localId + (official ? '/' + official : ''),
+      set: c.set ? c.set.name : '', // cartes à lettre : « GRA » (énergies), « R/RGB » (Mew R/G/B de M6a), comme Pokécardex — pas « /103 »
+      num: /^[A-Za-z]+$/.test(c.localId || '') ? c.localId + (lang === 'ja' && /^[RGB]$/.test(c.localId) ? '/RGB' : '') : c.localId + (official ? '/' + official : ''),
       rarity: /^(none|sans raret[ée])$/i.test(c.rarity || '') ? '' : (c.rarity || ''),
       // Aquapolis / Skyridge : les H01…H32 n'existent qu'en Holo (Dex, Pokécardex ; TCGdex donne à tort une Reverse à H21 Cizayox)
       variants: c.set && /^ecard[23]$/.test(c.set.id) && /^H\d+$/.test(c.localId) ? { holo: true, normal: false, reverse: false }
@@ -1034,7 +1039,7 @@ const API = {
     const has = x => x.image || CUSTOM_IMG[x.id] ? 1 : 0;
     return list.filter(b => !isPocketCard(b.id)).map(b => ({id:b.id, name:b.name, image:b.image})).sort((a, b) => has(b) - has(a));
   },
-  pkmCard(id, lang){ return cached(`${/^dx:/.test(id) ? 'pdx6' : 'pc54'}:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
+  pkmCard(id, lang){ return cached(`${/^dx:/.test(id) ? 'pdx7' : 'pc55'}:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
   async _pkmCard(id, lang){
     if (/^dx:/.test(id)) return dexCard(id);
     const c = await this.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`);
@@ -1119,9 +1124,13 @@ const API = {
       // extension : sigle + nom anglais (« SV2a: Pokemon Card 151 ») → symbole et nom lisible
       if (c.set && c.set.id){ const en = await jpSetName(c.set.id); if (en) card.set = `${c.set.id}: ${en}`; }
       // Énergies de base japonaises (基本悪エネルギー → « Énergie Obscurité de base », comme TCGdex en français)
-      const nrj = /^基本(.+)エネルギー$/.exec(card.name || ''), JA_NRJ = { 草: 'Plante', 炎: 'Feu', 水: 'Eau', 雷: 'Electrik', 超: 'Psy', 闘: 'Combat', 悪: 'Obscurité', 鋼: 'Métal', フェアリー: 'Fée', ドラゴン: 'Dragon' };
+      const nrj = /^基本(.+)エネルギー$/.exec(card.name || ''), JA_NRJ = { 草: 'Plante', 炎: 'Feu', 水: 'Eau', 雷: 'Électrique', 超: 'Psy', 闘: 'Combat', 悪: 'Obscur', 鋼: 'Métal', フェアリー: 'Fée', ドラゴン: 'Dragon' };
       const fr = nrj && JA_NRJ[nrj[1]] ? `Énergie ${JA_NRJ[nrj[1]]} de base` : await translateJa(card.name, card.dexId).catch(() => null);
       if (fr){ card.nameJa = card.name; card.name = fr; }
+      // Noms relevés sur Pokécardex (data/jpimg/names.json) : prioritaires sur la traduction automatique (Dresseurs, Niv.X, δ…)
+      { const lid = String(c.localId || ''), k = parseInt(lid, 10) ? String(parseInt(lid, 10)) : lid.toUpperCase();
+        const pn = ((await jsonOnce(JPIMG, 'names', 'data/jpimg/names.json'))[c.set && c.set.id] || {})[k];
+        if (pn){ card.nameJa = card.nameJa || card.name; card.name = pn; } }
       // Pas de visuel chez TCGdex : scan CardTrader de la même extension et du même numéro (plus propre), sinon photo TCGplayer
       // (data/jpimg, construits par les GitHub Actions d'après data/jpsetlist.json)
       if (!card.img && c.set && c.set.id){
@@ -4642,7 +4651,6 @@ function renderConfigure(card, pre){
     <div class="dside">
       <div class="cover">${card.set ? `<button type="button" class="coverset" id="coverSet" title="Voir l'extension">${esc(setTitle(card.set))}${ICON_GO}</button>` : `<span id="coverSet" class="coverset off"></span>`}</div>
       <h3 class="cname">${esc(card.name)}</h3>
-      ${card.nameJa ? `<div class="hint">Nom japonais : ${esc(card.nameJa)} · traduction automatique</div>` : ''}
       <div class="hint" id="artNote"></div>
       <div class="form">
         <div class="hidesel"><label class="l" for="clang">Langue de la carte</label>
