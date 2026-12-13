@@ -1010,7 +1010,7 @@ const API = {
       img: c.image ? c.image + '/low.webp' : (CUSTOM_IMG[c.id] || null),
       imgHi: c.image ? c.image + '/high.webp' : (CUSTOM_IMG[c.id] || null),
       set: c.set ? c.set.name : '', // cartes à lettre : « GRA » (énergies), « R/RGB » (Mew R/G/B de M6a), comme Pokécardex — pas « /103 »
-      num: /^[A-Za-z]+$/.test(c.localId || '') ? c.localId + (lang === 'ja' && /^[RGB]$/.test(c.localId) ? '/RGB' : '') : c.localId + (official ? '/' + official : ''),
+      num: /^[A-Za-z]+$/.test(c.localId || '') ? c.localId + (/^[RGB]$/.test(c.localId) && /^(Mew|ミュウ)$/.test(c.name || '') ? '/RGB' : '') : c.localId + (official ? '/' + official : ''),
       rarity: /^(none|sans raret[ée])$/i.test(c.rarity || '') ? '' : (c.rarity || ''),
       // Aquapolis / Skyridge : les H01…H32 n'existent qu'en Holo (Dex, Pokécardex ; TCGdex donne à tort une Reverse à H21 Cizayox)
       variants: c.set && /^ecard[23]$/.test(c.set.id) && /^H\d+$/.test(c.localId) ? { holo: true, normal: false, reverse: false }
@@ -1033,7 +1033,7 @@ const API = {
     const has = x => x.image || CUSTOM_IMG[x.id] ? 1 : 0;
     return list.filter(b => !isPocketCard(b.id)).map(b => ({id:b.id, name:b.name, image:b.image})).sort((a, b) => has(b) - has(a));
   },
-  pkmCard(id, lang){ return cached(`${/^dx:/.test(id) ? 'pdx9' : 'pc56'}:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
+  pkmCard(id, lang){ return cached(`${/^dx:/.test(id) ? 'pdx10' : 'pc57'}:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
   async _pkmCard(id, lang){
     if (/^dx:/.test(id)) return dexCard(id);
     const c = await this.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`);
@@ -2830,7 +2830,34 @@ async function loadSpecials(c){
   for (const [k, l, pid, photo] of list){ const lab = specLabel(k, l); if (seen.has(k + lab)) continue; seen.add(k + lab);
     out.push({ k: 's' + pid, kind: k, label: lab, pid, img: photo ? `${TCGP}${pid}_400w.jpg` : null, imgHi: photo ? `${TCGP}${pid}_in_1000x1000.jpg` : null, price: await tpPrice(pid) }); }
   out.push(...await cmFamilySpecs(c).catch(() => []));
+  const pcx = await pcxVersOf(c);
+  if (pcx){ c.pcx = pcx; c.spec = pcxSpecs(c, out, pcx); return c.spec; }
   c.spec = out; return out;
+}
+// Versions relevées sur Pokécardex (data/pcxvar/<extension>.json : numéro → versions autres que « Standard »), la référence
+// d'Ivan : seules ces versions sont montrées ; les versions spéciales TCGplayer / Cardmarket leur servent de prix et de photo
+// (ex. 30ᵉ Anniversaire : « Zeraora (30th Celebration) » de TCGplayer = la Reverse de Pokécardex), les autres sont écartées.
+let PCXV = null;
+const _pcx = {};
+const pcxVersOf = async c => { const sid = pkSid(c); if (!sid) return null;
+  PCXV ||= fetch('data/pcxvar.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  if (!(await PCXV)[sid]) return null;
+  const m = await jsonOnce(_pcx, sid, `data/pcxvar/${encodeURIComponent(sid)}.json`);
+  return m[pkNumKey(c)] || null; };
+const PCX_KIND = l => /reverse/i.test(l) ? 'reverse' : /cosmos/i.test(l) ? 'cosmos' : /cracked/i.test(l) ? 'cracked' : /master ?ball/i.test(l) ? 'masterball' : /pok[ée] ?ball/i.test(l) ? 'pokeball' : 'event';
+function pcxSpecs(c, specs, pcx){
+  const pool = specs.slice(), out = [];
+  for (const lab of pcx){
+    const kind = PCX_KIND(lab);
+    if (kind === 'reverse' && c.variants && c.variants.reverse) continue;   // Reverse déjà connue de TCGdex
+    // même type d'abord (Holo Cosmos ↔ Cosmos, « Quel est ton préféré » ↔ « What's Your Favorite »), sinon la version spéciale qui reste
+    let i = pool.findIndex(x => x.kind === kind && (kind !== 'event' || !/favou?rite|pr[ée]f[ée]r/i.test(lab) || /favou?rite/i.test(x.label)));
+    if (i < 0) i = pool.findIndex(x => /favou?rite/i.test(lab) ? /favou?rite/i.test(x.label) : x.kind === 'event' || x.kind === 'cmv');
+    if (i < 0) continue;
+    const [x] = pool.splice(i, 1);
+    out.push({ ...x, kind, label: lab });
+  }
+  return out;
 }
 async function cmFamilySpecs(c){
   const pid = Number(c.cmId) || await ctOf('pkm', c.tpid).catch(() => null);
@@ -2865,7 +2892,7 @@ function pkVars(c){
       const own = !v.normal && c.rarity ? { label: rarLabel(c.rarity, rarCtx(c)), icon: rarIcon(c.rarity, rarCtx(c)) || null } : {};
       out.push({ k: 'holo', price: v.normal ? null : c.prices.normal, ...own }); }
   }
-  if (v ? v.reverse : c.prices.reverse != null) out.push({ k: 'reverse', price: c.prices.reverse, img: c.revImg || null, imgHi: c.revImgHi || null });   // version connue même sans prix relevé
+  if ((v ? v.reverse : c.prices.reverse != null) && !(c.pcx && !c.pcx.some(l => /reverse/i.test(l)))) out.push({ k: 'reverse', price: c.prices.reverse, img: c.revImg || null, imgHi: c.revImgHi || null });   // version connue même sans prix relevé
   const all = out.concat(c.spec || []);
   // Une seule version (simple Normale) : la pastille porte la rareté de la carte (« C Commune ») plutôt que « Normale »
   if (all.length === 1 && (all[0].k === 'normal' || all[0].k === 'holo') && c.rarity){ const ctx = rarCtx(c), ic = rarIcon(c.rarity, ctx);
@@ -4447,6 +4474,7 @@ const cmAsian = r => /\bjp\b|japan|chinese|korean|simplified|traditional|-jp-/i.
 const cmFamilyOf = (me, r) => {
   if (!me || !r || r === me || !me[1] || !r[1]) return null;
   // (pas une autre extension au nom voisin : « Base Set 2 » est une extension à part)
+  if (/\s(JP|Japanese|Korean|KR|Chinese|Simplified Chinese|Traditional Chinese|CN)$/i.test(r[1])) return null;   // autre langue, pas une version
   if (r[1].startsWith(me[1] + ' ') && cmNum(r[3]) != null && cmNum(r[3]) === cmNum(me[3]) && /^[a-z]/i.test(r[1].slice(me[1].length + 1)) && !EN_SET_ID[norm(r[1])]) return r[1].slice(me[1].length + 1);
   if (/metal/i.test(`${r[7]}`) && me[2] && new RegExp(`^(?:[A-Z]+ )?${me[2]}\\s*0*${cmNum(me[3])}$`, 'i').test(r[3] || '')) return 'Métal';
   return null;
