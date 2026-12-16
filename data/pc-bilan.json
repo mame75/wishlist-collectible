@@ -1,24 +1,24 @@
 {
- "date": "2026-12-09",
+ "date": "2026-12-16",
  "jp": {
-  "sansVisuel": 897,
-  "trouves": 495,
-  "reste": 402
+  "sansVisuel": 798,
+  "trouves": 424,
+  "reste": 374
  },
  "wizards": {
   "cartes": 936,
   "deuxEditions": 933
  },
  "yugioh": {
-  "extensions": 46,
-  "codes": 2749,
-  "impressions": 4744
+  "extensions": 45,
+  "codes": 2673,
+  "impressions": 4635
  },
  "extensions": [
   [
    "L1: SoulSilver Collection",
    "pokemon-japanese-soulsilver-collection",
-   "68/71"
+   "69/71"
   ],
   [
    "SV2a: Pokemon Card 151",
@@ -56,24 +56,14 @@
    "3/9"
   ],
   [
-   "World Champions Pack",
-   "pokemon-japanese-world-champions-pack",
-   "25/48"
-  ],
-  [
    "SM12a: TAG TEAM GX: Tag All Stars",
-   "pokemon-japanese-tag-all-stars",
-   "38/38"
+   null,
+   "0/38"
   ],
   [
    "smI: Flareon-GX, Vaporeon-GX & Jolteon-GX Starter Sets",
-   "pokemon-japanese-gx-starter-decks",
-   "0/7"
-  ],
-  [
-   "smG: Ultra Sun & Ultra Moon Deck Build Boxes",
    null,
-   "0/22"
+   "0/7"
   ],
   [
    "SM: The Best of XY",
@@ -206,11 +196,6 @@
    "0/5"
   ],
   [
-   "Imprison! Gardevoir ex Constructed Standard Deck",
-   "pokemon-japanese-gardevoir-constructed-starter-deck",
-   "6/24"
-  ],
-  [
    "Ocean's Kyogre ex Constructed Starter Deck",
    "pokemon-japanese-mirage%27s-mew-constructed-starter-deck",
    "0/7"
@@ -281,14 +266,14 @@
    "0/3"
   ],
   [
-   "Earth's Groudon ex Constructed Starter Deck",
-   "pokemon-japanese-groudon-constructed-starter-deck",
-   "0/5"
-  ],
-  [
    "Offense and Defense of the Furthest Ends",
    "pokemon-japanese-offense-and-defense-of-the-furthest-ends",
    "8/9"
+  ],
+  [
+   "Earth's Groudon ex Constructed Starter Deck",
+   "pokemon-japanese-groudon-constructed-starter-deck",
+   "0/5"
   ],
   [
    "LL: Lost Link",
@@ -316,19 +301,14 @@
    "0/4"
   ],
   [
-   "Rocket Gang Strikes Back",
-   "pokemon-japanese-rocket-gang-strikes-back",
-   "4/5"
+   "sA: Lightning Starter Set V",
+   "pokemon-japanese-v-starter-set-sa",
+   "4/7"
   ],
   [
    "Emerald Gift Box (Deoxys)",
    "pokemon-japanese-2005-gift-box",
    "0/1"
-  ],
-  [
-   "sA: Lightning Starter Set V",
-   "pokemon-japanese-v-starter-set-sa",
-   "4/7"
   ],
   [
    "sA: Fighting Starter Set V",
@@ -373,7 +353,7 @@
   [
    "L2: Tyranitar Constructed Standard Deck",
    "pokemon-japanese-tyranitar-constructed-starter-deck",
-   "0/6"
+   "1/6"
   ],
   [
    "Torchic Constructed Starter Deck",
