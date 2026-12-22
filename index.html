@@ -819,6 +819,55 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
   .xfilt:not(.setview){padding:4px 0 0;justify-items:start}
   .toast{bottom:92px}
 }
+/* ===== 23/12 : contenu aligné sur la barre de recherche, filtres au-dessus des cartes, jaune réservé aux actions ===== */
+.panel>.wrap{max-width:none;margin:0}
+.blocsec{margin-left:0;margin-right:0}
+/* Très grands écrans : plus de cartes par ligne plutôt que des cartes plus grandes */
+@media(min-width:2100px){#sres .results.clean{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@media(min-width:2400px){#sres .results.clean{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(min-width:2900px){#sres .results.clean{grid-template-columns:repeat(10,minmax(0,1fr))}}
+/* Barre de filtres */
+.layout{grid-template-columns:minmax(0,1fr)}
+.side{position:static;display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px;margin:0 0 24px}
+#xside:empty{display:none}
+.side .fgroup{display:flex;align-items:center;gap:11px}
+.side .fgroup h4{margin:0;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted);white-space:nowrap}
+.side .fgroup:has(select) h4,.side .fgroup h4[hidden]{display:none}
+.side .fgroup:has(select)+.fgroup:has(select){margin-left:-14px}
+.side .chip,.side .field{height:40px;border-radius:12px;font-size:14px}
+#side select.field,#xside select.field{width:auto;max-width:230px;background-position:calc(100% - 17px) 17px,calc(100% - 12px) 17px}
+.side .prices{display:flex;gap:8px}
+.side .prices .field{width:84px}
+.side .reset{align-self:center}
+/* Séries d'extensions */
+.bloc>summary{position:relative;overflow:hidden;isolation:isolate}
+.bloc>summary h3{flex:0 0 clamp(190px,24%,300px);line-height:1.2}
+.bhalo{position:absolute;inset:0;z-index:-1;opacity:.6;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,#000,rgba(0,0,0,.45) 35%,transparent 80%);mask-image:linear-gradient(90deg,#000,rgba(0,0,0,.45) 35%,transparent 80%)}
+.bhalo img{position:absolute;left:-12%;top:-120%;width:62%;height:340%;object-fit:cover;filter:blur(38px) saturate(1.7)}
+.bhalo img+img{left:36%}
+.blogos{order:1;flex:1;display:flex;align-items:center;gap:30px;overflow:hidden;height:100%;-webkit-mask-image:linear-gradient(90deg,#000 15%,rgba(0,0,0,.12) 92%);mask-image:linear-gradient(90deg,#000 15%,rgba(0,0,0,.12) 92%)}
+.blogos img{flex:0 0 auto;max-width:138px;height:52px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+.bloc>summary .hint{order:2;flex:none}
+.bloc>summary::after{order:3}
+/* Jaune : seulement les actions, la page active et le contour du champ actif. États choisis en clair, titres en gris */
+.ov,.ov.ms,.hero.shared .lbl{color:var(--muted)}
+.chip.on,.var.on{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.3);color:var(--ink)}
+.chip.on span{color:#c3c8d2}
+.prog i{background:#e6e8ed}.ring .rf{stroke:#e6e8ed}
+.bdg.grade{background:#f3f4f6;border-color:#f3f4f6;color:#0a0b0e}
+.ed.on{border-color:#f3f4f6;box-shadow:0 0 0 1px #f3f4f6}
+.reppanel .ed.mini.on .img{outline-color:#f3f4f6}
+.pprow.on{background:rgba(255,255,255,.07);box-shadow:inset 3px 0 0 #f3f4f6}
+.navbtn:hover{border-color:#6a7080;color:var(--ink)}
+.splitbtn .pen.has,.pxpen.has,.ctab.on svg{color:var(--ink)}
+.ctab.on .n{background:rgba(255,255,255,.13);color:var(--ink)}
+.seg.sm button.on,.lpc input:checked+span,.lpick .chip.on,.dside .vars.big .var.on{background:#f3f4f6;border-color:#f3f4f6;color:#0a0b0e}
+.dside .vars.big .var.on,.dside .vars.big .var.on *{color:#0a0b0e}
+.lpc input:checked+span::before{background:#0a0b0e;border-color:#0a0b0e;box-shadow:inset 0 0 0 2px #f3f4f6}
+@media(max-width:900px){
+  .side{display:none;align-items:flex-start;flex-direction:column}.side.open{display:flex}
+  .bloc>summary h3{flex:1 1 auto}.blogos{display:none}
+}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
 </head>
@@ -835,7 +884,7 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
     </div>
     <nav id="nav" aria-label="Menu principal">
       <span class="navlab">Parcourir</span>
-      <button data-view="explore" title="Explore"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.8 8.2l-2.1 5.5-5.5 2.1 2.1-5.5z"/></svg><span>Explore</span></button>
+      <button data-view="explore" title="Home"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.8L12 3.6l8.5 7.2v7.7a2 2 0 01-2 2h-13a2 2 0 01-2-2z"/><path d="M9.5 20.5v-6h5v6"/></svg><span>Home</span></button>
       <button data-view="sets" title="Extensions"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 4.8-9 4.8-9-4.8z"/><path d="M3 12.4l9 4.8 9-4.8M3 16.8l9 4.8 9-4.8"/></svg><span>Extensions</span></button>
       <span class="navlab">Mes cartes</span>
       <button data-view="wishlist" class="on" title="Wishlist"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.3S3.5 15.4 3.5 9.3A4.8 4.8 0 0112 6.2a4.8 4.8 0 018.5 3.1c0 6.1-8.5 11-8.5 11z"/></svg><span>Wishlist</span><em class="cnt" id="cntWish" hidden></em></button>
@@ -2400,7 +2449,6 @@ function render(){
   const emptyAll = !items.length;
   main.innerHTML = heroHTML(items) + `
     <div class="layout">
-      ${sideHTML(items)}
       <section>
         ${shared ? '' : listBarHTML(all)}
         <div class="gridhead">
@@ -2412,8 +2460,9 @@ function render(){
           </select>
           <span class="count">${rows.length} / ${items.length}</span>
         </div>
+        ${sideHTML(items)}
         <div class="grid" id="grid">${rows.length ? rows.map(({it,i}) => tileHTML(it, i)).join('') :
-          (emptyAll && curList() && state.items.length ? `<div class="empty"><h3>La liste « ${esc(curList().name)} » est vide</h3>Ouvre une carte de ta wishlist et coche cette liste, ou ajoute une carte depuis Explore pendant que la liste est ouverte.</div>` :
+          (emptyAll && curList() && state.items.length ? `<div class="empty"><h3>La liste « ${esc(curList().name)} » est vide</h3>Ouvre une carte de ta wishlist et coche cette liste, ou ajoute une carte depuis la recherche pendant que la liste est ouverte.</div>` :
            emptyAll ? (shared ? `<div class="empty"><h3>${shared.loading ? 'Chargement…' : 'Cette wishlist est vide'}</h3></div>`
             : `<div class="empty"><h3>Ta wishlist est vide</h3>Cherche une carte Pokémon ou Yu-Gi-Oh!, ou colle un lien Cardmarket.<br><button class="btn primary" id="emptyAdd">+ Ajouter une carte</button></div>`)
           : `<div class="empty"><h3>Aucune carte ne correspond</h3>Modifie la recherche ou les filtres.</div>`)}</div>
@@ -2839,8 +2888,7 @@ function xSideHTML(s, list){
       <input class="field num" id="xmax" inputmode="decimal" placeholder="Max" value="${esc(xf.max)}" aria-label="Prix maximum">
     </div></div>`;
   const nEa = base('ea').filter(c => c.eaPick).length;
-  if (!inSet) html += `<div class="fgroup"><h4>Illustration</h4><div class="chips"><button class="chip ${xf.ea ? 'on' : ''}" id="xea">Illustration étendue<span>${nEa}${s.eaLoading || s.ocgLoading ? '…' : ''}</span></button></div>
-    <div class="hint" style="margin-top:6px">Yu-Gi-Oh! uniquement</div></div>`;
+  if (!inSet && (nEa || xf.ea)) html += `<div class="fgroup"><h4 hidden>Illustration</h4><div class="chips"><button class="chip ${xf.ea ? 'on' : ''}" id="xea">Illustration étendue<span>${nEa}${s.eaLoading || s.ocgLoading ? '…' : ''}</span></button></div></div>`;   // Yu-Gi-Oh! seulement : affiché s'il y en a dans les résultats
   const active = inSet ? xf.rarity || xf.min || xf.max : xf.game !== 'all' || xf.market !== 'all' || xf.set || xf.rarity || xf.min || xf.max || xf.ea;
   return html + (active ? '<button class="reset" id="xreset">Réinitialiser les filtres</button>' : '');
 }
@@ -3369,6 +3417,15 @@ let homeSets = null, setsGame = null;   // null : choix du jeu d'abord
 // Séries promos (Black Star Promos de chaque bloc) : toutes avec le même logo « Promo »
 const PROMO_SET = x => /promo/i.test(x.name || '') || /^(svp|swshp|smp|xyp|bwp|hgssp|dpp|np|basep|wp|mep)$/.test(x.id || '');
 const enAlt = u => /assets\.tcgdex\.net\/(fr|de|it|es)\//.test(u || '') ? u.replace(/assets\.tcgdex\.net\/(fr|de|it|es)\//, 'assets.tcgdex.net/en/') : null;
+// Logo d'une extension Pokémon (même choix que sa tuile)
+const pkmSetLogo = x => x.jlogo ? x.img : PROMO_SET(x) || x.id === 'jumbo' ? 'data/logo/promo.png' : (x.card || !x.img) && LOGO[x.id] ? `data/logo/${x.id}.png` : x.img;
+// Barre d'une série : logos de ses dernières extensions et halo de leurs couleurs, bien visibles à gauche puis estompés vers la droite (23/12, idée d'Ivan)
+function blocLogos(s){
+  const seen = new Set(), l = s.sets.filter(x => !PROMO_SET(x) && x.id !== 'jumbo').map(x => [pkmSetLogo(x), x.card && !LOGO[x.id]]).filter(([u, card]) => u && !card && !seen.has(u) && seen.add(u)).slice(0, 5).map(x => x[0]);
+  if (!l.length) return '';
+  const img = u => { const fb = enAlt(u); return `<img src="${esc(u)}" alt="" loading="lazy"${fb ? ` data-fb="${esc(fb)}"` : ''} onerror="if(this.dataset.fb){this.src=this.dataset.fb;delete this.dataset.fb}else this.remove()">`; };
+  return `<span class="bhalo" aria-hidden="true">${l.slice(0, 2).map(img).join('')}</span><span class="blogos" aria-hidden="true">${l.map(img).join('')}</span>`;
+}
 function setTileHTML(g, x, k){
   const yimg = g === 'ygo' ? ygoSetImg(x) : null, alt = g === 'ygo' ? x.img || `https://images.ygoprodeck.com/images/sets/${x.code}.jpg` : null;
   const src = g === 'pkm' ? (x.jlogo ? x.img : PROMO_SET(x) || x.id === 'jumbo' ? 'data/logo/promo.png' : (x.card || !x.img) && LOGO[x.id] ? `data/logo/${x.id}.png` : x.img) : yimg || alt;
@@ -3385,6 +3442,8 @@ function setTileHTML(g, x, k){
       </div>
     </button>`;
 }
+const autoOpened = new Set();   // série la plus récente dépliée à la première visite (la refermer la garde fermée)
+const openLatest = (k, id) => { if (id && !autoOpened.has(k)){ autoOpened.add(k); openBlocs.add(id); } };
 function setsHTML(){
   if (!homeSets){
     getHomeSets().then(d => { homeSets = d; if (view === 'sets' || view === 'collection') render(); });
@@ -3394,8 +3453,10 @@ function setsHTML(){
     if (!jpLoading){ jpLoading = true; getJpBlocs().then(b => { jpBlocs = b; jpLoading = false; if (view === 'sets') renderSets(); }).catch(() => { jpLoading = false; }); }
     return '<div class="status">Chargement des extensions japonaises…</div>';
   }
+  if (setsGame === 'ygo') openLatest('ygo', 'ygofalse');
+  else { const jp = setsMkt === 'jp', l = (jp ? jpBlocs : homeSets.blocs) || []; openLatest(jp ? 'jp' : 'intl', l[0] && l[0].id); }
   const pk = setsGame === 'ygo' ? '' : ((setsGame === 'pkm' && setsMkt === 'jp' ? jpBlocs : homeSets.blocs) || []).map((s, i) => { const own = s.sets.reduce((t, x) => t + ownCount('pkm', x), 0), tot = s.sets.reduce((t, x) => t + (x.n || 0), 0);
-    return `${s.head ? `<h2 class="blocsec">${esc(s.head)}</h2>` : ''}<details class="bloc${s.deck ? ' deckbloc' : ''}" ${openBlocs.has(s.id) ? 'open' : ''} data-b="${esc(s.id)}"><summary><h3 title="${esc(s.name)}">${esc(s.name)}${s.deck ? '<span class="dtag">Decks</span>' : ''}</h3><span class="hint">${s.sets.length} ${s.unit || 'extension'}${s.sets.length > 1 ? 's' : ''}${own ? ` · ${own} / ${tot} cartes possédées` : ''}</span></summary>
+    return `${s.head ? `<h2 class="blocsec">${esc(s.head)}</h2>` : ''}<details class="bloc${s.deck ? ' deckbloc' : ''}" ${openBlocs.has(s.id) ? 'open' : ''} data-b="${esc(s.id)}"><summary>${blocLogos(s)}<h3 title="${esc(s.name)}">${esc(s.name)}${s.deck ? '<span class="dtag">Decks</span>' : ''}</h3><span class="hint">${s.sets.length} ${s.unit || 'extension'}${s.sets.length > 1 ? 's' : ''}${own ? ` · ${own} / ${tot} cartes possédées` : ''}</span></summary>
       <div class="sets">${s.sets.map(x => setTileHTML('pkm', x, x.key || x.id)).join('')}</div></details>`; }).join('') || (setsGame === 'pkm' ? '<div class="status">Indisponible pour le moment.</div>' : '');
   const ygBlock = (title, tour, open) => { const l = (homeSets.ygo || []).map((x, i) => [x, i]).filter(([x]) => !!x.tour === tour);
     return l.length ? `<details class="bloc" ${openBlocs.has('ygo' + tour) ? 'open' : ''} data-b="ygo${tour}"><summary><h3>${title}</h3><span class="hint">${l.length} extension${l.length > 1 ? 's' : ''}</span></summary>
@@ -3522,6 +3583,8 @@ async function openSet(g, x){
 
 function renderResults(msg){
   const box = $('#sres'), side = $('#xside'); if (!box) return;
+  // Filtres : placés sous le titre des résultats (fin de la fonction) ; remis hors de la zone redessinée d'abord
+  if (side.parentElement === box) box.before(side);
   markNav();
   document.querySelectorAll('#main > .layout, #main > .xhead').forEach(e => e.classList.toggle('setview', search.mode === 'home' || !!(search.isSet && search.set)));
   const s = search;
@@ -3609,6 +3672,7 @@ function renderResults(msg){
       + ((s.ygoAll || []).length >= 60 && s.q ? '<div class="hint" style="margin-top:10px">Yu-Gi-Oh! : 60 premiers résultats, précise ta recherche.</div>' : '');
   }
   box.innerHTML = head + body;
+  if (!sset && box.querySelector('.gridhead')) box.querySelector('.gridhead').after(side);   // titre, filtres, puis cartes
   if (shown !== cards && $('#rgrid')){ $('#rgrid').classList.add('allv'); shown.forEach((c, i) => { if (c._vk){ const t = document.querySelector(`#rgrid .tile[data-r="${i}"]`); if (t) pickVar(t, c, c._vk); } }); fillYgo(shown); }
   else if (cards.length){ fillSpecials(cards, '#rgrid'); fillYgo(cards); }
   if (sset) document.querySelectorAll('#rgrid .tile').forEach(t => markOwned(t, shown[+t.dataset.r], sset));
