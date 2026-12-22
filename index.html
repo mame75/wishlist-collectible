@@ -1035,7 +1035,7 @@ const API = {
     const has = x => x.image || CUSTOM_IMG[x.id] ? 1 : 0;
     return list.filter(b => !isPocketCard(b.id)).map(b => ({id:b.id, name:b.name, image:b.image})).sort((a, b) => has(b) - has(a));
   },
-  pkmCard(id, lang){ return cached(`${/^dx:/.test(id) ? 'pdx10' : 'pc60'}:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
+  pkmCard(id, lang){ return cached(`${/^dx:/.test(id) ? 'pdx10' : 'pc61'}:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
   async _pkmCard(id, lang){
     if (/^dx:/.test(id)) return dexCard(id);
     const c = await this.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`);
@@ -2068,7 +2068,8 @@ function rarKey0(r, ctx = {}){
   const l = String(r || '').trim().toLowerCase().replace(/\s+/g, ' ');
   if (!l || /^(none|sans raret|un |une |deux |trois |quatre |couronne|crown|one |two |three |four )/.test(l)) return null;
   const sid = String(ctx.sid || '').toLowerCase(), name = String(ctx.name || '');
-  const mod = /^(sv|me|30th|mep)/.test(sid), tg = /tg$/.test(sid), gg = /gg$/.test(sid);
+  const mod = /^(sv|me|mep)|^30th$/.test(sid),   // pas 30th-c : cartes classiques « Secrète » (Pokécardex)
+    tg = /tg$/.test(sid), gg = /gg$/.test(sid);
   // Cartes japonaises d'avant Noir & Blanc : mêmes symboles qu'à l'international (● ◆ ★), pas encore de codes C / U / R
   if (ctx.ocg && ctx.old){
     const O = { common: 'common', 'common holo': 'common', uncommon: 'uncommon', rare: 'rare1', 'holo rare': 'holo', 'rare holo': 'holo',
