@@ -688,6 +688,10 @@ select.field.sm{padding-right:30px;background-position:calc(100% - 17px) 14px,ca
 .dside .vars.big .var .vimg{width:18px;height:18px}
 .dside .vars.big .var.on .vimg.mono{filter:none;opacity:1}
 
+/* Extension ouverte : pas de colonne de filtres (23/12, choix d'Ivan) ; le contenu garde sa largeur (250 px + 44 px en moins) et est centré */
+.layout.setview{grid-template-columns:minmax(0,1fr)}
+.layout.setview .side,.xhead.setview .filtersToggle{display:none}
+@media(min-width:901px){.layout.setview,.xhead.setview{width:calc(100% - 294px);margin-left:auto;margin-right:auto}}
 /* Extension ouverte : 6 cartes par ligne (moins sur les petits écrans) */
 #sres .results.clean{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media(max-width:1280px){#sres .results.clean{grid-template-columns:repeat(5,minmax(0,1fr))}}
@@ -3398,7 +3402,7 @@ async function openSet(g, x){
   if (g === 'pkm' && MERGED_INTO[x.id]){ const t = MERGED_INTO[x.id]; x = ((homeSets && homeSets.pkm) || []).find(y => y.id === t) || { id: t, name: MERGED_NAME[x.id] || t }; }
   const s = search, tok = ++s.token;
   resetResults(s); s.mode = 'query'; s.q = ''; s.label = x.name; s.isSet = true; s.set = { g, x };
-  xf = { ...xf, game: g, market: 'all', set: '', rarity: '', ea: false, autoGame: true };
+  xf = { ...xf, game: g, market: 'all', set: '', rarity: '', min: '', max: '', ea: false, autoGame: true };   // plus de filtres visibles dans une extension
   view = 'explore'; render();
   window.scrollTo(0, 0);
   if (g === 'pkm'){
@@ -3447,6 +3451,7 @@ async function openSet(g, x){
 
 function renderResults(msg){
   const box = $('#sres'), side = $('#xside'); if (!box) return;
+  document.querySelectorAll('#main > .layout, #main > .xhead').forEach(e => e.classList.toggle('setview', !!(search.isSet && search.set)));
   const s = search;
   const ae = document.activeElement, focusId = ae && /^x(min|max)$/.test(ae.id) ? ae.id : null;
   if (msg){ box.innerHTML = `<div class="status">${esc(msg)}</div>`; return; }
