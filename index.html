@@ -1013,7 +1013,7 @@ const API = {
       imgHi: c.image ? c.image + '/high.webp' : (CUSTOM_IMG[c.id] || null),
       set: c.set ? MERGED_NAME[c.set.id] || c.set.name : '', // cartes à lettre : « GRA » (énergies), « R/RGB » (Mew R/G/B de M6a), comme Pokécardex — pas « /103 »
       num: ((PCX_CARD[c.set && c.set.id] || {})[c.localId] || [])[1] || (/^[A-Za-z]+$/.test(c.localId || '') ? c.localId + (/^[RGB]$/.test(c.localId) && /^(Mew|ミュウ)$/.test(c.name || '') ? '/RGB' : '') : c.localId + (official ? '/' + official : '')),
-      rarity: /^(none|sans raret[ée])$/i.test(c.rarity || '') ? '' : (c.rarity || ''),
+      rarity: /^(none|sans raret[ée])$/i.test(c.rarity || '') || !c.rarity ? (PCX_RAR[c.set && c.set.id] || '') : c.rarity,
       // Aquapolis / Skyridge : les H01…H32 n'existent qu'en Holo (Dex, Pokécardex ; TCGdex donne à tort une Reverse à H21 Cizayox)
       variants: c.set && /^ecard[23]$/.test(c.set.id) && /^H\d+$/.test(c.localId) ? { holo: true, normal: false, reverse: false }
         : c.variants && !Array.isArray(c.variants) ? { holo: !!c.variants.holo, normal: !!c.variants.normal, reverse: !!c.variants.reverse } : undefined,
@@ -1035,7 +1035,7 @@ const API = {
     const has = x => x.image || CUSTOM_IMG[x.id] ? 1 : 0;
     return list.filter(b => !isPocketCard(b.id)).map(b => ({id:b.id, name:b.name, image:b.image})).sort((a, b) => has(b) - has(a));
   },
-  pkmCard(id, lang){ return cached(`${/^dx:/.test(id) ? 'pdx10' : 'pc59'}:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
+  pkmCard(id, lang){ return cached(`${/^dx:/.test(id) ? 'pdx10' : 'pc60'}:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
   async _pkmCard(id, lang){
     if (/^dx:/.test(id)) return dexCard(id);
     const c = await this.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`);
@@ -3086,6 +3086,7 @@ const MERGED_INTO = Object.fromEntries(Object.entries(SET_MERGE).flatMap(([t, l]
 const MERGED_NAME = { '30th-c': '30ᵉ Anniversaire' };
 // Noms et numéros de Pokécardex pour ces cartes (numéro d'origine : « Dracaufeu 4/102 »), dans l'ordre de Pokécardex
 const PCX_CARD = { '30th-c': {"014": ["Pikachu", "58/102"], "001": ["Dracaufeu", "4/102"], "005": ["Ondine", "18/132"], "015": ["Rondoudou d'Erika", "69/132"], "007": ["Farfuret", "25/111"], "024": ["Celebi Brillant", "106/105"], "029": ["Lugia", "149/147"], "002": ["Delcatty", "5/109"], "006": ["Tyranocif Obscur", "19/109"], "025": ["Cizayox ex", "108/115"], "003": ["Métalosse δ Espèces Delta", "11/113"], "022": ["Palkia Niv.X", "106/106"], "010": ["Créhelf", "43/146"], "011": ["Nostenfer G", "47/127"], "018": ["Ectoplasma", "94/102"], "019": ["Darkrai & Cresselia Légende", "99/102"], "020": ["Darkrai & Cresselia Légende", "100/102"], "021": ["N", "101/101"], "016": ["Rayquaza-EX", "85/124"], "004": ["Genesect-EX", "11/101"], "023": ["Méga Gardevoir-EX", "106/160"], "009": ["Amphinobi TURBO", "41/122"], "017": ["Solgaleo-GX", "89/149"], "013": ["Mouscoto-GX", "57/111"], "008": ["Pikachu et Zekrom-GX", "33/181"], "028": ["Zacian-V", "138/202"], "012": ["Raikou", "050/185"], "026": ["Mew-VMAX", "114/264"], "027": ["Arceus-VSTAR", "123/172"], "030": ["Magicarpe", "203/193"]} };
+const PCX_RAR = { '30th-c': 'Secrète rare' };   // TCGdex : « Sans Rareté » ; Pokécardex : « Secrète »
 const PCX_ORDER = { '30th-c': ["014", "001", "005", "015", "007", "024", "029", "002", "006", "025", "003", "022", "010", "011", "018", "019", "020", "021", "016", "004", "023", "009", "017", "013", "008", "028", "012", "026", "027", "030"] };
 const BLOC_MOVE = { gym1: 'base', gym2: 'base', col1: 'hgss', np: 'ex', sve: 'nrj', mee: 'nrj', mfb: 'decks',
   si1: 'misc', bog: 'misc', 'ex5.5': 'misc', ru1: 'misc', fut2020: 'misc' };
