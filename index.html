@@ -2817,15 +2817,12 @@ function xMatch(c, skip){
   }
   return true;
 }
-function xSideHTML(s, list, home){
+function xSideHTML(s, list){
   const base = key => list.filter(c => xMatch(c, key));
   const chips = (title, key, opts, count) => `<div class="fgroup"><h4>${title}</h4><div class="chips" data-key="${key}">
     ${opts.map(([v, l]) => `<button class="chip ${xf[key]===v?'on':''}" data-v="${v}">${l}${count ? `<span>${count(v)}</span>` : ''}</button>`).join('')}</div></div>`;
-  const games = [['all','Tous'],['pkm','Pokémon'],['ygo','Yu-Gi-Oh!']];
-  if (home) return chips('Jeu', 'game', games);
-  const bg = base('game'), bm = base('market'), inSet = s.isSet && s.set;
-  let html = inSet ? '' : chips('Jeu', 'game', games, v => v === 'all' ? bg.length : bg.filter(c => c.game === v).length)
-    + chips('Marché', 'market', [['all','Tous'],['intl','TCG'],['asia','OCG']],
+  const bm = base('market'), inSet = s.isSet && s.set;
+  let html = inSet ? '' : chips('Marché', 'market', [['all','Tous'],['intl','TCG'],['asia','OCG']],
         v => (v === 'all' ? bm.length : bm.filter(v === 'intl' ? inTcg : inOcg).length) + (v !== 'intl' && s.ocgLoading ? '…' : ''));
   // Extensions et raretés présentes dans les résultats (avec le nombre de cartes)
   const tally = (key, field) => { const m = new Map();
@@ -3526,8 +3523,9 @@ async function openSet(g, x){
 function renderResults(msg){
   const box = $('#sres'), side = $('#xside'); if (!box) return;
   markNav();
-  document.querySelectorAll('#main > .layout, #main > .xhead').forEach(e => e.classList.toggle('setview', !!(search.isSet && search.set)));
+  document.querySelectorAll('#main > .layout, #main > .xhead').forEach(e => e.classList.toggle('setview', search.mode === 'home' || !!(search.isSet && search.set)));
   const s = search;
+  if (s.mode === 'home' || !(s.isSet && s.set)){ xf.game = 'all'; xf.autoGame = false; }   // plus de filtre « Jeu » : toujours les deux jeux hors d'une extension
   const ae = document.activeElement, focusId = ae && /^x(min|max)$/.test(ae.id) ? ae.id : null;
   if (msg){ box.innerHTML = `<div class="status">${esc(msg)}</div>`; return; }
   if (s.mode === 'link' && s.link){   // candidats d'un lien Cardmarket
@@ -3538,7 +3536,7 @@ function renderResults(msg){
     return;
   }
   if (s.mode === 'home'){
-    side.innerHTML = xSideHTML(s, [], true); bindXSide();
+    side.innerHTML = '';   // accueil : plus de colonne (bloc « Jeu » retiré, 23/12)
     box.innerHTML = trendingHTML();
     if ($('#tgrid')) $('#tgrid').onclick = e => { const t = e.target.closest('.tile'); if (!t) return;
       const list = (trending.cards || []).filter(c => xf.game === 'all' || c.game === xf.game), c = list[+t.dataset.t];
