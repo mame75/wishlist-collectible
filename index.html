@@ -688,10 +688,9 @@ select.field.sm{padding-right:30px;background-position:calc(100% - 17px) 14px,ca
 .dside .vars.big .var .vimg{width:18px;height:18px}
 .dside .vars.big .var.on .vimg.mono{filter:none;opacity:1}
 
-/* Extension ouverte : pas de colonne de filtres (23/12, choix d'Ivan) ; le contenu garde sa largeur (250 px + 44 px en moins) et est centré */
+/* Extension ouverte : pas de colonne de filtres (23/12, choix d'Ivan) ; le contenu prend toute la largeur du panneau */
 .layout.setview{grid-template-columns:minmax(0,1fr)}
-.layout.setview .side,.xhead.setview .filtersToggle{display:none}
-@media(min-width:901px){.layout.setview,.xhead.setview{width:calc(100% - 294px);margin-left:auto;margin-right:auto}}
+.layout.setview .side,.xhead.setview{display:none}
 /* Extension ouverte : 6 cartes par ligne (moins sur les petits écrans) */
 #sres .results.clean{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media(max-width:1280px){#sres .results.clean{grid-template-columns:repeat(5,minmax(0,1fr))}}
@@ -762,6 +761,64 @@ select.field.sm{padding-right:30px;background-position:calc(100% - 17px) 14px,ca
 .stitle #setBack svg{width:24px;height:24px}
 .stitle .cover,.stitle .xh{grid-column:2}
 .mktsw{margin-left:auto}
+/* ===== Menu latéral + panneau de contenu (23/12, référence d'Ivan), thème sombre conservé ===== */
+:root{--side:248px;--gap:12px;--panel:#101216}
+body{background:#08090b}
+header{position:fixed;z-index:20;left:0;top:0;bottom:0;width:calc(var(--side) + var(--gap));background:none;backdrop-filter:none;border:0;overflow-y:auto;scrollbar-width:none}
+.top{height:auto;max-width:none;margin:0;padding:24px 12px 20px var(--gap);flex-direction:column;align-items:stretch;gap:0}
+.logo{gap:11px;padding:0 12px 22px;border-bottom:1px solid var(--soft);font-size:16.5px}
+nav{display:grid;gap:4px;margin:0;padding:0;background:none;border:0;border-radius:0}
+.navlab{margin:22px 14px 6px;font-size:12.5px;font-weight:600;color:var(--muted)}
+nav button{display:flex;align-items:center;gap:13px;height:50px;padding:0 14px;border-radius:16px;font-size:15px;font-weight:600;color:#b6bbc7;text-align:left;transition:background .15s,color .15s}
+nav button svg{flex:none}
+nav button:hover{background:rgba(255,255,255,.04);color:var(--ink)}
+nav button.on{background:#20232b;color:var(--ink)}
+nav button.on svg{color:var(--accent)}
+nav button:focus-visible,.xsearch .go:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:999px;background:var(--ink);color:#0a0b0e;font-size:12px;font-weight:700;line-height:1.35;text-align:center;font-variant-numeric:tabular-nums}
+.panel{margin:var(--gap) var(--gap) var(--gap) calc(var(--side) + var(--gap)*2);min-height:calc(100vh - var(--gap)*2);background:var(--panel);border:1px solid var(--soft);border-radius:28px}
+.panel>.wrap{max-width:1840px;padding:0 38px}
+.topbar{position:sticky;top:0;z-index:15;display:flex;align-items:center;gap:14px;padding:18px 38px 14px;background:var(--panel);border-radius:28px 28px 0 0}
+.xsearch{flex:0 1 640px;flex-wrap:nowrap;gap:12px;height:56px;padding:0 8px 0 18px;border-radius:20px;background:#1a1d24;border:1px solid rgba(255,255,255,.07);transition:border-color .15s,background .15s}
+.xsearch:focus-within{border-color:rgba(255,207,58,.6);background:#1d2028}
+.xsearch .mag{flex:none;color:var(--ink)}
+.xsearch input{flex:1;height:100%;background:none;border:0;outline:0;font-size:16px;text-overflow:ellipsis}
+.xsearch input::placeholder{color:var(--muted);opacity:1}
+.xsearch input::-webkit-search-cancel-button{display:none}
+.xsearch kbd,.xsearch .go{flex:none;display:flex;align-items:center;height:40px;padding:0 14px;border-radius:14px;border:0;font:600 13.5px/1 Manrope,system-ui,sans-serif;white-space:nowrap}
+.xsearch kbd{background:#2a2e37;color:#c9cdd6}
+.xsearch .go{display:none;background:var(--accent);color:var(--accent-ink);font-weight:700;cursor:pointer}
+.xsearch.has .go{display:flex}.xsearch.has kbd{display:none}
+.topbar #shareBtn{margin-left:auto}
+.xfilt{padding:0}
+.layout{padding-top:20px}
+.side{top:104px}
+.xhead:not(.xfilt){padding-top:14px}
+/* Écrans moyens : menu réduit aux icônes */
+@media(min-width:901px) and (max-width:1240px){
+  :root{--side:66px}
+  .logo{justify-content:center;padding:0 0 20px}.logo>div,nav button span,nav button .cnt{display:none}
+  .navlab{margin:14px 8px;height:1px;background:var(--soft);font-size:0}.navlab:first-child{background:none;margin:6px}
+  nav button{justify-content:center;padding:0}
+  .panel>.wrap{padding:0 26px}.topbar{padding:18px 26px 14px}
+}
+/* Mobile et tablette : logo en haut, menu en bas de l'écran */
+@media(max-width:900px){
+  header{position:static;width:auto;overflow:visible}
+  .top{padding:14px 16px 12px;flex-direction:row}
+  .logo{padding:0;border:0}
+  nav{position:fixed;z-index:20;left:0;right:0;bottom:0;grid-template-columns:repeat(4,1fr);gap:2px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:#0c0d10;border-top:1px solid var(--line)}
+  .navlab{display:none}
+  nav button{position:relative;flex-direction:column;justify-content:center;gap:4px;height:54px;padding:0;font-size:11.5px}
+  nav button .cnt{position:absolute;top:3px;left:calc(50% + 5px);min-width:18px;padding:1px 5px;font-size:10px}
+  .panel{margin:0;min-height:0;border:0;border-top:1px solid var(--soft);border-radius:24px 24px 0 0;padding-bottom:76px}
+  .panel>.wrap{padding:0 14px}
+  .topbar{padding:14px;border-radius:24px 24px 0 0;gap:10px}
+  .xsearch{flex:1;height:50px;padding-left:15px}
+  .xsearch kbd{display:none}.xsearch .go{height:36px}
+  .xfilt:not(.setview){padding:4px 0 0;justify-items:start}
+  .toast{bottom:92px}
+}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
 </head>
@@ -776,19 +833,30 @@ select.field.sm{padding-right:30px;background-position:calc(100% - 17px) 14px,ca
       <svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><rect x="9" y="2" width="19" height="27" rx="4" fill="#2e323c" transform="rotate(10 18 15)"/><rect x="2" y="4" width="19" height="27" rx="4" fill="#ffcf3a" transform="rotate(-6 11 17)"/><path d="M11.5 12.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#1a1400" transform="rotate(-6 11 17)"/></svg>
       <div>Wishlist Collectible<small>Pokémon · Yu-Gi-Oh!</small></div>
     </div>
-    <nav id="nav">
-      <button data-view="explore">Explore</button>
-      <button data-view="sets">Extensions</button>
-      <button data-view="wishlist" class="on">Wishlist</button>
-      <button data-view="collection">Collection</button>
+    <nav id="nav" aria-label="Menu principal">
+      <span class="navlab">Parcourir</span>
+      <button data-view="explore" title="Explore"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.8 8.2l-2.1 5.5-5.5 2.1 2.1-5.5z"/></svg><span>Explore</span></button>
+      <button data-view="sets" title="Extensions"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 4.8-9 4.8-9-4.8z"/><path d="M3 12.4l9 4.8 9-4.8M3 16.8l9 4.8 9-4.8"/></svg><span>Extensions</span></button>
+      <span class="navlab">Mes cartes</span>
+      <button data-view="wishlist" class="on" title="Wishlist"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.3S3.5 15.4 3.5 9.3A4.8 4.8 0 0112 6.2a4.8 4.8 0 018.5 3.1c0 6.1-8.5 11-8.5 11z"/></svg><span>Wishlist</span><em class="cnt" id="cntWish" hidden></em></button>
+      <button data-view="collection" title="Collection"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="6.4" width="11.6" height="15" rx="2.4"/><path d="M8.6 3.4l9.6 1.3a2.4 2.4 0 012 2.7l-1.4 10.3"/></svg><span>Collection</span><em class="cnt" id="cntCol" hidden></em></button>
     </nav>
-    <div class="sp"></div>
-    <button class="btn ghost" id="shareBtn">Partager</button>
-    <button class="btn primary" id="addBtn" hidden>+ Ajouter une carte</button>
   </div>
 </header>
 
+<div class="panel">
+<div class="topbar">
+  <form class="xsearch" id="sform" role="search">
+    <svg class="mag" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.8"/><path d="M16.2 16.2L20.5 20.5"/></svg>
+    <input id="sq" type="search" placeholder="Rechercher une carte Pokémon ou Yu-Gi-Oh!" aria-label="Rechercher une carte" autocomplete="off">
+    <kbd id="sqKey">Ctrl + K</kbd>
+    <button class="go" type="submit">Rechercher</button>
+  </form>
+  <button class="btn ghost" id="shareBtn">Partager</button>
+  <button class="btn primary" id="addBtn" hidden>+ Ajouter une carte</button>
+</div>
 <main class="wrap" id="main"></main>
+</div>
 
 <!-- Overlay : fiche d'une carte (Explore, Sets) -->
 <div class="scrim" id="cardScrim">
@@ -2296,6 +2364,8 @@ function render(){
   // Garde le focus et le curseur dans le champ en cours de saisie
   const ae = document.activeElement, focusId = ae && ae.id, caret = ae && ae.selectionStart;
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.view === view || (view === 'card' && b.dataset.view === 'explore')));
+  document.querySelectorAll('#nav button').forEach(b => b.classList.contains('on') ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  for (const [id, n] of [['#cntWish', (state.items || []).length], ['#cntCol', new Set(Object.keys(owned()).map(cardOf)).size]]){ $(id).textContent = n; $(id).hidden = !n; }
   $('#shareBtn').style.display = shared || view !== 'wishlist' ? 'none' : '';
   const main = $('#main');
   if (view === 'explore'){ renderExplore(); return; }
@@ -2453,20 +2523,20 @@ async function importLink(raw){
   renderResults();
 }
 
+// Barre de recherche commune à toutes les pages (en haut du contenu) ; Ctrl + K (⌘ K sur Mac) y place le curseur
+const syncSearch = () => $('#sform').classList.toggle('has', !!$('#sq').value.trim());
+$('#sform').onsubmit = e => { e.preventDefault(); const q = $('#sq').value.trim(); if (q){ search.q = q; $('#sq').blur(); runSearch(); } };
+$('#sq').oninput = syncSearch;
+if (/Mac|iPhone|iPad/.test(navigator.platform || '')) $('#sqKey').textContent = '⌘ + K';
+addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k' && !document.querySelector('.scrim.open')){ e.preventDefault(); $('#sq').focus(); $('#sq').select(); } });
 function renderExplore(){
   const s = search;
-  $('#main').innerHTML = `<section class="xhead">
-      <form class="xsearch" id="sform">
-        <div class="search">${ICON_SEARCH}<input class="field" id="sq" type="search" placeholder="Cherche une carte Pokémon ou Yu-Gi-Oh! : Dracaufeu, Dark Magician, Exodia…" value="${esc(s.q)}" autocomplete="off"></div>
-        <button class="btn primary" type="submit">Rechercher</button>
-        <button class="btn filtersToggle" type="button" id="xfToggle">Filtres</button>
-      </form>
-    </section>
+  if (document.activeElement !== $('#sq')){ $('#sq').value = s.q || ''; syncSearch(); }
+  $('#main').innerHTML = `<section class="xhead xfilt"><button class="btn filtersToggle" type="button" id="xfToggle">Filtres</button></section>
     <div class="layout">
       <aside class="side ${xSideOpen ? 'open' : ''}" id="xside"></aside>
       <section id="sres"></section>
     </div>`;
-  $('#sform').onsubmit = e => { e.preventDefault(); const q = $('#sq').value.trim(); if (q){ s.q = q; runSearch(); } };
   $('#xfToggle').onclick = () => { xSideOpen = !xSideOpen; $('#xside').classList.toggle('open', xSideOpen); };
   renderResults();
 }
