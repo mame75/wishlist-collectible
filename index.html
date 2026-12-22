@@ -1974,7 +1974,7 @@ async function computeMaster(x, briefs, onDone){
   SETVAL['pkm:' + x.id] ||= { busy: true };
   await mapLimit(briefs, 6, async b => { const c = b.lang === 'ja' ? await API.pkmCard(b.id, 'ja').catch(() => null) : await API.pkmCard(b.id, 'fr').catch(() => null) || await API.pkmCard(b.id, 'en').catch(() => null);
     if (!c){ tot += 1; return; }
-    { const v = c.prices && (c.prices.normal ?? c.prices.reverse); if (v > 0) vals.push({ id: c.id, name: c.name, img: c.img, price: v }); }
+    { const v = c.prices && (c.prices.normal ?? c.prices.reverse); if (v > 0) vals.push({ id: c.id, name: c.name, img: c.img, lang: c.lang, price: v }); }
     // Versions relevées sur Pokécardex : même compte que les pastilles
     const pcx = await pcxVersOf(c);
     if (pcx){ const more = pcx.filter(l => !(/reverse/i.test(l) && c.variants && c.variants.reverse)); tot += pkVars({ ...c, pcx, spec: more.map(l => ({ kind: PCX_KIND(l) })) }).length; return; }
@@ -3501,7 +3501,7 @@ function renderResults(msg){
     if (!v || v.busy) return `<div class="ov">Prix du marché</div><div class="snum"><b class="hint">…</b></div><div class="hint">Calcul de la valeur du set…</div>`;
     if (!v.n) return `<div class="ov">Prix du marché</div><div class="snum"><b class="hint">—</b></div><div class="hint">Pas encore de prix pour cette extension.</div>`;
     return `<div class="ov">Prix du marché</div><div class="svtop"><div class="snum"><b>${eur(v.tot)}</b><span>set complet<small>${v.n} carte${v.n > 1 ? 's' : ''} cotée${v.n > 1 ? 's' : ''}</small></span></div></div>
-      <div class="stop3">${v.top.map(c => `<button type="button" class="topc" data-id="${esc(c.id)}"><span class="ti">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span><span class="tn">${esc(c.name)}</span><b>${eur(c.price)}</b></button>`).join('')}</div>`; };
+      <div class="stop3">${v.top.map(c => `<button type="button" class="topc" data-id="${esc(c.id)}"><span class="ti">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer"${sset.g === 'pkm' ? ` data-cid="${esc(c.id)}" data-clang="${esc(c.lang || 'fr')}"` : ''} onerror="wlcImgFail(this)">` : ''}</span><span class="tn">${esc(c.name)}</span><b>${eur(c.price)}</b></button>`).join('')}</div>`; };
   // Total master set : toutes les versions de toutes les cartes (calculé une fois par ouverture, en arrière-plan)
   if (sset && sset.g === 'pkm' && s.masterFor !== sset.x.id && (s.groups.intl.briefs.length || s.groups.asia.briefs.length)){
     s.masterFor = sset.x.id;
