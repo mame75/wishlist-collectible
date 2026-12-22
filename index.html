@@ -3474,7 +3474,7 @@ function renderResults(msg){
   const setValHTML = () => { const v = SETVAL[sset.g === 'pkm' ? 'pkm:' + sset.x.id : 'ygo:' + sset.x.name];
     if (!v || v.busy) return `<div class="ov">Prix du marché</div><div class="snum"><b class="hint">…</b></div><div class="hint">Calcul de la valeur du set…</div>`;
     if (!v.n) return `<div class="ov">Prix du marché</div><div class="snum"><b class="hint">—</b></div><div class="hint">Pas encore de prix pour cette extension.</div>`;
-    return `<div class="ov">Prix du marché</div><div class="svtop"><div class="snum"><b>${eur(v.tot)}</b><span>set complet<small>${v.n} carte${v.n > 1 ? 's' : ''} cotée${v.n > 1 ? 's' : ''}${v.tp ? ` · ${v.tp} avec le prix TCGplayer` : ''}</small></span></div></div>
+    return `<div class="ov">Prix du marché</div><div class="svtop"><div class="snum"><b>${eur(v.tot)}</b><span>set complet<small>${v.n} carte${v.n > 1 ? 's' : ''} cotée${v.n > 1 ? 's' : ''}</small></span></div></div>
       <div class="stop3">${v.top.map(c => `<button type="button" class="topc" data-id="${esc(c.id)}"><span class="ti">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span><span class="tn">${esc(c.name)}</span><b>${eur(c.price)}</b></button>`).join('')}</div>`; };
   // Total master set : toutes les versions de toutes les cartes (calculé une fois par ouverture, en arrière-plan)
   if (sset && sset.g === 'pkm' && s.masterFor !== sset.x.id && (s.groups.intl.briefs.length || s.groups.asia.briefs.length)){
