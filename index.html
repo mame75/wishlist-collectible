@@ -1975,7 +1975,11 @@ async function computeMaster(x, briefs, onDone){
   await mapLimit(briefs, 6, async b => { const c = b.lang === 'ja' ? await API.pkmCard(b.id, 'ja').catch(() => null) : await API.pkmCard(b.id, 'fr').catch(() => null) || await API.pkmCard(b.id, 'en').catch(() => null);
     if (!c){ tot += 1; return; }
     { const v = c.prices && (c.prices.normal ?? c.prices.reverse); if (v > 0) vals.push({ id: c.id, name: c.name, img: c.img, price: v }); }
-    const seen = new Set(); ((spec[pkNumKey(c)]) || []).forEach(([k, l]) => seen.add(k + '|' + specLabel(k, l)));
+    // Versions relevées sur Pokécardex : même compte que les pastilles
+    const pcx = await pcxVersOf(c);
+    if (pcx){ const more = pcx.filter(l => !(/reverse/i.test(l) && c.variants && c.variants.reverse)); tot += pkVars({ ...c, pcx, spec: more.map(l => ({ kind: PCX_KIND(l) })) }).length; return; }
+    // Carte d'une extension regroupée (30th-c dans 30th) : ses numéros ne sont pas ceux de l'extension ouverte
+    const seen = new Set(); ((pkSid(c) === x.id && spec[pkNumKey(c)]) || []).forEach(([k, l]) => seen.add(k + '|' + specLabel(k, l)));
     const base = pkVars({ ...c, spec: [...seen].map(s => ({ kind: s.split('|')[0] })) }).length - seen.size;
     tot += base + seen.size; });
   SETVAL['pkm:' + x.id] = { tot: vals.reduce((t, v) => t + v.price, 0), n: vals.length, top: vals.sort((a, b) => b.price - a.price).slice(0, 3) };
