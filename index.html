@@ -2360,11 +2360,15 @@ function bindListBar(){
   inp.onblur = () => commit(true);
 }
 
+// Onglet actif du menu ; une extension ouverte (affichée par Explore) surligne « Extensions »
+function markNav(){
+  const on = view === 'card' || view === 'explore' ? (search.mode !== 'home' && search.isSet && search.set ? 'sets' : 'explore') : view;
+  document.querySelectorAll('#nav button').forEach(b => { const x = b.dataset.view === on; b.classList.toggle('on', x); x ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+}
 function render(){
   // Garde le focus et le curseur dans le champ en cours de saisie
   const ae = document.activeElement, focusId = ae && ae.id, caret = ae && ae.selectionStart;
-  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.view === view || (view === 'card' && b.dataset.view === 'explore')));
-  document.querySelectorAll('#nav button').forEach(b => b.classList.contains('on') ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  markNav();
   for (const [id, n] of [['#cntWish', (state.items || []).length], ['#cntCol', new Set(Object.keys(owned()).map(cardOf)).size]]){ $(id).textContent = n; $(id).hidden = !n; }
   $('#shareBtn').style.display = shared || view !== 'wishlist' ? 'none' : '';
   const main = $('#main');
@@ -3521,6 +3525,7 @@ async function openSet(g, x){
 
 function renderResults(msg){
   const box = $('#sres'), side = $('#xside'); if (!box) return;
+  markNav();
   document.querySelectorAll('#main > .layout, #main > .xhead').forEach(e => e.classList.toggle('setview', !!(search.isSet && search.set)));
   const s = search;
   const ae = document.activeElement, focusId = ae && /^x(min|max)$/.test(ae.id) ? ae.id : null;
