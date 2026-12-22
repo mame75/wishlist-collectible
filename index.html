@@ -3455,23 +3455,26 @@ function renderResults(msg){
   const setProgHTML = () => { const own = ownCount(sset.g, sset.x), pc = stotal ? Math.min(100, own / stotal * 100) : 0, mt = masterTot(sset.g, sset.x), vc = verCount(sset.g, sset.x);
     return `<div class="scard"><div class="ov">Set complet</div><div class="sprog"><div class="snum"><b>${own}</b><span>sur ${stotal || '?'}<small>cartes</small></span></div>${ringHTML(pc)}</div></div>
       <div class="scard"><div class="ov ms">Master set</div><div class="sprog"><div class="snum"><b>${vc}</b><span>sur ${mt || '…'}<small>${mt ? 'cartes, toutes raretés' : 'calcul des versions…'}</small></span></div>${ringHTML(mt ? Math.min(100, vc / mt * 100) : 0, 'ms')}</div></div>`; };
-  // Yu-Gi-Oh! : prix TCGplayer du jour de chaque impression de l'extension (data/tcgpx), en euros
+  // Yu-Gi-Oh! : moyenne Cardmarket 7 j de chaque impression (produit exact via CardTrader, data/cmpg), comme Pokémon ;
+  // prix TCGplayer du jour (data/tcgpx) seulement pour une impression sans produit Cardmarket connu
   if (sset && sset.g === 'ygo' && !s.ygoLoading && list.length && !SETVAL['ygo:' + sset.x.name]){
     const key = 'ygo:' + sset.x.name, tk = s.token, byCode = {}; SETVAL[key] = { busy: true };
     list.forEach(c => (c.prints || []).filter(p => p.set === sset.x.name && p.code).forEach(p => { byCode[String(p.code).toUpperCase()] = c; }));
     const pre = String(sset.x.code || (Object.keys(byCode)[0] || '').split('-')[0]).toUpperCase();
-    tcgpxSet(pre).then(m => { const agg = {};
-      for (const [k, v] of Object.entries(m || {})){ const code = k.split('|')[0], c = byCode[code]; if (!c || !(v && v[0] > 0)) continue;
-        const a = agg[code] ||= { id: String(c.id), name: c.name, img: c.img, low: Infinity, price: 0 };
-        a.low = Math.min(a.low, v[0] * FX); a.price = Math.max(a.price, v[0] * FX); }
+    Promise.all([tcgpxSet(pre), tcgpSet(pre).catch(() => ({}))]).then(async ([m, tp]) => { const agg = {};
+      await mapLimit(Object.entries(m || {}), 8, async ([k, v]) => { const code = k.split('|')[0], c = byCode[code]; if (!c) return;
+        const cm = tp && tp[k] ? await ctOf('ygo', tp[k]).catch(() => null) : null, g = cm ? await cmpgOf('ygo', cm).catch(() => null) : null;
+        const pc = g ? (g[0] ?? g[1] ?? g[3]) : null, p = pc > 0 ? pc : v && v[0] > 0 ? v[0] * FX : null; if (!p) return;
+        const a = agg[code] ||= { id: String(c.id), name: c.name, img: c.img, low: Infinity, price: 0, tpN: 0 };
+        a.low = Math.min(a.low, p); a.price = Math.max(a.price, p); if (!(pc > 0)) a.tpN++; });
       const vals = Object.values(agg);
-      SETVAL[key] = { tot: vals.reduce((t, v) => t + v.low, 0), n: vals.length, top: vals.sort((a, b) => b.price - a.price).slice(0, 3) };
+      SETVAL[key] = { tot: vals.reduce((t, v) => t + v.low, 0), n: vals.length, tp: vals.filter(v => v.tpN).length, top: vals.sort((a, b) => b.price - a.price).slice(0, 3) };
       if (tk === search.token && $('#setval')) $('#setval').innerHTML = setValHTML(); });
   }
   const setValHTML = () => { const v = SETVAL[sset.g === 'pkm' ? 'pkm:' + sset.x.id : 'ygo:' + sset.x.name];
     if (!v || v.busy) return `<div class="ov">Prix du marché</div><div class="snum"><b class="hint">…</b></div><div class="hint">Calcul de la valeur du set…</div>`;
     if (!v.n) return `<div class="ov">Prix du marché</div><div class="snum"><b class="hint">—</b></div><div class="hint">Pas encore de prix pour cette extension.</div>`;
-    return `<div class="ov">Prix du marché</div><div class="svtop"><div class="snum"><b>${eur(v.tot)}</b><span>set complet<small>${v.n} carte${v.n > 1 ? 's' : ''} cotée${v.n > 1 ? 's' : ''}${sset.g === 'ygo' ? ' · TCGplayer' : ''}</small></span></div></div>
+    return `<div class="ov">Prix du marché</div><div class="svtop"><div class="snum"><b>${eur(v.tot)}</b><span>set complet<small>${v.n} carte${v.n > 1 ? 's' : ''} cotée${v.n > 1 ? 's' : ''}${v.tp ? ` · ${v.tp} avec le prix TCGplayer` : ''}</small></span></div></div>
       <div class="stop3">${v.top.map(c => `<button type="button" class="topc" data-id="${esc(c.id)}"><span class="ti">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span><span class="tn">${esc(c.name)}</span><b>${eur(c.price)}</b></button>`).join('')}</div>`; };
   // Total master set : toutes les versions de toutes les cartes (calculé une fois par ouverture, en arrière-plan)
   if (sset && sset.g === 'pkm' && s.masterFor !== sset.x.id && (s.groups.intl.briefs.length || s.groups.asia.briefs.length)){
