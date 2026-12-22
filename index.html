@@ -826,6 +826,7 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 @media(min-width:2100px){#sres .results.clean{grid-template-columns:repeat(7,minmax(0,1fr))}}
 @media(min-width:2400px){#sres .results.clean{grid-template-columns:repeat(8,minmax(0,1fr))}}
 @media(min-width:2900px){#sres .results.clean{grid-template-columns:repeat(10,minmax(0,1fr))}}
+.var .vtx{font:800 11px/1 Manrope,system-ui,sans-serif;color:var(--ink)}
 /* Barre de filtres */
 .layout{grid-template-columns:minmax(0,1fr)}
 .side{position:static;display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px;margin:0 0 24px}
@@ -867,6 +868,8 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 @media(max-width:900px){
   .side{display:none;align-items:flex-start;flex-direction:column}.side.open{display:flex}
   .bloc>summary h3{flex:1 1 auto}.blogos{display:none}
+  .side .fgroup:has(select)+.fgroup:has(select){margin-left:0}
+  #moreBtn{white-space:normal;max-width:100%;height:auto;padding-top:10px;padding-bottom:10px}
 }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
@@ -3032,9 +3035,11 @@ function pkVars(c){
 }
 // Version montrée d'abord : la première qui a un prix (ex. Illimitée si la 1re édition n'a pas de prix relevé)
 const varFirst = c => { const vs = pkVars(c); return vs.find(x => x.price != null) || vs[0] || null; };
+// Version sans icône (Métal, Shadowless, 4th print…) : initiales (« M », « S », « 1S », « 4 »), nom complet au survol
+const varShort = l => String(l || '?').replace(/édition|print/gi, '').trim().split(/\s+/).map(w => (w.match(/^\d+/) || [w[0]])[0]).join('').toUpperCase().slice(0, 3);
 function varsHTML(c){
   const vs = pkVars(c), f = varFirst(c); if (!vs.length) return '';
-  return `<div class="vars">${vs.map(x => `<span class="var ${x.k === f.k ? 'on' : ''}" role="button" data-var="${x.k}" title="${esc(x.label || VLABEL[x.k])}${x.price != null ? ' · ' + eur(x.price) : ''}">${x.icon || vIcon(x)}</span>`).join('')}<span class="vlab">${esc(f.label || VLABEL[f.k])}</span></div>`;
+  return `<div class="vars">${vs.map(x => `<span class="var ${x.k === f.k ? 'on' : ''}" role="button" data-var="${x.k}" title="${esc(x.label || VLABEL[x.k])}${x.price != null ? ' · ' + eur(x.price) : ''}">${x.icon || vIcon(x) || `<b class="vtx">${esc(varShort(x.label || VLABEL[x.k]))}</b>`}</span>`).join('')}<span class="vlab">${esc(f.label || VLABEL[f.k])}</span></div>`;
 }
 // Pastilles de version dans la fiche d'une carte Pokémon (ajout ou wishlist) : o porte la version choisie
 // (o.variant normale / reverse, o.edition 1re / illimitée, o.special version spéciale) ; onPick reçoit la version cliquée
