@@ -4258,8 +4258,9 @@ const flagImg = (l, title) => `<i class="flag" style="background-image:url(data/
 const langsOf = it => (it.langs && it.langs.length ? it.langs : [it.lang]).filter(Boolean);
 // Seulement les langues du marché de la carte : TCG (FR, EN, DE, IT…) ou OCG (JP, KR, CN)
 const ASIA_L = ['ja', 'ko', 'zh'];
-const langPickHTML = (game, sel, lang) => `<div class="lpk" id="langpick">${GAMES[game].langs.filter(([l]) => ASIA_L.includes(l) === ASIA_L.includes(lang)).map(([l, lab]) =>
-  `<label class="lpc"><input type="checkbox" value="${l}" ${sel.includes(l) ? 'checked' : ''}><span>${flagImg(l)}${lab}</span></label>`).join('')}</div>`;
+// Aucune langue choisie dans ce marché (ex. passage à une édition japonaise) : celle de la carte
+const langPickHTML = (game, sel, lang) => { const of = l => ASIA_L.includes(l) === ASIA_L.includes(lang); if (!sel.some(of)) sel = [lang]; return `<div class="lpk" id="langpick">${GAMES[game].langs.filter(([l]) => of(l)).map(([l, lab]) =>
+  `<label class="lpc"><input type="checkbox" value="${l}" ${sel.includes(l) ? 'checked' : ''}><span>${flagImg(l)}${lab}</span></label>`).join('')}</div>`; };
 const readLangs = () => [...document.querySelectorAll('#langpick input:checked')].map(i => i.value);
 function bindVersionFields(){
   if ($('#ced')) $('#ced').onclick = e => { const b = e.target.closest('button'); if (!b) return;
