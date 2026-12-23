@@ -964,6 +964,13 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
   #cardPage .detail > .glow,#detScrim .detail > .glow{width:100%;bottom:auto;height:min(500px,112vw)}
   #cardPage .detail > .img,#detScrim .detail > .img{width:min(250px,68%);margin:52px auto 14px}
 }
+@media(max-width:640px){   /* Want : listes et langues sous leur intitulé, sur toute la largeur */
+  .wantkv dt:has(+ dd > .lpick),.wantkv dt:has(+ dd > .lpk){grid-column:1/-1;padding-bottom:6px}
+  .kv.wantkv dd:has(> .lpick),.kv.wantkv dd:has(> .lpk){grid-column:1/-1;border-top:0;padding-top:0;justify-content:flex-start}
+  .wantkv .lpick,.wantkv .lpk{justify-content:flex-start;gap:8px}
+  .lpick .chip,.lpc span{white-space:nowrap;padding:0 11px}
+  .wantkv dd.gradsel{flex-wrap:nowrap}
+}
 .cpane{display:flow-root}   /* la marge du bouton reste dans le bloc */
 .lpick .chip.add{color:#c3c8d2}
 .lpick input.field{height:40px;width:190px;border-radius:12px;font-size:13px}
