@@ -179,21 +179,14 @@ select.field option{background:var(--surface)}
 #sres .results .tile{padding:12px 12px 14px;gap:10px}
 #sres .results .tname{font-size:15px}
 #sres .results .tprice b{font-size:18px}
-/* Extension ouverte : les cartes seules, côte à côte (infos masquées ; versions et ✓ au survol) */
+/* Extension ouverte : les cartes seules, côte à côte (infos masquées ; prix et raretés dans la barre, cœur au survol) */
 #sres .results.clean{grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:18px 16px}
 #sres .results.clean .tile{padding:0;gap:0;background:none;border:0;box-shadow:none;border-radius:4.5%/3.2%}
 #sres .results.clean .tile:hover{transform:translateY(-4px)}
 #sres .results.clean .tile .img{border-radius:4.5%/3.2%;box-shadow:0 14px 28px -16px rgba(0,0,0,.95)}
 #sres .results.clean .tname,#sres .results.clean .tsub,#sres .results.clean .tprice,#sres .results.clean .vlab,#sres .results.clean .bdg{display:none}
 #sres .results.clean .tile>div:not(.img){position:absolute;left:8px;right:8px;bottom:8px;z-index:3;pointer-events:none}
-#sres .results.clean .vars{justify-content:center;gap:4px;padding:5px;border-radius:10px;background:rgba(10,11,14,.72);backdrop-filter:blur(6px);
-  opacity:0;transform:translateY(6px);transition:opacity .18s,transform .18s;pointer-events:auto;width:fit-content;margin:0 auto}
-#sres .results.clean .tile:hover .vars,#sres .results.clean .tile:focus-within .vars{opacity:1;transform:none}
-#sres .results.clean .vars .var{width:28px;height:26px}
-#sres .results.clean .own{top:8px;right:8px;width:26px;height:26px;font-size:13px;opacity:0;transition:opacity .18s}
-#sres .results.clean .tile:hover .own,#sres .results.clean .own.on,#sres .results.clean .own.part{opacity:1}
 #sres .results.clean .tile.missing .img img{filter:grayscale(.35) brightness(.72)}
-@media (hover:none){#sres .results.clean .own{opacity:.85}#sres .results.clean .vars{display:none}}
 #xside select.field{width:100%}
 .sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px;margin:0 0 40px}
 .settile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;cursor:pointer;color:var(--ink);text-align:left;transition:transform .15s,border-color .15s}
@@ -210,7 +203,6 @@ select.field option{background:var(--surface)}
 .settile .prog.master{height:4px}
 .var.got{position:relative}
 .var.got::after{content:'';position:absolute;right:-3px;top:-3px;width:10px;height:10px;border-radius:50%;background:#3ecf8e;border:2px solid var(--surface)}
-.own.part{border-color:#3ecf8e}
 .gamepick{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
 .gametile{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:8px;cursor:pointer;color:var(--ink);text-align:left;transition:transform .15s,border-color .15s;min-height:220px}
 .gametile:hover{transform:translateY(-3px);border-color:var(--line2)}
@@ -283,9 +275,6 @@ dd.icn .sabbr{font-size:.85em}
   mix-blend-mode:screen;background-size:220% 220%;animation:revShine 3.2s ease-in-out infinite}
 @keyframes revShine{0%,100%{background-position:0% 0%}50%{background-position:100% 100%}}
 @media (prefers-reduced-motion:reduce){.img.rev::after{animation:none}}
-.own{position:absolute;top:18px;right:18px;z-index:3;width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(10,11,14,.55);color:transparent;font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(3px)}
-.own:hover{color:rgba(255,255,255,.7)}
-.own.on{background:#3ecf8e;border-color:#3ecf8e;color:#08140e}
 .tile.owned .img{opacity:1}
 .tile.missing .img img{filter:grayscale(.15) brightness(.8)}
 /* Overlay fiche carte */
@@ -832,7 +821,6 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 #sres .results.clean.float{gap:28px 20px;margin-bottom:32px}
 #sres .results.clean.float .tile{overflow:visible;position:relative}
 #sres .results.clean.float .tile:hover{transform:none}
-#sres .results.clean.float .vars{display:none}
 #sres .results.clean.float .tile .img{z-index:1;box-shadow:none}
 #sres .results.clean.float .img:has(img.fit){background:none}
 #sres .results.clean.float .img:has(img.fit) .ph{visibility:hidden}
@@ -845,6 +833,35 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 #sres .results.clean.float .tprice b{font-size:16px;line-height:1;white-space:nowrap}
 @media (max-width:640px){#sres .results.clean.float{gap:20px 14px}#sres .results.clean.float .tile>.tprice{gap:6px;padding:calc(7% + 8px) 10px 9px;border-radius:0 0 12px 12px}#sres .results.clean.float .tprice b{font-size:14px}#tgrid .tprice .tr{font-size:11.5px}.pic{height:18px}.pic .sicon{height:17px;max-width:32px}.pic .sabbr{font-size:10px;padding:2px 4px}}
 .blocsec{margin-left:0;margin-right:0}
+/* Extension ouverte : prix à gauche, raretés à droite ; un clic sur une rareté = « je l'ai » (en vert) */
+#sres .results.clean.setg .tile>.tprice{flex:1 0 auto;align-items:flex-start;padding-left:12px;padding-right:9px;padding-bottom:9px;pointer-events:auto}
+#sres .results.clean.setg .tprice b:not(.vtx){line-height:26px}
+#sres .results.clean.setg .tprice .vars{cursor:default;flex:1 1 0;min-width:0;justify-content:flex-end;gap:5px;margin:0}
+#sres .results.clean.setg .var{min-width:28px;width:auto;height:26px;padding:0 4px;border-radius:8px;border-color:rgba(255,255,255,.14);background:rgba(10,11,14,.45);color:#c3c7d1}
+#sres .results.clean.setg .var.txt{padding:0 6px}
+#sres .results.clean.setg .var .vtx{font-size:11px}
+#sres .results.clean.setg .var:hover{border-color:rgba(255,255,255,.45)}
+#sres .results.clean.setg .var.on{background:rgba(10,11,14,.45)}
+#sres .results.clean.setg:not(.allv) .vars:has(.var:nth-of-type(2)) .var.on{border-color:rgba(255,255,255,.42)}
+#sres .results.clean.setg .var.got,#sres .results.clean.setg:not(.allv) .vars:has(.var:nth-of-type(2)) .var.got{border-color:#3ecf8e;background:rgba(62,207,142,.2);color:#fff}
+#sres .results.clean.setg .var.got::after{border-color:#262a33}
+.fav{position:absolute;top:8px;right:8px;z-index:3;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(10,11,14,.66);backdrop-filter:blur(5px);color:#fff;cursor:pointer;opacity:0;transition:opacity .16s,transform .16s,background .16s}
+.fav svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linejoin:round}
+.fav:hover{background:rgba(10,11,14,.9);transform:scale(1.08)}
+.fav.on{color:#ff5c72}.fav.on svg{fill:currentColor}
+.tile:hover .fav,.tile:focus-visible .fav,.fav.on,.fav.busy{opacity:1}
+.fav.busy{pointer-events:none;color:#ff5c72}
+@media (hover:none){.fav{opacity:1}}
+@media (max-width:640px){#sres .results.clean.setg .tile>.tprice{padding-left:10px;padding-right:7px}}
+/* Message avec actions (favori ajouté / annuler) */
+.toast.act{display:flex;align-items:center;gap:6px;padding:7px 8px 7px 18px;max-width:min(560px,calc(100vw - 28px));width:max-content}
+.toast.act.show{pointer-events:auto}
+.toast.act .tx{display:flex;align-items:baseline;min-width:0;white-space:nowrap}
+.toast.act button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+.toast.act .tl{min-width:0;overflow:hidden;text-overflow:ellipsis;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
+.toast.act .tu{flex:none;margin-left:12px;padding:7px 14px;border-radius:999px;background:rgba(0,0,0,.1)}
+.toast.act .tu:hover{background:rgba(0,0,0,.18)}
+.toast button:focus-visible{outline:2px solid var(--bg);outline-offset:2px}
 .var .vtx{font:800 11px/1 Manrope,system-ui,sans-serif;color:var(--ink)}
 /* Barre de filtres */
 .layout{grid-template-columns:minmax(0,1fr)}
@@ -961,7 +978,7 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 {
@@ -999,7 +1016,13 @@ const eur = n => (n == null || isNaN(n)) ? '—' : n.toLocaleString('fr-FR',{sty
 const num = v => { const n = parseFloat(String(v ?? '').replace(',','.')); return isNaN(n) ? null : n; };
 const langLabel = (g,l) => (GAMES[g].langs.find(x=>x[0]===l)||[l,l.toUpperCase()])[1];
 const uid = () => Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
-function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('show'),2200); }
+function toast(msg){ const t=$('#toast'); t.classList.remove('act'); t.onmouseenter=t.onmouseleave=t.onclick=null; t.textContent=msg; t.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('show'),2200); }
+// Message avec le nom de la liste (cliquable) et « Annuler » : reste 6 s, et tant que la souris est dessus
+function toastList(pre, name, onOpen, onUndo){ const t=$('#toast');
+  t.innerHTML = `<span class="tx">${esc(pre)}&nbsp;«&nbsp;<button type="button" class="tl">${esc(name)}</button>&nbsp;»</span><button type="button" class="tu">Annuler</button>`;
+  t.classList.add('act','show'); const hide=()=>t.classList.remove('show'), arm=()=>{ clearTimeout(toast.t); toast.t=setTimeout(hide,6000); }; arm();
+  t.onmouseenter=()=>clearTimeout(toast.t); t.onmouseleave=arm;
+  t.onclick=e=>{ const u=e.target.closest('.tu'), l=e.target.closest('.tl'); if(!u&&!l) return; clearTimeout(toast.t); hide(); (u?onUndo:onOpen)(); }; }
 async function mapLimit(items, limit, fn){
   const out = new Array(items.length); let i = 0;
   const workers = Array.from({length:Math.min(limit, items.length)}, async () => {
@@ -2440,7 +2463,7 @@ function render(){
   // Garde le focus et le curseur dans le champ en cours de saisie
   const ae = document.activeElement, focusId = ae && ae.id, caret = ae && ae.selectionStart;
   markNav();
-  for (const [id, n] of [['#cntWish', (state.items || []).length], ['#cntCol', new Set(Object.keys(owned()).map(cardOf)).size]]){ $(id).textContent = n; $(id).hidden = !n; }
+  markCounts();
   $('#shareBtn').style.display = shared || view !== 'wishlist' ? 'none' : '';
   const main = $('#main');
   if (view === 'explore'){ renderExplore(); return; }
@@ -2451,7 +2474,7 @@ function render(){
     migrateOwned();
     const n = new Set(Object.keys(owned()).map(cardOf)).size, nv = Object.keys(owned()).length;
     if (!n){ main.innerHTML = `<div class="wip"><h2 style="margin:0 0 6px">Ta collection est vide</h2>
-      <p style="color:var(--muted);margin:0 0 16px">Ouvre une extension dans <b>Extensions</b> et coche ✓ sur les cartes que tu possèdes : la progression de chaque extension se met à jour.</p>
+      <p style="color:var(--muted);margin:0 0 16px">Ouvre une extension dans <b>Extensions</b> et clique, sous chaque carte, sur les raretés que tu possèdes : la progression de chaque extension se met à jour.</p>
       <button class="btn primary" id="toSets">Voir les extensions</button></div>`;
       $('#toSets').onclick = () => goView('sets'); return; }
     // Extensions commencées (mémorisées quand on coche une carte), les plus avancées d'abord
@@ -2851,10 +2874,6 @@ function trendBadge(change, src){
 let FX = 0.92;
 fetch('data/fx.json').then(r => r.ok ? r.json() : null).then(d => { if (d && d.usdEur) FX = d.usdEur; }).catch(() => {});
 const usd = v => v == null ? '—' : eur(Math.round(v * FX * 100) / 100);
-function tileTrend(c){
-  if (c.game === 'pkm') return trendBadge(c.trend && c.trend.normal, 'Cardmarket : moyenne des ventes sur 7 jours comparée à 30 jours');
-  return c.tp ? trendBadge(c.tp.change, `TCGplayer : ${c.tp.p.code} · ${c.tp.p.rarity}${c.tp.p.ea ? ' (ill. étendue)' : ''}, ${usd(c.tp.usd)}, évolution sur 7 jours`) : '';
-}
 // Yu-Gi-Oh! : tendance de l'édition affichée (illustration étendue) ou de l'impression la plus récente qui a des ventes
 async function loadYgoTrends(cards, tok){
   const dates = await getYgoDates().catch(() => ({})) || {};
@@ -3055,9 +3074,17 @@ function pkVars(c){
 const varFirst = c => { const vs = pkVars(c); return vs.find(x => x.price != null) || vs[0] || null; };
 // Version sans icône (Métal, Shadowless, 4th print…) : initiales (« M », « S », « 1S », « 4 »), nom complet au survol
 const varShort = l => String(l || '?').replace(/édition|print/gi, '').trim().split(/\s+/).map(w => (w.match(/^\d+/) || [w[0]])[0]).join('').toUpperCase().slice(0, 3);
+// Prix Cardmarket d'une version, comme sur la fiche (version spéciale : son propre produit Cardmarket) ; null si inconnu
+async function verPrice(c, x){
+  if (!x) return null;
+  if (!x.pid) return x.k !== 'reverse' && c.priceSrc === 'tcgp' ? null : x.price ?? null;
+  if (x.kind === 'cmv' || (x.cmPid && x.price == null)) return x.price ?? null;
+  const pid = await specialCmPid(c.cmId, c, x).catch(() => null), g = pid ? await cmpgOf('pkm', pid).catch(() => null) : null;
+  return g ? g[0] ?? g[4] ?? g[3] ?? null : null;
+}
 function varsHTML(c){
   const vs = pkVars(c), f = varFirst(c); if (!vs.length) return '';
-  return `<div class="vars">${vs.map(x => `<span class="var ${x.k === f.k ? 'on' : ''}" role="button" data-var="${x.k}" title="${esc(x.label || VLABEL[x.k])}${x.price != null ? ' · ' + eur(x.price) : ''}">${x.icon || vIcon(x) || `<b class="vtx">${esc(varShort(x.label || VLABEL[x.k]))}</b>`}</span>`).join('')}<span class="vlab">${esc(f.label || VLABEL[f.k])}</span></div>`;
+  return `<div class="vars">${vs.map(x => `<span class="var ${x.k === f.k ? 'on' : ''}" role="button" data-var="${x.k}" title="${esc(x.label || VLABEL[x.k])}${x.price != null && (!x.pid || x.kind === 'cmv') && c.priceSrc !== 'tcgp' ? ' · ' + eur(x.price) : ''}">${x.icon || vIcon(x) || `<b class="vtx">${esc(varShort(x.label || VLABEL[x.k]))}</b>`}</span>`).join('')}<span class="vlab">${esc(f.label || VLABEL[f.k])}</span></div>`;
 }
 // Pastilles de version dans la fiche d'une carte Pokémon (ajout ou wishlist) : o porte la version choisie
 // (o.variant normale / reverse, o.edition 1re / illimitée, o.special version spéciale) ; onPick reçoit la version cliquée
@@ -3083,7 +3110,7 @@ function pickVar(tile, c, k){
   const box = tile.querySelector('.img'); if (box) box.classList.toggle('rev', (k === 'reverse' && !x.img) || (!x.img && /ball|energy/.test(x.kind || '')));
   const im = box && box.querySelector('img');
   if (im){ const src = x.img || c.img; if (src && im.getAttribute('src') !== src) im.src = src; }
-  const pb = tile.querySelector('.tprice b'); if (pb) pb.textContent = eur(x.price);
+  const pb = tile.querySelector('.tprice b'); if (pb) verPrice(c, x).then(p => { if (tile.dataset.var === k) pb.textContent = eur(p); });
 }
 const varPre = (k, c) => { if (!k) return null; if (k === 'reverse') return { variant: 'reverse' }; if (k === '1st' || k === 'unl') return { edition: k };
   const s = c && (c.spec || []).find(x => x.k === k); return s ? { special: s } : null; };
@@ -3091,9 +3118,64 @@ const varPre = (k, c) => { if (!k) return null; if (k === 'reverse') return { va
 function markOwned(t, c, sset){
   if (!t || !sset || !c) return;
   const ck = ownKey(sset.g, sset.x.name, c.id), any = hasCard(ck), on = !!owned()[ownFull(sset, c, t.dataset.var)];
-  const ob = t.querySelector('.own'); if (ob){ ob.classList.toggle('on', on); ob.classList.toggle('part', !on && any); ob.setAttribute('aria-checked', on ? 'true' : 'false'); }
   const one = !!t.closest('.allv'); t.classList.toggle('owned', one ? on : any); t.classList.toggle('missing', one ? !on : !any);
-  t.querySelectorAll('.var').forEach(b => b.classList.toggle('got', !!owned()[ownFull(sset, c, b.dataset.var)]));
+  t.querySelectorAll('.var').forEach(b => { const g = !!owned()[ownFull(sset, c, b.dataset.var)]; b.classList.toggle('got', g); b.setAttribute('aria-pressed', g ? 'true' : 'false'); });
+  markFav(t, c);
+}
+const ICON_HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.9 4.9 0 0 1 0-7 4.9 4.9 0 0 1 7 0l.4.5.4-.5a4.9 4.9 0 0 1 7 0 4.9 4.9 0 0 1 0 7z"/></svg>';
+/* ---- Favori (cœur d'une carte) : ajoute la version affichée à la dernière liste utilisée ---- */
+// Même version ? Pokémon : normale / holo (carte de base), reverse, édition ou version spéciale ; Yu-Gi-Oh! : code + rareté
+const favKey = (c, k) => { if (c.game === 'ygo') return c.yg ? printKey(c.yg.prints[+k] || c.yg.prints[c.ygSel] || c.yg.prints[0]) : '';
+  const x = pkVars(c).find(y => y.k === k); return !x ? 'base' : x.pid ? 's' + x.pid : /^(normal|holo)$/.test(x.k) ? 'base' : x.k; };
+const itemFavKey = it => it.game === 'ygo' ? itemKey(it) : it.special ? 's' + it.special.pid : it.variant === 'reverse' ? 'reverse' : it.edition || 'base';
+const favItems = (c, k) => { const key = favKey(c, k), ocg = c.game === 'ygo' ? '' : marketOf('pkm', c.lang);
+  return state.items.filter(it => it.game === c.game && String(it.id) === String(c.id) && itemFavKey(it) === key && (!ocg || marketOf('pkm', it.lang) === ocg)); };
+function markFav(t, c){ const h = t && t.querySelector('.fav'); if (!h) return; const on = favItems(c, t.dataset.var).length > 0;
+  h.classList.toggle('on', on); h.setAttribute('aria-pressed', on ? 'true' : 'false'); h.title = on ? 'Retirer de ma wishlist' : 'Ajouter à ma wishlist'; }
+// Dernière liste où une carte a été ajoutée ('' : la wishlist sans liste) ; au départ, celle de la carte la plus récente
+function lastList(){
+  let id = state.lastList;
+  if (id === undefined){ const it = [...state.items].sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0))[0]; id = it ? (it.lists || []).slice(-1)[0] || '' : ''; }
+  return lists().find(l => l.id === id) || { id: '', name: 'Ma wishlist' };
+}
+const openList = id => { filters = { ...filters, q: '', list: id && lists().some(l => l.id === id) ? id : 'all' }; goView('wishlist'); };
+const markCounts = () => { for (const [id, n] of [['#cntWish', (state.items || []).length], ['#cntCol', new Set(Object.keys(owned()).map(cardOf)).size]]){ $(id).textContent = n; $(id).hidden = !n; } };
+// Carte prête pour la wishlist : mêmes image, prix et produit Cardmarket que par sa fiche
+async function favItem(c, k){
+  if (c.game === 'ygo'){
+    const pr = c.yg ? c.yg.prints[+k] || c.yg.prints[c.ygSel] || c.yg.prints[0] : null, { yg, ygSel, ...b } = c;
+    let card = { ...b, baseImg: b.baseImg || b.img, baseImgHi: b.baseImgHi || b.imgHi };
+    if (pr && pr.ocg) card.lang = 'ja';
+    if (pr && (pr.ocg || pr.ea || !(b.prints || []).includes(pr))) card.extraPrint = pr;
+    if (pr){ const [art, r] = await Promise.all([editionArt(card, pr, card.lang).catch(() => null), ygCmOf(pr).catch(() => null)]);
+      if (art) Object.assign(card, { img: art.img, imgHi: art.imgHi, printArt: true, holo: art.holo || null, holoR: art.holoR || null, userImg: art.user ? art.img : null });
+      if (r){ card.cmY = { k: printKey(pr), pid: r.pid }; card.prices = { ...card.prices, normal: r.price ?? null }; } }
+    return makeItem(card, { langs: [card.lang], printKey: printKey(pr), printCode: pr ? pr.code : '' });
+  }
+  const x = pkVars(c).find(y => y.k === k); let card = { ...c }; const o = { langs: [c.lang] };
+  if (x && x.pid){
+    const [pid, price] = await Promise.all([specialCmPid(c.cmId, c, x).catch(() => null), verPrice(c, x)]);
+    card = { ...card, special: { k: x.kind, label: x.label, pid: x.pid }, img: x.img || c.img, imgHi: x.imgHi || x.img || c.imgHi, printArt: !!x.img,
+      prices: { normal: price, reverse: null }, priceSrc: 'cm7', trend: null, editions: null, edPrices: null };
+    if (pid) Object.assign(card, { cmId: pid, cmPid: pid, cmShared: false });
+  } else if (k === 'reverse'){ o.variant = 'reverse'; if (c.revImg) Object.assign(card, { img: c.revImg, imgHi: c.revImgHi || c.revImg, printArt: true }); }
+  else if (k === '1st' || k === 'unl') o.edition = k;
+  return makeItem(card, o);
+}
+async function toggleFav(t, c, sync){
+  const h = t.querySelector('.fav'), k = t.dataset.var; if (h.classList.contains('busy')) return;
+  const had = favItems(c, k), after = () => { save(); markCounts(); if (view === 'wishlist') render(); else sync(); };
+  if (had.length){   // déjà en favori : retirée, « Annuler » la remet à sa place avec ses réglages
+    const l = lists().find(x => x.id === (had[0].lists || []).slice(-1)[0]) || { id: '', name: 'Ma wishlist' }, before = [...state.items];
+    state.items = state.items.filter(it => !had.includes(it)); after();
+    toastList('Retiré de', l.name, () => openList(l.id), () => { state.items = [...before, ...state.items.filter(it => !before.includes(it))]; after(); });
+    return; }
+  h.classList.add('busy'); let it = null;
+  try { it = await favItem(c, k); } catch (e){}
+  h.classList.remove('busy'); if (!it){ toast("Impossible d'ajouter cette carte pour le moment"); return; }
+  const l = lastList(); if (l.id) it.lists = [l.id];
+  state.items.push(it); state.lastList = l.id; after();
+  toastList('Ajouté à', l.name, () => openList(l.id), () => { state.items = state.items.filter(x => x !== it); after(); });
 }
 // Après affichage des tuiles : ajoute les pastilles des versions spéciales
 function fillSpecials(cards, gridSel){
@@ -3173,7 +3255,6 @@ async function pickYg(tile, e, j){
   const info = await ygPrintInfo(e, pr); if (e.ygSel !== j) return;
   const im = tile.querySelector('.img img'); if (im && info.img && im.getAttribute('src') !== info.img.img) im.src = info.img.img;
   const pb = tile.querySelector('.tprice b'); if (pb) pb.textContent = info.price != null ? eur(info.price) : '—';
-  const tr = tile.querySelector('.tprice>span'); if (tr) tr.outerHTML = info.change != null ? trendBadge(info.change, info.cm ? 'Cardmarket : moyenne 7 jours comparée à 30 jours' : 'TCGplayer : évolution sur 7 jours') || '<span></span>' : '<span></span>';
 }
 function fillYgo(cards){ cards.forEach((e, i) => { if (!e.yg) return; const t = document.querySelector(`#rgrid .tile[data-r="${i}"]`); if (t) pickYg(t, e, e.ygSel); markEaOnly(e, i); }); }
 // Liste officielle de l'extension : une rareté qui n'existe qu'en illustration étendue est notée ·EA (et son doublon « étendue » retiré)
@@ -3188,7 +3269,7 @@ async function markEaOnly(e, i){
   if (!changed) return;
   const t = document.querySelector(`#rgrid .tile[data-r="${i}"]`); if (!t) return;
   const box = t.querySelector('.vars'); if (box) box.outerHTML = ygVarsHTML(e);
-  pickYg(t, e, e.ygSel);
+  pickYg(t, e, e.ygSel); if (search.isSet && search.set) markOwned(t, e, search.set);
 }
 // Ouvrir une impression précise
 function openYgPrint(e){
@@ -3218,16 +3299,17 @@ const cardIcon = c => { const h = c.yg ? ygoAbbr((c.yg.prints[0] || {}).code, c.
 document.addEventListener('load', e => { const i = e.target; if (i.tagName !== 'IMG' || !i.closest('.results.float .img')) return;
   i.classList.toggle('fit', i.naturalHeight > 0 && Math.abs(i.naturalWidth / i.naturalHeight / (63 / 88) - 1) < .06); }, true);
 function resultTiles(cards, mk, sset){
-  return `<div class="results clean${sset ? '' : ' float'}" id="rgrid">${cards.map((c, i) => { const ck = sset ? ownKey(sset.g, sset.x.name, c.id) : null, any = ck && hasCard(ck);
-      const f = c.game === 'pkm' ? (c._vk && pkVars(c).find(x => x.k === c._vk)) || varFirst(c) : null, has = ck && owned()[ownFull(sset, c, c.yg ? c.ygSel : f && f.k)]; return `
-      <button class="tile${sset ? (any ? ' owned' : ' missing') : ''}" data-r="${i}"${f ? ` data-var="${f.k}"` : c.yg ? ` data-var="${c.ygSel}"` : ''}${sset ? '' : ` aria-label="${esc(c.name)}"`}>
-        ${sset ? `<span class="own ${has ? 'on' : any ? 'part' : ''}" role="checkbox" aria-checked="${has ? 'true' : 'false'}" title="Je l'ai (version affichée)">✓</span>` : ''}
+  return `<div class="results clean float${sset ? ' setg' : ''}" id="rgrid">${cards.map((c, i) => { const any = sset && hasCard(ownKey(sset.g, sset.x.name, c.id));
+      const f = c.game === 'pkm' ? (c._vk && pkVars(c).find(x => x.k === c._vk)) || varFirst(c) : null; return `
+      <button class="tile${sset ? (any ? ' owned' : ' missing') : ''}" data-r="${i}"${f ? ` data-var="${f.k}"` : c.yg ? ` data-var="${c.ygSel}"` : ''} aria-label="${esc(c.name)}">
+        ${sset ? `<span class="fav" role="button" aria-label="Favori">${ICON_HEART}</span>` : ''}
         ${imgBox(!c.yg && mk === 'asia' && c.game === 'ygo' && c.ocgPrints && c.ocgPrints.length ? ygoOcgOpen(c)[0] : c, false,
           c.yg ? (c.yg.ocg ? '<span class="bdg">OCG</span>' : '') :
           (marketOf(c.game, c.lang) === 'asia' ? `<span class="bdg">${esc(langLabel(c.game, c.lang))}</span>` : '')
           + (c.game === 'ygo' && c.ocgPrints && c.ocgPrints.length && !(c.prints || []).length ? '<span class="bdg">OCG</span>' : ''))}
-        <div><div class="tname">${esc(c.name)}</div><div class="tsub">${c.yg ? ygoAbbr((c.yg.prints[0] || {}).code, c.yg.set) + `<span class="ysn">${esc(c.yg.set)}</span>` : c.game === 'pkm' ? setLabel(pkSid(c), c.setAb && c.set && !c.set.startsWith(c.setAb) ? `${c.setAb}: ${c.set}` : (c.set || '')) + (c.rarity ? rarIcon(c.rarity, rarCtx(c)) : '') : (c.prints || []).length === 1 && c.prints[0].code ? ygoAbbr(c.prints[0].code, c.prints[0].set || c.set) : esc(c.set || (c.prints ? c.prints.length + ' impression(s)' : ''))}</div>${c.game === 'pkm' ? varsHTML(c) : c.yg ? ygVarsHTML(c) : ''}</div>
-        <div class="tprice"><b>${eur(c.game === 'pkm' && varFirst(c) ? varFirst(c).price : !sset && c.priceSrc === 'tcgp' ? null : c.prices.normal)}</b>${!sset ? '' : tileTrend(c) || `<span>${c.priceSrc === 'tcgp' ? 'TCGplayer' : c.game === 'pkm' ? 'moy. 7 j' : 'CM'}</span>`}${sset ? '' : cardIcon(c)}</div>
+        <div><div class="tname">${esc(c.name)}</div><div class="tsub">${c.yg ? ygoAbbr((c.yg.prints[0] || {}).code, c.yg.set) + `<span class="ysn">${esc(c.yg.set)}</span>` : c.game === 'pkm' ? setLabel(pkSid(c), c.setAb && c.set && !c.set.startsWith(c.setAb) ? `${c.setAb}: ${c.set}` : (c.set || '')) + (c.rarity ? rarIcon(c.rarity, rarCtx(c)) : '') : (c.prints || []).length === 1 && c.prints[0].code ? ygoAbbr(c.prints[0].code, c.prints[0].set || c.set) : esc(c.set || (c.prints ? c.prints.length + ' impression(s)' : ''))}</div></div>
+        <div class="tprice"><b>${eur(c.priceSrc === 'tcgp' || (f && f.pid) ? null : f ? f.price : c.prices.normal)}</b>${!sset ? cardIcon(c)
+          : (c.game === 'pkm' ? varsHTML(c) : c.yg ? ygVarsHTML(c) : '') || '<div class="vars"><span class="var on" role="button" data-var="" title="Je l\'ai">✓</span></div>'}</div>
       </button>`; }).join('')}
     </div>`;
 }
@@ -3722,18 +3804,21 @@ function renderResults(msg){
     renderConfigure(c.eaPick ? { ...c, ...(c.eaPick.ocg ? { lang:'ja' } : {}), extraPrint: c.eaPick, img: c.baseImg || c.img, imgHi: c.baseImgHi || c.imgHi } : c,
       c.eaPick ? { printKey: printKey(c.eaPick), printCode: c.eaPick.code } : null); };
   if ($('#rgrid')) $('#rgrid').onclick = e => {
-    const ob = e.target.closest('.own');
-    if (ob){ e.stopPropagation(); const t = ob.closest('.tile'), c = shown[+t.dataset.r];
-      const k = ownFull(sset, c, t.dataset.var), on = !owned()[k];
+    const syncTiles = () => document.querySelectorAll('#rgrid .tile').forEach(x => { if (shown[+x.dataset.r]) markFav(x, shown[+x.dataset.r]); });
+    const hb = e.target.closest('.fav');
+    if (hb){ e.stopPropagation(); const t = hb.closest('.tile'); toggleFav(t, shown[+t.dataset.r], syncTiles); return; }
+    // Rareté : montre cette version et l'ajoute à la collection (ou l'en retire)
+    const vb = e.target.closest('.var');
+    if (vb){ e.stopPropagation(); const t = vb.closest('.tile'), c = shown[+t.dataset.r], v = vb.dataset.var;
+      if (v !== '' && t.dataset.var !== v){ if (c.yg) pickYg(t, c, +v); else pickVar(t, c, v); }
+      if (!sset) return;
+      const k = ownFull(sset, c, v), on = !owned()[k];
       if (on) owned()[k] = 1; else delete owned()[k];
       { const x = sset.x; (state.ownSets ||= {})[ownPrefix(sset.g, x)] = { g: sset.g, x: { id: x.id, name: x.name, code: x.code, n: stotal, img: x.img || '', card: x.card, date: x.date || '' } }; }
-      save(); markOwned(t, c, sset);
+      save(); markOwned(t, c, sset); markCounts();
       if ($('#setprog')) $('#setprog').innerHTML = setProgHTML();
       return; }
-    const vb = e.target.closest('.var');
-    if (vb){ e.stopPropagation(); const t = vb.closest('.tile'), cc = shown[+t.dataset.r];
-      if (cc.yg) pickYg(t, cc, +vb.dataset.var); else pickVar(t, cc, vb.dataset.var);
-      if (sset) markOwned(t, cc, sset); return; }
+    if (sset && e.target.closest('.vars')) return;   // à côté d'une rareté : ne pas ouvrir la fiche par erreur
     const t = e.target.closest('.tile'); if (!t) return; const c = shown[+t.dataset.r];
     setNav(shown.length, +t.dataset.r, j => openResult(shown[j]));
     if (c.game === 'pkm' && t.dataset.var){ renderConfigure(c, varPre(t.dataset.var, c)); return; }
@@ -5084,7 +5169,7 @@ function renderConfigure(card, pre){
     const opts = readVersionFields(o);
     const chk = checkCmLink(opts.cmLinkInput ?? pre.cmLink ?? '', card.lang);
     if (!chk.ok){ toast('Ce lien ne ressemble pas à une fiche de carte Cardmarket'); $('#ccm').focus(); return; }
-    const nit = makeItem(card, { ...opts, cmLink: chk.url }); const ls = readListPick(); if (ls.length) nit.lists = ls;
+    const nit = makeItem(card, { ...opts, cmLink: chk.url }); const ls = readListPick(); if (ls.length) nit.lists = ls; state.lastList = ls.slice(-1)[0] || '';
     if (!(nit.langs || []).length){ toast('Choisis au moins une langue'); return; }
     state.items.push(nit); save();
     filters = { ...filters, q:'' };
@@ -5186,7 +5271,7 @@ async function openDetail(i){
     };
     $('#saveDet').onclick = async () => {
       readVersionFields(o);
-      if ($('#lpick')) it.lists = readListPick();
+      if ($('#lpick')){ const ls = readListPick(), nw = ls.filter(id => !inList(it, id)); it.lists = ls; if (nw.length) state.lastList = nw.slice(-1)[0]; }
       if (o.langs) it.langs = o.langs;
       if (it.game === 'pkm' && o.vcReady){   // version spéciale choisie (ou retirée)
         const was = it.special;
@@ -5471,7 +5556,7 @@ async function importFromCm(d){
   }
   const added = makeItem(card, { printKey: key, printCode: (res && res.printCode) || '', cmLink: url });
   if (cmPidHint){ added.cmPid = cmPidHint; await applyCmGuide(added).catch(() => {}); }
-  if (curList()) added.lists = [curList().id];
+  if (curList()) added.lists = [curList().id]; state.lastList = curList() ? curList().id : '';
   state.items.push(added); save();
   filters = { ...filters, q: '' }; goView('wishlist');
   toast(`${card.name} ajoutée à ta wishlist${res && res.ambiguous ? ' · vérifie l\'édition sur sa fiche' : ''}`);
