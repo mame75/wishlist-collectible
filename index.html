@@ -3369,7 +3369,7 @@ document.addEventListener('load', e => { const i = e.target; if (i.tagName !== '
 function resultTiles(cards, mk, sset){
   return `<div class="results clean float${sset ? ' setg' : ''}" id="rgrid">${cards.map((c, i) => { const any = sset && hasCard(ownKey(sset.g, sset.x.name, c.id));
       const f = c.game === 'pkm' ? (c._vk && pkVars(c).find(x => x.k === c._vk)) || varFirst(c) : null; return `
-      <button class="tile${sset ? (any ? ' owned' : ' missing') : ''}" data-r="${i}"${f ? ` data-var="${f.k}"` : c.yg ? ` data-var="${c.ygSel}"` : ''} aria-label="${esc(c.name)}">
+      <button class="tile${sset ? (any ? ' owned' : ' missing') : ''}" data-r="${i}" data-id="${esc(String(c.id))}"${f ? ` data-var="${f.k}"` : c.yg ? ` data-var="${c.ygSel}"` : ''} aria-label="${esc(c.name)}">
         ${sset ? `<span class="fav" role="button" aria-label="Favori">${ICON_HEART}</span>` : ''}
         ${imgBox(!c.yg && mk === 'asia' && c.game === 'ygo' && c.ocgPrints && c.ocgPrints.length ? ygoOcgOpen(c)[0] : c, false,
           c.yg ? (c.yg.ocg ? '<span class="bdg">OCG</span>' : '') :
@@ -3861,11 +3861,14 @@ function renderResults(msg){
     body = resultTiles(shown, xf.market, sset || null) + (moreMk ? `<div style="text-align:center;margin-top:16px"><button class="btn" id="moreBtn">Voir plus de cartes Pokémon (${left} restantes${xf.market === 'all' ? ' en ' + MARKET_LABEL[moreMk] : ''})</button></div>` : '')
       + ((s.ygoAll || []).length >= 60 && s.q ? '<div class="hint" style="margin-top:10px">Yu-Gi-Oh! : 60 premiers résultats, précise ta recherche.</div>' : '');
   }
+  // Volet de raretés ouvert : rouvert après l'arrivée de nouvelles cartes
+  const popAt = sset && document.querySelector('#rgrid .tile:has(.vpop)'), popId = popAt && popAt.dataset.id;
   box.innerHTML = head + body;
   if (!sset && box.querySelector('.gridhead')) box.querySelector('.gridhead').after(side);   // titre, filtres, puis cartes
   if (shown !== cards && $('#rgrid')){ $('#rgrid').classList.add('allv'); shown.forEach((c, i) => { if (c._vk){ const t = document.querySelector(`#rgrid .tile[data-r="${i}"]`); if (t) pickVar(t, c, c._vk); } }); fillYgo(shown); }
   else if (cards.length){ fillSpecials(cards, '#rgrid'); fillYgo(cards); }
   if (sset) document.querySelectorAll('#rgrid .tile').forEach(t => markOwned(t, shown[+t.dataset.r], sset));
+  if (popId && setView !== 'all'){ const t = [...document.querySelectorAll('#rgrid .tile')].find(x => x.dataset.id === popId); if (t) openVpop(t, shown[+t.dataset.r], sset); }
   box.querySelectorAll('.vmode button').forEach(b => b.onclick = () => { if (setView === b.dataset.m) return; setView = b.dataset.m; renderResults(); });
   const openResult = c => { if (c.yg){ openYgPrint(c); return; }
     if (xf.market === 'asia' && c.game === 'ygo' && c.ocgPrints && c.ocgPrints.length){ renderConfigure(...ygoOcgOpen(c)); return; }
