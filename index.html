@@ -3371,7 +3371,7 @@ function resultTiles(cards, mk, sset){
       const f = c.game === 'pkm' ? (c._vk && pkVars(c).find(x => x.k === c._vk)) || varFirst(c) : null; return `
       <button class="tile${sset ? (any ? ' owned' : ' missing') : ''}" data-r="${i}" data-id="${esc(String(c.id))}"${f ? ` data-var="${f.k}"` : c.yg ? ` data-var="${c.ygSel}"` : ''} aria-label="${esc(c.name)}">
         ${sset ? `<span class="fav" role="button" aria-label="Favori">${ICON_HEART}</span>` : ''}
-        ${imgBox(!c.yg && mk === 'asia' && c.game === 'ygo' && c.ocgPrints && c.ocgPrints.length ? ygoOcgOpen(c)[0] : c, false,
+        ${imgBox(!c.yg && mk === 'asia' && c.game === 'ygo' && c.ocgPrints && c.ocgPrints.length ? ygoOcgOpen(c)[0] : f && /^(1st|unl)$/.test(f.k) ? { ...c, edition: f.k } : c, false,
           c.yg ? (c.yg.ocg ? '<span class="bdg">OCG</span>' : '') :
           (marketOf(c.game, c.lang) === 'asia' ? `<span class="bdg">${esc(langLabel(c.game, c.lang))}</span>` : '')
           + (c.game === 'ygo' && c.ocgPrints && c.ocgPrints.length && !(c.prints || []).length ? '<span class="bdg">OCG</span>' : ''))}
