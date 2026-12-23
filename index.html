@@ -1492,14 +1492,14 @@ const API = {
       prices: { normal: num(p.cardmarket_price) || null, reverse:null },
       // « New » / « Reprint » sont des mentions d'impression que YGOPRODeck a prises pour des raretés : écartées
       prints: (c.card_sets || []).filter(s => !/^(new|reprint)$/i.test(String(s.set_rarity || '').trim()))
-        .map(s => ({code:s.set_code, set:s.set_name, rarity:s.set_rarity})),
+        .flatMap(s => (YFIX[`${s.set_code}|${s.set_rarity}`] || [s.set_rarity]).map(rarity => ({code:s.set_code, set:s.set_name, rarity}))),
       cmId: null, nameEn: c.name_en || c.name,
       ytype: c.type || null, race: c.race || null, attribute: c.attribute || null,
       priceDate: null
     };
   },
   ygoUrl(params, lang){ return `https://db.ygoprodeck.com/api/v7/cardinfo.php?${params}${lang && lang !== 'en' ? '&language=' + lang : ''}`; },
-  ygoSearch(q, lang){ return cached(`ys6:${lang}:${q.toLowerCase()}`, () => this._ygoSearch(q, lang)); },
+  ygoSearch(q, lang){ return cached(`ys7:${lang}:${q.toLowerCase()}`, () => this._ygoSearch(q, lang)); },
   async _ygoSearch(q, lang){
     const get = (l, term = q) => this.getJSON(this.ygoUrl(`fname=${encodeURIComponent(term)}&num=60&offset=0`, l)).then(r => r && Array.isArray(r.data) ? r.data : []);
     if (lang === 'en') return (await get('en')).map(c => this.ygoNorm(c, lang));
@@ -1528,7 +1528,7 @@ const API = {
     return loc.map(c => this.ygoNorm(c, lang)).concat(more.map(c => ({ ...this.ygoNorm(c, lang), noLocalName: true })));
   },
   // Carte pas encore traduite dans cette langue : on garde la version anglaise (nom anglais), avec la langue demandée
-  ygoCard(id, lang){ return cached(`yc4:${lang}:${id}`, async () => (await this._ygoCard(id, lang))
+  ygoCard(id, lang){ return cached(`yc5:${lang}:${id}`, async () => (await this._ygoCard(id, lang))
     || (lang !== 'en' ? await this._ygoCard(id, 'en').then(c => c && { ...c, lang }) : null)); },
   async _ygoCard(id, lang){
     const r = await this.getJSON(this.ygoUrl(`id=${encodeURIComponent(id)}`, lang));
@@ -1816,6 +1816,8 @@ async function matchYgo(L, lang){
 
 /* Une impression = code + rareté (un même code peut exister en plusieurs raretés) */
 // Édition reprise d'un lien Cardmarket (absente de la base, ex. produit japonais OCG) : clé « @extension|rareté », sans code
+// Raretés erronées de YGOPRODeck, corrigées d'après TCGplayer (data/tcgp)
+const YFIX = { 'RA05-EN136|force-SMW': ['Ultra Rare', 'Starlight Rare'] };
 const printKey = p => !p ? '' : p.link ? `@${p.set}|${p.rarity}` : `${p.code}|${p.rarity}${p.ea ? '|EA' : ''}`;
 const keyCode = k => { k = String(k || ''); return k.startsWith('@') ? '' : k.split('|')[0]; };
 const findPrint = (prints, key) => {
@@ -2268,7 +2270,7 @@ async function computeMaster(x, briefs, onDone){
     const seen = new Set(); ((pkSid(c) === x.id && spec[pkNumKey(c)]) || []).forEach(([k, l]) => seen.add(k + '|' + specLabel(k, l)));
     const base = pkVars({ ...c, spec: [...seen].map(s => ({ kind: s.split('|')[0] })) }).length - seen.size;
     tot += base + seen.size; });
-  SETVAL['pkm:' + x.id] = { tot: vals.reduce((t, v) => t + v.price, 0), n: vals.length, top: vals.sort((a, b) => b.price - a.price).slice(0, 3), rar: Object.values(rar).sort((a, b) => b.keys.length - a.keys.length) };
+  SETVAL['pkm:' + x.id] = { tot: vals.reduce((t, v) => t + v.price, 0), n: vals.length, top: vals.sort((a, b) => b.price - a.price).slice(0, 4), rar: Object.values(rar).sort((a, b) => b.keys.length - a.keys.length) };
   (state.master ||= {})[x.id] = tot; save(); onDone && onDone(tot);
 }
 const pkSid = c => !c || c.game === 'ygo' || c.manual || !c.id || /^tcgpj-/.test(c.id) ? null : String(c.id).slice(0, String(c.id).lastIndexOf('-'));
@@ -3852,7 +3854,7 @@ async function openSet(g, x){
     s.groups.intl.loaded = s.groups.asia.loaded = true; s.ygoLoading = true;
     const get = l => API.getJSON(API.ygoUrl(`cardset=${encodeURIComponent(x.name)}`, l)).then(r => r && Array.isArray(r.data) ? r.data : []).catch(() => []);
     // Cartes de l'extension (nom français si traduit, sinon anglais)
-    const cards = await cached(`yset2:${x.name}`, async () => { const [fr, en] = await Promise.all([get('fr'), get('en')]);
+    const cards = await cached(`yset3:${x.name}`, async () => { const [fr, en] = await Promise.all([get('fr'), get('en')]);
       const seen = new Set(fr.map(c => String(c.id)));
       return fr.map(c => API.ygoNorm(c, 'fr')).concat(en.filter(c => !seen.has(String(c.id))).map(c => ({ ...API.ygoNorm(c, 'fr'), noLocalName: true }))); }).catch(() => []);
     if (tok !== s.token) return;
@@ -3930,7 +3932,7 @@ function renderResults(msg){
         const a = agg[code] ||= { id: String(c.id), name: c.name, img: c.img, low: Infinity, price: 0, tpN: 0 };
         a.low = Math.min(a.low, p); a.price = Math.max(a.price, p); if (!(pc > 0)) a.tpN++; });
       const vals = Object.values(agg);
-      SETVAL[key] = { tot: vals.reduce((t, v) => t + v.low, 0), n: vals.length, tp: vals.filter(v => v.tpN).length, top: vals.sort((a, b) => b.price - a.price).slice(0, 3) };
+      SETVAL[key] = { tot: vals.reduce((t, v) => t + v.low, 0), n: vals.length, tp: vals.filter(v => v.tpN).length, top: vals.sort((a, b) => b.price - a.price).slice(0, 4) };
       if (tk === search.token && $('#setval')) $('#setval').innerHTML = setValHTML(); });
   }
   const setValHTML = () => { const v = SETVAL[sset.g === 'pkm' ? 'pkm:' + sset.x.id : 'ygo:' + sset.x.name];
