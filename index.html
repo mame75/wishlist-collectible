@@ -854,6 +854,8 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .vrw .vnm{flex:1 1 0;min-width:0;font-size:12.5px;font-weight:600;line-height:1.2;color:#dfe2e8}
 .vrw .vck{flex:none;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.13);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:transparent}
 .vrw.got .vck{background:#3ecf8e;color:#08140e}
+.vpop{container-type:inline-size}
+@container (max-width:200px){.vrw{gap:8px;min-height:32px;padding:2px 4px 2px 2px}.vch{min-width:28px;height:28px;border-radius:8px}.vch.l5{letter-spacing:-.04em}.vrw .vnm{font-size:12px;line-height:1.1}.vrw .vck{width:18px;height:18px;font-size:11px}.vch svg,.vch .ricon,.vch .vimg,.vch .yric{width:20px!important;height:20px!important}}
 .tile:has(.vpop) .fav{visibility:hidden}
 .fav{position:absolute;top:8px;right:8px;z-index:3;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(10,11,14,.66);backdrop-filter:blur(5px);color:#fff;cursor:pointer;opacity:0;transition:opacity .16s,transform .16s,background .16s}
 .fav svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linejoin:round}
@@ -941,6 +943,8 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .tile:hover{background:var(--surface2);box-shadow:var(--shadow)}
 .settile:hover,.gametile:hover,.ed:hover,.topc:hover,.pprow:hover{background-color:var(--surface2)}
 .topc:hover{background-color:rgba(255,255,255,.08)}
+.bloc .settile{background-color:#21252e}.bloc .settile:hover{background-color:var(--btn)}
+.x,#cardScrim .x,#detScrim .x{font-size:23px;font-weight:500}
 .ed.on{box-shadow:0 0 0 2px #f3f4f6}
 .empty,.wip{background:var(--surface);box-shadow:var(--shadow)}
 .bdg{box-shadow:0 2px 6px rgba(0,0,0,.4)}
@@ -958,7 +962,7 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .dside .vars.big .var{padding:0 15px 0 11px;gap:9px}
 .dside .vars.big .var.txt{padding:0 15px;min-width:44px}
 .dside .vars.big .var svg,.dside .vars.big .var .ricon,.dside .vars.big .var .vimg,.dside .vars.big .var .yric{width:22px;height:22px;max-width:none;object-fit:contain;margin:0;flex:none}
-.dside .qty button{width:40px}
+.dside .qty button{width:40px;font-size:20px}
 .lpk,.lpick{gap:9px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
@@ -3203,7 +3207,7 @@ document.addEventListener('click', e => { if (!e.target.closest('.vpop,.more')) 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeVpop(); });
 function openVpop(t, c, sset){
   const was = t.querySelector('.vpop'); closeVpop(); if (was) return;
-  const vs = c.yg ? c.yg.prints.map((pr, j) => ({ k: String(j), pr, name: (pr.rarity || '') + yEaTxt(pr), icon: yChipH(c.yg.prints, pr), cls: yChipCls(c.yg.prints, pr) }))
+  const vs = c.yg ? c.yg.prints.map((pr, j) => ({ k: String(j), pr, name: rarTxt(pr.rarity) + yEaTxt(pr), icon: yChipH(c.yg.prints, pr), cls: yChipCls(c.yg.prints, pr) }))
     : pkVars(c).map(x => ({ k: x.k, x, name: x.label || VLABEL[x.k], icon: x.icon || vIcon(x) || esc(varShort(x.label || VLABEL[x.k])), cls: '' }));
   const p = document.createElement('span'); p.className = 'vpop';
   p.innerHTML = vs.map(v => `<span class="vrw" role="button" data-var="${esc(v.k)}" title="${esc(v.name)}"><span class="vch${v.cls}">${v.icon}</span><span class="vnm">${esc(v.name)}</span><span class="vck">✓</span></span>`).join('');
@@ -3296,6 +3300,7 @@ const YRIC = { quartercenturysecretrare: 'data/rar/ygo-qcsr.png' };
 const yChipH = (list, x) => { const ic = YRIC[norm(x.rarity)]; if (!ic) return esc(yChip(list, x));
   const rest = yChip(list, x).replace(/^[^\s·]+/, '');
   return `<img class="yric" src="${ic}" alt="${esc(yRarAb(x))}">${esc(rest)}`; };
+const rarTxt = r => String(r || '').replace(/^PLatinum/, 'Platinum');   // faute de casse de YGOPRODeck
 // Taille du sigle selon sa longueur, pour tenir dans le même carré (au-delà : bouton élargi)
 const yChipCls = (list, x) => { const n = yChip(list, x).length, ic = YRIC[norm(x.rarity)]; return ic ? (/[\s·]/.test(yChip(list, x)) ? ' lw' : '') : n <= 3 ? '' : n === 4 ? ' l4' : n <= 5 ? ' l5' : ' lw'; };
 // eaOnly : impression qui n'existe qu'en illustration étendue (liste officielle de l'extension), même si la base ne le précise pas
@@ -3334,7 +3339,7 @@ function ygVarsHTML(e){
   const g = e.yg; if (!g) return '';
   // Même rareté sous plusieurs numéros (decks de structure…) : on ajoute le numéro
   const dup = ab => g.prints.filter(x => yRarAb(x) === ab).length > 1, numOf = pr => (String(pr.code || '').match(/(\d+)$/) || [])[1] || '';
-  return `<div class="vars">${g.prints.map((pr, j) => `<span class="var txt${yChipCls(g.prints, pr)} ${j === e.ygSel ? 'on' : ''}" role="button" data-var="${j}" title="${esc(pr.code || '')} · ${esc(pr.rarity || '')}${yEaTxt(pr)}">${yChipH(g.prints, pr)}</span>`).join('')}
+  return `<div class="vars">${g.prints.map((pr, j) => `<span class="var txt${yChipCls(g.prints, pr)} ${j === e.ygSel ? 'on' : ''}" role="button" data-var="${j}" title="${esc(pr.code || '')} · ${esc(rarTxt(pr.rarity))}${yEaTxt(pr)}">${yChipH(g.prints, pr)}</span>`).join('')}
     <span class="vlab">${esc(g.prints[e.ygSel] ? g.prints[e.ygSel].code || '' : '')}</span></div>`;
 }
 // Photo et prix d'une impression : scan Yugipedia (OCG) / photo TCGplayer, prix TCGplayer du jour
@@ -4159,7 +4164,7 @@ function bindPrintPicker(prints, onPick, nameEn, getLang, owner){
       same.sort((a, b) => (!!a.ocg - !!b.ocg) * (cur.ocg ? -1 : 1) || rarityRank(a.rarity) - rarityRank(b.rarity) || (!!(a.ea || a.eaOnly) - !!(b.ea || b.eaOnly)));
       const ck = printKey(findPrint(list, $('#cprint').value) || cur);
       { const cp = findPrint(list, $('#cprint').value); if (cp && $('#ygRar')) $('#ygRar').textContent = rarityLabel(cp) + (cp.ea || cp.eaOnly ? ' · illustration étendue' : ''); }
-      const chip = x => `<button type="button" class="var txt ${printKey(x) === ck ? 'on' : ''}" data-k="${esc(printKey(x))}">${yChipH(same.filter(y => !!y.ocg === !!x.ocg), x)} <small>${esc(x.rarity)}${x.ea || x.eaOnly ? ' · étendue' : ''}</small></button>`;
+      const chip = x => `<button type="button" class="var txt ${printKey(x) === ck ? 'on' : ''}" data-k="${esc(printKey(x))}">${yChipH(same.filter(y => !!y.ocg === !!x.ocg), x)} <small>${esc(rarTxt(x.rarity))}${x.ea || x.eaOnly ? ' · étendue' : ''}</small></button>`;
       const mine = same.filter(x => !!x.ocg === !!cur.ocg), other = same.filter(x => !!x.ocg !== !!cur.ocg);
       $('#ygvars').style.display = same.length ? '' : 'none';   // même une seule rareté : sa pastille, comme pour Pokémon
       { const pp = $('#ygvars').closest('.pp'); if (pp) pp.style.display = same.length ? '' : 'none'; }
