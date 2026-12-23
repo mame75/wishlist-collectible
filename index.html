@@ -836,8 +836,8 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 /* Extension ouverte : prix à gauche, raretés à droite ; un clic sur une rareté = « je l'ai » (en vert) */
 #sres .results.clean.setg .tile>.tprice{flex:1 0 auto;align-items:flex-start;padding-left:12px;padding-right:9px;padding-bottom:9px;pointer-events:auto}
 #sres .results.clean.setg .tprice b:not(.vtx){line-height:26px}
-#sres .results.clean.setg .tprice .vars{cursor:default;flex:1 1 0;min-width:0;justify-content:flex-end;gap:5px;margin:0}
-#sres .results.clean.setg .var{min-width:28px;width:auto;height:26px;padding:0 4px;border-radius:8px;border-color:rgba(255,255,255,.14);background:rgba(10,11,14,.45);color:#c3c7d1}
+#sres .results.clean.setg .tprice .vars{cursor:default;flex:1 1 0;min-width:0;justify-content:flex-end;gap:4px;margin:0}
+#sres .results.clean.setg .var{min-width:27px;width:auto;height:26px;padding:0 3px;border-radius:8px;border-color:rgba(255,255,255,.14);background:rgba(10,11,14,.45);color:#c3c7d1}
 #sres .results.clean.setg .var.txt{padding:0 6px}
 #sres .results.clean.setg .var .vtx{font-size:11px}
 #sres .results.clean.setg .var:hover{border-color:rgba(255,255,255,.45)}
@@ -3138,7 +3138,7 @@ function lastList(){
   if (id === undefined){ const it = [...state.items].sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0))[0]; id = it ? (it.lists || []).slice(-1)[0] || '' : ''; }
   return lists().find(l => l.id === id) || { id: '', name: 'Ma wishlist' };
 }
-const openList = id => { filters = { ...filters, q: '', list: id && lists().some(l => l.id === id) ? id : 'all' }; goView('wishlist'); };
+const openList = id => { if (shared){ shared = null; history.replaceState(null, '', location.pathname); } filters = { ...filters, q: '', list: id && lists().some(l => l.id === id) ? id : 'all' }; goView('wishlist'); };
 const markCounts = () => { for (const [id, n] of [['#cntWish', (state.items || []).length], ['#cntCol', new Set(Object.keys(owned()).map(cardOf)).size]]){ $(id).textContent = n; $(id).hidden = !n; } };
 // Carte prête pour la wishlist : mêmes image, prix et produit Cardmarket que par sa fiche
 async function favItem(c, k){
