@@ -1052,7 +1052,7 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 @media(max-width:640px){.ptitle{font-size:32px;margin-top:20px}}
 /* Cartes d'une liste : drapeau de la langue en haut à gauche ; prix, puis extension et rareté à droite */
 .xhead + .wgrid{margin-top:22px;padding-bottom:60px}
-.flag{display:block;width:28px;height:21px;border-radius:4px;object-fit:cover;box-shadow:0 2px 7px rgba(0,0,0,.5);flex:none}
+.flag{display:block;width:28px;height:21px;border-radius:4px;background:center/cover no-repeat;box-shadow:0 2px 7px rgba(0,0,0,.5);flex:none}
 .wgrid .badges{left:9px;top:9px;right:9px;gap:5px;align-items:center}
 :is(#sres,.wgrid) .results.clean.float .badges .bdg.show{display:block}
 .wgrid .tile>.tprice b{margin-right:auto}
@@ -4254,7 +4254,7 @@ const DI = (d => Object.fromEntries(Object.entries(Object.assign(DI_RAW, d)).map
 const dt = (k, label) => `<dt>${DI[k] || ''}${label}</dt>`;
 // Langues de la carte (cases à cocher) : langues possédées et/ou acceptées — indicatif, sans changer le prix ni le visuel
 // Drapeaux en images (data/flag) : Windows n'affiche pas les drapeaux emoji (il écrit « FR »)
-const flagImg = (l, title) => `<img class="flag" src="data/flag/${esc(l)}.svg" alt="${esc(title || '')}"${title ? ` title="${esc(title)}"` : ''}>`;
+const flagImg = (l, title) => `<i class="flag" style="background-image:url(data/flag/${esc(l)}.svg)"${title ? ` role="img" aria-label="${esc(title)}" title="${esc(title)}"` : ' aria-hidden="true"'}></i>`;
 const langsOf = it => (it.langs && it.langs.length ? it.langs : [it.lang]).filter(Boolean);
 // Seulement les langues du marché de la carte : TCG (FR, EN, DE, IT…) ou OCG (JP, KR, CN)
 const ASIA_L = ['ja', 'ko', 'zh'];
