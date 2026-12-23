@@ -1025,7 +1025,7 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 /* Fondu léger au bas d'une zone qui défile, tant qu'il reste du contenu (classe « more », posée par fadeSync) */
 .fadeb::after{content:'';display:block;position:sticky;z-index:4;bottom:0;height:52px;margin-top:-52px;pointer-events:none;opacity:0;transition:opacity .2s;background:linear-gradient(transparent,var(--fade))}
 .fadeb.more::after{opacity:1}
-.dside.fadeb{--fade:#0f1115}
+.dside.fadeb{--fade:#0f1115}.dside.fadeb::after{bottom:-30px;height:64px;margin-top:-64px}
 @media(max-width:820px){.dside.fadeb::after{content:none}}
 /* Prix du marché : 10 cartes, la liste défile à la hauteur du bloc */
 .stop3{--fade:var(--surface);flex:1 1 214px;min-height:214px;height:0;overflow-y:auto;align-content:start;scrollbar-width:thin;scrollbar-color:#3a404c transparent;scrollbar-gutter:stable;margin-right:-10px;padding-right:4px}
