@@ -957,6 +957,13 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .kv{column-gap:0}.kv dt{padding-right:16px}
 .kv dt,.kv dd,.wantkv dt,.wantkv dd{border-top:1px solid rgba(255,255,255,.075)}
 .kv dt:first-of-type,.kv dt:first-of-type + dd,.wantkv dd.wnote{border-top:0}
+.wantkv dt:has(+ .wnote){grid-column:1/-1;padding-bottom:8px}
+/* Fiche sur mobile et petite tablette : une seule colonne, carte au-dessus */
+@media(max-width:820px){
+  #cardPage .detail,#detScrim .detail{grid-template-columns:minmax(0,1fr)}
+  #cardPage .detail > .glow,#detScrim .detail > .glow{width:100%;bottom:auto;height:min(500px,112vw)}
+  #cardPage .detail > .img,#detScrim .detail > .img{width:min(250px,68%);margin:52px auto 14px}
+}
 .cpane{display:flow-root}   /* la marge du bouton reste dans le bloc */
 .lpick .chip.add{color:#c3c8d2}
 .lpick input.field{height:40px;width:190px;border-radius:12px;font-size:13px}
