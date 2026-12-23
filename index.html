@@ -1179,7 +1179,7 @@ const API = {
     const has = x => x.image || CUSTOM_IMG[x.id] ? 1 : 0;
     return list.filter(b => !isPocketCard(b.id)).map(b => ({id:b.id, name:b.name, image:b.image})).sort((a, b) => has(b) - has(a));
   },
-  pkmCard(id, lang){ return cached(`${/^dx:/.test(id) ? 'pdx10' : 'pc62'}:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
+  pkmCard(id, lang){ return cached(`${/^dx:/.test(id) ? 'pdx10' : 'pc63'}:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
   async _pkmCard(id, lang){
     if (/^dx:/.test(id)) return dexCard(id);
     const c = await this.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`);
@@ -1244,7 +1244,8 @@ const API = {
           const normal = daily ?? mk('holofoil') ?? mk('normal') ?? mk('1stEditionHolofoil') ?? mk('unlimitedHolofoil'), reverse = mk('reverseHolofoil');
           Object.assign(card, { cmId: null, cmShared: true, prices: { normal, reverse }, trend: null, priceSrc: normal != null ? 'tcgp' : null });
           // Vrai produit Cardmarket : dans l'extension, les versions d'une même carte (V1, V2…) suivent l'ordre des numéros
-          const real = await realCmProduct(c, d.pricing.cardmarket.idProduct, lang).catch(() => null);
+          // (d'abord CardTrader, qui relie chaque version à son produit exact)
+          const real = (lang !== 'ja' && tpid && await ctOf('pkm', tpid).catch(() => null)) || await realCmProduct(c, d.pricing.cardmarket.idProduct, lang).catch(() => null);
           if (real){
             const g = await cmpgOf('pkm', real).catch(() => null);
             Object.assign(card, { cmId: real, cmShared: false });
@@ -3239,7 +3240,7 @@ function resultTiles(cards, mk, sset){
           (marketOf(c.game, c.lang) === 'asia' ? `<span class="bdg">${esc(langLabel(c.game, c.lang))}</span>` : '')
           + (c.game === 'ygo' && c.ocgPrints && c.ocgPrints.length && !(c.prints || []).length ? '<span class="bdg">OCG</span>' : ''))}
         <div><div class="tname">${esc(c.name)}</div><div class="tsub">${c.yg ? ygoAbbr((c.yg.prints[0] || {}).code, c.yg.set) + `<span class="ysn">${esc(c.yg.set)}</span>` : c.game === 'pkm' ? setLabel(pkSid(c), c.setAb && c.set && !c.set.startsWith(c.setAb) ? `${c.setAb}: ${c.set}` : (c.set || '')) + (c.rarity ? rarIcon(c.rarity, rarCtx(c)) : '') : (c.prints || []).length === 1 && c.prints[0].code ? ygoAbbr(c.prints[0].code, c.prints[0].set || c.set) : esc(c.set || (c.prints ? c.prints.length + ' impression(s)' : ''))}</div>${c.game === 'pkm' ? varsHTML(c) : c.yg ? ygVarsHTML(c) : ''}</div>
-        <div class="tprice">${sset ? '' : cardIcon(c)}<b>${eur(c.game === 'pkm' && varFirst(c) ? varFirst(c).price : c.prices.normal)}</b>${tileTrend(c) || `<span>${c.priceSrc === 'tcgp' ? 'TCGplayer' : c.game === 'pkm' ? 'moy. 7 j' : 'CM'}</span>`}</div>
+        <div class="tprice">${sset ? '' : cardIcon(c)}<b>${eur(c.game === 'pkm' && varFirst(c) ? varFirst(c).price : !sset && c.priceSrc === 'tcgp' ? null : c.prices.normal)}</b>${tileTrend(c) || `<span>${c.priceSrc === 'tcgp' ? 'TCGplayer' : c.game === 'pkm' ? 'moy. 7 j' : 'CM'}</span>`}</div>
       </button>`; }).join('')}
     </div>`;
 }
@@ -3532,10 +3533,10 @@ function renderSets(){
 }
 
 /* ---- Accueil d'Explore : cartes tendance (fichier data/trending.json, compilé chaque jour) ---- */
-let trending = null;
+let trending = null, trendAsk = null;
 function trendingHTML(){
   if (!trending){
-    fetch('data/trending.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : { cards: [] }).catch(() => ({ cards: [] }))
+    trendAsk ||= fetch('data/trending.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : { cards: [] }).catch(() => ({ cards: [] }))
       .then(d => { trending = d; if (view === 'explore' && search.mode === 'home') renderResults(); });
     return '<div class="status">Chargement des tendances…</div>';
   }
