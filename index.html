@@ -1053,14 +1053,33 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 /* Cartes d'une liste : drapeau de la langue en haut à gauche ; prix, puis extension et rareté à droite */
 .xhead + .wgrid{margin-top:22px;padding-bottom:60px}
 .flag{display:block;width:28px;height:21px;border-radius:4px;background:center/cover no-repeat;box-shadow:0 2px 7px rgba(0,0,0,.5);flex:none}
-.wgrid .badges{left:9px;top:9px;right:9px;gap:5px;align-items:center}
+.wgrid .badges{left:7px;top:7px;right:7px;gap:5px;align-items:center}
 :is(#sres,.wgrid) .results.clean.float .badges .bdg.show{display:block}
-.wgrid .tile>.tprice b{margin-right:auto}
-.wgrid .pic{margin-left:0}
+/* Cadre gris tout autour : la carte au milieu, le prix et les infos dessous */
+:is(#sres,.wgrid) .results.clean.float#grid{gap:20px}
+:is(#sres,.wgrid) .results.clean.float#grid .tile{padding:10px;border-radius:18px;background:#262a33;box-shadow:0 16px 24px -14px rgba(0,0,0,.9);transition:background-color .15s}
+:is(#sres,.wgrid) .results.clean.float#grid .tile:hover{background:#2e333e}
+:is(#sres,.wgrid) .results.clean.float#grid .tile .img{box-shadow:0 6px 14px -6px rgba(0,0,0,.6)}
+:is(#sres,.wgrid) .results.clean.float#grid .tile>.tprice{margin:0;padding:12px 2px 3px;gap:6px;background:none;box-shadow:none;border-radius:0}
+:is(#sres,.wgrid) .results.clean.float#grid .tprice b{margin-right:auto;font-size:18px}
+:is(#sres,.wgrid) .results.clean.float#grid .tprice b.lg{font-size:15px}
+.wgrid .pic{margin-left:0;position:relative}
+.wgrid .pic::before{inset:-10px -3px;width:auto;height:auto}
 .prar{display:flex;align-items:center;justify-content:center;flex:none;height:26px;font-style:normal}
-.prar .ricon,.prar .yric{width:auto;height:24px;max-width:34px;object-fit:contain;margin:0}
-.prar.txt{height:23px;padding:0 6px;border-radius:5px;background:#414857;color:#fff;font-size:12px;font-weight:800}
-@media(max-width:640px){.flag{width:24px;height:18px}.wgrid .badges{left:7px;top:7px}.prar{height:21px}.prar .ricon,.prar .yric{height:19px;max-width:26px}.prar.txt{height:19px;font-size:11px;padding:0 5px}}
+.prar .ricon{width:auto;height:24px;max-width:34px;object-fit:contain;margin:0}
+.prar .vimg,.prar svg{width:24px;height:24px;object-fit:contain;display:block}
+.prar .vimg.mono{filter:invert(1)}
+/* Yu-Gi-Oh! : extension et rareté dans deux étiquettes blanches de même taille */
+.wgrid .pic .sabbr,.prar.txt{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:43px;height:24px;padding:0 3px;border-radius:5px;background:#f2f2f4;color:#0a0b0e;font:800 12px/1 Manrope,system-ui,sans-serif;letter-spacing:.03em;white-space:nowrap}
+.prar.txt{width:43px}.prar.txt small{font-size:9.5px;letter-spacing:-.02em}
+.prar.txt .yric{width:auto;height:22px;margin:0}
+@media(max-width:640px){.flag{width:24px;height:18px}.wgrid .badges{left:6px;top:6px}
+  :is(#sres,.wgrid) .results.clean.float#grid{gap:12px}
+  :is(#sres,.wgrid) .results.clean.float#grid .tile{padding:8px;border-radius:15px}
+  :is(#sres,.wgrid) .results.clean.float#grid .tile>.tprice{padding:10px 1px 2px;gap:5px}
+  :is(#sres,.wgrid) .results.clean.float#grid .tprice b{font-size:16px}:is(#sres,.wgrid) .results.clean.float#grid .tprice b.lg{font-size:13px}
+  .prar{height:21px}.prar .ricon{height:20px;max-width:26px}.prar .vimg,.prar svg{width:20px;height:20px}
+  .wgrid .pic .sabbr,.prar.txt{min-width:37px;height:21px;font-size:10.5px;padding:0 2px}.prar.txt{width:37px}.prar.txt small{font-size:8.5px}.prar.txt .yric{height:19px}}
 .lpc span .flag{width:20px;height:15px;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .fltxt{display:inline-flex;align-items:center;gap:7px;margin-right:12px}.fltxt .flag{width:20px;height:15px;border-radius:3px}
 .wacts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.wacts .wadd{flex:1 1 auto;width:auto;margin:0;white-space:nowrap}
@@ -2508,15 +2527,18 @@ const ICON_SEARCH = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"
 
 // Carte d'une liste : comme dans la recherche ; drapeau(x) sur le visuel, barre « prix … extension, rareté »
 function tileHTML(it, i){
-  const price = shownPrice(it), show = t => `<span class="bdg show">${t}</span>`;
+  const price = shownPrice(it);
   const p = it.game === 'ygo' ? { code: it.printCode, rarity: it.rarity, ea: !!(it.extraPrint && it.extraPrint.ea) } : null;
-  const rar = !it.rarity ? '' : p ? `<i class="prar${YRIC[norm(p.rarity)] ? '' : ' txt'}" title="${esc(rarTxt(p.rarity))}${yEaTxt(p)}">${yChipH([p], p)}</i>`
-    : (h => h ? `<i class="prar">${h}</i>` : '')(rarIcon(it.rarity, rarCtx(it)));
+  // Version particulière (Reverse, Master Ball, 1re édition…) : son icône à la place de la rareté, sinon ses initiales ; tout est dit au survol
+  const v = it.game !== 'pkm' ? null : it.special ? { kind: it.special.k, label: it.special.label } : it.variant === 'reverse' ? { kind: 'reverse', label: 'Reverse' } : it.edition === '1st' ? { kind: '1st', label: VLABEL['1st'] } : null;
+  const box = (h, t, txt) => h ? `<i class="prar${txt ? ' txt' : ''}"${t ? ` title="${esc(t)}"` : ''}>${h}</i>` : '';
+  const vi = v && vIcon(v), yl = p ? yRarAb(p).length : 0;
+  const rar = v ? box(vi || esc(varShort(v.label)), v.label + (it.rarity ? ' · ' + rarLabel(it.rarity, rarCtx(it)) : ''), !vi)
+    : !it.rarity ? '' : p ? box(yl > 5 && !YRIC[norm(p.rarity)] ? `<small>${yChipH([p], p)}</small>` : yChipH([p], p), rarTxt(p.rarity) + yEaTxt(p), true) : box(rarIcon(it.rarity, rarCtx(it)));
   return `<button class="tile" data-i="${i}" aria-label="${esc(it.name)}">
     ${imgBox(it, false, langsOf(it).map(l => flagImg(l, langLabel(it.game, l))).join('')
-      + (it.variant === 'reverse' && !it.special ? show('Reverse') : '') + (it.special ? show(esc(it.special.label)) : '') + (it.edition === '1st' ? show('1re éd.') : '')
-      + (it.graded ? show(`${esc(it.grader)} ${esc(it.grade)}`) : ''))}
-    <div class="tprice"><b>${price == null ? '—' : eur(price)}</b>${cardIcon({ ...it, number: it.printCode })}${rar}</div>
+      + (it.graded ? `<span class="bdg show">${esc(it.grader)} ${esc(it.grade)}</span>` : ''))}
+    <div class="tprice"><b${price >= 1000 ? ' class="lg"' : ''}>${price == null ? '—' : eur(price)}</b>${cardIcon({ ...it, number: it.printCode })}${rar}</div>
   </button>`;
 }
 const gridHTML = rows => `<div class="wgrid"><div class="results clean float" id="grid">${rows.map(({ it, i }) => tileHTML(it, i)).join('')}</div></div>`;
