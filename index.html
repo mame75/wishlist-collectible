@@ -834,8 +834,14 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 #sres .results.clean.setg .var.more{font-size:13.5px;font-weight:800;background:rgba(255,255,255,.07);color:#c9cdd6}
 #sres .results.clean.setg .var.more:hover{background:var(--btn-h);color:#fff}
 #sres .results.clean.setg .var.more[aria-expanded="true"]{font-size:20px;font-weight:600;line-height:1}
-#sres .results.clean.setg .var.got{background:#23805a;color:#fff}
-#sres .results.clean.setg .var.got:hover{background:#2b9569}
+#sres .results.clean.setg .var{opacity:.55;transition:opacity .15s,background-color .15s}
+#sres .results.clean.setg .var:hover,#sres .results.clean.setg .var.got,#sres .results.clean.setg .var.more[aria-expanded="true"]{opacity:1}
+#sres .results.clean.setg .var.more{opacity:.75}
+#sres .results.clean.setg .var.got,#sres .results.clean.setg .var.got .vtx{background:#f3f4f6;color:#0a0b0e}
+#sres .results.clean.setg .var.got:hover{background:#fff}
+/* Sur fond blanc : icônes dans leurs couleurs d'origine (sans le contour clair prévu pour le fond sombre) */
+.setg .var.got .ricon,.vrw.got .vch .ricon,.dside .vars.big .var.on .ricon{filter:none}
+.setg .var.got .vimg.mono,.vrw.got .vch .vimg.mono{filter:none!important;opacity:1}
 .setg .var svg,.setg .var .ricon,.setg .var .vimg,.setg .var .yric,.vch svg,.vch .ricon,.vch .vimg,.vch .yric{width:24px!important;height:24px!important;max-width:none;object-fit:contain;margin:0!important;flex:none}
 .setg .var .vtx,.setg .var.txt,.vch{font:800 12.5px/1 Manrope,system-ui,sans-serif}
 .setg .var.l4,.vch.l4{font-size:11.5px}.setg .var.l5,.vch.l5{font-size:10px;letter-spacing:-.02em}
@@ -850,7 +856,9 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .vch.lw{padding:0 7px;font-size:10.5px}
 .vrw .vnm{flex:1 1 0;min-width:0;font-size:12.5px;font-weight:600;line-height:1.2;color:#dfe2e8}
 .vrw .vck{flex:none;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.13);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:transparent}
-.vrw.got .vck{background:#3ecf8e;color:#08140e}
+.vrw .vch,.vrw .vnm{opacity:.6;transition:opacity .15s}
+.vrw:hover .vch,.vrw:hover .vnm,.vrw.got .vch,.vrw.got .vnm{opacity:1}
+.vrw.got .vch,.vrw.got .vck{background:#f3f4f6;color:#0a0b0e}
 .vpop{container-type:inline-size}
 @container (max-width:200px){.vrw{gap:8px;min-height:31px;padding:1px 4px 1px 2px}.vch{min-width:28px;height:28px;border-radius:8px}.vch.l5{letter-spacing:-.04em}.vrw .vnm{font-size:12px;line-height:1.1}.vrw .vck{width:18px;height:18px;font-size:11px}.vch svg,.vch .ricon,.vch .vimg,.vch .yric{width:20px!important;height:20px!important}}
 .tile:has(.vpop) .fav{visibility:hidden}
@@ -952,7 +960,8 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .pxc.cm:hover{background-color:var(--surface2)}
 .modal{box-shadow:0 30px 80px -20px rgba(0,0,0,.85)}
 .hero{padding-bottom:18px}
-.dside .vars.big .var.got:not(.on){background-color:#23805a}.dside .vars.big .var.got:not(.on):hover{background-color:#2b9569}
+/* Fiche : le blanc y montre la rareté affichée ; une rareté possédée porte un ✓ */
+.dside .vars.big .var.got::after{content:'✓';font-weight:900;font-size:12px;margin-left:-2px}
 /* Lignes de séparation dans les listes de la fiche (lecture ligne à ligne, demande d'Ivan) */
 .kv{column-gap:0}.kv dt{padding-right:16px}
 .kv dt,.kv dd,.wantkv dt,.wantkv dd{border-top:1px solid rgba(255,255,255,.075)}
@@ -971,6 +980,20 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
   .lpick .chip,.lpc span{white-space:nowrap;padding:0 11px}
   .wantkv dd.gradsel{flex-wrap:nowrap}
 }
+.sgroup{grid-template-rows:auto 1fr}
+.sprow{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}.sprow.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sprow .scard{container-type:inline-size}
+@container (max-width:250px){.sprog .ring{width:58px;height:58px}.sprog .ring span{font-size:11px}.sprog .snum b{font-size:32px}.sprog{gap:8px}.sprog .snum span{font-size:13.5px}}
+@container (max-width:175px){.sprog .ring{display:none}}
+.rarp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 22px;align-content:center;flex:1}
+.rarc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:7px 9px;font-size:13px;font-weight:600}
+.rarc .ri{width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+.rarc .ri .ricon{width:22px;height:22px;max-width:none;object-fit:contain;margin:0}
+.rarc .ri.tx{width:auto;font-size:12px;font-weight:800}
+.rarc .rn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c3c8d2}
+.rarc .rq{font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap}.rarc .rq small{font-size:12px;font-weight:600;color:var(--muted)}
+.rarc .prog{grid-column:1/-1;margin:0;height:5px}
+@media(max-width:640px){.rarp{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}.sprow.two{gap:12px}.sprow.two .scard{padding:16px}}
 .cpane{display:flow-root}   /* la marge du bouton reste dans le bloc */
 .lpick .chip.add{color:#c3c8d2}
 .lpick input.field{height:40px;width:190px;border-radius:12px;font-size:13px}
@@ -2232,10 +2255,11 @@ const masterHTML = (g, x) => { const t = masterTot(g, x); return t ? progHTML(ve
 const SETVAL = {};
 async function computeMaster(x, briefs, onDone){
   const spec = TCGPV && TCGPV[x.id] ? await tcgpvSet(x.id) : {};
-  let tot = 0; const vals = [];
+  let tot = 0; const vals = [], rar = {};
   SETVAL['pkm:' + x.id] ||= { busy: true };
   await mapLimit(briefs, 6, async b => { const c = b.lang === 'ja' ? await API.pkmCard(b.id, 'ja').catch(() => null) : await API.pkmCard(b.id, 'fr').catch(() => null) || await API.pkmCard(b.id, 'en').catch(() => null);
     if (!c){ tot += 1; return; }
+    if (rarKey(c.rarity, rarCtx(c))){ const l = rarLabel(c.rarity, rarCtx(c)); (rar[l] ||= { name: l, icon: rarIcon(c.rarity, rarCtx(c)), keys: [] }).keys.push(ownKey('pkm', '', c.id)); }
     { const v = c.prices && (c.prices.normal ?? c.prices.reverse); if (v > 0) vals.push({ id: c.id, name: c.name, img: c.img, lang: c.lang, price: v }); }
     // Versions relevées sur Pokécardex : même compte que les pastilles
     const pcx = await pcxVersOf(c);
@@ -2244,7 +2268,7 @@ async function computeMaster(x, briefs, onDone){
     const seen = new Set(); ((pkSid(c) === x.id && spec[pkNumKey(c)]) || []).forEach(([k, l]) => seen.add(k + '|' + specLabel(k, l)));
     const base = pkVars({ ...c, spec: [...seen].map(s => ({ kind: s.split('|')[0] })) }).length - seen.size;
     tot += base + seen.size; });
-  SETVAL['pkm:' + x.id] = { tot: vals.reduce((t, v) => t + v.price, 0), n: vals.length, top: vals.sort((a, b) => b.price - a.price).slice(0, 3) };
+  SETVAL['pkm:' + x.id] = { tot: vals.reduce((t, v) => t + v.price, 0), n: vals.length, top: vals.sort((a, b) => b.price - a.price).slice(0, 3), rar: Object.values(rar).sort((a, b) => b.keys.length - a.keys.length) };
   (state.master ||= {})[x.id] = tot; save(); onDone && onDone(tot);
 }
 const pkSid = c => !c || c.game === 'ygo' || c.manual || !c.id || /^tcgpj-/.test(c.id) ? null : String(c.id).slice(0, String(c.id).lastIndexOf('-'));
@@ -3879,9 +3903,20 @@ function renderResults(msg){
   if (sset && sset.g === 'ygo' && !s.ygoLoading && list.length){   // Yu-Gi-Oh! : toutes les raretés de l'extension, connues tout de suite
     const tot = list.reduce((t, c) => t + Math.max(1, new Set((c.prints || []).filter(pr => pr.set === sset.x.name).map(yRarKey)).size), 0);
     if (tot && (state.master || {})['ygo:' + sset.x.name] !== tot){ (state.master ||= {})['ygo:' + sset.x.name] = tot; save(); } }
+  // Progression par rareté : Pokémon = cartes de cette rareté dont on a au moins une version (calculé avec le master set) ; Yu-Gi-Oh! = impressions
+  const setRar = () => {
+    if (sset.g === 'pkm') return (SETVAL['pkm:' + sset.x.id] || {}).rar || null;
+    if (s.ygoLoading || !list.length) return null;
+    const m = {}; list.forEach(c => new Map((c.prints || []).filter(pr => pr.set === sset.x.name).map(pr => [yRarKey(pr), pr])).forEach((pr, k) => {
+      (m[k] ||= { name: rarTxt(pr.rarity) + yEaTxt(pr), icon: yChipH([pr], pr), tx: !YRIC[norm(pr.rarity)], rank: rarityRank(pr.rarity), keys: [] }).keys.push(ownKey('ygo', sset.x.name, c.id) + '#' + k); }));
+    return Object.values(m).sort((a, b) => a.rank - b.rank); };
   const setProgHTML = () => { const own = ownCount(sset.g, sset.x), pc = stotal ? Math.min(100, own / stotal * 100) : 0, mt = masterTot(sset.g, sset.x), vc = verCount(sset.g, sset.x);
-    return `<div class="scard"><div class="ov">Set complet</div><div class="sprog"><div class="snum"><b>${own}</b><span>sur ${stotal || '?'}<small>cartes</small></span></div>${ringHTML(pc)}</div></div>
-      <div class="scard"><div class="ov ms">Master set</div><div class="sprog"><div class="snum"><b>${vc}</b><span>sur ${mt || '…'}<small>${mt ? 'cartes, toutes raretés' : 'calcul des versions…'}</small></span></div>${ringHTML(mt ? Math.min(100, vc / mt * 100) : 0, 'ms')}</div></div>`; };
+    const two = mt && mt > stotal, rr = setRar();   // master set = set complet : un seul bloc
+    return `<div class="sprow${two ? ' two' : ''}"><div class="scard"><div class="ov">Set complet</div><div class="sprog"><div class="snum"><b>${own}</b><span>sur ${stotal || '?'}<small>cartes</small></span></div>${ringHTML(pc)}</div></div>
+      ${two ? `<div class="scard"><div class="ov ms">Master set</div><div class="sprog"><div class="snum"><b>${vc}</b><span>sur ${mt}<small>toutes raretés</small></span></div>${ringHTML(Math.min(100, vc / mt * 100), 'ms')}</div></div>` : ''}</div>
+      <div class="scard"><div class="ov">Par rareté</div>${!rr ? '<div class="hint">Calcul des raretés…</div>' : !rr.length ? '<div class="hint">Raretés inconnues pour cette extension.</div>'
+        : `<div class="rarp">${rr.map(x => { const n = x.keys.filter(k => sset.g === 'pkm' ? hasCard(k) : owned()[k]).length;
+          return `<div class="rarc" title="${esc(x.name)}"><span class="ri${x.tx ? ' tx' : ''}">${x.icon || ''}</span><span class="rn">${esc(x.name)}</span><span class="rq">${n}<small> / ${x.keys.length}</small></span><div class="prog"><i style="width:${x.keys.length ? n / x.keys.length * 100 : 0}%"></i></div></div>`; }).join('')}</div>`}</div>`; };
   // Yu-Gi-Oh! : moyenne Cardmarket 7 j de chaque impression (produit exact via CardTrader, data/cmpg), comme Pokémon ;
   // prix TCGplayer du jour (data/tcgpx) seulement pour une impression sans produit Cardmarket connu
   if (sset && sset.g === 'ygo' && !s.ygoLoading && list.length && !SETVAL['ygo:' + sset.x.name]){
