@@ -820,12 +820,29 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
   .toast{bottom:92px}
 }
 /* ===== 23/12 : contenu aligné sur la barre de recherche, filtres au-dessus des cartes, jaune réservé aux actions ===== */
-.panel>.wrap{max-width:none;margin:0}
+.panel>.wrap{max-width:1840px;margin:0}
+:root{--pad:38px}@media(max-width:1240px){:root{--pad:26px}}@media(max-width:900px){:root{--pad:14px}}
+.topbar{padding-right:max(var(--pad),calc(100% - 1840px + var(--pad)))}
+/* 6 cartes par ligne partout (moins sur les petits écrans) ; au-delà de 1840 px, la marge reste à droite */
+@media(min-width:641px){#sres .results{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1101px){#sres .results{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:1281px){#sres .results{grid-template-columns:repeat(6,minmax(0,1fr))}}
+/* Recherche : la carte seule, prix dans un petit bloc posé au-dessus, logo de l'extension au survol */
+#sres .results.float{gap:54px 20px;margin-top:48px}
+#sres .results.float .tile{overflow:visible;position:relative}
+#sres .results.float .tile:hover{transform:none}
+#sres .results.float .vars{display:none}
+#sres .results.float .tile>.tprice{display:flex;align-items:center;justify-content:center;left:50%;right:auto;top:-28px;bottom:auto;z-index:5;transform:translateX(-50%);width:max-content;height:38px;margin:0;padding:0 15px;border:1px solid rgba(255,255,255,.13);border-radius:13px;background:#262a33;box-shadow:0 12px 20px -8px rgba(0,0,0,.95)}
+#sres .results.float .tprice>:not(b),#sres .results.float .noprice>.tprice{display:none}
+#sres .results.float .tprice b{font-size:15.5px;line-height:1;white-space:nowrap}
+.hset{position:absolute;z-index:4;inset:0 0 auto;height:46%;display:flex;justify-content:center;align-items:flex-start;padding:22px 12px 0;border-radius:4.5% 4.5% 0 0/7% 7% 0 0;background:linear-gradient(rgba(6,7,9,.94),rgba(6,7,9,.72) 45%,transparent);opacity:0;transition:opacity .16s;pointer-events:none}
+.tile:hover .hset,.tile:focus-visible .hset{opacity:1}
+.tile:hover .hlogo{pointer-events:auto}
+.hlogo{display:flex;align-items:center;justify-content:center;min-height:52px;max-width:100%;padding:4px 8px;border-radius:12px;cursor:pointer}
+.hlogo:hover{background:rgba(255,255,255,.1)}
+.hlogo img{max-width:min(150px,100%);max-height:58px;object-fit:contain}
+.hlogo b{font:700 13.5px/1.3 var(--disp);color:var(--ink);text-align:center}
 .blocsec{margin-left:0;margin-right:0}
-/* Très grands écrans : plus de cartes par ligne plutôt que des cartes plus grandes */
-@media(min-width:2100px){#sres .results.clean{grid-template-columns:repeat(7,minmax(0,1fr))}}
-@media(min-width:2400px){#sres .results.clean{grid-template-columns:repeat(8,minmax(0,1fr))}}
-@media(min-width:2900px){#sres .results.clean{grid-template-columns:repeat(10,minmax(0,1fr))}}
 .var .vtx{font:800 11px/1 Manrope,system-ui,sans-serif;color:var(--ink)}
 /* Barre de filtres */
 .layout{grid-template-columns:minmax(0,1fr)}
@@ -842,12 +859,10 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .side .reset{align-self:center}
 /* Séries d'extensions */
 .bloc>summary{position:relative;overflow:hidden;isolation:isolate}
-.bloc>summary h3{flex:0 0 clamp(190px,24%,300px);line-height:1.2}
+.bloc>summary h3{font-size:26px;line-height:1.2}
 .bhalo{position:absolute;inset:0;z-index:-1;opacity:.6;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,#000,rgba(0,0,0,.45) 35%,transparent 80%);mask-image:linear-gradient(90deg,#000,rgba(0,0,0,.45) 35%,transparent 80%)}
 .bhalo img{position:absolute;left:-12%;top:-120%;width:62%;height:340%;object-fit:cover;filter:blur(38px) saturate(1.7)}
 .bhalo img+img{left:36%}
-.blogos{order:1;flex:1;display:flex;align-items:center;gap:30px;overflow:hidden;height:100%;-webkit-mask-image:linear-gradient(90deg,#000 15%,rgba(0,0,0,.12) 92%);mask-image:linear-gradient(90deg,#000 15%,rgba(0,0,0,.12) 92%)}
-.blogos img{flex:0 0 auto;max-width:138px;height:52px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
 .bloc>summary .hint{order:2;flex:none}
 .bloc>summary::after{order:3}
 /* Jaune : seulement les actions, la page active et le contour du champ actif. États choisis en clair, titres en gris */
@@ -867,7 +882,7 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .lpc input:checked+span::before{background:#0a0b0e;border-color:#0a0b0e;box-shadow:inset 0 0 0 2px #f3f4f6}
 @media(max-width:900px){
   .side{display:none;align-items:flex-start;flex-direction:column}.side.open{display:flex}
-  .bloc>summary h3{flex:1 1 auto}.blogos{display:none}
+  .bloc>summary h3{font-size:20px}
   .side .fgroup:has(select)+.fgroup:has(select){margin-left:0}
   #moreBtn{white-space:normal;max-width:100%;height:auto;padding-top:10px;padding-bottom:10px}
 }
@@ -2326,11 +2341,8 @@ function applyFilters(items, skip){
 
 // Groupe de filtres en pastilles, avec le nombre de cartes de chaque option
 function chipGroup(title, key, options, items){
-  const base = applyFilters(items, key).map(x => x.it);
-  const count = v => v === 'all' ? base.length : base.filter(it =>
-    key === 'game' ? it.game === v : key === 'market' ? itemMarket(it) === v : (v === 'graded') === !!it.graded).length;
   return `<div class="fgroup"><h4>${title}</h4><div class="chips" data-key="${key}">
-    ${options.map(([v, l]) => `<button class="chip ${filters[key]===v?'on':''}" data-v="${v}">${l}<span>${count(v)}</span></button>`).join('')}
+    ${options.map(([v, l]) => `<button class="chip ${filters[key]===v?'on':''}" data-v="${v}">${l}</button>`).join('')}
   </div></div>`;
 }
 
@@ -2871,11 +2883,10 @@ function xMatch(c, skip){
 }
 function xSideHTML(s, list){
   const base = key => list.filter(c => xMatch(c, key));
-  const chips = (title, key, opts, count) => `<div class="fgroup"><h4>${title}</h4><div class="chips" data-key="${key}">
-    ${opts.map(([v, l]) => `<button class="chip ${xf[key]===v?'on':''}" data-v="${v}">${l}${count ? `<span>${count(v)}</span>` : ''}</button>`).join('')}</div></div>`;
-  const bm = base('market'), inSet = s.isSet && s.set;
-  let html = inSet ? '' : chips('Marché', 'market', [['all','Tous'],['intl','TCG'],['asia','OCG']],
-        v => (v === 'all' ? bm.length : bm.filter(v === 'intl' ? inTcg : inOcg).length) + (v !== 'intl' && s.ocgLoading ? '…' : ''));
+  const chips = (title, key, opts) => `<div class="fgroup"><h4>${title}</h4><div class="chips" data-key="${key}">
+    ${opts.map(([v, l]) => `<button class="chip ${xf[key]===v?'on':''}" data-v="${v}">${l}</button>`).join('')}</div></div>`;
+  const inSet = s.isSet && s.set;
+  let html = inSet ? '' : chips('Marché', 'market', [['all','Tous'],['intl','TCG'],['asia','OCG']]);
   // Extensions et raretés présentes dans les résultats (avec le nombre de cartes)
   const tally = (key, field) => { const m = new Map();
     base(key).forEach(c => new Set(cardPrintsIn(c, xf.market).map(p => p[field]).filter(Boolean)).forEach(v => m.set(v, (m.get(v) || 0) + 1)));
@@ -2883,15 +2894,15 @@ function xSideHTML(s, list){
   const sets = tally('set', 'set').sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   const rars = tally('rarity', 'rarity').sort((a, b) => rarityRank(b[0]) - rarityRank(a[0]) || a[0].localeCompare(b[0]));
   const sel = (id, label, all, rows, cur) => `<div class="fgroup"><h4>${label}</h4><select class="field" id="${id}">
-      <option value="">${all}</option>${cur && !rows.some(r => r[0] === cur) ? `<option value="${esc(cur)}" selected>${esc(cur)} (0)</option>` : ''}
-      ${rows.map(([v, n]) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(v)} (${n})</option>`).join('')}</select></div>`;
+      <option value="">${all}</option>${cur && !rows.some(r => r[0] === cur) ? `<option value="${esc(cur)}" selected>${esc(cur)}</option>` : ''}
+      ${rows.map(([v, n]) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>`;
   html += (inSet ? '' : sel('xset', 'Extension', 'Toutes les extensions', sets, xf.set)) + sel('xrar', 'Rareté', 'Toutes les raretés', rars, xf.rarity);
   html += `<div class="fgroup"><h4>Prix (€)</h4><div class="prices">
       <input class="field num" id="xmin" inputmode="decimal" placeholder="Min" value="${esc(xf.min)}" aria-label="Prix minimum">
       <input class="field num" id="xmax" inputmode="decimal" placeholder="Max" value="${esc(xf.max)}" aria-label="Prix maximum">
     </div></div>`;
   const nEa = base('ea').filter(c => c.eaPick).length;
-  if (!inSet && (nEa || xf.ea)) html += `<div class="fgroup"><h4 hidden>Illustration</h4><div class="chips"><button class="chip ${xf.ea ? 'on' : ''}" id="xea">Illustration étendue<span>${nEa}${s.eaLoading || s.ocgLoading ? '…' : ''}</span></button></div></div>`;   // Yu-Gi-Oh! seulement : affiché s'il y en a dans les résultats
+  if (!inSet && (nEa || xf.ea)) html += `<div class="fgroup"><h4 hidden>Illustration</h4><div class="chips"><button class="chip ${xf.ea ? 'on' : ''}" id="xea">Illustration étendue</button></div></div>`;   // Yu-Gi-Oh! seulement : affiché s'il y en a dans les résultats
   const active = inSet ? xf.rarity || xf.min || xf.max : xf.game !== 'all' || xf.market !== 'all' || xf.set || xf.rarity || xf.min || xf.max || xf.ea;
   return html + (active ? '<button class="reset" id="xreset">Réinitialiser les filtres</button>' : '');
 }
@@ -3065,7 +3076,7 @@ function pickVar(tile, c, k){
   const box = tile.querySelector('.img'); if (box) box.classList.toggle('rev', (k === 'reverse' && !x.img) || (!x.img && /ball|energy/.test(x.kind || '')));
   const im = box && box.querySelector('img');
   if (im){ const src = x.img || c.img; if (src && im.getAttribute('src') !== src) im.src = src; }
-  const pb = tile.querySelector('.tprice b'); if (pb) pb.textContent = eur(x.price);
+  const pb = tile.querySelector('.tprice b'); if (pb){ pb.textContent = eur(x.price); markPrice(tile); }
 }
 const varPre = (k, c) => { if (!k) return null; if (k === 'reverse') return { variant: 'reverse' }; if (k === '1st' || k === 'unl') return { edition: k };
   const s = c && (c.spec || []).find(x => x.k === k); return s ? { special: s } : null; };
@@ -3152,7 +3163,7 @@ async function pickYg(tile, e, j){
   const lab = tile.querySelector('.vlab'); if (lab) lab.textContent = pr.code || '';
   const info = await ygPrintInfo(e, pr); if (e.ygSel !== j) return;
   const im = tile.querySelector('.img img'); if (im && info.img && im.getAttribute('src') !== info.img.img) im.src = info.img.img;
-  const pb = tile.querySelector('.tprice b'); if (pb) pb.textContent = info.usd != null ? usd(info.usd) : '—';
+  const pb = tile.querySelector('.tprice b'); if (pb){ pb.textContent = info.usd != null ? usd(info.usd) : '—'; markPrice(tile); }
   const tr = tile.querySelector('.tprice span'); if (tr) tr.outerHTML = info.change != null ? trendBadge(info.change, `TCGplayer : ${pr.code} · ${pr.rarity}, évolution sur 7 jours`) || '<span>TCGplayer</span>' : `<span>${pr.ocg ? 'OCG' : 'TCGplayer'}</span>`;
 }
 function fillYgo(cards){ cards.forEach((e, i) => { if (!e.yg) return; const t = document.querySelector(`#rgrid .tile[data-r="${i}"]`); if (t) pickYg(t, e, e.ygSel); markEaOnly(e, i); }); }
@@ -3192,11 +3203,23 @@ function expandAll(cards){
   }
   return out;
 }
+// Recherche : au survol, logo de l'extension en haut de la carte (clic : ouvre l'extension) ; sinon symbole et nom
+function cardSetHTML(c){
+  const name = c.yg ? c.yg.set : c.set || ''; if (!name) return '';
+  let src = '', fb = '';
+  if (c.game === 'pkm'){ const sid = MERGED_INTO[pkSid(c)] || pkSid(c), x = ((c.lang === 'ja' ? (jpBlocs || []).flatMap(b => b.sets) : (homeSets && homeSets.pkm)) || []).find(y => y.id === sid || (y.dx && sid === 'dx:' + y.dx));
+    if (x && !(x.card && !LOGO[x.id])) src = pkmSetLogo(x) || ''; fb = enAlt(src) || ''; }
+  const txt = `<b>${c.yg ? ygoAbbr((c.yg.prints[0] || {}).code, name) : c.game === 'pkm' ? symHTML(pkSid(c), name) : ''}${esc(setTitle(name))}</b>`;
+  return `<span class="hset"><span class="hlogo" role="button" aria-label="Ouvrir l'extension ${esc(setTitle(name))}">${src ? `<img src="${esc(src)}" alt="${esc(setTitle(name))}" loading="lazy"${fb ? ` data-fb="${esc(fb)}"` : ''} onerror="if(this.dataset.fb){this.src=this.dataset.fb;delete this.dataset.fb}else{this.nextElementSibling.hidden=false;this.remove()}">${txt.replace('<b>', '<b hidden>')}` : txt}</span></span>`;
+}
+let setsWanted = false;   // logos d'extension demandés une seule fois
+// Prix inconnu : pas de bloc prix au-dessus de la carte
+const markPrice = t => { const b = t && t.querySelector('.tprice b'); if (b) t.classList.toggle('noprice', !/\d/.test(b.textContent)); };
 function resultTiles(cards, mk, sset){
-  return `<div class="results${sset ? ' clean' : ''}" id="rgrid">${cards.map((c, i) => { const ck = sset ? ownKey(sset.g, sset.x.name, c.id) : null, any = ck && hasCard(ck);
+  return `<div class="results clean${sset ? '' : ' float'}" id="rgrid">${cards.map((c, i) => { const ck = sset ? ownKey(sset.g, sset.x.name, c.id) : null, any = ck && hasCard(ck);
       const f = c.game === 'pkm' ? (c._vk && pkVars(c).find(x => x.k === c._vk)) || varFirst(c) : null, has = ck && owned()[ownFull(sset, c, c.yg ? c.ygSel : f && f.k)]; return `
-      <button class="tile${sset ? (any ? ' owned' : ' missing') : ''}" data-r="${i}"${f ? ` data-var="${f.k}"` : c.yg ? ` data-var="${c.ygSel}"` : ''}>
-        ${sset ? `<span class="own ${has ? 'on' : any ? 'part' : ''}" role="checkbox" aria-checked="${has ? 'true' : 'false'}" title="Je l'ai (version affichée)">✓</span>` : ''}
+      <button class="tile${sset ? (any ? ' owned' : ' missing') : ''}" data-r="${i}"${f ? ` data-var="${f.k}"` : c.yg ? ` data-var="${c.ygSel}"` : ''}${sset ? '' : ` aria-label="${esc(c.name)}"`}>
+        ${sset ? '' : cardSetHTML(c)}${sset ? `<span class="own ${has ? 'on' : any ? 'part' : ''}" role="checkbox" aria-checked="${has ? 'true' : 'false'}" title="Je l'ai (version affichée)">✓</span>` : ''}
         ${imgBox(!c.yg && mk === 'asia' && c.game === 'ygo' && c.ocgPrints && c.ocgPrints.length ? ygoOcgOpen(c)[0] : c, false,
           c.yg ? (c.yg.ocg ? '<span class="bdg">OCG</span>' : '') :
           (marketOf(c.game, c.lang) === 'asia' ? `<span class="bdg">${esc(langLabel(c.game, c.lang))}</span>` : '')
@@ -3424,12 +3447,12 @@ const PROMO_SET = x => /promo/i.test(x.name || '') || /^(svp|swshp|smp|xyp|bwp|h
 const enAlt = u => /assets\.tcgdex\.net\/(fr|de|it|es)\//.test(u || '') ? u.replace(/assets\.tcgdex\.net\/(fr|de|it|es)\//, 'assets.tcgdex.net/en/') : null;
 // Logo d'une extension Pokémon (même choix que sa tuile)
 const pkmSetLogo = x => x.jlogo ? x.img : PROMO_SET(x) || x.id === 'jumbo' ? 'data/logo/promo.png' : (x.card || !x.img) && LOGO[x.id] ? `data/logo/${x.id}.png` : x.img;
-// Barre d'une série : logos de ses dernières extensions et halo de leurs couleurs, bien visibles à gauche puis estompés vers la droite (23/12, idée d'Ivan)
+// Barre d'une série : halo aux couleurs de ses dernières extensions, marqué à gauche puis estompé vers la droite (23/12, idée d'Ivan ; logos essayés puis retirés)
 function blocLogos(s){
-  const seen = new Set(), l = s.sets.filter(x => !PROMO_SET(x) && x.id !== 'jumbo').map(x => [pkmSetLogo(x), x.card && !LOGO[x.id]]).filter(([u, card]) => u && !card && !seen.has(u) && seen.add(u)).slice(0, 5).map(x => x[0]);
+  const seen = new Set(), l = s.sets.filter(x => !PROMO_SET(x) && x.id !== 'jumbo').map(x => [pkmSetLogo(x), x.card && !LOGO[x.id]]).filter(([u, card]) => u && !card && !seen.has(u) && seen.add(u)).slice(0, 2).map(x => x[0]);
   if (!l.length) return '';
   const img = u => { const fb = enAlt(u); return `<img src="${esc(u)}" alt="" loading="lazy"${fb ? ` data-fb="${esc(fb)}"` : ''} onerror="if(this.dataset.fb){this.src=this.dataset.fb;delete this.dataset.fb}else this.remove()">`; };
-  return `<span class="bhalo" aria-hidden="true">${l.slice(0, 2).map(img).join('')}</span><span class="blogos" aria-hidden="true">${l.map(img).join('')}</span>`;
+  return `<span class="bhalo" aria-hidden="true">${l.map(img).join('')}</span>`;
 }
 function setTileHTML(g, x, k){
   const yimg = g === 'ygo' ? ygoSetImg(x) : null, alt = g === 'ygo' ? x.img || `https://images.ygoprodeck.com/images/sets/${x.code}.jpg` : null;
@@ -3678,6 +3701,8 @@ function renderResults(msg){
   }
   box.innerHTML = head + body;
   if (!sset && box.querySelector('.gridhead')) box.querySelector('.gridhead').after(side);   // titre, filtres, puis cartes
+  if (!sset){ box.querySelectorAll('#rgrid .tile').forEach(markPrice);
+    if (!homeSets && !setsWanted){ setsWanted = true; getHomeSets().then(h => { homeSets = h; if (view === 'explore' && !search.isSet && search.mode !== 'home') renderResults(); }).catch(() => {}); } }
   if (shown !== cards && $('#rgrid')){ $('#rgrid').classList.add('allv'); shown.forEach((c, i) => { if (c._vk){ const t = document.querySelector(`#rgrid .tile[data-r="${i}"]`); if (t) pickVar(t, c, c._vk); } }); fillYgo(shown); }
   else if (cards.length){ fillSpecials(cards, '#rgrid'); fillYgo(cards); }
   if (sset) document.querySelectorAll('#rgrid .tile').forEach(t => markOwned(t, shown[+t.dataset.r], sset));
@@ -3695,6 +3720,8 @@ function renderResults(msg){
       save(); markOwned(t, c, sset);
       if ($('#setprog')) $('#setprog').innerHTML = setProgHTML();
       return; }
+    const hl = e.target.closest('.hlogo');
+    if (hl){ e.stopPropagation(); const c = shown[+hl.closest('.tile').dataset.r]; openCardSet(c, c.yg ? c.yg.set : c.set); return; }
     const vb = e.target.closest('.var');
     if (vb){ e.stopPropagation(); const t = vb.closest('.tile'), cc = shown[+t.dataset.r];
       if (cc.yg) pickYg(t, cc, +vb.dataset.var); else pickVar(t, cc, vb.dataset.var);
