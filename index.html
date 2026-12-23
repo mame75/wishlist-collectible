@@ -507,7 +507,7 @@ nav button.on{box-shadow:none;background:#23262e}
 .pxc{background:var(--surface);border:0;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-height:78px}
 .pxc .src{font-size:11.5px;font-weight:700;color:var(--muted)}
 .pxc > b,.pxc .big{font-family:var(--disp);font-size:22px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
-.pxc.main{background:linear-gradient(150deg,rgba(255,207,58,.1),transparent 62%),var(--surface);}
+.pxc.main{background:linear-gradient(150deg,rgba(38,104,224,.42),rgba(38,104,224,.08) 60%,transparent 85%),var(--surface)}   /* bleu Cardmarket */
 .pxc.main > b,.pxc.main .big{font-size:26px}
 .pxt{font-size:12px;font-weight:700}
 .pxt i{font-style:normal;color:var(--faint);font-weight:600}
@@ -531,9 +531,6 @@ nav button.on{box-shadow:none;background:#23262e}
 .ctab.on{height:53px;margin-bottom:-1px;border-radius:16px 16px 0 0;background:var(--surface);color:var(--ink);cursor:default}
 .ctab.on svg{color:var(--accent)}
 .ctab.on .n{background:var(--accent-soft);color:var(--accent)}
-.ctab.on::before,.ctab.on::after{content:'';position:absolute;bottom:-1px;width:14px;height:14px;pointer-events:none;border-bottom:0}
-.ctab.on::before{left:-15px;border-right:0;border-bottom-right-radius:14px;box-shadow:7px 7px 0 0 var(--surface)}
-.ctab.on::after{right:-15px;border-left:0;border-bottom-left-radius:14px;box-shadow:-7px 7px 0 0 var(--surface)}
 .ctab.on:first-child::before,.ctab.on:last-child::after{display:none}
 .ctab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .cpanel{position:relative;z-index:1;background:var(--surface);border:0;border-radius:18px}
@@ -955,8 +952,12 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .bdg{box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .ctab{background:var(--btn);box-shadow:var(--btn-sh)}
 .ctab:hover{background:var(--btn-h)}
-.ctab.on,.ctab.on:hover{background:var(--surface);box-shadow:none;margin-bottom:0}
-.ctab.on::before,.ctab.on::after{bottom:0}
+.ctab.on,.ctab.on:hover{background:var(--surface);box-shadow:none;margin-bottom:0;height:54px;z-index:2}
+/* Raccord onglet actif / bloc : quart de cercle de la taille de l'espace entre les onglets (10 px) */
+.ctabs{gap:10px}.ctab{margin-bottom:10px}
+.ctab.on::before,.ctab.on::after{content:'';position:absolute;bottom:0;width:10px;height:10px;pointer-events:none}
+.ctab.on::before{right:100%;background:radial-gradient(circle at 0 0,transparent 9.5px,var(--surface) 10px)}
+.ctab.on::after{left:100%;background:radial-gradient(circle at 100% 0,transparent 9.5px,var(--surface) 10px)}
 .pxc.cm:hover{background-color:var(--surface2)}
 .modal{box-shadow:0 30px 80px -20px rgba(0,0,0,.85)}
 .hero{padding-bottom:18px}
@@ -3985,12 +3986,11 @@ function renderResults(msg){
   if ($('#rgrid')) $('#rgrid').onclick = e => {
     const hb = e.target.closest('.fav');
     if (hb){ e.stopPropagation(); const t = hb.closest('.tile'); toggleFav(t, shown[+t.dataset.r], favSync); return; }
-    // Rareté : montre cette version et l'ajoute à la collection (ou l'en retire)
+    // Rareté : l'ajoute à la collection (ou l'en retire) ; le visuel de la carte ne change pas (réservé à la fiche)
     const mb = e.target.closest('.more');
     if (mb){ const t = mb.closest('.tile'); openVpop(t, shown[+t.dataset.r], sset); return; }
     const vb = e.target.closest('.var,.vrw');
     if (vb){ const t = vb.closest('.tile'), c = shown[+t.dataset.r], v = vb.dataset.var;
-      if (v !== '' && t.dataset.var !== v){ if (c.yg) pickYg(t, c, +v); else pickVar(t, c, v); }
       if (!sset) return;
       const k = ownFull(sset, c, v), on = !owned()[k];
       if (on) owned()[k] = 1; else delete owned()[k];
