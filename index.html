@@ -3715,7 +3715,7 @@ function setTileHTML(g, x, k){
         <div class="tname" title="${esc(x.name)}">${esc(x.name)}</div>
         <div class="tsub">${x.date ? new Date(x.date).toLocaleDateString('fr-FR', { day:'numeric', month:'short', year:'numeric' }) : ''}</div>
         <div class="sfoot"><div class="sbar"><div class="prog ${x.n && own >= x.n ? 'full' : ''}"><i style="width:${pc}%"></i></div>
-          <span class="scount">${x.empty ? 'Liste des cartes pas encore disponible' : own ? `<b>${own}</b> sur ${x.n || '?'}` : `${x.n || '?'} carte${x.n > 1 ? 's' : ''}`}${mt ? ` · <i title="Master set : toutes les versions">${verCount(g, x)} / ${mt} versions</i>` : ''}</span></div>${sym ? `<span class="ssym">${sym}</span>` : ''}</div>
+          <span class="scount">${x.empty ? 'Liste des cartes pas encore disponible' : own ? `<b>${own}</b> sur ${x.n || '?'}` : `${x.n || '?'} carte${x.n > 1 ? 's' : ''}`}${mt && mt > (x.n || 0) ? ` · <i title="Master set : toutes les versions">${verCount(g, x)} / ${mt} versions</i>` : ''}</span></div>${sym ? `<span class="ssym">${sym}</span>` : ''}</div>
       </div>
     </button>`;
 }
@@ -5396,7 +5396,7 @@ async function openDetail(i){
         ${!ro && it.game === 'ygo' && withExtra(it).length ? `${dt('rep', 'Réimpression')}<dd><button type="button" class="btn sm" id="ppOpen">Voir les éditions (${withExtra(it).length})</button></dd>` : ''}
         ${ro && it.note ? `${dt('note', 'Note')}<dd>${esc(it.note)}</dd>` : ''}
       </dl>
-      <div class="actions" style="margin-top:0">
+      <div class="actions" style="margin-top:14px">
         <a class="btn" href="${esc(ebayUrl(it))}" target="_blank" rel="noopener">Chercher sur eBay</a>
       </div>
       ${hintHTML(cmHint(it, it.printKey || it.printCode, it.cmLink))}
