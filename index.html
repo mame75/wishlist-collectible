@@ -995,6 +995,14 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .rarc .rq{font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap}.rarc .rq small{font-size:12px;font-weight:600;color:var(--muted)}
 .rarc .prog{grid-column:1/-1;margin:0;height:5px}
 @media(max-width:640px){.rarp{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}.rarp:has(.tx){grid-template-columns:repeat(3,minmax(0,1fr))}.rarc .ri.tx + .rn{visibility:hidden}.sprow.two{gap:12px}.sprow.two .scard{padding:16px}}
+/* Fiche : fenêtre de taille fixe quel que soit l'onglet ou la carte ; la colonne de droite défile */
+@media(min-width:821px){
+  #cardScrim,#detScrim{--fh:min(800px,92vh);align-items:center;padding-top:4vh;padding-bottom:4vh}
+  #cardPage .detail,#detScrim .detail{height:var(--fh);grid-template-rows:minmax(0,1fr);align-items:stretch}
+  #cardPage .detail > .img,#detScrim .detail > .img{align-self:center;margin:0;width:min(470px,88%,calc((var(--fh) - 72px)*.716))}
+  #cardPage .dside,#detScrim .dside{overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#3a404c transparent}
+  .reppanel .edgrid{max-height:none;overflow:visible}
+}
 .cpane{display:flow-root}   /* la marge du bouton reste dans le bloc */
 .lpick .chip.add{color:#c3c8d2}
 .lpick input.field{height:40px;width:190px;border-radius:12px;font-size:13px}
@@ -3732,7 +3740,8 @@ function setsHTML(){
     return '<div class="status">Chargement des extensions japonaises…</div>';
   }
   if (setsGame === 'ygo') openLatest('ygo', 'ygofalse');
-  else { const jp = setsMkt === 'jp', l = (jp ? jpBlocs : homeSets.blocs) || []; openLatest(jp ? 'jp' : 'intl', l[0] && l[0].id); }
+  else { const jp = setsMkt === 'jp', l = (jp ? jpBlocs : homeSets.blocs) || []; const k = jp ? 'jp' : 'intl';
+    if (l.length && !autoOpened.has(k)){ autoOpened.add(k); l.forEach(b => openBlocs.add(b.id)); } }   // Pokémon : toutes les séries dépliées à l'arrivée
   const pk = setsGame === 'ygo' ? '' : ((setsGame === 'pkm' && setsMkt === 'jp' ? jpBlocs : homeSets.blocs) || []).map((s, i) => { const own = s.sets.reduce((t, x) => t + ownCount('pkm', x), 0), tot = s.sets.reduce((t, x) => t + (x.n || 0), 0);
     return `${s.head ? `<h2 class="blocsec">${esc(s.head)}</h2>` : ''}<details class="bloc${s.deck ? ' deckbloc' : ''}" ${openBlocs.has(s.id) ? 'open' : ''} data-b="${esc(s.id)}"><summary>${blocLogos(s)}<h3 title="${esc(s.name)}">${esc(s.name)}${s.deck ? '<span class="dtag">Decks</span>' : ''}</h3><span class="hint">${s.sets.length} ${s.unit || 'extension'}${s.sets.length > 1 ? 's' : ''}${own ? ` · ${own} / ${tot} cartes possédées` : ''}</span></summary>
       <div class="sets">${s.sets.map(x => setTileHTML('pkm', x, x.key || x.id)).join('')}</div></details>`; }).join('') || (setsGame === 'pkm' ? '<div class="status">Indisponible pour le moment.</div>' : '');
