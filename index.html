@@ -828,13 +828,13 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 @media(min-width:1101px){#sres .results{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(min-width:1281px){#sres .results{grid-template-columns:repeat(6,minmax(0,1fr))}}
 /* Recherche : la carte seule, prix dans un petit bloc posé au-dessus, logo de l'extension au survol */
-#sres .results.float{gap:54px 20px;margin-top:48px}
-#sres .results.float .tile{overflow:visible;position:relative}
-#sres .results.float .tile:hover{transform:none}
-#sres .results.float .vars{display:none}
-#sres .results.float .tile>.tprice{display:flex;align-items:center;justify-content:center;left:50%;right:auto;top:-28px;bottom:auto;z-index:5;transform:translateX(-50%);width:max-content;height:38px;margin:0;padding:0 15px;border:1px solid rgba(255,255,255,.13);border-radius:13px;background:#262a33;box-shadow:0 12px 20px -8px rgba(0,0,0,.95)}
-#sres .results.float .tprice>:not(b),#sres .results.float .noprice>.tprice{display:none}
-#sres .results.float .tprice b{font-size:15.5px;line-height:1;white-space:nowrap}
+#sres .results.clean.float{gap:54px 20px;margin-top:48px}
+#sres .results.clean.float .tile{overflow:visible;position:relative}
+#sres .results.clean.float .tile:hover{transform:none}
+#sres .results.clean.float .vars{display:none}
+#sres .results.clean.float .tile>.tprice{display:flex;align-items:center;justify-content:center;left:50%;right:auto;top:-28px;bottom:auto;z-index:5;transform:translateX(-50%);width:max-content;height:38px;margin:0;padding:0 15px;border:1px solid rgba(255,255,255,.13);border-radius:13px;background:#262a33;box-shadow:0 12px 20px -8px rgba(0,0,0,.95)}
+#sres .results.clean.float .tprice>:not(b),#sres .results.clean.float .noprice>.tprice{display:none}
+#sres .results.clean.float .tprice b{font-size:15.5px;line-height:1;white-space:nowrap}
 .hset{position:absolute;z-index:4;inset:0 0 auto;height:46%;display:flex;justify-content:center;align-items:flex-start;padding:22px 12px 0;border-radius:4.5% 4.5% 0 0/7% 7% 0 0;background:linear-gradient(rgba(6,7,9,.94),rgba(6,7,9,.72) 45%,transparent);opacity:0;transition:opacity .16s;pointer-events:none}
 .tile:hover .hset,.tile:focus-visible .hset{opacity:1}
 .tile:hover .hlogo{pointer-events:auto}
