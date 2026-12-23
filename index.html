@@ -833,21 +833,12 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 #sres .results.clean.float .tile:hover{transform:none}
 #sres .results.clean.float .vars{display:none}
 #sres .results.clean.float .tile>.tprice{display:flex;align-items:center;justify-content:center;left:50%;right:auto;top:auto;bottom:-29px;z-index:5;gap:9px;transform:translateX(-50%);width:max-content;height:40px;margin:0;padding:0 14px;border:1px solid rgba(255,255,255,.13);border-radius:13px;background:#262a33;box-shadow:0 12px 20px -8px rgba(0,0,0,.95)}
-#sres .results.clean.float#rgrid .tprice>span,#sres .results.clean.float .noprice>.tprice>b{display:none}
-#sres .results.clean.float .noprice>.tprice:not(:has(.pic)){display:none}
 .pic{display:flex;align-items:center;font-style:normal}
 .pic .sicon{height:20px;max-width:40px;margin:0}
 .pic .sabbr{margin:0;font-size:11px;padding:2px 5px}
 #tgrid .tprice .tr{font-size:12.5px;font-weight:700}
 #sres .results.clean.float .tprice b{font-size:15.5px;line-height:1;white-space:nowrap}
 @media (max-width:640px){#sres .results.clean.float{gap:44px 14px}#sres .results.clean.float .tile>.tprice{gap:6px;height:34px;padding:0 9px;bottom:-24px;border-radius:11px}#sres .results.clean.float .tprice b{font-size:13.5px}#tgrid .tprice .tr{font-size:11.5px}.pic .sicon{height:17px;max-width:32px}.pic .sabbr{font-size:10px;padding:2px 4px}}
-.hset{position:absolute;z-index:4;inset:0 0 auto;height:46%;display:flex;justify-content:center;align-items:flex-start;padding:22px 12px 0;border-radius:4.5% 4.5% 0 0/7% 7% 0 0;background:linear-gradient(rgba(6,7,9,.94),rgba(6,7,9,.72) 45%,transparent);opacity:0;transition:opacity .16s;pointer-events:none}
-.tile:hover .hset,.tile:focus-visible .hset{opacity:1}
-.tile:hover .hlogo{pointer-events:auto}
-.hlogo{display:flex;align-items:center;justify-content:center;min-height:52px;max-width:100%;padding:4px 8px;border-radius:12px;cursor:pointer}
-.hlogo:hover{background:rgba(255,255,255,.1)}
-.hlogo img{border-radius:6px;max-width:min(150px,100%);max-height:58px;object-fit:contain}
-.hlogo b{font:700 13.5px/1.3 var(--disp);color:var(--ink);text-align:center}
 .blocsec{margin-left:0;margin-right:0}
 .var .vtx{font:800 11px/1 Manrope,system-ui,sans-serif;color:var(--ink)}
 /* Barre de filtres */
@@ -3087,7 +3078,7 @@ function pickVar(tile, c, k){
   const box = tile.querySelector('.img'); if (box) box.classList.toggle('rev', (k === 'reverse' && !x.img) || (!x.img && /ball|energy/.test(x.kind || '')));
   const im = box && box.querySelector('img');
   if (im){ const src = x.img || c.img; if (src && im.getAttribute('src') !== src) im.src = src; }
-  const pb = tile.querySelector('.tprice b'); if (pb){ pb.textContent = eur(x.price); markPrice(tile); }
+  const pb = tile.querySelector('.tprice b'); if (pb) pb.textContent = eur(x.price);
 }
 const varPre = (k, c) => { if (!k) return null; if (k === 'reverse') return { variant: 'reverse' }; if (k === '1st' || k === 'unl') return { edition: k };
   const s = c && (c.spec || []).find(x => x.k === k); return s ? { special: s } : null; };
@@ -3176,8 +3167,8 @@ async function pickYg(tile, e, j){
   const lab = tile.querySelector('.vlab'); if (lab) lab.textContent = pr.code || '';
   const info = await ygPrintInfo(e, pr); if (e.ygSel !== j) return;
   const im = tile.querySelector('.img img'); if (im && info.img && im.getAttribute('src') !== info.img.img) im.src = info.img.img;
-  const pb = tile.querySelector('.tprice b'); if (pb){ pb.textContent = info.price != null ? eur(info.price) : '—'; markPrice(tile); }
-  const tr = tile.querySelector('.tprice span'); if (tr) tr.outerHTML = info.change != null ? trendBadge(info.change, info.cm ? 'Cardmarket : moyenne 7 jours comparée à 30 jours' : 'TCGplayer : évolution sur 7 jours') || '<span></span>' : '<span></span>';
+  const pb = tile.querySelector('.tprice b'); if (pb) pb.textContent = info.price != null ? eur(info.price) : '—';
+  const tr = tile.querySelector('.tprice>span'); if (tr) tr.outerHTML = info.change != null ? trendBadge(info.change, info.cm ? 'Cardmarket : moyenne 7 jours comparée à 30 jours' : 'TCGplayer : évolution sur 7 jours') || '<span></span>' : '<span></span>';
 }
 function fillYgo(cards){ cards.forEach((e, i) => { if (!e.yg) return; const t = document.querySelector(`#rgrid .tile[data-r="${i}"]`); if (t) pickYg(t, e, e.ygSel); markEaOnly(e, i); }); }
 // Liste officielle de l'extension : une rareté qui n'existe qu'en illustration étendue est notée ·EA (et son doublon « étendue » retiré)
@@ -3218,31 +3209,17 @@ function expandAll(cards){
 }
 // Symbole de l'extension (Pokémon) ou sigle (Yu-Gi-Oh!), à gauche du prix
 const cardIcon = c => { const h = c.yg ? ygoAbbr((c.yg.prints[0] || {}).code, c.yg.set) : c.game === 'pkm' ? symHTML(pkSid(c), c.set || '') : c.number ? ygoAbbr(c.number, c.set) : ''; return /^</.test(h) ? `<i class="pic">${h}</i>` : ''; };
-// Recherche : au survol, logo de l'extension en haut de la carte (clic : ouvre l'extension) ; sinon symbole et nom
-function cardSetHTML(c){
-  const name = c.yg ? c.yg.set : c.set || ''; if (!name) return '';
-  let src = '', fb = '';
-  if (c.game === 'pkm'){ const sid = MERGED_INTO[pkSid(c)] || pkSid(c), x = ((c.lang === 'ja' ? (jpBlocs || []).flatMap(b => b.sets) : (homeSets && homeSets.pkm)) || []).find(y => y.id === sid || (y.dx && sid === 'dx:' + y.dx));
-    if (x && !(x.card && !LOGO[x.id])) src = pkmSetLogo(x) || ''; fb = enAlt(src) || ''; }
-  const txt = `<b>${c.yg ? ygoAbbr((c.yg.prints[0] || {}).code, name) : c.game === 'pkm' ? symHTML(pkSid(c), name) : ''}${esc(setTitle(name))}</b>`;
-  return `<span class="hset"><span class="hlogo" role="button" aria-label="Ouvrir l'extension ${esc(setTitle(name))}">${src ? `<img src="${esc(src)}" alt="${esc(setTitle(name))}" loading="lazy"${fb ? ` data-fb="${esc(fb)}"` : ''} onerror="if(this.dataset.fb){this.src=this.dataset.fb;delete this.dataset.fb}else{this.nextElementSibling.hidden=false;this.remove()}">${txt.replace('<b>', '<b hidden>')}` : txt}</span></span>`;
-}
-let setsWanted = false;   // logos d'extension demandés une seule fois
-function wantSets(){ if (homeSets || setsWanted) return; setsWanted = true;
-  getHomeSets().then(h => { homeSets = h; if (view === 'explore' && !(search.isSet && search.set)) renderResults(); }).catch(() => {}); }
-// Prix inconnu : pas de bloc prix au-dessus de la carte
-const markPrice = t => { const b = t && t.querySelector('.tprice b'); if (b) t.classList.toggle('noprice', !/\d/.test(b.textContent)); };
 function resultTiles(cards, mk, sset){
   return `<div class="results clean${sset ? '' : ' float'}" id="rgrid">${cards.map((c, i) => { const ck = sset ? ownKey(sset.g, sset.x.name, c.id) : null, any = ck && hasCard(ck);
       const f = c.game === 'pkm' ? (c._vk && pkVars(c).find(x => x.k === c._vk)) || varFirst(c) : null, has = ck && owned()[ownFull(sset, c, c.yg ? c.ygSel : f && f.k)]; return `
       <button class="tile${sset ? (any ? ' owned' : ' missing') : ''}" data-r="${i}"${f ? ` data-var="${f.k}"` : c.yg ? ` data-var="${c.ygSel}"` : ''}${sset ? '' : ` aria-label="${esc(c.name)}"`}>
-        ${sset ? '' : cardSetHTML(c)}${sset ? `<span class="own ${has ? 'on' : any ? 'part' : ''}" role="checkbox" aria-checked="${has ? 'true' : 'false'}" title="Je l'ai (version affichée)">✓</span>` : ''}
+        ${sset ? `<span class="own ${has ? 'on' : any ? 'part' : ''}" role="checkbox" aria-checked="${has ? 'true' : 'false'}" title="Je l'ai (version affichée)">✓</span>` : ''}
         ${imgBox(!c.yg && mk === 'asia' && c.game === 'ygo' && c.ocgPrints && c.ocgPrints.length ? ygoOcgOpen(c)[0] : c, false,
           c.yg ? (c.yg.ocg ? '<span class="bdg">OCG</span>' : '') :
           (marketOf(c.game, c.lang) === 'asia' ? `<span class="bdg">${esc(langLabel(c.game, c.lang))}</span>` : '')
           + (c.game === 'ygo' && c.ocgPrints && c.ocgPrints.length && !(c.prints || []).length ? '<span class="bdg">OCG</span>' : ''))}
         <div><div class="tname">${esc(c.name)}</div><div class="tsub">${c.yg ? ygoAbbr((c.yg.prints[0] || {}).code, c.yg.set) + `<span class="ysn">${esc(c.yg.set)}</span>` : c.game === 'pkm' ? setLabel(pkSid(c), c.setAb && c.set && !c.set.startsWith(c.setAb) ? `${c.setAb}: ${c.set}` : (c.set || '')) + (c.rarity ? rarIcon(c.rarity, rarCtx(c)) : '') : (c.prints || []).length === 1 && c.prints[0].code ? ygoAbbr(c.prints[0].code, c.prints[0].set || c.set) : esc(c.set || (c.prints ? c.prints.length + ' impression(s)' : ''))}</div>${c.game === 'pkm' ? varsHTML(c) : c.yg ? ygVarsHTML(c) : ''}</div>
-        <div class="tprice">${sset ? '' : cardIcon(c)}<b>${eur(c.game === 'pkm' && varFirst(c) ? varFirst(c).price : !sset && c.priceSrc === 'tcgp' ? null : c.prices.normal)}</b>${tileTrend(c) || `<span>${c.priceSrc === 'tcgp' ? 'TCGplayer' : c.game === 'pkm' ? 'moy. 7 j' : 'CM'}</span>`}</div>
+        <div class="tprice">${sset ? '' : cardIcon(c)}<b>${eur(c.game === 'pkm' && varFirst(c) ? varFirst(c).price : !sset && c.priceSrc === 'tcgp' ? null : c.prices.normal)}</b>${!sset ? '' : tileTrend(c) || `<span>${c.priceSrc === 'tcgp' ? 'TCGplayer' : c.game === 'pkm' ? 'moy. 7 j' : 'CM'}</span>`}</div>
       </button>`; }).join('')}
     </div>`;
 }
@@ -3548,7 +3525,6 @@ function trendingHTML(){
   return `<div class="gridhead"><h3 class="xh" style="margin:0">Cartes tendance</h3>
       <span class="hint">Pokémon et Yu-Gi-Oh! qui montent sur ${esc(trending.source || 'Cardmarket')} ces 7 derniers jours${day ? ' · mis à jour le ' + day : ''}</span></div>
     <div class="results clean float" id="tgrid">${list.map((c, i) => `<button class="tile" data-t="${i}" aria-label="${esc(c.name)}">
-      ${cardSetHTML(c)}
       ${imgBox(c.game === 'pkm' && c.fb ? { name: c.name, img: c.fb, baseImg: c.img, set: c.set, game: c.game } : { name: c.name, img: c.img, baseImg: c.fb, set: c.set, game: c.game }, false, '')}
       <div class="tprice">${cardIcon(c)}<b>${eur(c.cm7 ?? c.price)}</b>${c.change != null && Math.abs(c.change) >= 0.01
         ? `<span class="tr ${c.change > 0 ? 'pricier' : 'cheaper'}" title="Évolution TCGplayer sur 7 jours">${c.change > 0 ? '+' : ''}${Math.round(c.change * 100)} %</span>` : ''}</div>
@@ -3656,11 +3632,9 @@ function renderResults(msg){
   }
   if (s.mode === 'home'){
     side.innerHTML = '';   // accueil : plus de colonne (bloc « Jeu » retiré, 23/12)
-    box.innerHTML = trendingHTML(); fillTrending(); wantSets();
+    box.innerHTML = trendingHTML(); fillTrending();
     if ($('#tgrid')) $('#tgrid').onclick = e => { const t = e.target.closest('.tile'); if (!t) return;
-      const hl = e.target.closest('.hlogo');
       const list = (trending.cards || []).filter(c => xf.game === 'all' || c.game === xf.game), c = list[+t.dataset.t];
-      if (hl){ if (c.game === 'pkm' && !c.id) openTrending(c); else openCardSet(c, c.set); return; }
       // Navigation entre les cartes qui ont une fiche (les autres ouvrent une recherche)
       const nav = list.filter(x => x.id);
       if (c.id) setNav(nav.length, nav.indexOf(c), j => openTrending(nav[j])); else cardNav = null;
@@ -3731,8 +3705,6 @@ function renderResults(msg){
   }
   box.innerHTML = head + body;
   if (!sset && box.querySelector('.gridhead')) box.querySelector('.gridhead').after(side);   // titre, filtres, puis cartes
-  if (!sset){ box.querySelectorAll('#rgrid .tile').forEach(markPrice);
-    wantSets(); }
   if (shown !== cards && $('#rgrid')){ $('#rgrid').classList.add('allv'); shown.forEach((c, i) => { if (c._vk){ const t = document.querySelector(`#rgrid .tile[data-r="${i}"]`); if (t) pickVar(t, c, c._vk); } }); fillYgo(shown); }
   else if (cards.length){ fillSpecials(cards, '#rgrid'); fillYgo(cards); }
   if (sset) document.querySelectorAll('#rgrid .tile').forEach(t => markOwned(t, shown[+t.dataset.r], sset));
@@ -3750,8 +3722,6 @@ function renderResults(msg){
       save(); markOwned(t, c, sset);
       if ($('#setprog')) $('#setprog').innerHTML = setProgHTML();
       return; }
-    const hl = e.target.closest('.hlogo');
-    if (hl){ e.stopPropagation(); const c = shown[+hl.closest('.tile').dataset.r]; openCardSet(c, c.yg ? c.yg.set : c.set); return; }
     const vb = e.target.closest('.var');
     if (vb){ e.stopPropagation(); const t = vb.closest('.tile'), cc = shown[+t.dataset.r];
       if (cc.yg) pickYg(t, cc, +vb.dataset.var); else pickVar(t, cc, vb.dataset.var);
