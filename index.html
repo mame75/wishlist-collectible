@@ -166,18 +166,18 @@ select.field option{background:var(--surface)}
 .xlink summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:700;width:max-content}
 .xlink summary:hover{color:var(--ink)}
 .xh{font-size:18px;margin:4px 0 12px;letter-spacing:-.01em}
-#sres .results{max-height:none;overflow:visible;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:24px;margin-top:0;padding:0}
-#sres .results .tile{padding:12px 12px 14px;gap:10px}
-#sres .results .tname{font-size:15px}
-#sres .results .tprice b{font-size:18px}
+:is(#sres,.wgrid) .results{max-height:none;overflow:visible;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:24px;margin-top:0;padding:0}
+:is(#sres,.wgrid) .results .tile{padding:12px 12px 14px;gap:10px}
+:is(#sres,.wgrid) .results .tname{font-size:15px}
+:is(#sres,.wgrid) .results .tprice b{font-size:18px}
 /* Extension ouverte : les cartes seules, côte à côte (infos masquées ; prix et raretés dans la barre, cœur au survol) */
-#sres .results.clean{grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:18px 16px}
-#sres .results.clean .tile{padding:0;gap:0;background:none;border:0;box-shadow:none;border-radius:4.5%/3.2%}
-#sres .results.clean .tile:hover{transform:translateY(-4px)}
-#sres .results.clean .tile .img{border-radius:4.5%/3.2%;box-shadow:0 14px 28px -16px rgba(0,0,0,.95)}
-#sres .results.clean .tname,#sres .results.clean .tsub,#sres .results.clean .tprice,#sres .results.clean .vlab,#sres .results.clean .bdg{display:none}
-#sres .results.clean .tile>div:not(.img){position:absolute;left:8px;right:8px;bottom:8px;z-index:3;pointer-events:none}
-#sres .results.clean .tile.missing .img img{filter:grayscale(.35) brightness(.72)}
+:is(#sres,.wgrid) .results.clean{grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:18px 16px}
+:is(#sres,.wgrid) .results.clean .tile{padding:0;gap:0;background:none;border:0;box-shadow:none;border-radius:4.5%/3.2%}
+:is(#sres,.wgrid) .results.clean .tile:hover{transform:translateY(-4px)}
+:is(#sres,.wgrid) .results.clean .tile .img{border-radius:4.5%/3.2%;box-shadow:0 14px 28px -16px rgba(0,0,0,.95)}
+:is(#sres,.wgrid) .results.clean .tname,:is(#sres,.wgrid) .results.clean .tsub,:is(#sres,.wgrid) .results.clean .tprice,:is(#sres,.wgrid) .results.clean .vlab,:is(#sres,.wgrid) .results.clean .bdg{display:none}
+:is(#sres,.wgrid) .results.clean .tile>div:not(.img){position:absolute;left:8px;right:8px;bottom:8px;z-index:3;pointer-events:none}
+:is(#sres,.wgrid) .results.clean .tile.missing .img img{filter:grayscale(.35) brightness(.72)}
 #xside select.field{width:100%}
 .sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px;margin:0 0 40px}
 .settile{background:var(--surface);border:0;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;cursor:pointer;color:var(--ink);text-align:left;transition:transform .15s,background-color .15s}
@@ -373,8 +373,8 @@ label.l{font-size:12px;font-weight:800;color:var(--muted);display:block;margin-b
   .tname{font-size:13.5px}
   .tprice b{font-size:16px}
   .modal{padding:16px;border-radius:18px}
-  .results,#sres .results,.sets{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  #sres .results .tile{padding:7px 7px 10px}
+  .results,:is(#sres,.wgrid) .results,.sets{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  :is(#sres,.wgrid) .results .tile{padding:7px 7px 10px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Symbole d'extension devant son nom (fond clair : les symboles noirs restent lisibles en thème sombre) */
@@ -401,7 +401,7 @@ nav button.on{box-shadow:none;background:#23262e}
 .layout{gap:44px;padding-top:34px}
 .tile{border-radius:22px;padding:14px 14px 16px;box-shadow:var(--shadow)}
 .grid{gap:28px}
-#sres .results{gap:26px}
+:is(#sres,.wgrid) .results{gap:26px}
 .xh{font-weight:700}
 .empty,.wip{border-radius:26px}
 .gametile{border-radius:28px;box-shadow:var(--shadow)}
@@ -584,7 +584,7 @@ select.field.sm{padding-right:30px;background-position:calc(100% - 17px) 14px,ca
 .sstats .sprog{margin-top:0}
 .vmode{margin-left:auto;align-self:center}
 .vmode button{display:inline-flex;align-items:center;gap:7px}
-#sres .results.clean.allv .var:not(.on){display:none}
+:is(#sres,.wgrid) .results.clean.allv .var:not(.on){display:none}
 @media(max-width:640px){.vmode{margin-left:0}.vmode button{padding:0 11px;font-size:12px}}
 
 /* Fiche : visuel centré verticalement ; bloc prix principal cliquable (Cardmarket) */
@@ -660,11 +660,11 @@ select.field.sm{padding-right:30px;background-position:calc(100% - 17px) 14px,ca
 .layout.setview{grid-template-columns:minmax(0,1fr)}
 .layout.setview .side,.xhead.setview{display:none}
 /* Extension ouverte : 6 cartes par ligne (moins sur les petits écrans) */
-#sres .results.clean{grid-template-columns:repeat(6,minmax(0,1fr))}
-@media(max-width:1280px){#sres .results.clean{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media(max-width:1100px){#sres .results.clean{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:760px){#sres .results.clean{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:520px){#sres .results.clean{grid-template-columns:repeat(2,minmax(0,1fr))}}
+:is(#sres,.wgrid) .results.clean{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:1280px){:is(#sres,.wgrid) .results.clean{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:1100px){:is(#sres,.wgrid) .results.clean{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){:is(#sres,.wgrid) .results.clean{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){:is(#sres,.wgrid) .results.clean{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Fiche : visuel plus grand, marges réduites */
 #cardScrim .modal.xl,#detScrim .modal.xl{width:min(1400px,100%)}
@@ -792,50 +792,50 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 :root{--pad:38px}@media(max-width:1240px){:root{--pad:26px}}@media(max-width:900px){:root{--pad:14px}}
 .topbar{padding-left:max(var(--pad),calc((100% - 1840px)/2 + var(--pad)));padding-right:max(var(--pad),calc((100% - 1840px)/2 + var(--pad)))}
 /* 6 cartes par ligne partout (moins sur les petits écrans) ; au-delà de 1840 px, recherche et contenu centrés ensemble dans le panneau */
-@media(min-width:641px){#sres .results{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(min-width:1101px){#sres .results{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media(min-width:1281px){#sres .results{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(min-width:641px){:is(#sres,.wgrid) .results{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1101px){:is(#sres,.wgrid) .results{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:1281px){:is(#sres,.wgrid) .results{grid-template-columns:repeat(6,minmax(0,1fr))}}
 /* Recherche et tendances : la carte, prolongée par une barre de même largeur (haut droit, glissé derrière les coins de la carte ; bas arrondi) :
    prix à gauche, extension à droite */
-#sres .results.clean.float{gap:28px 20px;margin-bottom:32px}
-#sres .results.clean.float .tile{overflow:visible;position:relative}
-#sres .results.clean.float .tile:hover{transform:none}
-#sres .results.clean.float .tile .img{z-index:1;box-shadow:none}
-#sres .results.clean.float .img:has(img.fit){background:none}
-#sres .results.clean.float .img:has(img.fit) .ph{visibility:hidden}
-#sres .results.clean.float .img img.fit{object-fit:fill;border-radius:4.5%/3.2%}
-#sres .results.clean.float .tile>.tprice{position:relative;left:auto;right:auto;bottom:auto;z-index:0;display:flex;align-items:center;justify-content:flex-start;gap:9px;margin:-7% 0 0;padding:calc(7% + 12px) 13px 12px;border:0;border-radius:0 0 14px 14px;background:#262a33;box-shadow:0 16px 24px -14px rgba(0,0,0,.9)}
+:is(#sres,.wgrid) .results.clean.float{gap:28px 20px;margin-bottom:32px}
+:is(#sres,.wgrid) .results.clean.float .tile{overflow:visible;position:relative}
+:is(#sres,.wgrid) .results.clean.float .tile:hover{transform:none}
+:is(#sres,.wgrid) .results.clean.float .tile .img{z-index:1;box-shadow:none}
+:is(#sres,.wgrid) .results.clean.float .img:has(img.fit){background:none}
+:is(#sres,.wgrid) .results.clean.float .img:has(img.fit) .ph{visibility:hidden}
+:is(#sres,.wgrid) .results.clean.float .img img.fit{object-fit:fill;border-radius:4.5%/3.2%}
+:is(#sres,.wgrid) .results.clean.float .tile>.tprice{position:relative;left:auto;right:auto;bottom:auto;z-index:0;display:flex;align-items:center;justify-content:flex-start;gap:9px;margin:-7% 0 0;padding:calc(7% + 12px) 13px 12px;border:0;border-radius:0 0 14px 14px;background:#262a33;box-shadow:0 16px 24px -14px rgba(0,0,0,.9)}
 .pic{display:flex;align-items:center;font-style:normal;flex:none;height:26px;margin-left:auto}
 .pic .sicon{height:26px;max-width:50px;margin:0}
 .pic .sabbr{margin:0;font-size:12px;padding:4px 6px}
 #tgrid .tprice .tr{font-size:14px;font-weight:700}
-#sres .results.clean.float .tprice b{font-size:19px;line-height:1;white-space:nowrap}
-@media (max-width:640px){#sres .results.clean.float{gap:20px 14px}#sres .results.clean.float .tile>.tprice{gap:6px;padding:calc(7% + 9px) 10px 10px;border-radius:0 0 12px 12px}#sres .results.clean.float .tprice b{font-size:16.5px}#tgrid .tprice .tr{font-size:12px}.pic{height:21px}.pic .sicon{height:21px;max-width:38px}.pic .sabbr{font-size:11px;padding:3px 5px}}
+:is(#sres,.wgrid) .results.clean.float .tprice b{font-size:19px;line-height:1;white-space:nowrap}
+@media (max-width:640px){:is(#sres,.wgrid) .results.clean.float{gap:20px 14px}:is(#sres,.wgrid) .results.clean.float .tile>.tprice{gap:6px;padding:calc(7% + 9px) 10px 10px;border-radius:0 0 12px 12px}:is(#sres,.wgrid) .results.clean.float .tprice b{font-size:16.5px}#tgrid .tprice .tr{font-size:12px}.pic{height:21px}.pic .sicon{height:21px;max-width:38px}.pic .sabbr{font-size:11px;padding:3px 5px}}
 .blocsec{margin-left:0;margin-right:0}
 /* Extension ouverte : les raretés dans la barre (sans prix : la collection n'est pas le marché) ; un clic = « je l'ai » (en vert).
    Chaque rareté : bouton carré plein, icône centrée dans le même carré quelle que soit sa forme */
 .setg .tprice,.vpop{--btn:#393f4c;--btn-h:#4a5160}
-#sres .results.clean.setg .tile>.tprice{justify-content:flex-start;padding:calc(7% + 12px) 11px 13px;pointer-events:auto}
-#sres .results.clean.setg .tprice .vars{cursor:default;flex:1 1 0;min-width:0;flex-wrap:nowrap;justify-content:flex-start;gap:8px;margin:0}
-#sres .results.clean.setg .var{flex:none;width:38px;height:38px;padding:0;border-radius:11px;background:var(--btn);color:#eceef2}
-#sres .results.clean.setg .var.on{background:var(--btn)}
-#sres .results.clean.setg .var:hover{background:var(--btn-h)}
-#sres .results.clean.setg .var.h,#sres .results.clean.setg .var.more:not(.show){display:none}
-#sres .results.clean.setg .var.more{font-size:13.5px;font-weight:800;background:rgba(255,255,255,.07);color:#c9cdd6}
-#sres .results.clean.setg .var.more:hover{background:var(--btn-h);color:#fff}
-#sres .results.clean.setg .var.more[aria-expanded="true"]{font-size:20px;font-weight:600;line-height:1}
-#sres .results.clean.setg .var{opacity:.55;transition:opacity .15s,background-color .15s}
-#sres .results.clean.setg .var:hover,#sres .results.clean.setg .var.got,#sres .results.clean.setg .var.more[aria-expanded="true"]{opacity:1}
-#sres .results.clean.setg .var.more:not(.got):not(:hover):not([aria-expanded="true"]){opacity:.75}
-#sres .results.clean.setg .var.got,#sres .results.clean.setg .var.got .vtx{background:#f3f4f6;color:#0a0b0e}
-#sres .results.clean.setg .var.got:hover{background:#fff}
+:is(#sres,.wgrid) .results.clean.setg .tile>.tprice{justify-content:flex-start;padding:calc(7% + 12px) 11px 13px;pointer-events:auto}
+:is(#sres,.wgrid) .results.clean.setg .tprice .vars{cursor:default;flex:1 1 0;min-width:0;flex-wrap:nowrap;justify-content:flex-start;gap:8px;margin:0}
+:is(#sres,.wgrid) .results.clean.setg .var{flex:none;width:38px;height:38px;padding:0;border-radius:11px;background:var(--btn);color:#eceef2}
+:is(#sres,.wgrid) .results.clean.setg .var.on{background:var(--btn)}
+:is(#sres,.wgrid) .results.clean.setg .var:hover{background:var(--btn-h)}
+:is(#sres,.wgrid) .results.clean.setg .var.h,:is(#sres,.wgrid) .results.clean.setg .var.more:not(.show){display:none}
+:is(#sres,.wgrid) .results.clean.setg .var.more{font-size:13.5px;font-weight:800;background:rgba(255,255,255,.07);color:#c9cdd6}
+:is(#sres,.wgrid) .results.clean.setg .var.more:hover{background:var(--btn-h);color:#fff}
+:is(#sres,.wgrid) .results.clean.setg .var.more[aria-expanded="true"]{font-size:20px;font-weight:600;line-height:1}
+:is(#sres,.wgrid) .results.clean.setg .var{opacity:.55;transition:opacity .15s,background-color .15s}
+:is(#sres,.wgrid) .results.clean.setg .var:hover,:is(#sres,.wgrid) .results.clean.setg .var.got,:is(#sres,.wgrid) .results.clean.setg .var.more[aria-expanded="true"]{opacity:1}
+:is(#sres,.wgrid) .results.clean.setg .var.more:not(.got):not(:hover):not([aria-expanded="true"]){opacity:.75}
+:is(#sres,.wgrid) .results.clean.setg .var.got,:is(#sres,.wgrid) .results.clean.setg .var.got .vtx{background:#f3f4f6;color:#0a0b0e}
+:is(#sres,.wgrid) .results.clean.setg .var.got:hover{background:#fff}
 /* Sur fond blanc : icônes dans leurs couleurs d'origine (sans le contour clair prévu pour le fond sombre) */
 .setg .var.got .ricon,.vrw.got .vch .ricon,.dside .vars.big .var.on .ricon{filter:none}
 .setg .var.got .vimg.mono,.vrw.got .vch .vimg.mono{filter:none!important;opacity:1}
 .setg .var svg,.setg .var .ricon,.setg .var .vimg,.setg .var .yric,.vch svg,.vch .ricon,.vch .vimg,.vch .yric{width:24px!important;height:24px!important;max-width:none;object-fit:contain;margin:0!important;flex:none}
 .setg .var .vtx,.setg .var.txt,.vch{font:800 12.5px/1 Manrope,system-ui,sans-serif}
 .setg .var.l4,.vch.l4{font-size:11.5px}.setg .var.l5,.vch.l5{font-size:10px;letter-spacing:-.02em}
-#sres .results.clean.setg .var.lw{width:auto;padding:0 9px;font-size:11.5px;gap:4px}
+:is(#sres,.wgrid) .results.clean.setg .var.lw{width:auto;padding:0 9px;font-size:11.5px;gap:4px}
 /* Volet : toutes les raretés de la carte ; sort de la barre par-dessus la carte */
 .vpop{position:absolute;left:0;right:0;z-index:4;display:block;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:8px 8px 4px;border-radius:14px 14px 0 0;background:#262a33;box-shadow:0 -14px 24px -10px rgba(0,0,0,.7);cursor:default;animation:vpopIn .18s ease-out}
 @keyframes vpopIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -859,7 +859,7 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .tile:hover .fav,.tile:focus-visible .fav,.fav.on,.fav.busy{opacity:1}
 .fav.busy{pointer-events:none;color:#ff5c72}
 @media (hover:none){.fav{opacity:1}}
-@media (max-width:640px){#sres .results.clean.setg .tile>.tprice{padding:calc(7% + 10px) 8px 11px}.vpop{padding:6px 5px 3px}.vrw{gap:8px;padding:3px 5px 3px 3px}.vrw .vnm{font-size:12px}}
+@media (max-width:640px){:is(#sres,.wgrid) .results.clean.setg .tile>.tprice{padding:calc(7% + 10px) 8px 11px}.vpop{padding:6px 5px 3px}.vrw{gap:8px;padding:3px 5px 3px 3px}.vrw .vnm{font-size:12px}}
 /* Message avec actions (favori ajouté / annuler) */
 .toast.act{display:flex;align-items:center;gap:6px;padding:7px 8px 7px 18px;max-width:min(560px,calc(100vw - 28px));width:max-content}
 .toast.act.show{pointer-events:auto}
@@ -1048,6 +1048,22 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .lacts{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
 .xhead + .grid{margin-top:20px;padding-bottom:80px}
 @media(max-width:640px){.lacts{margin-left:0;width:100%;flex-wrap:nowrap;gap:8px}.lacts>*{flex:1 1 0;min-width:0;padding-left:10px;padding-right:10px}.lacts select{flex-grow:1.5}}
+.ptitle{font:800 40px/1.1 var(--disp);letter-spacing:-.03em;margin:26px 0 0}
+@media(max-width:640px){.ptitle{font-size:32px;margin-top:20px}}
+/* Cartes d'une liste : drapeau de la langue en haut à gauche ; prix, puis extension et rareté à droite */
+.xhead + .wgrid{margin-top:22px;padding-bottom:60px}
+.flag{display:block;width:28px;height:21px;border-radius:4px;object-fit:cover;box-shadow:0 2px 7px rgba(0,0,0,.5);flex:none}
+.wgrid .badges{left:9px;top:9px;right:9px;gap:5px;align-items:center}
+:is(#sres,.wgrid) .results.clean.float .badges .bdg.show{display:block}
+.wgrid .tile>.tprice b{margin-right:auto}
+.wgrid .pic{margin-left:0}
+.prar{display:flex;align-items:center;justify-content:center;flex:none;height:26px;font-style:normal}
+.prar .ricon,.prar .yric{width:auto;height:24px;max-width:34px;object-fit:contain;margin:0}
+.prar.txt{height:23px;padding:0 6px;border-radius:5px;background:#414857;color:#fff;font-size:12px;font-weight:800}
+@media(max-width:640px){.flag{width:24px;height:18px}.wgrid .badges{left:7px;top:7px}.prar{height:21px}.prar .ricon,.prar .yric{height:19px;max-width:26px}.prar.txt{height:19px;font-size:11px;padding:0 5px}}
+.lpc span .flag{width:20px;height:15px;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.fltxt{display:inline-flex;align-items:center;gap:7px;margin-right:12px}.fltxt .flag{width:20px;height:15px;border-radius:3px}
+.wacts{display:flex;gap:10px}.wacts .wadd{flex:1}.wacts .btn{height:auto}
 .cpane{display:flow-root}   /* la marge du bouton reste dans le bloc */
 .lpick .chip.add{color:#c3c8d2}
 .lpick input.field{height:40px;width:190px;border-radius:12px;font-size:13px}
@@ -1105,15 +1121,6 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
     <div class="mhead"><h2 id="cardTitle">Carte</h2><button class="x" data-close aria-label="Fermer">×</button></div>
     <div id="cardBody"></div>
   </section></div>
-  <button class="navbtn prev" data-nav="-1" aria-label="Carte précédente" hidden>‹</button><button class="navbtn next" data-nav="1" aria-label="Carte suivante" hidden>›</button>
-</div>
-
-<!-- Overlay : fiche d'une carte de la wishlist -->
-<div class="scrim" id="detScrim">
-  <div class="modal xl" role="dialog" aria-modal="true">
-    <div class="mhead"><h2 id="detTitle">Carte</h2><button class="x" data-close aria-label="Fermer">×</button></div>
-    <div id="detBody"></div>
-  </div>
   <button class="navbtn prev" data-nav="-1" aria-label="Carte précédente" hidden>‹</button><button class="navbtn next" data-nav="1" aria-label="Carte suivante" hidden>›</button>
 </div>
 
@@ -1212,7 +1219,6 @@ const listItems = id => state.items.filter(it => inList(it, id));
 // Choix de la liste d'une carte : « Ma wishlist » (aucune liste), les listes, et la création d'une liste sur place
 const listChipsHTML = sel => `<div class="lpick" id="lpick"><button type="button" class="chip ${lists().some(l => sel.includes(l.id)) ? '' : 'on'}" data-l="">Ma wishlist</button>${lists().map(l =>
     `<button type="button" class="chip ${sel.includes(l.id) ? 'on' : ''}" data-l="${esc(l.id)}">${esc(l.name)}</button>`).join('')}<button type="button" class="chip add" data-l="new">+ Nouvelle liste</button></div>`;
-const listPickHTML = sel => `<div><label class="l">Listes</label>${listChipsHTML(sel)}</div>`;
 function bindListPick(){
   const b = $('#lpick'); if (!b) return;
   const main = b.querySelector('[data-l=""]'), sync = () => main.classList.toggle('on', !readListPick().length);
@@ -2165,13 +2171,6 @@ function makeItem(card, opts){
   };
 }
 const shownPrice = it => it.graded ? it.priceGraded : it.priceRaw;
-// Évolution depuis le relevé précédent (au plus une fois par 24 h) : vert = hausse, rouge = baisse
-function dayHTML(it){
-  if (it.graded || it.prevPrice == null || it.priceRaw == null) return '';
-  const d = it.priceRaw - it.prevPrice;
-  if (Math.abs(d) < 0.005) return '';
-  return `<span class="tr ${d < 0 ? 'cheaper' : 'pricier'}" title="Depuis le relevé précédent : ${eur(it.prevPrice)}">${d < 0 ? '▼' : '▲'} ${eur(Math.abs(d))}</span>`;
-}
 function trendHTML(t){
   if (t == null || !isFinite(t)) return '';
   const p = Math.round(t * 100);
@@ -2507,24 +2506,26 @@ let sideOpen = false;
 let shared = null;   // { owner, items } quand on ouvre un lien partagé
 const ICON_SEARCH = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
 
+// Carte d'une liste : comme dans la recherche ; drapeau(x) sur le visuel, barre « prix … extension, rareté »
 function tileHTML(it, i){
-  const price = shownPrice(it);
-  // Pokémon : la rareté est donnée par son icône (nom en infobulle), on ne garde que le numéro
-  const rarity = [(it.game === 'pkm' ? '' : it.rarity || '') + (it.extraPrint && it.extraPrint.ea ? (it.game === 'pkm' ? 'Ill. étendue' : ' (ill. étendue)') : ''), it.num || it.printCode].filter(Boolean).join(' · ');
-  return `<button class="tile" data-i="${i}">
-    ${imgBox(it, false, `<span class="bdg" title="${esc(langsOf(it).map(l => langLabel(it.game, l)).join(', '))}">${esc(langsOf(it).length > 1 ? langsOf(it).map(l => FLAG[l] || langLabel(it.game, l)).join('') : langLabel(it.game, it.lang))}</span>
-        ${it.variant === 'reverse' && !it.special ? '<span class="bdg">Reverse</span>' : ''}
-        ${it.special ? `<span class="bdg">${esc(it.special.label)}</span>` : ''}
-        ${it.edition === '1st' ? '<span class="bdg">1re éd.</span>' : ''}
-        ${it.graded ? `<span class="bdg grade">${esc(it.grader)} ${esc(it.grade)}</span>` : ''}`)}
-    <div class="tinfo">
-      <div class="tname">${esc(it.name)}</div>
-      <div class="tsub">${it.game === 'ygo' && it.printCode ? ygoAbbr(it.printCode, it.set) : it.set ? setLabel(pkSid(it), it.set) : esc(GAMES[it.game].label)}${it.game === 'pkm' && it.rarity ? rarIcon(it.rarity, rarCtx(it)) : ''}</div>
-      ${rarity ? `<div class="tsub faint">${esc(rarity)}</div>` : ''}
-    </div>
-    ${fromHTML(it)}
-    <div class="tprice"><b>${price == null ? '—' : eur(price)}</b>${dayHTML(it) || `<span>${it.graded ? 'Gradée' : it.priceSrc === 'tcgp' ? 'TCGplayer' : it.priceSrc === 'cm7' || (it.game === 'pkm' && !it.cmPrice) ? 'Moy. 7 j' : 'Prix CM'}</span>`}</div>
+  const price = shownPrice(it), show = t => `<span class="bdg show">${t}</span>`;
+  const p = it.game === 'ygo' ? { code: it.printCode, rarity: it.rarity, ea: !!(it.extraPrint && it.extraPrint.ea) } : null;
+  const rar = !it.rarity ? '' : p ? `<i class="prar${YRIC[norm(p.rarity)] ? '' : ' txt'}" title="${esc(rarTxt(p.rarity))}${yEaTxt(p)}">${yChipH([p], p)}</i>`
+    : (h => h ? `<i class="prar">${h}</i>` : '')(rarIcon(it.rarity, rarCtx(it)));
+  return `<button class="tile" data-i="${i}" aria-label="${esc(it.name)}">
+    ${imgBox(it, false, langsOf(it).map(l => flagImg(l, langLabel(it.game, l))).join('')
+      + (it.variant === 'reverse' && !it.special ? show('Reverse') : '') + (it.special ? show(esc(it.special.label)) : '') + (it.edition === '1st' ? show('1re éd.') : '')
+      + (it.graded ? show(`${esc(it.grader)} ${esc(it.grade)}`) : ''))}
+    <div class="tprice"><b>${price == null ? '—' : eur(price)}</b>${cardIcon({ ...it, number: it.printCode })}${rar}</div>
   </button>`;
+}
+const gridHTML = rows => `<div class="wgrid"><div class="results clean float" id="grid">${rows.map(({ it, i }) => tileHTML(it, i)).join('')}</div></div>`;
+// Clic dans une grille : icône d'extension → l'extension ; carte → sa fiche (flèches : cartes de la grille)
+function bindGrid(rows, ro){
+  const g = $('#grid'); if (!g) return;
+  g.onclick = e => { const t = e.target.closest('.tile'); if (!t) return; const pos = rows.findIndex(x => x.i === +t.dataset.i), it = rows[pos].it;
+    if (e.target.closest('.pic')){ openCardSet(it, it.game === 'ygo' ? it.set : null); return; }
+    setNav(rows.length, pos, j => openItem(rows[j].it, ro)); openItem(it, ro); };
 }
 
 const itemMarket = it => marketOf(it.game, it.lang);
@@ -2601,7 +2602,7 @@ function renderWishlist(){
   $('#shareBtn').style.display = cl && listItems(cl.id).length ? '' : 'none';
   if (!cl){
     const all = [...(listItems('main').length ? [{ id: 'main', name: 'Ma wishlist' }] : []), ...lists()];
-    main.innerHTML = `<section class="gamepick wlists">${all.map(l => { const items = listItems(l.id), last = lastCard(l.id, items);
+    main.innerHTML = `<h1 class="ptitle">Wishlist</h1><section class="gamepick wlists">${all.map(l => { const items = listItems(l.id), last = lastCard(l.id, items);
       return `<button class="gametile wlist" data-l="${esc(l.id)}">${last ? `<span class="wbg ${last.it.game}">${imgBox(last.it, true)}</span>` : ''}
         <span class="wfoot"><b>${esc(l.name)}</b><small>${nCards(items.length)}</small></span></button>`; }).join('')}
       <button class="gametile wnew" id="newList"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Créer une liste</span></button></section>`;
@@ -2615,15 +2616,14 @@ function renderWishlist(){
       <h2 class="xh lname">${esc(cl.name)}</h2><span class="hint">${nCards(items.length)}${total ? ` · ${eur(total)}` : ''}</span>
       <div class="lacts">${items.length > 1 ? `<select class="field" id="fsort" aria-label="Trier"><option value="added">Ajout récent</option><option value="price-desc">Prix décroissant</option><option value="price-asc">Prix croissant</option><option value="name">Nom A→Z</option></select>` : ''}
         ${cl.id === 'main' ? '' : '<button class="btn" id="listRen">Renommer</button><button class="btn danger" id="listDel">Supprimer</button>'}</div></div></section>
-    <div class="grid" id="grid">${rows.length ? rows.map(({ it, i }) => tileHTML(it, i)).join('')
-      : '<div class="empty"><h3>Cette liste est vide</h3>Cherche une carte et ajoute-la avec le cœur ou l\'onglet « Want » de sa fiche.<br><button class="btn primary" id="emptyAdd">Chercher une carte</button></div>'}</div>`;
+    ${rows.length ? gridHTML(rows)
+      : '<div class="grid"><div class="empty"><h3>Cette liste est vide</h3>Cherche une carte et ajoute-la avec le cœur ou l\'onglet « Want » de sa fiche.<br><button class="btn primary" id="emptyAdd">Chercher une carte</button></div></div>'}`;
   $('#listBack').onclick = () => { filters.list = 'all'; render(); window.scrollTo(0, 0); };
   if ($('#fsort')){ $('#fsort').value = filters.sort; $('#fsort').onchange = e => { filters.sort = e.target.value; render(); }; }
   if ($('#listRen')) $('#listRen').onclick = () => listModal(cl);
   if ($('#listDel')) $('#listDel').onclick = () => delListModal(cl);
   if ($('#emptyAdd')) $('#emptyAdd').onclick = () => { state.lastList = cl.id; save(); $('#addBtn').click(); };
-  $('#grid').onclick = e => { const t = e.target.closest('.tile'); if (!t) return; const pos = rows.findIndex(x => x.i === +t.dataset.i);
-    setNav(rows.length, pos, j => openDetail(rows[j].i)); openDetail(+t.dataset.i); };
+  bindGrid(rows, false);
 }
 // Fenêtre « Nouvelle liste » / « Renommer la liste »
 function listModal(l){
@@ -2701,9 +2701,9 @@ function render(){
           <span class="count">${rows.length} / ${items.length}</span>
         </div>
         ${sideHTML(items)}
-        <div class="grid" id="grid">${rows.length ? rows.map(({it,i}) => tileHTML(it, i)).join('') :
+        ${rows.length ? gridHTML(rows) : `<div class="grid">${
           (emptyAll ? `<div class="empty"><h3>${shared.loading ? 'Chargement…' : 'Cette wishlist est vide'}</h3></div>`
-          : `<div class="empty"><h3>Aucune carte ne correspond</h3>Modifie la recherche ou les filtres.</div>`)}</div>
+          : `<div class="empty"><h3>Aucune carte ne correspond</h3>Modifie la recherche ou les filtres.</div>`)}</div>`}
       </section>
     </div>`;
 
@@ -2718,9 +2718,7 @@ function render(){
     if (e.target.id === 'resetF'){ Object.assign(filters, { game:'all', market:'all', cond:'all', min:'', max:'' }); render(); }
   };
   $('#filtersToggle').onclick = () => { sideOpen = !sideOpen; render(); };
-  $('#grid').onclick = e => { const t = e.target.closest('.tile'); if (!t) return;
-    const pos = rows.findIndex(r => r.i === +t.dataset.i);
-    setNav(rows.length, pos, j => openDetail(rows[j].i)); openDetail(+t.dataset.i); };
+  bindGrid(rows, true);
   if ($('#leaveShared')) $('#leaveShared').onclick = () => { shared = null; history.replaceState(null, '', location.pathname); render(); };
   if (focusId && $('#' + focusId) && /^(fq|fmin|fmax)$/.test(focusId)){
     const el = $('#' + focusId); el.focus();
@@ -2732,8 +2730,8 @@ function render(){
 function openModal(id){ $(id).classList.add('open'); document.body.classList.add('noscroll'); }
 // Fermer une fenêtre vide aussi son contenu (évite que deux formulaires partagent les mêmes champs)
 function closeModal(id){ const s = typeof id === 'string' ? $(id) : id; s.classList.remove('open');
-  if (s.id === 'cardScrim' || s.id === 'detScrim'){ pasteHandler = null; cardNav = null; }
-  const b = s.querySelector('#cardBody, #detBody, #edBody'); if (b) b.innerHTML = ''; if (s.id === 'edScrim') edToken++;
+  if (s.id === 'cardScrim'){ pasteHandler = null; cardNav = null; itemTok++; }
+  const b = s.querySelector('#cardBody, #edBody'); if (b) b.innerHTML = ''; if (s.id === 'edScrim') edToken++;
   if (!document.querySelector('.scrim.open')) document.body.classList.remove('noscroll'); }
 // Navigation carte précédente / suivante dans l'overlay (résultats, tendances, wishlist)
 let cardNav = null;   // { n, i, go(i) }
@@ -2759,7 +2757,7 @@ document.querySelectorAll('.scrim').forEach(s => s.addEventListener('click', e =
 }));
 document.addEventListener('keydown', e => {
   if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && cardNav && !$('#edScrim').classList.contains('open')
-      && ($('#cardScrim').classList.contains('open') || $('#detScrim').classList.contains('open'))
+      && $('#cardScrim').classList.contains('open')
       && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')){ e.preventDefault(); navStep(e.key === 'ArrowLeft' ? -1 : 1); return; }
   if (e.key === 'Escape') { const open = [...document.querySelectorAll('.scrim.open')]; if (open.length) closeModal(open.find(s => s.id === 'edScrim') || open[open.length - 1]); } });
 
@@ -4255,12 +4253,13 @@ const DI = (d => Object.fromEntries(Object.entries(Object.assign(DI_RAW, d)).map
   ja: '<path d="M4 6h16M4 12h10M4 18h7"/>', note: '<path d="M4 20h4L19 9l-4-4L4 16z"/>' });
 const dt = (k, label) => `<dt>${DI[k] || ''}${label}</dt>`;
 // Langues de la carte (cases à cocher) : langues possédées et/ou acceptées — indicatif, sans changer le prix ni le visuel
-const FLAG = { fr: '🇫🇷', en: '🇬🇧', de: '🇩🇪', it: '🇮🇹', es: '🇪🇸', pt: '🇵🇹', ja: '🇯🇵', ko: '🇰🇷', zh: '🇨🇳' };
+// Drapeaux en images (data/flag) : Windows n'affiche pas les drapeaux emoji (il écrit « FR »)
+const flagImg = (l, title) => `<img class="flag" src="data/flag/${esc(l)}.svg" alt="${esc(title || '')}"${title ? ` title="${esc(title)}"` : ''}>`;
 const langsOf = it => (it.langs && it.langs.length ? it.langs : [it.lang]).filter(Boolean);
 // Seulement les langues du marché de la carte : TCG (FR, EN, DE, IT…) ou OCG (JP, KR, CN)
 const ASIA_L = ['ja', 'ko', 'zh'];
 const langPickHTML = (game, sel, lang) => `<div class="lpk" id="langpick">${GAMES[game].langs.filter(([l]) => ASIA_L.includes(l) === ASIA_L.includes(lang)).map(([l, lab]) =>
-  `<label class="lpc"><input type="checkbox" value="${l}" ${sel.includes(l) ? 'checked' : ''}><span><i class="fl">${FLAG[l] || ''}</i>${lab}</span></label>`).join('')}</div>`;
+  `<label class="lpc"><input type="checkbox" value="${l}" ${sel.includes(l) ? 'checked' : ''}><span>${flagImg(l)}${lab}</span></label>`).join('')}</div>`;
 const readLangs = () => [...document.querySelectorAll('#langpick input:checked')].map(i => i.value);
 function bindVersionFields(){
   if ($('#ced')) $('#ced').onclick = e => { const b = e.target.closest('button'); if (!b) return;
@@ -5175,7 +5174,7 @@ function cardTabsHTML(card, market, pre){
       </dl></div>
       <div class="cpane" data-p="rep" ${cardTab === 'rep' ? '' : 'hidden'}>${card.game === 'pkm' || ygN ? '<div id="repPanel" class="reppanel"></div>'
         : '<div class="status">Aucune autre édition connue.</div>'}</div>
-      <div class="cpane" data-p="want" ${cardTab === 'want' ? '' : 'hidden'}><dl class="kv wantkv">
+      <div class="cpane" data-p="want" ${cardTab === 'want' ? '' : 'hidden'}>${pre.ro ? roWantHTML(card, pre.ro) : `<dl class="kv wantkv">
         ${dt('list', 'Liste')}<dd>${listChipsHTML(pre.lists || [lastList().id].filter(Boolean))}</dd>
         ${dt('qty', 'Quantité')}<dd><div class="qty sm" id="wqty"><button type="button" data-d="-1" aria-label="Un de moins">−</button><b id="wqtyn">${Math.max(1, +pre.qty || 1)}</b><button type="button" data-d="1" class="plus" aria-label="Un de plus">+</button></div></dd>
         ${dt('lang', 'Langues')}<dd>${langPickHTML(card.game, pre.langs || [card.lang], card.lang)}</dd>
@@ -5186,7 +5185,8 @@ function cardTabsHTML(card, market, pre){
         ${dt('eur', 'Prix souhaité')}<dd><label class="eurin"><input class="field sm" id="cwant" type="number" min="0" step="0.01" inputmode="decimal" placeholder="${card.prices && card.prices.normal != null ? String(card.prices.normal).replace('.', ',') : '—'}" value="${pre.wantPrice ?? ''}"><span>€</span></label></dd>
         ${dt('note', 'Note')}<dd class="wnote"><textarea class="field" id="cnote" rows="2" placeholder="Ex. : pour l'anniversaire de…, seulement centrée…">${esc(pre.note || '')}</textarea></dd>
       </dl>
-      <button class="btn primary wadd" id="confirmAdd">Ajouter à ma wishlist</button></div>
+      ${pre.item ? '<div class="wacts"><button class="btn primary wadd" id="confirmAdd">Enregistrer</button><button class="btn danger wadd" id="delItem">Retirer de ma wishlist</button></div>'
+        : '<button class="btn primary wadd" id="confirmAdd">Ajouter à ma wishlist</button>'}`}</div>
     </div>`;
 }
 // Nom de l'extension en tête de fiche : ouvre l'extension (cartes dans Explore)
@@ -5416,7 +5416,7 @@ function renderConfigure(card, pre){
                         printArt: card.printArt, baseImg: c2.img || card.baseImg, baseImgHi: c2.imgHi || card.baseImgHi, prints: c2.prints || card.prints,
                         extraPrint: card.extraPrint, userImg: card.userImg, cmImg: card.cmImg }
                     : { ...card, lang, name: card.game === 'ygo' && lang === 'en' ? (card.nameEn || card.name) : card.name };
-    renderConfigure(next, { ...o, cmLink: withLang(pre.cmLink, lang) });
+    renderConfigure(next, { ...o, item: pre.item, ro: pre.ro, cmLink: withLang(pre.cmLink, lang) });
   };
   const curKey = () => ($('#cprint') ? $('#cprint').value : '') || '';
   bindImgPaste(d => { card.userImg = d; card.img = card.imgHi = d; card.printArt = true; swapImg('#cardPage', card); setUserArt(card, curKey(), d); render(); },
@@ -5427,12 +5427,23 @@ function renderConfigure(card, pre){
   if (card.game === 'ygo' && !card.ytype && !card.manual) API.ygoCard(card.id, card.lang || 'fr').then(c2 => {
     if (!c2 || !c2.ytype || !$('#ygRar')) return; Object.assign(card, { ytype: c2.ytype, race: c2.race, attribute: c2.attribute });
     $('#ygRar').previousElementSibling.insertAdjacentHTML('beforebegin', ygTypeRows(card)); }).catch(() => {});
-  $('#confirmAdd').onclick = () => {
+  if ($('#delItem')) $('#delItem').onclick = () => {
+    const it = pre.item, before = [...state.items], l = curList() || { id: '', name: 'ma wishlist' }, done = () => { save(); markCounts(); render(); };
+    state.items = state.items.filter(x => x !== it); closeModal('#cardScrim'); done();
+    toastList('Retiré de', l.name, () => openList(l.id), () => { state.items = [...before, ...state.items.filter(x => !before.includes(x))]; done(); });
+  };
+  if ($('#confirmAdd')) $('#confirmAdd').onclick = () => {
     const opts = readVersionFields(o);
     const chk = checkCmLink(opts.cmLinkInput ?? pre.cmLink ?? '', card.lang);
     if (!chk.ok){ toast('Ce lien ne ressemble pas à une fiche de carte Cardmarket'); $('#ccm').focus(); return; }
-    const nit = makeItem(card, { ...opts, cmLink: chk.url }); const ls = readListPick(); if (ls.length) nit.lists = ls; state.lastList = ls.slice(-1)[0] || '';
-    if (!(nit.langs || []).length){ toast('Choisis au moins une langue'); return; }
+    if (!readLangs().length){ toast('Choisis au moins une langue'); return; }
+    const nit = makeItem(card, { ...opts, cmLink: chk.url }), ls = readListPick();
+    // Carte déjà dans la wishlist : on met à jour ses réglages (et sa version), sans la dupliquer
+    if (pre.item){ const it = pre.item, nw = ls.filter(id => !inList(it, id)), same = itemFavKey(it) === itemFavKey(nit);
+      const at = { ...(it.listAt || {}) }; nw.forEach(id => at[id] = Date.now()); if (nw.length) state.lastList = nw.slice(-1)[0];
+      Object.assign(it, nit, { uid: it.uid, addedAt: it.addedAt, lists: ls, listAt: at, prevPrice: same ? it.prevPrice : null, nameJa: nit.nameJa || it.nameJa });
+      save(); closeModal('#cardScrim'); markCounts(); render(); toast('Carte mise à jour'); return; }
+    if (ls.length) nit.lists = ls; state.lastList = ls.slice(-1)[0] || '';
     state.items.push(nit); save();
     filters = { ...filters, q:'' };
     closeModal('#cardScrim');
@@ -5444,158 +5455,66 @@ function renderConfigure(card, pre){
 
 $('#addBtn').onclick = () => { goView('explore'); setTimeout(() => $('#sq') && $('#sq').focus(), 30); };
 
-/* ---- Détail / édition ---- */
-async function openDetail(i){
-  const items = shared ? shared.items : state.items;
-  const it = items[i]; if (!it) return;
-  const ro = !!shared;
-  $('#detTitle').textContent = it.name;
-  const o = { ...it, cmLinkInput: it.cmLink || '' };
-  const mk = marketOf(it.game, it.lang);
-  const langs = langChoices(it.game, it.lang);
-  let art, picked;   // illustration et édition choisies (undefined = inchangées)
-  const srcTxt = it.graded ? `Gradé ${esc(it.grader)} ${esc(it.grade)} · saisi` : it.priceSrc === 'tcgp' ? 'TCGplayer' : it.priceSrc === 'cm7' ? 'Cardmarket · moy. 7 j (édition)' : it.game === 'ygo' ? 'Cardmarket' : 'Cardmarket · moy. 7 j';
-  $('#detBody').innerHTML = `<div class="detail"><div class="glow" aria-hidden="true"></div>
-    ${imgBox(it, true)}
-    <div class="dside fadeb">
-      <div class="cover">${it.set ? `<button type="button" class="coverset" id="detSet" title="Voir l'extension">${esc(setTitle(it.set))}${ICON_GO}</button>` : ''}</div>
-      <h3 class="cname">${esc(it.name)}</h3>
-      <div class="hint" id="artNote"></div>
-      <div class="sec">Prix</div>
-      <div class="pxg">
-        <div class="pxc main cm" title="Voir sur Cardmarket">${cmLinkHTML(cmUrl(it), false, true)}<span class="pxrow">${shownPrice(it) != null ? `<b class="big">${eur(shownPrice(it))}</b>${dayHTML(it) ? `<span class="pxt" title="vs ${eur(it.prevPrice)} au relevé précédent">${dayHTML(it)}</span>` : ''}` : '<b class="big"></b><span class="pxt pxna">(pas assez de ventes)</span>'}</span><img class="pxlogo" src="data/mk/cardmarket-white.png" alt="Cardmarket"></div>
-      </div>
-      <div class="sec">Détails</div>
-      <dl class="kv">
-        ${it.nameJa ? `${dt('ja', 'Nom japonais')}<dd>${esc(it.nameJa)}</dd>` : ''}
-        ${it.set ? `${dt('set', 'Extension')}<dd class="icn">${it.game === 'ygo' && it.printCode ? ygoAbbr(it.printCode, it.set) + esc(it.set) : symHTML(pkSid(it), it.set) + esc(setTitle(it.set))}</dd>` : ''}
-        ${it.num || it.printCode ? `${dt('num', 'Numéro')}<dd>${esc(it.num || it.printCode)}</dd>` : ''}
-        ${it.rarity ? `${dt('rar', 'Rareté')}<dd class="icn">${it.game === 'pkm' ? rarFull(it) : esc(it.extraPrint && it.extraPrint.ocg ? rarityLabel(it.extraPrint) : it.rarity)}</dd>` : ''}
-        ${dt('lang', 'Langues')}<dd>${ro ? esc(langsOf(it).map(l => (FLAG[l] || '') + ' ' + langLabel(it.game, l)).join(' · ')) : langPickHTML(it.game, langsOf(it), it.lang)}</dd>
-        ${!ro && it.game === 'ygo' && withExtra(it).length ? `${dt('rep', 'Réimpression')}<dd><button type="button" class="btn sm" id="ppOpen">Voir les éditions (${withExtra(it).length})</button></dd>` : ''}
-        ${ro && it.note ? `${dt('note', 'Note')}<dd>${esc(it.note)}</dd>` : ''}
-      </dl>
-      <div class="actions" style="margin-top:14px">
-        <a class="btn" href="${esc(ebayUrl(it))}" target="_blank" rel="noopener">Chercher sur eBay</a>
-      </div>
-      ${hintHTML(cmHint(it, it.printKey || it.printCode, it.cmLink))}
-      ${ro ? '' : `<hr class="divider">
-      <div class="form">
-        <div class="hidesel"><label class="l" for="dlang">Langue de la carte</label>
-          <select class="field" id="dlang" ${langs.length < 2 ? 'disabled' : ''}>${langs.map(l => `<option value="${l}" ${l===it.lang?'selected':''}>${esc(langLabel(it.game, l))}</option>`).join('')}</select></div>
-        ${versionFields(o, { ...it, prints: withExtra(it) })}
-        ${listPickHTML(it.lists || [])}
-      </div>
-      <div class="actions">
-        <button class="btn primary" id="saveDet">Enregistrer</button>
-        <button class="btn danger" id="delDet">Retirer de la wishlist</button>
-      </div>`}
-    </div></div>`;
-  if (!ro){
-    bindVersionFields(); bindListPick();
-    if ($('#detSet')) $('#detSet').onclick = () => { closeModal('#detScrim'); openCardSet(it, it.game === 'ygo' ? it.set : null); };
-    if (it.game === 'pkm'){ const base = await API.pkmCard(it.id, it.lang).catch(() => null);
-      if (base && $('#cvars')){ const vc = { ...base, base };
-        o.special = it.special ? { kind: it.special.k, label: it.special.label, pid: it.special.pid } : null; o.edition = it.edition || null; o.vcReady = true;
-        bindVarChips(vc, o, x => { swapImg('#detScrim', { ...it, img: x.img || base.img, imgHi: x.imgHi || x.img || base.imgHi });
-          const bg = $('#detBody .big'); if (bg) bg.textContent = eur(x.price); });
-        bindQty(chip => { const b = chip || $('#cvars .var.on'); return `pkm:${it.id}#${verKey(base, b ? b.dataset.var : null)}`; }); } }
-    if (it.game === 'ygo') bindQty(chip => { const p = findPrint(withExtra(it), chip ? chip.dataset.k : $('#cprint') ? $('#cprint').value : ''); return p && p.set && !p.link ? `ygo:${p.set}|${it.id}#${yRarKey(p)}` : null; });
-    let userImg;   // photo de la version : undefined = inchangée, null = retirée
-    bindImgPaste(d => { userImg = d; swapImg('#detScrim', { ...it, img: d, imgHi: d }); },
-      async () => { userImg = null; const a = it.game === 'ygo' ? await editionArt({ ...it }, findPrint(withExtra(it), $('#cprint') ? $('#cprint').value : itemKey(it)), $('#dlang').value).catch(() => null) : null;
-        swapImg('#detScrim', a && !a.user ? { ...it, ...a } : { ...it, img: null, imgHi: null }); });
-    const picker = bindPrintPicker(withExtra(it), async (key, p, fromLink) => {
-      picked = p; userImg = undefined;   // autre édition : on affiche sa propre image (ta photo si tu en as collé une)
-      if (!fromLink && $('#ccm')) $('#ccm').value = savedLink(it, key) || '';
-      if ($('#cmPen')) $('#cmPen').classList.toggle('has', !!($('#ccm') && $('#ccm').value));
-      if ($('#cfgCm')) $('#cfgCm').href = cmUrl({ ...it, cmLink: fromLink || savedLink(it, key), printKey: key, printCode: p ? p.code : '' });
-      if (it.game === 'ygo') ygCmOf(p).then(r => { if (r && $('#cfgCm') && ($('#cprint') ? $('#cprint').value : '') === key) $('#cfgCm').href = cmUrl({ ...it, cmY: { k: key, pid: r.pid }, cmLink: fromLink || savedLink(it, key), printKey: key, printCode: p ? p.code : '' }); }).catch(() => {});
-      { const cur = $('#dlang').value, wasAsia = marketOf(it.game, cur) === 'asia';
-        const mk = p && p.ocg ? 'asia' : (p && !p.link ? 'intl' : marketOf(it.game, cur));
-        const lang = mk === 'asia' ? (wasAsia ? cur : 'ja') : (wasAsia ? 'fr' : cur);
-        $('#dlang').innerHTML = langOptionsHTML(it.game, lang, mk); $('#dlang').disabled = false; }
-      art = await editionArt(it, p, $('#dlang').value);
-      if ($('#artNote')) $('#artNote').textContent = artNote(art);
-      swapImg('#detScrim', art ? { ...it, ...art } : { ...it, img: it.printArt ? null : it.img, imgHi: it.printArt ? null : it.imgHi });
-    }, it.game === 'ygo' ? (it.nameEn || it.name) : null, () => $('#dlang').value, it);
-    bindLinkField(it, () => $('#dlang').value, picker, () => {});
-    bindCmPen(it, () => ($('#cprint') ? $('#cprint').value : itemKey(it)) || '', () => $('#dlang').value, url => {
-      it.cmLink = url; save(); render();
-      if ($('#cfgCm')) $('#cfgCm').href = cmUrl(it);
-    });
-    // Changer de langue change aussi le scan de l'édition (ex. version française de la carte)
-    $('#dlang').onchange = async () => {
-      if (it.game !== 'ygo') return;
-      const p = picked !== undefined ? picked : findPrint(withExtra(it), $('#cprint') ? $('#cprint').value : '');
-      if (!p) return;
-      art = await editionArt(it, p, $('#dlang').value);
-      if (art) swapImg('#detScrim', { ...it, ...art });
-    };
-    $('#saveDet').onclick = async () => {
-      readVersionFields(o);
-      if ($('#lpick')){ const ls = readListPick(), nw = ls.filter(id => !inList(it, id)); it.lists = ls; nw.forEach(id => (it.listAt ||= {})[id] = Date.now()); if (nw.length) state.lastList = nw.slice(-1)[0]; }
-      if (o.langs) it.langs = o.langs;
-      if (it.game === 'pkm' && o.vcReady){   // version spéciale choisie (ou retirée)
-        const was = it.special;
-        it.special = o.special ? { k: o.special.kind, label: o.special.label, pid: o.special.pid } : null;
-        if (o.special && o.special.img){ it.img = o.special.img; it.imgHi = o.special.imgHi || o.special.img; it.printArt = true; }
-        else if (was && !o.special){ it.printArt = false; }
-      }
-      const lang = $('#dlang').value;
-      if (o.cmLinkInput === undefined) o.cmLinkInput = it.cmLink || '';   // plus de champ de lien : le lien enregistré reste
-      const chk = checkCmLink(o.cmLinkInput, lang);
-      if (!chk.ok){ toast('Ce lien ne ressemble pas à une fiche de carte Cardmarket'); $('#ccm').focus(); return; }
-      const linkEdited = o.cmLinkInput !== (it.cmLink || '');
-      const btn = $('#saveDet'); btn.disabled = true; btn.textContent = 'Enregistrement…';
-      const print = picked !== undefined ? picked : findPrint(withExtra(it), o.printKey);
-      const prevP = findPrint(withExtra(it), it.printKey || it.printCode);
-      if ((o.printKey || '') !== (it.printKey || printKey(prevP))){
-        if (it.cmLink && sameBase(prevP, print)) rememberLink(it.cmLink, printKey(print)); else it.cmLink = null; }
-      Object.assign(it, { variant:o.variant, graded:o.graded, grader:o.grader, grade:o.grade, priceGraded:o.priceGraded, note:o.note,
-        printCode: print ? print.code : '', printKey: printKey(print), extraPrint: print && (print.link || print.ocg || print.ea) ? print : null });
-      if (o.edition && o.edition !== it.edition){ it.edition = o.edition;
-        if (it.edPrices && (it.editions || []).length > 1){ it.priceRaw = it.edPrices[o.edition] ?? null; it.prevPrice = null; } }
-      if (it.game === 'ygo'){ it.set = print ? print.set : ''; it.rarity = print ? print.rarity : ''; }
-      if (art !== undefined){ it.cmImg = null; it.userImg = art && art.user ? art.img : null;
-        it.holo = art && art.holo || null; it.holoR = art && art.holoR || null;
-        if (art){ it.img = art.img; it.imgHi = art.imgHi; it.printArt = true; } else it.printArt = false; }
-      if (lang !== it.lang){ it.lang = lang; it.cmLink = withLang(it.cmLink, lang); it.nameJa = null; }
-      if (linkEdited) it.cmLink = chk.url;
-      if (userImg !== undefined) await setUserArt(it, itemKey(it), userImg);   // met à jour la photo de cette version partout
-      await refreshOne(it, true).catch(() => {});   // nom, visuel et prix dans la langue / version choisies
-      save(); closeModal('#detScrim'); render(); toast('Carte mise à jour');
-    };
-    let armed = false;
-    $('#delDet').onclick = () => {
-      if (!armed){ armed = true; $('#delDet').textContent = 'Confirmer la suppression'; return; }
-      state.items.splice(i, 1); save(); closeModal('#detScrim'); render(); toast('Carte retirée');
-    };
+/* ---- Fiche d'une carte de la wishlist : la même que dans une extension ou sur la Home ----
+   L'onglet Want reprend les réglages enregistrés et les modifie ; wishlist d'un ami (ro) : il les montre seulement */
+let itemTok = 0;
+async function openItem(it, ro){
+  const tk = ++itemTok, wait = setTimeout(() => toast('Chargement de la carte…'), 500);
+  let c = null;
+  if (!it.manual){
+    c = await API.card(it.game, it.id, it.lang).catch(() => null);
+    if (!c && it.game === 'pkm' && it.lang !== 'en') c = await API.pkmCard(it.id, 'en').then(x => x && { ...x, lang: it.lang }).catch(() => null);
   }
-  openModal('#detScrim');
+  const kept = { img: it.img, imgHi: it.imgHi || it.img, printArt: it.printArt, holo: it.holo, holoR: it.holoR };
+  let card;
+  if (!c) card = { game: it.game, id: it.id, lang: it.lang, name: it.name, nameJa: it.nameJa, nameEn: it.nameEn, set: it.set, num: it.num, rarity: it.rarity, ...kept, baseImg: it.baseImg || it.img, baseImgHi: it.baseImgHi || it.imgHi,
+    prices: { normal: it.priceRaw, reverse: it.variant === 'reverse' ? it.priceRaw : null }, trend: it.trend != null ? { normal: it.trend, reverse: it.trend } : null, priceSrc: it.priceSrc,
+    cmId: it.cmId, cmPid: it.cmPid, cmDirect: it.cmDirect, cmShared: it.cmShared, cmPrice: it.cmPrice, prints: it.prints || [], dexId: [], manual: it.manual, editions: it.editions, edPrices: it.edPrices, edImgs: it.edImgs };
+  else if (it.game === 'ygo') card = { ...c, ...kept, baseImg: c.img, baseImgHi: c.imgHi, cmY: it.cmY, prices: { normal: it.priceRaw, reverse: null } };
+  else card = { ...c, img: c.img || it.img, imgHi: c.imgHi || it.imgHi, set: it.lang === 'ja' && it.set ? it.set : c.set, cmId: c.cmId || (it.special ? null : it.cmId) };
+  if (it.cmImg) Object.assign(card, kept, { cmImg: it.cmImg });
+  const key = it.game === 'ygo' ? itemKey(it) : '';
+  if (it.extraPrint) card.extraPrint = it.extraPrint;
+  else if (it.game === 'ygo' && it.printCode && !findPrint(card.prints || [], key || it.printCode)) card.extraPrint = { code: it.printCode, set: it.set, rarity: it.rarity };
+  let special = null;
+  if (it.special && it.game === 'pkm'){
+    const sp = (await loadSpecials(card).catch(() => [])) || [];
+    special = sp.find(x => String(x.pid) === String(it.special.pid))
+      || { k: 's' + it.special.pid, kind: it.special.k, label: it.special.label, pid: it.special.pid, img: it.printArt ? it.img : null, imgHi: it.printArt ? it.imgHi : null, price: it.priceRaw }; }
+  clearTimeout(wait);
+  if (tk !== itemTok) return;   // autre carte demandée, ou fiche fermée, entre-temps
+  renderConfigure(card, { [ro ? 'ro' : 'item']: it, variant: it.variant, edition: it.edition, special, printKey: key, printCode: it.printCode, cmLink: it.cmLink || '', langs: langsOf(it), lists: it.lists || [],
+    qty: it.qty, cond: it.cond, wantPrice: it.wantPrice, graded: it.graded, grader: it.grader, grade: it.grade, priceGraded: it.priceGraded, note: it.note });
 }
+// Onglet Want de la wishlist d'un ami : ce qu'il a précisé dans son lien
+const roWantHTML = (card, it) => `<dl class="kv wantkv">${dt('lang', 'Langues')}<dd>${langsOf(it).map(l => `<span class="fltxt">${flagImg(l)}${esc(langLabel(card.game, l))}</span>`).join('')}</dd>
+    ${it.graded ? `${dt('grad', 'Gradation')}<dd>${esc(it.grader)} ${esc(it.grade)}</dd>` : ''}${it.note ? `${dt('note', 'Note')}<dd>${esc(it.note)}</dd>` : ''}</dl>`;
 
 /* ========= Actualisation des prix ========= */
+// Prix Cardmarket du produit exact (impression Yu-Gi-Oh!, version spéciale Pokémon), comme sur la fiche ; undefined : pas concerné ou inconnu
+async function itemPrice(it, c){
+  if (it.game === 'ygo'){ const r = await ygCmOf(findPrint(withExtra(it), itemKey(it))).catch(() => null); return r ? r.price ?? null : undefined; }
+  if (!it.special || !it.special.pid || !c) return undefined;
+  const x = ((await loadSpecials(c).catch(() => [])) || []).find(y => String(y.pid) === String(it.special.pid));
+  return await verPrice(c, x || { kind: it.special.k, label: it.special.label, pid: it.special.pid }) ?? undefined;
+}
 async function refreshOne(it, full){
   if (it.manual){ if (!(await applyCmGuide(it).catch(() => false))){ it.pv = 3; it.priceAt = Date.now(); } return; }   // carte créée depuis Cardmarket, absente de nos bases
   const c = await API.card(it.game, it.id, it.lang);
   if (!c) return;
-  const viaGuide = it.special ? false : await applyCmGuide(it).catch(() => false);   // version spéciale : prix TCGplayer (plus bas)   // produit Cardmarket exact connu : son guide des prix
+  const exact = it.cmPrice ? undefined : await itemPrice(it, c);
+  const viaGuide = it.special || exact !== undefined ? false : await applyCmGuide(it).catch(() => false);   // produit Cardmarket exact connu : son guide des prix
   if (viaGuide){}
   else if (!it.cmPrice){
-    const p = c.prices[it.variant] ?? c.prices.normal ?? it.priceRaw;
+    const p = exact !== undefined ? exact : it.special ? it.priceRaw : c.prices[it.variant] ?? c.prices.normal ?? it.priceRaw;
     if (it.pv !== 3){ it.prevPrice = null; it.priceAt = Date.now(); it.pv = 3; }   // ancien mode de prix : pas de comparaison
     else if (!it.priceAt || Date.now() - it.priceAt > 20 * 3600e3){ if (it.priceRaw != null) it.prevPrice = it.priceRaw; it.priceAt = Date.now(); }
     it.priceRaw = p;
   } else { it.pv = 3; it.priceAt = Date.now(); }   // prix lu sur Cardmarket : gardé tel quel
-  if (!viaGuide){ it.trend = c.trend ? (c.trend[it.variant] ?? null) : null; if (!it.cmPrice) it.priceSrc = c.priceSrc || null; }
+  if (!viaGuide){ it.trend = c.trend ? (c.trend[it.variant] ?? null) : null; if (!it.cmPrice) it.priceSrc = exact !== undefined ? 'cm7' : it.special ? it.priceSrc : c.priceSrc || null; }
   if (c.editions){ it.editions = c.editions; it.edPrices = c.edPrices; it.edImgs = c.edImgs || null;
     if (it.edition && c.editions.length > 1 && c.edPrices){ it.priceRaw = c.edPrices[it.edition] ?? null; } }
   it.hasReverse = c.prices.reverse != null;
-  if (it.special && it.special.pid){   // version spéciale : prix TCGplayer de son produit
-    const sp = await tpPrice(it.special.pid).catch(() => null);
-    if (sp != null){ it.priceRaw = sp; it.priceSrc = 'tcgp'; it.trend = null; }
-  }
   if (!it.printArt){ it.img = c.img || it.img; it.imgHi = c.imgHi || it.imgHi; it.imgLang = c.img ? (c.imgLang || null) : it.imgLang; }
   if (full){   // après un changement de langue : nom et infos dans la nouvelle langue
     it.name = c.name; it.nameJa = c.nameJa || null;
@@ -5653,15 +5572,17 @@ async function openShared(hash){
     let card = c;
     if (x.i) card = { ...card, img: x.i, imgHi: x.i, printArt: true, cmImg: x.i };
     if (x.p) card = { ...card, prices: { ...card.prices, normal: x.p }, cmPrice: true };
-    if (x.v){ const [k, label, pid, img] = x.v; card = { ...card, special: { k, label, pid }, prices: { normal: await tpPrice(pid).catch(() => null), reverse: null }, priceSrc: 'tcgp',
+    if (x.v){ const [k, label, pid, img] = x.v; card = { ...card, special: { k, label, pid }, prices: { normal: null, reverse: null }, priceSrc: 'cm7', editions: null, edPrices: null,
       ...(img ? { img, imgHi: img.replace('_400w.jpg', '_in_1000x1000.jpg'), printArt: true } : {}) }; }
     if (game === 'ygo' && printCode && !printCode.startsWith('@') && !findPrint(c.prints, printCode)){
       const op = [...(await tcgVariants(c.nameEn || c.name)), ...(await ocgPrints(c.nameEn || c.name))].find(p => printKey(p) === printCode);
       if (op) card = { ...card, extraPrint: op };
     }
     const art = game === 'ygo' && printCode && !card.cmImg && !(card.extraPrint && card.extraPrint.ocg) ? await editionArt(c, findPrint(withExtra(card), printCode), lang) : null;
-    return makeItem(art ? { ...card, ...art, printArt: true } : card, { variant: rev ? 'reverse' : 'normal', printKey: printCode,
+    const it = makeItem(art ? { ...card, ...art, printArt: true } : card, { variant: rev ? 'reverse' : 'normal', printKey: printCode,
       graded: !!gr, grader: gr ? gr[0] : 'PSA', grade: gr ? gr[1] : '10', priceGraded: gr ? gr[2] : null, note, cmLink: cmLink || null, langs: x.g || null });
+    if (!x.p && !x.m){ const p = await itemPrice(it, c); if (p !== undefined) it.priceRaw = p; }
+    return it;
   });
   shared.items = items.filter(Boolean).map((it, k) => ({ ...it, addedAt: refs.length - k }));
   shared.loading = false;
@@ -5762,15 +5683,6 @@ function itemsForCm(url){
   return state.items.filter(it => (id && [it.cmLink, savedLink(it, itemKey(it))].some(u => u && linkId(u) === id))
     || (pid && (String(it.cmId) === String(pid) || String(it.cmPid) === String(pid))));
 }
-const agoText = t => { const d = Math.floor((Date.now() - t) / 864e5); return d <= 0 ? "aujourd'hui" : d === 1 ? 'hier' : `il y a ${d} jours`; };
-function fromHTML(c, long){
-  const f = c.cmFrom; if (!f) return '';
-  const d = c.cmFromPrev != null ? f.v - c.cmFromPrev : 0;
-  const arrow = Math.abs(d) >= 0.005 ? `<span class="tr ${d > 0 ? 'pricier' : 'cheaper'}" title="Relevé précédent : ${eur(c.cmFromPrev)}">${d > 0 ? '▲' : '▼'} ${eur(Math.abs(d))}</span>` : '';
-  return long ? `<b>${eur(f.v)}</b> ${arrow} <span class="hint">${agoText(f.at)}</span>`
-    : `<div class="tfrom" title="Prix à partir de (Cardmarket), ${agoText(f.at)}">À partir de <b>${eur(f.v)}</b> <span>· ${agoText(f.at)}</span> ${arrow}</div>`;
-}
-
 let cmPidHint = '';
 async function importFromCm(d){
   const L = parseCmLink((d && d.u) || '');
