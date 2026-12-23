@@ -820,10 +820,10 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
   .toast{bottom:92px}
 }
 /* ===== 23/12 : contenu aligné sur la barre de recherche, filtres au-dessus des cartes, jaune réservé aux actions ===== */
-.panel>.wrap{max-width:1840px;margin:0}
+.panel>.wrap{max-width:1840px;margin:0 auto}
 :root{--pad:38px}@media(max-width:1240px){:root{--pad:26px}}@media(max-width:900px){:root{--pad:14px}}
-.topbar{padding-right:max(var(--pad),calc(100% - 1840px + var(--pad)))}
-/* 6 cartes par ligne partout (moins sur les petits écrans) ; au-delà de 1840 px, la marge reste à droite */
+.topbar{padding-left:max(var(--pad),calc((100% - 1840px)/2 + var(--pad)));padding-right:max(var(--pad),calc((100% - 1840px)/2 + var(--pad)))}
+/* 6 cartes par ligne partout (moins sur les petits écrans) ; au-delà de 1840 px, recherche et contenu centrés ensemble dans le panneau */
 @media(min-width:641px){#sres .results{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:1101px){#sres .results{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(min-width:1281px){#sres .results{grid-template-columns:repeat(6,minmax(0,1fr))}}
