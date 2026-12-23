@@ -1003,6 +1003,25 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
   #cardPage .dside,#detScrim .dside{overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#3a404c transparent}
   .reppanel .edgrid{max-height:none;overflow:visible}
 }
+.pic{pointer-events:auto;cursor:pointer;transition:transform .15s,opacity .15s}
+.pic::before{content:'';position:absolute;right:0;bottom:0;width:64px;height:48px;z-index:-1}   /* zone de clic plus large */
+.pic:hover{transform:scale(1.12)}
+.sabbr,.tprice .sabbr{color:#0a0b0e!important}   /* sigle Yu-Gi-Oh! en noir */
+/* Fiche : grande croix sans fond, dans les marges ; coins droits pour les Yu-Gi-Oh! */
+#cardScrim .mhead,#detScrim .mhead{top:32px;right:36px}
+#cardScrim .x,#detScrim .x,#cardScrim .x:hover,#detScrim .x:hover{width:30px;height:30px;background:none;box-shadow:none;backdrop-filter:none;border-radius:8px;font-size:0;position:relative}
+#cardScrim .x::before,#cardScrim .x::after,#detScrim .x::before,#detScrim .x::after{content:'';position:absolute;left:50%;top:50%;width:32px;height:3px;margin:-1.5px 0 0 -16px;border-radius:2px;background:#c9cdd6;transform:rotate(45deg);transition:background-color .15s}
+#cardScrim .x::after,#detScrim .x::after{transform:rotate(-45deg)}
+#cardScrim .x:hover::before,#cardScrim .x:hover::after,#detScrim .x:hover::before,#detScrim .x:hover::after{background:#fff}
+#cardPage .detail > .img:not(.pk),#detScrim .detail > .img:not(.pk){border-radius:0}
+@media(max-width:820px){#cardScrim .mhead,#detScrim .mhead{top:14px;right:14px}}
+/* Le nom et la croix restent en haut quand la colonne défile */
+@media(min-width:821px){
+  #cardPage .dside,#detScrim .dside{padding-top:0}
+  .dside > .cover,.dside > .cname{position:sticky;z-index:5;background:#0f1115;padding-right:60px}
+  .dside > .cover{top:0;height:54px;padding-top:32px;line-height:20px;white-space:nowrap;overflow:hidden}
+  .dside > .cname{top:54px;margin:0 0 4px;padding-top:2px;padding-bottom:10px}
+}
 .cpane{display:flow-root}   /* la marge du bouton reste dans le bloc */
 .lpick .chip.add{color:#c3c8d2}
 .lpick input.field{height:40px;width:190px;border-radius:12px;font-size:13px}
@@ -3467,7 +3486,7 @@ function expandAll(cards){
   return out;
 }
 // Symbole de l'extension (Pokémon) ou sigle (Yu-Gi-Oh!), à droite dans la barre de prix
-const cardIcon = c => { const h = c.yg ? ygoAbbr((c.yg.prints[0] || {}).code, c.yg.set) : c.game === 'pkm' ? symHTML(pkSid(c), c.set || '') : c.number ? ygoAbbr(c.number, c.set) : ''; return /^</.test(h) ? `<i class="pic">${h}</i>` : ''; };
+const cardIcon = c => { const h = c.yg ? ygoAbbr((c.yg.prints[0] || {}).code, c.yg.set) : c.game === 'pkm' ? symHTML(pkSid(c), c.set || '') : c.number ? ygoAbbr(c.number, c.set) : ''; return /^</.test(h) ? `<i class="pic" role="button" aria-label="Ouvrir l'extension">${h}</i>` : ''; };
 // Visuel au format carte (à 6 % près) : ajusté pile à la largeur de la barre de prix ; les formats spéciaux (paysage…) restent entiers
 document.addEventListener('load', e => { const i = e.target; if (i.tagName !== 'IMG' || !i.closest('.results.float .img')) return;
   i.classList.toggle('fit', i.naturalHeight > 0 && Math.abs(i.naturalWidth / i.naturalHeight / (63 / 88) - 1) < .06); }, true);
@@ -3899,6 +3918,7 @@ function renderResults(msg){
     box.innerHTML = trendingHTML(); fillTrending();
     if ($('#tgrid')) $('#tgrid').onclick = e => { const t = e.target.closest('.tile'); if (!t) return;
       const list = (trending.cards || []).filter(c => xf.game === 'all' || c.game === xf.game), c = list[+t.dataset.t];
+      if (e.target.closest('.pic') && (c.game === 'ygo' || pkSid(c))){ openCardSet(c, c.set); return; }   // icône : ouvre l'extension
       // Navigation entre les cartes qui ont une fiche (les autres ouvrent une recherche)
       const nav = list.filter(x => x.id);
       if (c.id) setNav(nav.length, nav.indexOf(c), j => openTrending(nav[j])); else cardNav = null;
@@ -3996,6 +4016,7 @@ function renderResults(msg){
     const hb = e.target.closest('.fav');
     if (hb){ e.stopPropagation(); const t = hb.closest('.tile'); toggleFav(t, shown[+t.dataset.r], favSync); return; }
     // Rareté : l'ajoute à la collection (ou l'en retire) ; le visuel de la carte ne change pas (réservé à la fiche)
+    if (e.target.closest('.pic')){ const c = shown[+e.target.closest('.tile').dataset.r]; openCardSet(c, c.yg ? c.yg.set : c.set); return; }   // icône : ouvre l'extension
     const mb = e.target.closest('.more');
     if (mb){ const t = mb.closest('.tile'); openVpop(t, shown[+t.dataset.r], sset); return; }
     const vb = e.target.closest('.var,.vrw');
