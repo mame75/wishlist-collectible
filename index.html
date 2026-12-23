@@ -825,26 +825,47 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 #sres .results.clean.float .img:has(img.fit){background:none}
 #sres .results.clean.float .img:has(img.fit) .ph{visibility:hidden}
 #sres .results.clean.float .img img.fit{object-fit:fill;border-radius:4.5%/3.2%}
-#sres .results.clean.float .tile>.tprice{position:relative;left:auto;right:auto;bottom:auto;z-index:0;display:flex;align-items:center;justify-content:flex-start;gap:8px;margin:-7% 0 0;padding:calc(7% + 11px) 13px 11px;border:0;border-radius:0 0 14px 14px;background:#262a33;box-shadow:0 16px 24px -14px rgba(0,0,0,.9)}
-.pic{display:flex;align-items:center;font-style:normal;flex:none;height:20px;margin-left:auto}
-.pic .sicon{height:20px;max-width:40px;margin:0}
-.pic .sabbr{margin:0;font-size:11px;padding:2px 5px}
-#tgrid .tprice .tr{font-size:12.5px;font-weight:700}
-#sres .results.clean.float .tprice b{font-size:16px;line-height:1;white-space:nowrap}
-@media (max-width:640px){#sres .results.clean.float{gap:20px 14px}#sres .results.clean.float .tile>.tprice{gap:6px;padding:calc(7% + 8px) 10px 9px;border-radius:0 0 12px 12px}#sres .results.clean.float .tprice b{font-size:14px}#tgrid .tprice .tr{font-size:11.5px}.pic{height:18px}.pic .sicon{height:17px;max-width:32px}.pic .sabbr{font-size:10px;padding:2px 4px}}
+#sres .results.clean.float .tile>.tprice{position:relative;left:auto;right:auto;bottom:auto;z-index:0;display:flex;align-items:center;justify-content:flex-start;gap:9px;margin:-7% 0 0;padding:calc(7% + 12px) 13px 12px;border:0;border-radius:0 0 14px 14px;background:#262a33;box-shadow:0 16px 24px -14px rgba(0,0,0,.9)}
+.pic{display:flex;align-items:center;font-style:normal;flex:none;height:26px;margin-left:auto}
+.pic .sicon{height:26px;max-width:50px;margin:0}
+.pic .sabbr{margin:0;font-size:13px;padding:4px 7px}
+#tgrid .tprice .tr{font-size:14px;font-weight:700}
+#sres .results.clean.float .tprice b{font-size:19px;line-height:1;white-space:nowrap}
+@media (max-width:640px){#sres .results.clean.float{gap:20px 14px}#sres .results.clean.float .tile>.tprice{gap:6px;padding:calc(7% + 9px) 10px 10px;border-radius:0 0 12px 12px}#sres .results.clean.float .tprice b{font-size:16.5px}#tgrid .tprice .tr{font-size:12px}.pic{height:21px}.pic .sicon{height:21px;max-width:38px}.pic .sabbr{font-size:11px;padding:3px 5px}}
 .blocsec{margin-left:0;margin-right:0}
 /* Extension ouverte : prix à gauche, raretés à droite ; un clic sur une rareté = « je l'ai » (en vert) */
-#sres .results.clean.setg .tile>.tprice{flex:1 0 auto;align-items:flex-start;padding-left:12px;padding-right:9px;padding-bottom:9px;pointer-events:auto}
-#sres .results.clean.setg .tprice b:not(.vtx){line-height:26px}
-#sres .results.clean.setg .tprice .vars{cursor:default;flex:1 1 0;min-width:0;justify-content:flex-end;gap:4px;margin:0}
-#sres .results.clean.setg .var{min-width:27px;width:auto;height:26px;padding:0 3px;border-radius:8px;border-color:rgba(255,255,255,.14);background:rgba(10,11,14,.45);color:#c3c7d1}
-#sres .results.clean.setg .var.txt{padding:0 6px}
-#sres .results.clean.setg .var .vtx{font-size:11px}
+#sres .results.clean.setg .tile>.tprice{padding-left:13px;padding-right:9px;padding-bottom:9px;padding-top:calc(7% + 9px);pointer-events:auto}
+#sres .results.clean.setg .tprice .vars{cursor:default;flex:1 1 0;min-width:0;flex-wrap:nowrap;justify-content:flex-end;gap:5px;margin:0}
+#sres .results.clean.setg .var{flex:none;min-width:34px;width:auto;height:32px;padding:0 5px;border-radius:9px;border-color:rgba(255,255,255,.14);background:rgba(10,11,14,.45);color:#d3d7df}
+#sres .results.clean.setg .var.txt{padding:0 8px;font-size:12.5px}
+#sres .results.clean.setg .var svg{width:22px;height:22px}
+#sres .results.clean.setg .var .ricon{height:21px}
+#sres .results.clean.setg .var .vimg{width:22px;height:22px}
+#sres .results.clean.setg .var .yric{height:24px}
+#sres .results.clean.setg .var .vtx{font-size:12.5px}
+#sres .results.clean.setg .var.h,#sres .results.clean.setg .var.more:not(.show){display:none}
+#sres .results.clean.setg .var.more{font-size:13px;font-weight:800;background:rgba(255,255,255,.1);border-color:transparent;color:#fff;letter-spacing:0}
 #sres .results.clean.setg .var:hover{border-color:rgba(255,255,255,.45)}
 #sres .results.clean.setg .var.on{background:rgba(10,11,14,.45)}
 #sres .results.clean.setg:not(.allv) .vars:has(.var:nth-of-type(2)) .var.on{border-color:rgba(255,255,255,.42)}
 #sres .results.clean.setg .var.got,#sres .results.clean.setg:not(.allv) .vars:has(.var:nth-of-type(2)) .var.got{border-color:#3ecf8e;background:rgba(62,207,142,.2);color:#fff}
 #sres .results.clean.setg .var.got::after{border-color:#262a33}
+/* Volet : toutes les raretés de la carte, avec leur prix ; sort de la barre par-dessus la carte */
+.vpop{position:absolute;left:0;right:0;z-index:4;container-type:inline-size;display:block;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:7px 7px 3px;border-radius:14px 14px 0 0;background:#262a33;box-shadow:0 -14px 24px -10px rgba(0,0,0,.7);cursor:default;animation:vpopIn .18s ease-out}
+@keyframes vpopIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.vpop{animation:none}}
+.vrw{display:flex;align-items:center;gap:8px;min-height:34px;padding:2px 7px 2px 5px;border-radius:9px;cursor:pointer;color:#fff}
+.vrw:hover{background:rgba(255,255,255,.08)}
+.vrw .vch{flex:none;min-width:42px;display:flex;align-items:center;justify-content:flex-start;gap:3px;font-size:13px;font-weight:800;color:#d3d7df;padding-left:3px}
+.vrw .vch svg,.vrw .vch .vimg{width:22px;height:22px}
+.vrw .vch .ricon{height:20px;margin:0}
+.vrw .vch .yric{height:23px;width:auto}
+.vrw .vnm{flex:1 1 0;min-width:0;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vrw .vpr{flex:none;margin-left:auto;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vrw .vck{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(255,255,255,.32);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:transparent}
+.vrw.got .vck{background:#3ecf8e;border-color:#3ecf8e;color:#08140e}
+@container (max-width:235px){.vrw .vnm{display:none}}
+.tile:has(.vpop) .fav{visibility:hidden}
 .fav{position:absolute;top:8px;right:8px;z-index:3;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(10,11,14,.66);backdrop-filter:blur(5px);color:#fff;cursor:pointer;opacity:0;transition:opacity .16s,transform .16s,background .16s}
 .fav svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linejoin:round}
 .fav:hover{background:rgba(10,11,14,.9);transform:scale(1.08)}
@@ -852,7 +873,7 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .tile:hover .fav,.tile:focus-visible .fav,.fav.on,.fav.busy{opacity:1}
 .fav.busy{pointer-events:none;color:#ff5c72}
 @media (hover:none){.fav{opacity:1}}
-@media (max-width:640px){#sres .results.clean.setg .tile>.tprice{padding-left:10px;padding-right:7px}}
+@media (max-width:640px){#sres .results.clean.setg .tile>.tprice{padding-left:10px;padding-right:7px;padding-bottom:8px;padding-top:calc(7% + 8px)}#sres .results.clean.setg .tprice .vars{gap:4px}#sres .results.clean.setg .var{min-width:31px;height:31px;padding:0 4px}#sres .results.clean.setg .var.txt{padding:0 6px;font-size:12px}.vpop{padding:5px 5px 2px}.vrw{gap:6px;padding:2px 4px 2px 3px}}
 /* Message avec actions (favori ajouté / annuler) */
 .toast.act{display:flex;align-items:center;gap:6px;padding:7px 8px 7px 18px;max-width:min(560px,calc(100vw - 28px));width:max-content}
 .toast.act.show{pointer-events:auto}
@@ -3110,17 +3131,59 @@ function pickVar(tile, c, k){
   const box = tile.querySelector('.img'); if (box) box.classList.toggle('rev', (k === 'reverse' && !x.img) || (!x.img && /ball|energy/.test(x.kind || '')));
   const im = box && box.querySelector('img');
   if (im){ const src = x.img || c.img; if (src && im.getAttribute('src') !== src) im.src = src; }
-  const pb = tile.querySelector('.tprice b'); if (pb) verPrice(c, x).then(p => { if (tile.dataset.var === k) pb.textContent = eur(p); });
+  const pb = tile.querySelector('.tprice b'); if (pb) verPrice(c, x).then(p => { if (tile.dataset.var === k){ pb.textContent = eur(p); queueFit(); } });
 }
 const varPre = (k, c) => { if (!k) return null; if (k === 'reverse') return { variant: 'reverse' }; if (k === '1st' || k === 'unl') return { edition: k };
   const s = c && (c.spec || []).find(x => x.k === k); return s ? { special: s } : null; };
+/* Raretés dans la barre : celles qui tiennent sur une ligne, puis « +N » qui ouvre le volet (toutes les raretés et leur prix).
+   La version affichée reste toujours visible. Mesures groupées, une fois par image */
+let fitQ = 0;
+const queueFit = () => { if (!fitQ) fitQ = requestAnimationFrame(() => { fitQ = 0; fitVars(); }); };
+function fitVars(){
+  const rows = [...document.querySelectorAll('#rgrid.setg:not(.allv) .tile .vars')].map(v => {
+    const chips = [...v.querySelectorAll('.var:not(.more)')]; if (chips.length < 2) return null;
+    let more = v.querySelector('.more');
+    if (!more){ more = document.createElement('span'); more.className = 'var txt more'; more.setAttribute('role', 'button'); v.appendChild(more); }
+    more.classList.remove('show'); chips.forEach(c => c.classList.remove('h'));
+    return { v, chips, more }; }).filter(Boolean);
+  rows.forEach(o => { const bar = o.v.parentElement, cs = getComputedStyle(bar);
+    o.gap = parseFloat(getComputedStyle(o.v).columnGap) || 0;
+    o.w = bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - bar.querySelector('b').offsetWidth - parseFloat(cs.columnGap || 0);
+    o.ws = o.chips.map(c => c.offsetWidth); });
+  rows.forEach(o => {
+    const all = o.ws.reduce((t, w) => t + w + o.gap, -o.gap), open = !!o.v.closest('.tile').querySelector('.vpop');
+    if (all <= o.w && !open) return;
+    const keep = new Set(); let left = o.w - 38;   // place du « +N »
+    const on = o.chips.findIndex(c => c.classList.contains('on'));
+    for (const i of [on, ...o.chips.keys()]){ if (i < 0 || keep.has(i)) continue; if (o.ws[i] + o.gap > left){ if (i === on) continue; break; } keep.add(i); left -= o.ws[i] + o.gap; }
+    const out = o.chips.filter((c, i) => !keep.has(i)); out.forEach(c => c.classList.add('h'));
+    o.more.textContent = open ? '×' : keep.size ? '+' + out.length : String(out.length);
+    o.more.title = open ? 'Fermer' : `Voir les ${o.chips.length} raretés`; o.more.setAttribute('aria-expanded', open ? 'true' : 'false');
+    o.more.classList.toggle('got', !open && out.some(c => c.classList.contains('got'))); o.more.classList.add('show'); });
+}
+window.addEventListener('resize', () => { closeVpop(); queueFit(); });
+if (document.fonts) document.fonts.ready.then(queueFit);
+document.addEventListener('load', e => { if (e.target.tagName === 'IMG' && e.target.closest('.setg .vars')) queueFit(); }, true);   // icônes de rareté chargées : largeurs connues
+function closeVpop(){ const p = document.querySelector('.vpop'); if (p){ p.remove(); queueFit(); } }
+document.addEventListener('click', e => { if (!e.target.closest('.vpop,.more')) closeVpop(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeVpop(); });
+function openVpop(t, c, sset){
+  const was = t.querySelector('.vpop'); closeVpop(); if (was) return;
+  const vs = c.yg ? c.yg.prints.map((pr, j) => ({ k: String(j), pr, name: pr.rarity || '', icon: yChipH(c.yg.prints, pr) }))
+    : pkVars(c).map(x => ({ k: x.k, x, name: x.label || VLABEL[x.k], icon: x.icon || vIcon(x) || esc(varShort(x.label || VLABEL[x.k])) }));
+  const p = document.createElement('span'); p.className = 'vpop';
+  p.innerHTML = vs.map(v => `<span class="vrw" role="button" data-var="${esc(v.k)}" title="${esc(v.name)}"><span class="vch">${v.icon}</span><span class="vnm">${esc(v.name)}</span><span class="vpr">…</span><span class="vck">✓</span></span>`).join('');
+  const im = t.querySelector('.img'); p.style.bottom = (t.offsetHeight - im.offsetHeight) + 'px'; p.style.maxHeight = im.offsetHeight + 'px';
+  t.appendChild(p); markOwned(t, c, sset);
+  vs.forEach((v, i) => (v.pr ? ygPrintInfo(c, v.pr).then(r => r.price) : verPrice(c, v.x)).catch(() => null).then(n => { const el = p.children[i].querySelector('.vpr'); el.textContent = eur(n); }));
+}
 // État « Je l'ai » d'une tuile : coche de la version affichée, pastilles des versions possédées, carte grisée si aucune
 function markOwned(t, c, sset){
   if (!t || !sset || !c) return;
   const ck = ownKey(sset.g, sset.x.name, c.id), any = hasCard(ck), on = !!owned()[ownFull(sset, c, t.dataset.var)];
   const one = !!t.closest('.allv'); t.classList.toggle('owned', one ? on : any); t.classList.toggle('missing', one ? !on : !any);
-  t.querySelectorAll('.var').forEach(b => { const g = !!owned()[ownFull(sset, c, b.dataset.var)]; b.classList.toggle('got', g); b.setAttribute('aria-pressed', g ? 'true' : 'false'); });
-  markFav(t, c);
+  t.querySelectorAll('.var:not(.more),.vrw').forEach(b => { const g = !!owned()[ownFull(sset, c, b.dataset.var)]; b.classList.toggle('got', g); b.setAttribute('aria-pressed', g ? 'true' : 'false'); });
+  markFav(t, c); queueFit();
 }
 const ICON_HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.9 4.9 0 0 1 0-7 4.9 4.9 0 0 1 7 0l.4.5.4-.5a4.9 4.9 0 0 1 7 0 4.9 4.9 0 0 1 0 7z"/></svg>';
 /* ---- Favori (cœur d'une carte) : ajoute la version affichée à la dernière liste utilisée ---- */
@@ -3254,7 +3317,7 @@ async function pickYg(tile, e, j){
   const lab = tile.querySelector('.vlab'); if (lab) lab.textContent = pr.code || '';
   const info = await ygPrintInfo(e, pr); if (e.ygSel !== j) return;
   const im = tile.querySelector('.img img'); if (im && info.img && im.getAttribute('src') !== info.img.img) im.src = info.img.img;
-  const pb = tile.querySelector('.tprice b'); if (pb) pb.textContent = info.price != null ? eur(info.price) : '—';
+  const pb = tile.querySelector('.tprice b'); if (pb){ pb.textContent = info.price != null ? eur(info.price) : '—'; queueFit(); }
 }
 function fillYgo(cards){ cards.forEach((e, i) => { if (!e.yg) return; const t = document.querySelector(`#rgrid .tile[data-r="${i}"]`); if (t) pickYg(t, e, e.ygSel); markEaOnly(e, i); }); }
 // Liste officielle de l'extension : une rareté qui n'existe qu'en illustration étendue est notée ·EA (et son doublon « étendue » retiré)
@@ -3808,8 +3871,10 @@ function renderResults(msg){
     const hb = e.target.closest('.fav');
     if (hb){ e.stopPropagation(); const t = hb.closest('.tile'); toggleFav(t, shown[+t.dataset.r], syncTiles); return; }
     // Rareté : montre cette version et l'ajoute à la collection (ou l'en retire)
-    const vb = e.target.closest('.var');
-    if (vb){ e.stopPropagation(); const t = vb.closest('.tile'), c = shown[+t.dataset.r], v = vb.dataset.var;
+    const mb = e.target.closest('.more');
+    if (mb){ const t = mb.closest('.tile'); openVpop(t, shown[+t.dataset.r], sset); return; }
+    const vb = e.target.closest('.var,.vrw');
+    if (vb){ const t = vb.closest('.tile'), c = shown[+t.dataset.r], v = vb.dataset.var;
       if (v !== '' && t.dataset.var !== v){ if (c.yg) pickYg(t, c, +v); else pickVar(t, c, v); }
       if (!sset) return;
       const k = ownFull(sset, c, v), on = !owned()[k];
@@ -3818,7 +3883,7 @@ function renderResults(msg){
       save(); markOwned(t, c, sset); markCounts();
       if ($('#setprog')) $('#setprog').innerHTML = setProgHTML();
       return; }
-    if (sset && e.target.closest('.vars')) return;   // à côté d'une rareté : ne pas ouvrir la fiche par erreur
+    if (sset && e.target.closest('.vars,.vpop')) return;   // à côté d'une rareté : ne pas ouvrir la fiche par erreur
     const t = e.target.closest('.tile'); if (!t) return; const c = shown[+t.dataset.r];
     setNav(shown.length, +t.dataset.r, j => openResult(shown[j]));
     if (c.game === 'pkm' && t.dataset.var){ renderConfigure(c, varPre(t.dataset.var, c)); return; }
