@@ -88,13 +88,6 @@ select.field option{background:var(--surface)}
 .filtersToggle{display:none}
 [hidden]{display:none!important}
 /* Listes de la wishlist */
-.listbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
-.listbar .chip{max-width:240px}
-.listbar .chip b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.listbar .lact{background:none;border:0;color:var(--muted);font-weight:700;font-size:13px;cursor:pointer;padding:0 6px;text-decoration:underline;text-underline-offset:3px}
-.listbar .lact:hover{color:var(--ink)}
-.listbar .lact.danger{color:#ff7a7a}
-.listbar input.field{height:34px;width:200px;border-radius:10px;padding:0 14px}
 .lpick{display:flex;flex-wrap:wrap;gap:6px}
 .lpick .chip{height:30px;font-size:12.5px}
 .lpick .chip.on::before{content:'✓';font-weight:900}
@@ -1030,6 +1023,27 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 /* Prix du marché : 10 cartes, la liste défile à la hauteur du bloc */
 .stop3{--fade:var(--surface);flex:1 1 214px;min-height:214px;height:0;overflow-y:auto;align-content:start;scrollbar-width:thin;scrollbar-color:#3a404c transparent;scrollbar-gutter:stable;margin-right:-10px;padding-right:4px}
 .stop3.fadeb::after{height:44px;margin-top:-50px}
+/* Page Wishlist : blocs de listes, même gabarit que Pokémon / Yu-Gi-Oh! */
+.wlists{padding-top:6px}
+.wlist{position:relative;overflow:hidden;padding:0;justify-content:flex-end}
+.wbg,.wbg .img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0;margin:0;box-shadow:none;background:none}
+.wbg .img img{width:100%;height:100%;object-fit:cover;object-position:50% 21%;transition:transform .35s}
+.wbg.ygo .img img{object-position:50% 38%}
+.wbg .ph,.wbg .badges{display:none}
+.wlist:hover .wbg img{transform:scale(1.04)}
+.wfoot{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;width:100%;padding:64px 22px 18px;background:linear-gradient(transparent,rgba(10,11,14,.55) 45%,rgba(10,11,14,.9))}
+.wfoot b{font:800 21px/1.15 var(--disp);letter-spacing:-.015em;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-align:left;min-width:0}
+.wfoot small{flex:none;font-size:13.5px;font-weight:700;color:#d3d7df}
+.wnew{align-items:center;justify-content:center;gap:12px;background:none;box-shadow:none;border:2px dashed #3a404c;color:#c3c8d2;font-size:15px;font-weight:700}
+.wnew:hover{background:var(--surface);border-color:#5a6170;color:#fff}
+.wnew svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.gametile:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.lmodal{width:min(460px,100%)}.scrim .lmodal{margin:auto}
+#listName{width:100%;height:48px;font-size:15px}
+.lmodal .actions{margin-top:18px}.ltxt{margin:0;line-height:1.5;color:#dfe2e8}
+.lacts{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.xhead + .grid{margin-top:20px;padding-bottom:80px}
+@media(max-width:640px){.lacts{margin-left:0;width:100%}}
 .cpane{display:flow-root}   /* la marge du bouton reste dans le bloc */
 .lpick .chip.add{color:#c3c8d2}
 .lpick input.field{height:40px;width:190px;border-radius:12px;font-size:13px}
@@ -1107,6 +1121,14 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
   </div>
 </div>
 
+<!-- Modale : créer, renommer ou supprimer une liste -->
+<div class="scrim" id="listScrim">
+  <div class="modal sm lmodal" role="dialog" aria-modal="true" aria-labelledby="listTitle">
+    <div class="mhead"><h2 id="listTitle">Nouvelle liste</h2><button class="x" data-close aria-label="Fermer">×</button></div>
+    <div id="listBody"></div>
+  </div>
+</div>
+
 <!-- Modale : partage -->
 <div class="scrim" id="shareScrim">
   <div class="modal sm" role="dialog" aria-modal="true">
@@ -1179,8 +1201,10 @@ function load(){ try { const s = JSON.parse(localStorage.getItem(STORE_KEY)); if
   state.items.forEach(it => { if (it.userImg){ const k = `${it.game}:${it.id}:${it.printKey || ''}`; if (!state.arts[k]) state.arts[k] = it.userImg; } }); }
 /* ---- Listes : { id, name } ; chaque carte garde les identifiants de ses listes dans it.lists ---- */
 const lists = () => (state.lists ||= []);
-const inList = (it, id) => (it.lists || []).includes(id);
-const curList = () => !shared && filters.list !== 'all' ? lists().find(l => l.id === filters.list) || null : null;
+// « main » : les cartes qui ne sont dans aucune liste (« Ma wishlist »)
+const inList = (it, id) => id === 'main' ? !(it.lists || []).some(x => lists().some(l => l.id === x)) : (it.lists || []).includes(id);
+const curList = () => shared || filters.list === 'all' ? null : filters.list === 'main' ? { id: 'main', name: 'Ma wishlist' } : lists().find(l => l.id === filters.list) || null;
+const listItems = id => state.items.filter(it => inList(it, id));
 // Choix de la liste d'une carte : « Ma wishlist » (aucune liste), les listes, et la création d'une liste sur place
 const listChipsHTML = sel => `<div class="lpick" id="lpick"><button type="button" class="chip ${lists().some(l => sel.includes(l.id)) ? '' : 'on'}" data-l="">Ma wishlist</button>${lists().map(l =>
     `<button type="button" class="chip ${sel.includes(l.id) ? 'on' : ''}" data-l="${esc(l.id)}">${esc(l.name)}</button>`).join('')}<button type="button" class="chip add" data-l="new">+ Nouvelle liste</button></div>`;
@@ -2475,8 +2499,6 @@ const rarFull = c => c && c.game !== 'ygo' && c.rarity ? `${rarIcon(c.rarity, ra
 /* ========= Vues ========= */
 let view = 'wishlist';
 let filters = { q:'', game:'all', market:'all', cond:'all', sort:'added', min:'', max:'', list:'all' };
-let listEdit = null;   // null, 'new' ou l'identifiant de la liste renommée
-let listDelArmed = false;
 let sideOpen = false;
 let shared = null;   // { owner, items } quand on ouvre un lien partagé
 const ICON_SEARCH = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
@@ -2556,57 +2578,72 @@ function heroHTML(items){
       ${byGame('pkm').length ? `<span><i class="dot" style="background:var(--pkm)"></i>Pokémon <b>${eur(pk)}</b></span>` : ''}
       ${byGame('ygo').length ? `<span><i class="dot" style="background:var(--ygo)"></i>Yu-Gi-Oh! <b>${eur(yg)}</b></span>` : ''}
     </div>`;
-  if (shared) return `<section class="hero shared">
+  return `<section class="hero shared">
       <div><div class="lbl">Wishlist de ${esc(shared.owner || 'un ami')}${shared.list ? ` · ${esc(shared.list)}` : ''}</div>
         <div class="val">${shared.loading ? '…' : eur(total)}</div>${meta}${split}
         <div class="hint" style="margin-top:10px">${shared.loading ? 'Chargement des cartes et des prix…' : 'Lecture seule · prix Cardmarket mis à jour à l\'ouverture'}</div></div>
       <div class="acts"><button class="btn" id="leaveShared">Ouvrir ma wishlist</button></div>
     </section>`;
-  return `<section class="hero">
-      <div><div class="lbl">${curList() ? `Valeur de la liste « ${esc(curList().name)} »` : 'Valeur de ma wishlist'}</div><div class="val">${eur(total)}</div>${meta}${split}</div>
-      <div class="acts">${items.length ? '<button class="btn" id="refreshBtn">Actualiser les prix</button>' : ''}</div>
-    </section>`;
 }
 
-function listBarHTML(all){
-  const edit = (id, val) => `<input class="field" id="lname" data-id="${esc(id)}" maxlength="40" placeholder="Nom de la liste" value="${esc(val)}">`;
-  const cl = curList();
-  return `<div class="listbar" id="listbar">
-    <button class="chip ${filters.list === 'all' ? 'on' : ''}" data-l="all">Toutes<span>${all.length}</span></button>
-    ${lists().map(l => listEdit === l.id ? edit(l.id, l.name)
-      : `<button class="chip ${filters.list === l.id ? 'on' : ''}" data-l="${esc(l.id)}" title="${esc(l.name)}"><b>${esc(l.name)}</b><span>${all.filter(it => inList(it, l.id)).length}</span></button>`).join('')}
-    ${listEdit === 'new' ? edit('new', '') : '<button class="chip add" data-l="new">+ Nouvelle liste</button>'}
-    ${cl && !listEdit ? `<button class="lact" data-a="rename">Renommer</button><button class="lact danger" data-a="del">${listDelArmed ? 'Confirmer la suppression' : 'Supprimer la liste'}</button>` : ''}
-  </div>`;
+/* ---- Page Wishlist : un bloc par liste et « Créer une liste » ; un clic sur un bloc ouvre la liste ---- */
+const nCards = n => `${n} carte${n > 1 ? 's' : ''}`;
+// Dernière carte ajoutée à une liste : elle sert de fond au bloc
+const lastCard = (id, items) => items.reduce((a, it) => { const t = (it.listAt || {})[id] || it.addedAt || 0; return !a || t >= a.t ? { it, t } : a; }, null);
+function renderWishlist(){
+  Object.assign(filters, { q: '', game: 'all', market: 'all', cond: 'all', min: '', max: '' });
+  if (filters.list !== 'all' && (!curList() || filters.list === 'main' && !listItems('main').length)) filters.list = 'all';
+  const cl = curList(), main = $('#main');
+  $('#shareBtn').style.display = cl && listItems(cl.id).length ? '' : 'none';
+  if (!cl){
+    const all = [...(listItems('main').length ? [{ id: 'main', name: 'Ma wishlist' }] : []), ...lists()];
+    main.innerHTML = `<section class="gamepick wlists">${all.map(l => { const items = listItems(l.id), last = lastCard(l.id, items);
+      return `<button class="gametile wlist" data-l="${esc(l.id)}">${last ? `<span class="wbg ${last.it.game}">${imgBox(last.it, true)}</span>` : ''}
+        <span class="wfoot"><b>${esc(l.name)}</b><small>${nCards(items.length)}</small></span></button>`; }).join('')}
+      <button class="gametile wnew" id="newList"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Créer une liste</span></button></section>`;
+    main.querySelectorAll('.wlist').forEach(b => b.onclick = () => { filters.list = b.dataset.l; render(); window.scrollTo(0, 0); });
+    $('#newList').onclick = () => listModal(null);
+    return; }
+  const items = listItems(cl.id), total = items.reduce((t, it) => t + (shownPrice(it) || 0), 0);
+  const rows = applyFilters(items).map(x => ({ it: x.it, i: state.items.indexOf(x.it) }));
+  main.innerHTML = `<section class="xhead"><div class="gridhead" style="margin:0">
+      <button class="btn ghost backsq" id="listBack" aria-label="Retour aux listes" title="Retour aux listes"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2 class="xh lname">${esc(cl.name)}</h2><span class="hint">${nCards(items.length)}${total ? ` · ${eur(total)}` : ''}</span>
+      <div class="lacts">${items.length > 1 ? `<select class="field" id="fsort" aria-label="Trier"><option value="added">Ajout récent</option><option value="price-desc">Prix décroissant</option><option value="price-asc">Prix croissant</option><option value="name">Nom A→Z</option></select>` : ''}
+        ${cl.id === 'main' ? '' : '<button class="btn" id="listRen">Renommer</button><button class="btn danger" id="listDel">Supprimer</button>'}</div></div></section>
+    <div class="grid" id="grid">${rows.length ? rows.map(({ it, i }) => tileHTML(it, i)).join('')
+      : '<div class="empty"><h3>Cette liste est vide</h3>Cherche une carte et ajoute-la avec le cœur ou l\'onglet « Want » de sa fiche.<br><button class="btn primary" id="emptyAdd">Chercher une carte</button></div>'}</div>`;
+  $('#listBack').onclick = () => { filters.list = 'all'; render(); window.scrollTo(0, 0); };
+  if ($('#fsort')){ $('#fsort').value = filters.sort; $('#fsort').onchange = e => { filters.sort = e.target.value; render(); }; }
+  if ($('#listRen')) $('#listRen').onclick = () => listModal(cl);
+  if ($('#listDel')) $('#listDel').onclick = () => delListModal(cl);
+  if ($('#emptyAdd')) $('#emptyAdd').onclick = () => { state.lastList = cl.id; save(); $('#addBtn').click(); };
+  $('#grid').onclick = e => { const t = e.target.closest('.tile'); if (!t) return; const pos = rows.findIndex(x => x.i === +t.dataset.i);
+    setNav(rows.length, pos, j => openDetail(rows[j].i)); openDetail(+t.dataset.i); };
 }
-function bindListBar(){
-  const bar = $('#listbar'); if (!bar) return;
-  bar.onclick = e => {
-    const c = e.target.closest('.chip'), a = e.target.closest('.lact');
-    if (c){ listDelArmed = false;
-      if (c.dataset.l === 'new'){ listEdit = 'new'; render(); return; }
-      filters.list = c.dataset.l; listEdit = null; render(); return; }
-    if (a && a.dataset.a === 'rename'){ listEdit = filters.list; listDelArmed = false; render(); return; }
-    if (a && a.dataset.a === 'del'){
-      if (!listDelArmed){ listDelArmed = true; render(); return; }
-      const l = curList(); state.lists = lists().filter(x => x !== l);
-      state.items.forEach(it => { if (it.lists) it.lists = it.lists.filter(id => id !== l.id); });
-      filters.list = 'all'; listDelArmed = false; save(); render(); toast(`Liste « ${l.name} » supprimée (les cartes restent dans ta wishlist)`);
-    }
-  };
-  const inp = $('#lname'); if (!inp) return;
-  inp.focus(); inp.select();
-  let done = false;
-  const commit = ok => { if (done) return; done = true;
-    const name = inp.value.trim().replace(/\s+/g, ' '), id = inp.dataset.id;
-    if (ok && name){
-      if (id === 'new'){ const l = { id: uid(), name }; lists().push(l); filters.list = l.id; toast(`Liste « ${name} » créée`); }
-      else { const l = lists().find(x => x.id === id); if (l) l.name = name; }
-      save();
-    }
-    listEdit = null; render(); };
-  inp.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); commit(true); } else if (e.key === 'Escape') commit(false); };
-  inp.onblur = () => commit(true);
+// Fenêtre « Nouvelle liste » / « Renommer la liste »
+function listModal(l){
+  $('#listTitle').textContent = l ? 'Renommer la liste' : 'Nouvelle liste';
+  $('#listBody').innerHTML = `<form id="listForm"><label class="l" for="listName">Nom de la liste</label>
+    <input class="field" id="listName" maxlength="40" autocomplete="off" placeholder="ex. Noël 2026" value="${esc(l ? l.name : '')}">
+    <div class="actions"><button class="btn primary" id="listOk">${l ? 'Enregistrer' : 'Créer la liste'}</button></div></form>`;
+  openModal('#listScrim');
+  const inp = $('#listName'), ok = $('#listOk'), sync = () => { ok.disabled = !inp.value.trim(); }; sync(); inp.oninput = sync;
+  setTimeout(() => { inp.focus(); inp.select(); }, 30);
+  $('#listForm').onsubmit = e => { e.preventDefault(); const name = inp.value.trim().replace(/\s+/g, ' '); if (!name) return;
+    if (l) l.name = name; else { const n = { id: uid(), name }; lists().push(n); state.lastList = n.id; }   // la liste créée devient celle du cœur
+    save(); closeModal('#listScrim'); render(); };
+}
+function delListModal(l){
+  const only = listItems(l.id).filter(it => !(it.lists || []).some(id => id !== l.id && lists().some(x => x.id === id))).length;
+  $('#listTitle').textContent = 'Supprimer la liste';
+  $('#listBody').innerHTML = `<p class="ltxt">Supprimer « ${esc(l.name)} » ?${only ? ` ${only > 1 ? `Ses ${only} cartes ne seront pas perdues : elles iront` : 'Sa carte ne sera pas perdue : elle ira'} dans « Ma wishlist ».` : ''}</p>
+    <div class="actions"><button class="btn danger" id="listDelOk">Supprimer la liste</button><button class="btn" id="listCancel">Annuler</button></div>`;
+  openModal('#listScrim');
+  $('#listCancel').onclick = () => closeModal('#listScrim');
+  $('#listDelOk').onclick = () => { state.lists = lists().filter(x => x !== l);
+    state.items.forEach(it => { if (it.lists) it.lists = it.lists.filter(id => id !== l.id); });
+    filters.list = 'all'; save(); closeModal('#listScrim'); render(); toast(`Liste « ${l.name} » supprimée`); };
 }
 
 // Onglet actif du menu ; une extension ouverte (affichée par Explore) surligne « Extensions »
@@ -2619,7 +2656,7 @@ function render(){
   const ae = document.activeElement, focusId = ae && ae.id, caret = ae && ae.selectionStart;
   markNav();
   markCounts();
-  $('#shareBtn').style.display = shared || view !== 'wishlist' ? 'none' : '';
+  $('#shareBtn').style.display = 'none';   // affiché seulement dans une liste (renderWishlist)
   const main = $('#main');
   if (view === 'explore'){ renderExplore(); return; }
   if (view === 'sets'){ renderSets(); return; }
@@ -2642,15 +2679,14 @@ function render(){
     return;
   }
 
-  if (!shared && filters.list !== 'all' && !curList()) filters.list = 'all';
-  const all = shared ? shared.items : state.items;
-  const items = curList() ? all.filter(it => inList(it, filters.list)) : all;
+  if (!shared){ renderWishlist(); return; }
+  // Wishlist d'un ami (lien de partage), en lecture seule
+  const all = shared.items, items = all;
   const rows = applyFilters(items).map(r => ({ it: r.it, i: all.indexOf(r.it) }));
   const emptyAll = !items.length;
   main.innerHTML = heroHTML(items) + `
     <div class="layout">
       <section>
-        ${shared ? '' : listBarHTML(all)}
         <div class="gridhead">
           <div class="search">${ICON_SEARCH}<input class="field" id="fq" type="search" placeholder="Rechercher dans la wishlist…" value="${esc(filters.q)}"></div>
           <button class="btn filtersToggle" id="filtersToggle">Filtres</button>
@@ -2662,9 +2698,7 @@ function render(){
         </div>
         ${sideHTML(items)}
         <div class="grid" id="grid">${rows.length ? rows.map(({it,i}) => tileHTML(it, i)).join('') :
-          (emptyAll && curList() && state.items.length ? `<div class="empty"><h3>La liste « ${esc(curList().name)} » est vide</h3>Ouvre une carte de ta wishlist et coche cette liste, ou ajoute une carte depuis la recherche pendant que la liste est ouverte.</div>` :
-           emptyAll ? (shared ? `<div class="empty"><h3>${shared.loading ? 'Chargement…' : 'Cette wishlist est vide'}</h3></div>`
-            : `<div class="empty"><h3>Ta wishlist est vide</h3>Cherche une carte Pokémon ou Yu-Gi-Oh!, ou colle un lien Cardmarket.<br><button class="btn primary" id="emptyAdd">+ Ajouter une carte</button></div>`)
+          (emptyAll ? `<div class="empty"><h3>${shared.loading ? 'Chargement…' : 'Cette wishlist est vide'}</h3></div>`
           : `<div class="empty"><h3>Aucune carte ne correspond</h3>Modifie la recherche ou les filtres.</div>`)}</div>
       </section>
     </div>`;
@@ -2683,9 +2717,6 @@ function render(){
   $('#grid').onclick = e => { const t = e.target.closest('.tile'); if (!t) return;
     const pos = rows.findIndex(r => r.i === +t.dataset.i);
     setNav(rows.length, pos, j => openDetail(rows[j].i)); openDetail(+t.dataset.i); };
-  if ($('#emptyAdd')) $('#emptyAdd').onclick = () => $('#addBtn').click();
-  bindListBar();
-  if ($('#refreshBtn')) $('#refreshBtn').onclick = refreshPrices;
   if ($('#leaveShared')) $('#leaveShared').onclick = () => { shared = null; history.replaceState(null, '', location.pathname); render(); };
   if (focusId && $('#' + focusId) && /^(fq|fmin|fmax)$/.test(focusId)){
     const el = $('#' + focusId); el.focus();
@@ -3340,7 +3371,7 @@ function lastList(){
   if (id === undefined){ const it = [...state.items].sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0))[0]; id = it ? (it.lists || []).slice(-1)[0] || '' : ''; }
   return lists().find(l => l.id === id) || { id: '', name: 'Ma wishlist' };
 }
-const openList = id => { if (shared){ shared = null; history.replaceState(null, '', location.pathname); } filters = { ...filters, q: '', list: id && lists().some(l => l.id === id) ? id : 'all' }; goView('wishlist'); };
+const openList = id => { if (shared){ shared = null; history.replaceState(null, '', location.pathname); } filters = { ...filters, q: '', list: id && lists().some(l => l.id === id) ? id : 'main' }; goView('wishlist'); };
 const markCounts = () => { for (const [id, n] of [['#cntWish', (state.items || []).length], ['#cntCol', new Set(Object.keys(owned()).map(cardOf)).size]]){ $(id).textContent = n; $(id).hidden = !n; } };
 // Carte prête pour la wishlist : mêmes image, prix et produit Cardmarket que par sa fiche
 async function favItem(c, k){
@@ -5141,7 +5172,7 @@ function cardTabsHTML(card, market, pre){
       <div class="cpane" data-p="rep" ${cardTab === 'rep' ? '' : 'hidden'}>${card.game === 'pkm' || ygN ? '<div id="repPanel" class="reppanel"></div>'
         : '<div class="status">Aucune autre édition connue.</div>'}</div>
       <div class="cpane" data-p="want" ${cardTab === 'want' ? '' : 'hidden'}><dl class="kv wantkv">
-        ${dt('list', 'Liste')}<dd>${listChipsHTML(pre.lists || [(curList() || lastList()).id].filter(Boolean))}</dd>
+        ${dt('list', 'Liste')}<dd>${listChipsHTML(pre.lists || [lastList().id].filter(Boolean))}</dd>
         ${dt('qty', 'Quantité')}<dd><div class="qty sm" id="wqty"><button type="button" data-d="-1" aria-label="Un de moins">−</button><b id="wqtyn">${Math.max(1, +pre.qty || 1)}</b><button type="button" data-d="1" class="plus" aria-label="Un de plus">+</button></div></dd>
         ${dt('lang', 'Langues')}<dd>${langPickHTML(card.game, pre.langs || [card.lang], card.lang)}</dd>
         ${dt('cond', 'État')}<dd><select class="field sm" id="ccond">${CONDS.map(([v, l]) => `<option value="${v}" ${(pre.cond || '') === v ? 'selected' : ''}>${v ? v + ' · ' : ''}${l}</option>`).join('')}</select></dd>
@@ -5499,7 +5530,7 @@ async function openDetail(i){
     };
     $('#saveDet').onclick = async () => {
       readVersionFields(o);
-      if ($('#lpick')){ const ls = readListPick(), nw = ls.filter(id => !inList(it, id)); it.lists = ls; if (nw.length) state.lastList = nw.slice(-1)[0]; }
+      if ($('#lpick')){ const ls = readListPick(), nw = ls.filter(id => !inList(it, id)); it.lists = ls; nw.forEach(id => (it.listAt ||= {})[id] = Date.now()); if (nw.length) state.lastList = nw.slice(-1)[0]; }
       if (o.langs) it.langs = o.langs;
       if (it.game === 'pkm' && o.vcReady){   // version spéciale choisie (ou retirée)
         const was = it.special;
@@ -5573,13 +5604,6 @@ async function refreshOne(it, full){
   if (c.nameJa){ it.nameJa = c.nameJa; it.name = c.name; }
   it.refreshedAt = Date.now();
 }
-async function refreshPrices(){
-  const b = $('#refreshBtn'); if (b){ b.disabled = true; b.textContent = 'Actualisation…'; }
-  forceFresh = true;
-  try { await mapLimit(state.items, 3, refreshOne); } finally { forceFresh = false; }
-  save(); render(); toast('Prix actualisés');
-}
-
 /* ========= Partage par lien ========= */
 // Le lien contient seulement les références des cartes ; les prix sont rechargés à l'ouverture.
 function buildShareLink(){
@@ -5591,6 +5615,7 @@ function buildShareLink(){
   return location.href.split('#')[0] + '#share=' + b64e(JSON.stringify(payload));
 }
 function renderShare(){
+  $('#shareScrim h2').textContent = curList() ? `Partager « ${curList().name} »` : 'Partager ma wishlist';
   const isFile = location.protocol === 'file:';
   $('#shareBody').innerHTML = `
     <label class="l" for="owner">Ton prénom (affiché à tes amis)</label>
@@ -5784,7 +5809,7 @@ async function importFromCm(d){
   }
   const added = makeItem(card, { printKey: key, printCode: (res && res.printCode) || '', cmLink: url });
   if (cmPidHint){ added.cmPid = cmPidHint; await applyCmGuide(added).catch(() => {}); }
-  if (curList()) added.lists = [curList().id]; state.lastList = curList() ? curList().id : '';
+  { const l = lastList(); if (l.id) added.lists = [l.id]; state.lastList = l.id; }
   state.items.push(added); save();
   filters = { ...filters, q: '' }; goView('wishlist');
   toast(`${card.name} ajoutée à ta wishlist${res && res.ambiguous ? ' · vérifie l\'édition sur sa fiche' : ''}`);
@@ -5794,13 +5819,14 @@ async function importFromCm(d){
 $('#nav').onclick = e => { const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.view === 'explore' && view === 'explore' && search.mode !== 'home'){ search.mode = 'home'; search.q = ''; search.token++; resetResults(search); xf = { ...xf, set:'', rarity:'' }; }
   if (b.dataset.view === 'sets' && view === 'sets') setsGame = null;   // re-clic sur « Sets » : retour au choix du jeu
+  if (b.dataset.view === 'wishlist') filters.list = 'all';   // menu : toujours la page des listes
   goView(b.dataset.view); };
 load();
 cachePrune(false);
 const m = location.hash.match(/^#share=(.+)$/);
 const cmh = location.hash.match(/^#cm=(.+)$/);
 if (m) openShared(m[1]); else {
-  view = state.items.length ? 'wishlist' : 'explore';
+  view = state.items.length || lists().length ? 'wishlist' : 'explore';
   render();
   if (cmh){ history.replaceState(null, '', location.pathname); let d = null; try { d = JSON.parse(b64d(cmh[1])); } catch(e){} importFromCm(d); }
   // Prix relevés il y a plus de 24 h (ou ancien mode de prix) : actualisation automatique en arrière-plan
