@@ -866,7 +866,10 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .vrw .vpr{flex:none;margin-left:auto;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .vrw .vck{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(255,255,255,.32);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:transparent}
 .vrw.got .vck{background:#3ecf8e;border-color:#3ecf8e;color:#08140e}
-@container (max-width:235px){.vrw .vnm{display:none}}
+/* Carte étroite : nom sous le prix pour les versions Pokémon (Shadowless, 4th print, Master Ball…) ; sigle seul pour Yu-Gi-Oh! */
+.vtx2{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:8px}
+@container (max-width:235px){.vrw .vnm{display:none}.vrw.lg{min-height:40px}.vrw.lg .vtx2{flex-direction:column-reverse;align-items:flex-end;gap:2px}
+  .vrw.lg .vnm{display:block;flex:none;max-width:100%;font-size:10.5px;line-height:1.15;white-space:normal;text-align:right}}
 .tile:has(.vpop) .fav{visibility:hidden}
 .fav{position:absolute;top:8px;right:8px;z-index:3;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(10,11,14,.66);backdrop-filter:blur(5px);color:#fff;cursor:pointer;opacity:0;transition:opacity .16s,transform .16s,background .16s}
 .fav svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linejoin:round}
@@ -3159,7 +3162,7 @@ function fitVars(){
     const on = o.chips.findIndex(c => c.classList.contains('on'));
     for (const i of [on, ...o.chips.keys()]){ if (i < 0 || keep.has(i)) continue; if (o.ws[i] + o.gap > left){ if (i === on) continue; break; } keep.add(i); left -= o.ws[i] + o.gap; }
     const out = o.chips.filter((c, i) => !keep.has(i)); out.forEach(c => c.classList.add('h'));
-    o.more.textContent = open ? '×' : keep.size ? '+' + out.length : String(out.length);
+    o.more.textContent = open ? '×' : '+' + out.length;
     o.more.title = open ? 'Fermer' : `Voir les ${o.chips.length} raretés`; o.more.setAttribute('aria-expanded', open ? 'true' : 'false');
     o.more.classList.toggle('got', !open && out.some(c => c.classList.contains('got'))); o.more.classList.add('show'); });
 }
@@ -3174,7 +3177,7 @@ function openVpop(t, c, sset){
   const vs = c.yg ? c.yg.prints.map((pr, j) => ({ k: String(j), pr, name: pr.rarity || '', icon: yChipH(c.yg.prints, pr) }))
     : pkVars(c).map(x => ({ k: x.k, x, name: x.label || VLABEL[x.k], icon: x.icon || vIcon(x) || esc(varShort(x.label || VLABEL[x.k])) }));
   const p = document.createElement('span'); p.className = 'vpop';
-  p.innerHTML = vs.map(v => `<span class="vrw" role="button" data-var="${esc(v.k)}" title="${esc(v.name)}"><span class="vch">${v.icon}</span><span class="vnm">${esc(v.name)}</span><span class="vpr">…</span><span class="vck">✓</span></span>`).join('');
+  p.innerHTML = vs.map(v => `<span class="vrw${c.yg || vs.length > 6 && /^</.test(v.icon) ? '' : ' lg'}" role="button" data-var="${esc(v.k)}" title="${esc(v.name)}"><span class="vch">${v.icon}</span><span class="vtx2"><span class="vnm">${esc(v.name)}</span><span class="vpr">…</span></span><span class="vck">✓</span></span>`).join('');
   const im = t.querySelector('.img'); p.style.bottom = (t.offsetHeight - im.offsetHeight) + 'px'; p.style.maxHeight = im.offsetHeight + 'px';
   t.appendChild(p); markOwned(t, c, sset);
   vs.forEach((v, i) => (v.pr ? ygPrintInfo(c, v.pr).then(r => r.price) : verPrice(c, v.x)).catch(() => null).then(n => { const el = p.children[i].querySelector('.vpr'); el.textContent = eur(n); }));
