@@ -5420,8 +5420,8 @@ async function openDetail(i){
         o.special = it.special ? { kind: it.special.k, label: it.special.label, pid: it.special.pid } : null; o.edition = it.edition || null; o.vcReady = true;
         bindVarChips(vc, o, x => { swapImg('#detScrim', { ...it, img: x.img || base.img, imgHi: x.imgHi || x.img || base.imgHi });
           const bg = $('#detBody .big'); if (bg) bg.textContent = eur(x.price); });
-        bindQty(() => { const b = $('#cvars .var.on'); return `pkm:${it.id}#${verKey(base, b ? b.dataset.var : null)}`; }); } }
-    if (it.game === 'ygo') bindQty(() => { const p = findPrint(withExtra(it), $('#cprint') ? $('#cprint').value : ''); return p && p.set && !p.link ? `ygo:${p.set}|${it.id}#${yRarKey(p)}` : null; });
+        bindQty(chip => { const b = chip || $('#cvars .var.on'); return `pkm:${it.id}#${verKey(base, b ? b.dataset.var : null)}`; }); } }
+    if (it.game === 'ygo') bindQty(chip => { const p = findPrint(withExtra(it), chip ? chip.dataset.k : $('#cprint') ? $('#cprint').value : ''); return p && p.set && !p.link ? `ygo:${p.set}|${it.id}#${yRarKey(p)}` : null; });
     let userImg;   // photo de la version : undefined = inchangée, null = retirée
     bindImgPaste(d => { userImg = d; swapImg('#detScrim', { ...it, img: d, imgHi: d }); },
       async () => { userImg = null; const a = it.game === 'ygo' ? await editionArt({ ...it }, findPrint(withExtra(it), $('#cprint') ? $('#cprint').value : itemKey(it)), $('#dlang').value).catch(() => null) : null;
