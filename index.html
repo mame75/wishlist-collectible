@@ -827,18 +827,23 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 @media(min-width:641px){#sres .results{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:1101px){#sres .results{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(min-width:1281px){#sres .results{grid-template-columns:repeat(6,minmax(0,1fr))}}
-/* Recherche : la carte seule, prix et symbole de l'extension dans un petit bloc posé sur le bas de la carte, logo de l'extension au survol */
-#sres .results.clean.float{gap:52px 20px;margin-bottom:40px}
+/* Recherche et tendances : la carte, prolongée par une barre de même largeur (haut droit, glissé derrière les coins de la carte ; bas arrondi) :
+   prix à gauche, extension à droite */
+#sres .results.clean.float{gap:28px 20px;margin-bottom:32px}
 #sres .results.clean.float .tile{overflow:visible;position:relative}
 #sres .results.clean.float .tile:hover{transform:none}
 #sres .results.clean.float .vars{display:none}
-#sres .results.clean.float .tile>.tprice{display:flex;align-items:center;justify-content:center;left:50%;right:auto;top:auto;bottom:-29px;z-index:5;gap:9px;transform:translateX(-50%);width:max-content;height:40px;margin:0;padding:0 14px;border:1px solid rgba(255,255,255,.13);border-radius:13px;background:#262a33;box-shadow:0 12px 20px -8px rgba(0,0,0,.95)}
-.pic{display:flex;align-items:center;font-style:normal}
+#sres .results.clean.float .tile .img{z-index:1;box-shadow:none}
+#sres .results.clean.float .img:has(img.fit){background:none}
+#sres .results.clean.float .img:has(img.fit) .ph{visibility:hidden}
+#sres .results.clean.float .img img.fit{object-fit:fill;border-radius:4.5%/3.2%}
+#sres .results.clean.float .tile>.tprice{position:relative;left:auto;right:auto;bottom:auto;z-index:0;display:flex;align-items:center;justify-content:flex-start;gap:8px;margin:-7% 0 0;padding:calc(7% + 11px) 13px 11px;border:0;border-radius:0 0 14px 14px;background:#262a33;box-shadow:0 16px 24px -14px rgba(0,0,0,.9)}
+.pic{display:flex;align-items:center;font-style:normal;flex:none;height:20px;margin-left:auto}
 .pic .sicon{height:20px;max-width:40px;margin:0}
 .pic .sabbr{margin:0;font-size:11px;padding:2px 5px}
 #tgrid .tprice .tr{font-size:12.5px;font-weight:700}
-#sres .results.clean.float .tprice b{font-size:15.5px;line-height:1;white-space:nowrap}
-@media (max-width:640px){#sres .results.clean.float{gap:44px 14px}#sres .results.clean.float .tile>.tprice{gap:6px;height:34px;padding:0 9px;bottom:-24px;border-radius:11px}#sres .results.clean.float .tprice b{font-size:13.5px}#tgrid .tprice .tr{font-size:11.5px}.pic .sicon{height:17px;max-width:32px}.pic .sabbr{font-size:10px;padding:2px 4px}}
+#sres .results.clean.float .tprice b{font-size:16px;line-height:1;white-space:nowrap}
+@media (max-width:640px){#sres .results.clean.float{gap:20px 14px}#sres .results.clean.float .tile>.tprice{gap:6px;padding:calc(7% + 8px) 10px 9px;border-radius:0 0 12px 12px}#sres .results.clean.float .tprice b{font-size:14px}#tgrid .tprice .tr{font-size:11.5px}.pic{height:18px}.pic .sicon{height:17px;max-width:32px}.pic .sabbr{font-size:10px;padding:2px 4px}}
 .blocsec{margin-left:0;margin-right:0}
 .var .vtx{font:800 11px/1 Manrope,system-ui,sans-serif;color:var(--ink)}
 /* Barre de filtres */
@@ -3207,8 +3212,11 @@ function expandAll(cards){
   }
   return out;
 }
-// Symbole de l'extension (Pokémon) ou sigle (Yu-Gi-Oh!), à gauche du prix
+// Symbole de l'extension (Pokémon) ou sigle (Yu-Gi-Oh!), à droite dans la barre de prix
 const cardIcon = c => { const h = c.yg ? ygoAbbr((c.yg.prints[0] || {}).code, c.yg.set) : c.game === 'pkm' ? symHTML(pkSid(c), c.set || '') : c.number ? ygoAbbr(c.number, c.set) : ''; return /^</.test(h) ? `<i class="pic">${h}</i>` : ''; };
+// Visuel au format carte (à 6 % près) : ajusté pile à la largeur de la barre de prix ; les formats spéciaux (paysage…) restent entiers
+document.addEventListener('load', e => { const i = e.target; if (i.tagName !== 'IMG' || !i.closest('.results.float .img')) return;
+  i.classList.toggle('fit', i.naturalHeight > 0 && Math.abs(i.naturalWidth / i.naturalHeight / (63 / 88) - 1) < .06); }, true);
 function resultTiles(cards, mk, sset){
   return `<div class="results clean${sset ? '' : ' float'}" id="rgrid">${cards.map((c, i) => { const ck = sset ? ownKey(sset.g, sset.x.name, c.id) : null, any = ck && hasCard(ck);
       const f = c.game === 'pkm' ? (c._vk && pkVars(c).find(x => x.k === c._vk)) || varFirst(c) : null, has = ck && owned()[ownFull(sset, c, c.yg ? c.ygSel : f && f.k)]; return `
@@ -3219,7 +3227,7 @@ function resultTiles(cards, mk, sset){
           (marketOf(c.game, c.lang) === 'asia' ? `<span class="bdg">${esc(langLabel(c.game, c.lang))}</span>` : '')
           + (c.game === 'ygo' && c.ocgPrints && c.ocgPrints.length && !(c.prints || []).length ? '<span class="bdg">OCG</span>' : ''))}
         <div><div class="tname">${esc(c.name)}</div><div class="tsub">${c.yg ? ygoAbbr((c.yg.prints[0] || {}).code, c.yg.set) + `<span class="ysn">${esc(c.yg.set)}</span>` : c.game === 'pkm' ? setLabel(pkSid(c), c.setAb && c.set && !c.set.startsWith(c.setAb) ? `${c.setAb}: ${c.set}` : (c.set || '')) + (c.rarity ? rarIcon(c.rarity, rarCtx(c)) : '') : (c.prints || []).length === 1 && c.prints[0].code ? ygoAbbr(c.prints[0].code, c.prints[0].set || c.set) : esc(c.set || (c.prints ? c.prints.length + ' impression(s)' : ''))}</div>${c.game === 'pkm' ? varsHTML(c) : c.yg ? ygVarsHTML(c) : ''}</div>
-        <div class="tprice">${sset ? '' : cardIcon(c)}<b>${eur(c.game === 'pkm' && varFirst(c) ? varFirst(c).price : !sset && c.priceSrc === 'tcgp' ? null : c.prices.normal)}</b>${!sset ? '' : tileTrend(c) || `<span>${c.priceSrc === 'tcgp' ? 'TCGplayer' : c.game === 'pkm' ? 'moy. 7 j' : 'CM'}</span>`}</div>
+        <div class="tprice"><b>${eur(c.game === 'pkm' && varFirst(c) ? varFirst(c).price : !sset && c.priceSrc === 'tcgp' ? null : c.prices.normal)}</b>${!sset ? '' : tileTrend(c) || `<span>${c.priceSrc === 'tcgp' ? 'TCGplayer' : c.game === 'pkm' ? 'moy. 7 j' : 'CM'}</span>`}${sset ? '' : cardIcon(c)}</div>
       </button>`; }).join('')}
     </div>`;
 }
@@ -3526,8 +3534,8 @@ function trendingHTML(){
       <span class="hint">Pokémon et Yu-Gi-Oh! qui montent sur ${esc(trending.source || 'Cardmarket')} ces 7 derniers jours${day ? ' · mis à jour le ' + day : ''}</span></div>
     <div class="results clean float" id="tgrid">${list.map((c, i) => `<button class="tile" data-t="${i}" aria-label="${esc(c.name)}">
       ${imgBox(c.game === 'pkm' && c.fb ? { name: c.name, img: c.fb, baseImg: c.img, set: c.set, game: c.game } : { name: c.name, img: c.img, baseImg: c.fb, set: c.set, game: c.game }, false, '')}
-      <div class="tprice">${cardIcon(c)}<b>${eur(c.cm7 ?? c.price)}</b>${c.change != null && Math.abs(c.change) >= 0.01
-        ? `<span class="tr ${c.change > 0 ? 'pricier' : 'cheaper'}" title="Évolution TCGplayer sur 7 jours">${c.change > 0 ? '+' : ''}${Math.round(c.change * 100)} %</span>` : ''}</div>
+      <div class="tprice"><b>${eur(c.cm7 ?? c.price)}</b>${c.change != null && Math.abs(c.change) >= 0.01
+        ? `<span class="tr ${c.change > 0 ? 'pricier' : 'cheaper'}" title="Évolution TCGplayer sur 7 jours">${c.change > 0 ? '+' : ''}${Math.round(c.change * 100)} %</span>` : ''}${cardIcon(c)}</div>
     </button>`).join('')}</div>`;
 }
 // Tendances : même prix que la fiche (moyenne Cardmarket 7 j) quand il n'était pas dans le relevé du jour
