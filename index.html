@@ -3951,7 +3951,9 @@ const VM_ICON = { stack: '<svg viewBox="0 0 24 24" width="15" height="15" fill="
 function expandAll(cards){
   const out = [];
   for (const c of cards){
-    if (c.yg && c.yg.prints.length > 1){ c.yg.prints.forEach((pr, j) => out.push({ ...c, ygSel: j, _one: true })); continue; }
+    if (c.yg && c.yg.prints.length > 1){   // codes régionaux du même numéro (MRD-098, MRD-EN098) : une seule tuile, comme dans le Master set
+      const m = new Map(); c.yg.prints.forEach((pr, j) => { const k = yVerKey(pr); if (!m.has(k) || j === c.ygSel) m.set(k, j); });
+      m.forEach(j => out.push({ ...c, ygSel: j, _one: true })); continue; }
     const vs = c.game === 'pkm' ? pkVars(c) : [];
     if (vs.length > 1){ vs.forEach(x => out.push({ ...c, _vk: x.k })); continue; }
     out.push(c);
@@ -4469,7 +4471,7 @@ function renderResults(msg){
     if (s.ygoLoading || !list.length) return null;
     const m = {}; list.forEach(c => new Map(inSet(c).map(pr => [vk(pr), pr])).forEach(pr => { const k = yRarKey(pr);
       (m[k] ||= { name: rarTxt(pr.rarity) + (pr.ea || pr.eaRow ? yEaTxt(pr) : ''), icon: yChipH([pr], { ...pr, eaOnly: !!pr.eaRow }), tx: !YRIC[norm(pr.rarity)], rank: rarityRank(pr.rarity), k, keys: [] }).keys.push(ownKey('ygo', sset.x.name, c.id, pr.code) + '#' + yVerKey(pr)); }));
-    return Object.values(m).sort((a, b) => a.rank - b.rank); };
+    return Object.values(m).sort((a, b) => a.rank - b.rank || (a.k === b.k + 'ea' ? 1 : b.k === a.k + 'ea' ? -1 : 0)); };
   const setProgHTML = () => { const own = ownCount(sset.g, sset.x), pc = stotal ? Math.min(100, own / stotal * 100) : 0, mt = masterTot(sset.g, sset.x), vc = verCount(sset.g, sset.x);
     const two = mt && mt > stotal, rr = setRar();   // master set = set complet : un seul bloc
     return `<div class="sprow${two ? ' two' : ''}"><div class="scard"><div class="ov">Set complet</div><div class="sprog"><div class="snum"><b>${own}</b><span>sur ${stotal || '?'}<small>cartes</small></span></div>${ringHTML(pc)}</div></div>
