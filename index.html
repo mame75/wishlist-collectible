@@ -576,10 +576,9 @@ select.field.sm{padding-right:30px;background-position:calc(100% - 17px) 14px,ca
 .ring.ms .rf{stroke:#a78bfa}
 .sstats{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
 .sstats .sprog{margin-top:0}
-.vmode{margin-left:auto;align-self:center}
 .vmode button{display:inline-flex;align-items:center;gap:7px}
 :is(#sres,.wgrid) .results.clean.allv .var:not(.on){display:none}
-@media(max-width:640px){.vmode{margin-left:0}.vmode button{padding:0 11px;font-size:12px}}
+
 
 /* Fiche : visuel centré verticalement ; bloc prix principal cliquable (Cardmarket) */
 #cardPage .detail > .img,#detScrim .detail > .img{position:relative;top:auto;align-self:center}
@@ -882,11 +881,13 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .tbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px;min-height:42px}
 .tbar .tl{min-width:0}.tbar .tn{font-size:15px;font-weight:700;color:var(--muted)}
 .tbar .tr{display:flex;gap:10px;flex:none}
+@media(max-width:1100px){.tbar .vmode span{display:none}}
 .tbar .chip{height:42px;border-radius:12px;font-size:14px}
 .tb{height:42px;padding:0 16px 0 13px;border:0;border-radius:12px;background:var(--btn);box-shadow:var(--btn-sh);color:var(--ink);font:700 14px/1 Manrope,system-ui,sans-serif;display:inline-flex;align-items:center;gap:9px;cursor:pointer;white-space:nowrap}
 .tb:hover{background:var(--btn-h)}.tb.on{background:#f3f4f6;color:#0a0b0e}
 .tb svg{flex:none;opacity:.85}
 .tb i{font-style:normal;font-size:12px;font-weight:800;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:grid;place-items:center;background:#f3f4f6;color:#0a0b0e}.tb.on i{background:#0a0b0e;color:#f3f4f6}
+.tbar .vmode{height:42px;padding:4px;border-radius:12px;background:var(--btn);box-shadow:var(--btn-sh);flex-wrap:nowrap}.tbar .vmode button{height:34px;padding:0 12px;border-radius:9px;font-size:13.5px;white-space:nowrap}
 .srt{position:relative}
 .srtm{position:absolute;right:0;top:calc(100% + 8px);z-index:12;min-width:210px;padding:6px;border-radius:14px;background:#262a33;box-shadow:0 18px 44px -12px rgba(0,0,0,.8)}
 .srtm button{display:flex;align-items:center;justify-content:space-between;width:100%;height:40px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--ink);font:600 14px/1 Manrope,system-ui,sans-serif;cursor:pointer;text-align:left}
@@ -909,15 +910,13 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .fsec h4{display:flex;align-items:center;gap:11px;margin:0 0 14px;font-size:17px;font-weight:700;color:var(--ink)}
 .fsec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between}.fsec>summary::-webkit-details-marker{display:none}
 .fsec>summary::after{content:'';width:9px;height:9px;margin:0 8px 14px;border:solid var(--muted);border-width:0 2.2px 2.2px 0;transform:rotate(45deg);transition:transform .15s}.fsec[open]>summary::after{transform:translateY(4px) rotate(225deg)}
-.fopts{display:flex;flex-wrap:wrap;gap:10px}.fopts.c1{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
-.fopts.box{height:292px;overflow-y:auto;align-content:start;padding:2px 8px 2px 2px;margin:-2px;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
+.fopts{display:flex;flex-wrap:wrap;gap:10px}
+.fsub{margin:16px 0 10px;font-size:14px;font-weight:700;color:var(--muted)}.fsec summary+.fsub{margin-top:2px}
+.fwait{padding:6px 0 10px;font-size:15px;color:var(--muted)}
 .fopt{display:flex;align-items:center;gap:11px;max-width:100%;min-width:0;min-height:48px;padding:7px 17px;border:0;border-radius:13px;background:var(--btn);color:var(--ink);font:700 15px/1.25 Manrope,system-ui,sans-serif;text-align:left;cursor:pointer;transition:background-color .12s,opacity .12s}
 .fopt[hidden]{display:none}.fopt:hover{background:var(--btn-h)}
 .fopt.on{background:#f3f4f6;color:#0a0b0e}
 .fopt.no{opacity:.32;cursor:default}.fopt.no:hover{background:var(--btn)}
-.c1 .fopt{min-height:46px;background:none;border-radius:11px;padding:6px 12px 6px 10px}.c1 .fopt:hover{background:rgba(255,255,255,.07)}.c1 .fopt.no:hover{background:none}
-.c1 .fopt::before{content:'';flex:none;width:22px;height:22px;border-radius:7px;background:var(--btn);font:900 14px/22px Manrope,sans-serif;text-align:center}
-.c1 .fopt.on{color:var(--ink)}.c1 .fopt.on::before{content:'✓';background:#f3f4f6;color:#0a0b0e}
 .ft{min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .fi{display:inline-grid;place-items:center;flex:none}.fi img,.fi svg{width:23px;height:23px;object-fit:contain;display:block}
 .fopt.on .fi:has(svg),.fopt.on .fi:has(img[src*="/rar/"],img[src*="sym"]){background:#15181f;border-radius:7px;padding:3px;margin:-3px}
@@ -928,7 +927,7 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 @media(prefers-reduced-motion:reduce){.fpan,.fpon .fpan,.fback{transition:none}}
 @media(max-width:900px){html.fpon{overflow:hidden}}
 @media(max-width:640px){.fpan{width:100vw;border-radius:0}.fhead{padding:16px 12px 8px 20px}.fhead h3{font-size:22px}.fbody{padding:2px 14px 24px 20px}.ffoot{padding:12px 20px calc(16px + env(safe-area-inset-bottom))}.fopt{padding:7px 14px;gap:9px;font-size:14.5px}.fopts{gap:8px}}
-@media(max-width:560px){.tbar{gap:8px}.tbar .tr{gap:7px}.tb{padding:0 11px 0 10px;gap:7px;font-size:13px}.tbar .chip{padding:0 11px;font-size:13px}.tbar:has(.chips) #srtB span{display:none}}
+@media(max-width:560px){.tbar{gap:8px}.tbar .tr{gap:7px}.tb{padding:0 11px 0 10px;gap:7px;font-size:13px}.tbar .chip{padding:0 11px;font-size:13px}.tbar #srtB span,.tbar .vmode span,.tbar:has(.chips) #fltB span{display:none}.tbar .vmode button{padding:0 9px}}
 /* Séries d'extensions */
 .bloc>summary{position:relative;overflow:hidden;isolation:isolate}
 .bloc>summary h3{font-size:26px;line-height:1.2}
@@ -3339,7 +3338,7 @@ const tileDate = c => c.yg ? yDate(YDATES, c.yg.prints[0]) : c.game === 'pkm' ? 
 const inWish = c => state.items.some(it => it.game === c.game && String(it.id) === String(c.id) && (!c.yg || c.yg.prints.some(p => p.code === it.printCode)));
 // Valeurs d'une tuile dans chaque catégorie
 function tileVals(c, set, allv){
-  const v = {}, put = (k, id, label, icon, o) => { if (!id) return; (v[k] ||= []).push(id); FL[k + '|' + id] ||= { t: label || id, i: icon || '', o }; };
+  const v = {}, put = (k, id, label, icon, o) => { if (!id) return; (v[k] ||= []).push(id); FL[k + '|' + id] ||= { t: label || id, i: icon || '', o, g: c.game }; };
   const ps = !c.yg ? [] : allv ? [c.yg.prints[c.ygSel]] : c.yg.prints;
   if (set){
     const own = allv ? !!owned()[ownFull(set, c, c.yg ? c.ygSel : c._vk)] : hasCard(ownKey(set.g, set.x.name, c.id, ygCode(c)));
@@ -3385,7 +3384,14 @@ const codeSort = (a, b, byCd) => { if (byCd) return codeRank(ygCode(a)) - codeRa
   const k = c => { const m = String(((c.yg && c.yg.prints[0]) || {}).code || '').toUpperCase().match(/^([A-Z0-9]+)-(?:EN|AE|NA|E(?=\d))?([A-Z]*)(\d+)/); return m ? [m[1], m[2], +m[3]] : ['~', '', 0]; }, x = k(a), y = k(b);
   return x[0].localeCompare(y[0]) || x[1].localeCompare(y[1]) || x[2] - y[2]; };
 // Raretés Pokémon, de la plus courante à la plus rare (internationales et japonaises)
-const RAR_PK = 'common jC uncommon jU rare1 rare jR holo ggHolo gddHolo promo classic holoEx star lvx prime legend pikachu rgb amazing jA radiant jK double jRR holoV gddV holoVMAX holoVSTAR jRRR jPR jTR ace jACE shiny1 shiny jS shinyV ultra1 ultra gddUltra ggUltra jSR illus jAR jCHR jCSR shinyUltra jSSR sir jSAR secret gddSecret ggSecret hyper jHR jUR ma jMA fur jFUR bwr jBWR mur jMUR'.split(' ');
+const RAR_PK = 'common jC uncommon jU rare1 rare jR holo ggHolo gddHolo promo classic holoEx star lvx prime legend pikachu rgb amazing jA radiant jK double jRR holoV gddV holoVMAX holoVSTAR jRRR jPR jTR ace jACE shiny1 shiny jS shinyV ultra1 ultra gddUltra ggUltra jSR illus jAR jCHR jCSR shinyUltra jSSR sir jSAR secret gddSecret ggSecret hyper jHR jUR ma jMA fur jFUR bwr jBWR mur jMUR jHikaru'.split(' ');
+// Recherche : toutes les raretés du jeu, celles absentes des résultats grisées (25/12, demande d'Ivan)
+const RAR_YG = ['Common', 'Normal Rare', 'Short Print', 'Super Short Print', 'Rare', 'Normal Parallel Rare', 'Parallel Rare', 'Duel Terminal Normal Parallel Rare', 'Super Rare', 'Super Parallel Rare', 'Mosaic Rare', 'Starfoil Rare', 'Shatterfoil Rare', 'Ultra Rare', 'Ultra Parallel Rare', 'Gold Rare', 'Platinum Rare', 'Secret Rare', 'Premium Gold Rare', 'Gold Secret Rare', 'Ghost/Gold Rare', 'Holographic Rare', 'Holographic Parallel Rare', 'Platinum Secret Rare', 'Extra Secret Rare', '20th Secret Rare', "Collector's Rare", 'Ultimate Rare', 'Secret Parallel Rare', 'Prismatic Secret Rare', 'Ghost Rare', 'Starlight Rare', 'Quarter Century Secret Rare', 'Grand Master Rare', '10000 Secret Rare'];
+let RPK = null;   // libellés Pokémon dans l'ordre (même libellé au Japon et à l'international : une seule entrée)
+function seedRar(){ if (RPK || !Object.keys(RAR || {}).length) return; RPK = [];
+  RAR_PK.forEach((k, i) => { const x = RK[k]; if (!x) return; const t = RAR[x[1]] ? x[0].replace(/^[A-Z0-9☆]+ · /, '') : x[0]; if (RPK.includes(t)) return; RPK.push(t);
+    FL['rar|' + t] = { t, i: RAR[x[1]] ? `<img src="data/rar/${encodeURIComponent(x[1])}" alt="" loading="lazy">` : '', o: i, g: 'pkm' }; });
+  RAR_YG.forEach((t, i) => { FL['rar|' + norm(t)] = { t, i: '', o: i, g: 'ygo' }; }); }
 const pkRarRank = c => { const k = rarKey(c.rarity, rarCtx(c)); return k ? (RAR_PK.indexOf(k) + 1 || 30) * 1.6 : 0; };
 const tileRar = c => c.yg ? Math.max(...(c._one ? [c.yg.prints[c.ygSel]] : c.yg.prints).map(p => rarityRank(p.rarity))) : c.game === 'pkm' ? pkRarRank(c) : 0;
 function sortTiles(l, how, set, byCd, allv){
@@ -3397,7 +3403,7 @@ function sortTiles(l, how, set, byCd, allv){
 // Tuiles filtrées et triées, avec les choix possibles de chaque catégorie (ceux qui donnent encore des cartes, plus ceux déjà cochés)
 function filterTiles(tiles, set, allv, byCd){
   const how = sortOf(set), min = num(xf.min), max = num(xf.max), pr = min != null || max != null, act = Object.entries(xf.f).filter(([, l]) => l.length);
-  const V = tiles.map(c => tileVals(c, set, allv)), sel = xf.f.rar || [];
+  seedRar(); const V = tiles.map(c => tileVals(c, set, allv)), sel = xf.f.rar || [];
   // Rareté choisie : la carte est montrée dans cette rareté
   if (sel.length && !allv) tiles = tiles.map(c => { if (!c.yg) return c; const i = c.yg.prints.findIndex(p => sel.includes(set ? yRarKey(p) : norm(p.rarity))); return i >= 0 && i !== c.ygSel ? { ...c, ygSel: i } : c; });
   const okBut = (i, skip) => act.every(([k, l]) => k === skip || (V[i][k] || []).some(x => l.includes(x)));
@@ -3410,6 +3416,8 @@ function filterTiles(tiles, set, allv, byCd){
   if (xPan){ const has = g => tiles.some(c => c.game === g);
     const all = (k, l) => l.forEach(x => opts[k].has(x) || opts[k].set(x, 0));   // listes connues d'avance : toujours entières
     if (set){ all('own', ['own', 'miss']); all('wish', ['wish']); FL['own|own'] ||= { t: 'Possédées', i: '' }; FL['own|miss'] ||= { t: 'Manquantes', i: '' }; FL['wish|wish'] ||= { t: 'Dans ma wishlist', i: '' }; }
+    if (!set){ if (has('pkm')) all('rar', RPK || []); if (has('ygo')) all('rar', RAR_YG.map(norm));
+      const y = new Date().getFullYear(), y0 = has('pkm') ? 1996 : 1999; if (tiles.length) all('year', Array.from({ length: y - y0 + 1 }, (_, i) => String(y0 + i))); }
     if (has('pkm')){ all('cat', ['Pokémon', 'Dresseur', 'Énergie']); if (!set) all('ptype', Object.keys(PK_TYPES)); Object.keys(PK_TYPES).forEach(k => { FL['ptype|' + k] ||= { t: PK_TYPES[k], i: `<img src="data/type/pkm/${k}.png" alt="">` }; }); } }
   return { list: wait ? [] : sortTiles(pass.filter(priceOk), how, set, byCd, allv), opts, wait };
 }
@@ -3425,16 +3433,20 @@ const ICO_F = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" strok
 const FICO = { own: '<path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="m8.8 12 2.3 2.3 4.2-4.4"/>', wish: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
   cat: '<rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/>',
   ykind: '<rect x="4" y="3" width="12" height="16" rx="2"/><path d="M8 21h10a2 2 0 0 0 2-2V7"/>', race: '<path d="M5 20c0-7 1-11 7-16 6 5 7 9 7 16l-3.5-2.5L12 20l-3.5-2.5z"/><path d="M9.5 11.5v.01M14.5 11.5v.01"/>',
-  lvl: '<path d="M5 20v-4M10 20v-8M15 20V8M20 20V4"/>', ea: '<path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/><path d="m8 15 3-3.5 2 2 1.5-1.5L17 15"/>' };
+  lvl: '<circle cx="12" cy="12" r="9.2"/><path d="m12 6.6 1.6 3.5 3.8.4-2.8 2.6.8 3.8-3.4-1.9-3.4 1.9.8-3.8-2.8-2.6 3.8-.4z" fill="currentColor" stroke-width="1"/>',   // étoile de niveau Yu-Gi-Oh!
+  rar: '<path d="M6.5 4h11L21 9l-9 11L3 9z"/><path d="M3 9h18M9 9l3 11 3-11M9 9l3-5 3 5"/>', ea: '<path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/><path d="m8 15 3-3.5 2 2 1.5-1.5L17 15"/>' };
 const fIcon = k => { const d = FICO[k] || DI_RAW[{ price: 'eur', ptype: 'type', year: 'date', illus: 'art' }[k] || k]; return d ? `<svg class="fhi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>` : ''; };
-function panelHTML(opts, n, set, st){
+function panelHTML(opts, n, set, st, more){
   const act = fActive(), sec = FCATS.map(({ k, t: name, one }) => { const t = fIcon(k) + name;
     if (k === 'price') return `<div class="fsec"><h4>${t}</h4><div class="fpr"><input class="field num" id="xmin" inputmode="decimal" placeholder="Min" value="${esc(xf.min)}" aria-label="Prix minimum"><span>à</span><input class="field num" id="xmax" inputmode="decimal" placeholder="Max" value="${esc(xf.max)}" aria-label="Prix maximum"></div></div>`;
     const m = opts[k], on = xf.f[k] || []; if (!m || !m.size || (!on.length && !one && m.size < 2)) return '';   // une seule valeur dans toutes les cartes : rien à séparer
-    const grow = !set && /^(rar|set|year|illus)$/.test(k), l = fSortOpts(k, m), long = l.length > 16 && /^(set|illus)$/.test(k), open = fOpen[k] ?? true;
-    const b = x => { const d = FL[k + '|' + x] || { t: x, i: '' }, o = on.includes(x), no = !o && !m.get(x);
+    const l = fSortOpts(k, m), long = l.length > 16 && /^(set|illus)$/.test(k), open = fOpen[k] ?? true, load = more && /^(set|illus)$/.test(k);
+    const b = x => { const d = FL[k + '|' + x] || { t: x, i: '' }, o = on.includes(x), no = !o && !more && !m.get(x);   // cartes encore en chargement : rien n'est grisé trop tôt
       return `<button type="button" class="fopt${o ? ' on' : ''}${no ? ' no' : ''}" data-k="${k}" data-v="${esc(x)}" aria-pressed="${o}"${no ? ' aria-disabled="true" title="Aucune carte avec les filtres actuels"' : ''}>${d.i ? `<span class="fi">${d.i}</span>` : ''}<span class="ft">${esc(d.t)}</span></button>`; };
-    return `<details class="fsec" data-k="${k}" ${open ? 'open' : ''}><summary><h4>${t}</h4></summary>${(long || grow) && k !== 'rar' ? `<input class="field fq" data-q="${k}" placeholder="Chercher…" aria-label="Chercher : ${name}">` : ''}<div class="fopts${long || grow ? ' box' : ''}${/^(set|illus)$/.test(k) ? ' c1' : ''}">${l.map(b).join('')}</div></details>`; }).join('');
+    const gm = k === 'rar' && !set ? ['pkm', 'ygo'].map(g => [g, l.filter(x => ((FL['rar|' + x] || {}).g || 'ygo') === g)]).filter(x => x[1].length) : [];
+    // Listes qui dépendent des cartes trouvées (extension, illustrateur) : affichées une fois toutes les cartes chargées, pour ne pas grandir sous la souris
+    const opt = load ? '<div class="fwait">Chargement des cartes…</div>' : gm.length > 1 ? gm.map(([g, x]) => `<div class="fsub">${GAMES[g].label}</div><div class="fopts">${x.map(b).join('')}</div>`).join('') : `<div class="fopts">${l.map(b).join('')}</div>`;
+    return `<details class="fsec" data-k="${k}" ${open ? 'open' : ''}><summary><h4>${t}</h4></summary>${long && !load ? `<input class="field fq" data-q="${k}" placeholder="Chercher…" aria-label="Chercher : ${name}">` : ''}${opt}</details>`; }).join('');
   return { body: st ? `<div class="status">${st}</div>` : sec, foot: n < 0 ? 'Calcul des prix…' : n ? `Voir ${n} carte${n > 1 ? 's' : ''}` : 'Aucune carte', act };
 }
 // Dessine le panneau : quand les choix sont les mêmes, seuls les états changent (ni défilement, ni champ actif, ni position perdus)
@@ -3448,11 +3460,11 @@ function drawPanel(side, h){
   if (N.length && sig(A) === sig(N)){ N.forEach((x, i) => { if (A[i].className !== x.className){ A[i].className = x.className; for (const at of ['aria-pressed', 'aria-disabled', 'title']) x.hasAttribute(at) ? A[i].setAttribute(at, x.getAttribute(at)) : A[i].removeAttribute(at); } });
     for (const id of ['xmin', 'xmax']){ const o = B.querySelector('#' + id), v = xf[id.slice(1)]; if (o && document.activeElement !== o && o.value !== v) o.value = v; } return; }
   const ae = B.contains(document.activeElement) ? document.activeElement : null, key = ae && (ae.id ? '#' + ae.id : ae.dataset.q ? `[data-q="${ae.dataset.q}"]` : ae.dataset.v != null ? `[data-k="${ae.dataset.k}"][data-v="${CSS.escape(ae.dataset.v)}"]` : ''),
-    top = B.scrollTop, tops = Object.fromEntries([...B.querySelectorAll('.fopts.box')].map(e => [e.parentElement.dataset.k, e.scrollTop]));
+    top = B.scrollTop;
   B.innerHTML = h.body;
   B.querySelectorAll('details').forEach(d => d.ontoggle = () => { fOpen[d.dataset.k] = d.open; });
   B.querySelectorAll('[data-q]').forEach(el => { if (fq[el.dataset.q]){ el.value = fq[el.dataset.q]; fqApply(el); } });
-  B.scrollTop = top; B.querySelectorAll('.fopts.box').forEach(e => { e.scrollTop = tops[e.parentElement.dataset.k] || 0; });
+  B.scrollTop = top;
   const el = key && B.querySelector(key); if (el){ el.focus({ preventScroll: true }); if (el.setSelectionRange) el.setSelectionRange(el.value.length, el.value.length); }
 }
 const setPan = v => { xPan = v; renderResults();
@@ -3464,7 +3476,8 @@ function toolbarHTML(set, n, tot){
   const how = sortOf(set), l = SORTS[set ? 'set' : 'q'], c = fCount(), mk = [['all', 'Tous'], ['intl', 'TCG'], ['asia', 'OCG']];
   const chips = [...Object.entries(xf.f).flatMap(([k, v]) => v.map(x => [k, x, (FL[k + '|' + x] || { t: x }).t])), ...(num(xf.min) != null || num(xf.max) != null ? [['price', '', num(xf.min) == null ? `Jusqu'à ${xf.max} €` : num(xf.max) == null ? `À partir de ${xf.min} €` : `${xf.min} à ${xf.max} €`]] : [])];
   return `<div class="tbar"><div class="tl">${set ? `<b class="tn">${c ? `${n} sur ${tot} cartes` : `${tot} carte${tot > 1 ? 's' : ''}`}</b>` : `<div class="chips" role="group" aria-label="Marché">${mk.map(([v, t]) => `<button type="button" class="chip${xf.market === v ? ' on' : ''}" data-mk="${v}" aria-pressed="${xf.market === v}">${t}</button>`).join('')}</div>`}</div>
-      <div class="tr"><div class="srt"><button type="button" class="tb" id="srtB" aria-haspopup="menu" aria-expanded="false" title="Trier les cartes">${ICO_S}<span>${l.find(x => x[0] === how)[1]}</span></button>
+      <div class="tr"><div class="seg vmode" role="group" aria-label="Versions affichées">${[['stack', 'Une version', 'Une seule version par carte (les autres sont sur sa fiche)'], ['all', 'Toutes', 'Toutes les versions de chaque carte']].map(([m, t, h]) => `<button type="button" data-m="${m}" class="${viewOf(set) === m ? 'on' : ''}" aria-pressed="${viewOf(set) === m}" title="${h}">${VM_ICON[m]}<span>${t}</span></button>`).join('')}</div>
+      <div class="srt"><button type="button" class="tb" id="srtB" aria-haspopup="menu" aria-expanded="false" title="Trier les cartes">${ICO_S}<span>${l.find(x => x[0] === how)[1]}</span></button>
         <div class="srtm" role="menu" hidden>${l.map(([v, t]) => `<button type="button" role="menuitemradio" aria-checked="${v === how}" data-s="${v}">${t}</button>`).join('')}</div></div>
       <button type="button" class="tb${xPan ? ' on' : ''}" id="fltB" aria-expanded="${xPan}">${ICO_F}<span>Filtres</span>${c ? `<i>${c}</i>` : ''}</button></div></div>
     ${chips.length ? `<div class="fact">${chips.map(([k, v, t]) => `<button type="button" class="fchip" data-k="${k}" data-v="${esc(v)}" aria-label="Retirer le filtre ${esc(t)}">${esc(t)}${ICO_X}</button>`).join('')}<button type="button" class="fclr" data-a="clear">Tout effacer</button></div>` : ''}`;
@@ -3885,7 +3898,8 @@ function openYgPrint(e){
 }
 
 // Affichage d'une extension ouverte : versions empilées (une tuile par carte) ou toutes les raretés (une tuile par version)
-let setView = 'stack';
+// Affichage des versions, gardé en mémoire : « une » (les autres versions sont sur la fiche) ou « toutes » ; un choix pour les extensions, un pour les recherches
+const viewOf = set => (state.view || {})[set ? 'set' : 'q'] === 'all' ? 'all' : 'stack';
 const VM_ICON = { stack: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="7" y="3" width="11" height="15" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h9"/></svg>',
   all: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="4" width="7" height="10" rx="1.5"/><rect x="14" y="4" width="7" height="10" rx="1.5"/><path d="M3 19h7M14 19h7"/></svg>' };
 function expandAll(cards){
@@ -4383,9 +4397,11 @@ function renderResults(msg){
       openTrending(c); };
     return;
   }
-  const list = allCards(s), fset = s.isSet && s.set || null, allv = !!fset && setView === 'all', byCd = !!fset && fset.g === 'ygo' && BYCODE.has(fset.x.name);
+  const list = allCards(s), fset = s.isSet && s.set || null, allv = !!fset && viewOf(1) === 'all', allQ = !fset && viewOf(0) === 'all', byCd = !!fset && fset.g === 'ygo' && BYCODE.has(fset.x.name);
   const cards = expandYgo(list.filter(c => xMatch(c)), xf.market, fset && fset.g === 'ygo' ? fset.x.name : null);
-  const tiles = allv ? expandAll(cards) : cards, FT = filterTiles(tiles, fset, allv, byCd), shown = FT.list, how = sortOf(fset);
+  // Recherche : toutes les versions = une tuile par extension (Yu-Gi-Oh!) ou par finition (Pokémon) ; sinon une par carte, la première dans l'ordre du tri
+  const tiles = allv ? expandAll(cards) : allQ ? cards.flatMap(c => c.game === 'pkm' ? expandAll([c]) : [c]) : cards, FT = filterTiles(tiles, fset, allv, byCd), how = sortOf(fset),
+    one = new Set(), shown = fset || allQ ? FT.list : FT.list.filter(c => c.game !== 'ygo' || (!one.has(String(c.id)) && one.add(String(c.id))));
   if (FT.wait){ const tk = s.token; loadPrices(FT.wait, fset, allv).then(() => { if (tk === s.token) renderResults(); }); }
   // Années de sortie Pokémon : listes des extensions chargées à la demande
   if (!fset && (xPan || how === 'new') && !s.datesAsk){ s.datesAsk = true; const tk = s.token; Promise.all([homeSets || getHomeSets().then(d => { homeSets = d; }).catch(() => {}), jpBlocs || getJpBlocs().then(d => { jpBlocs = d; }).catch(() => {})]).then(() => { if (tk === s.token) renderResults(); }); }
@@ -4457,12 +4473,12 @@ function renderResults(msg){
     const tok = s.token;
     computeMaster(sset.x, s.groups.intl.briefs.length ? s.groups.intl.briefs : s.groups.asia.briefs, () => { if (tok !== s.token) return; if ($('#setprog')) $('#setprog').innerHTML = setProgHTML(); if ($('#setval')) $('#setval').innerHTML = setValHTML(); });
   }
-  if (sset && setView === 'all' && sset.g === 'pkm'){ const tk = s.token, todo = cards.filter(c => c.game === 'pkm' && c.spec === undefined);
-    if (todo.length && TCGPV) Promise.all(todo.map(c => loadSpecials(c).catch(() => []))).then(r => { if (tk === s.token && setView === 'all' && r.some(x => x.length)) renderResults(); }); }
+  if (allQ || (allv && sset.g === 'pkm')){ const tk = s.token, todo = cards.filter(c => c.game === 'pkm' && c.spec === undefined);
+    if (todo.length && TCGPV) Promise.all(todo.map(c => loadSpecials(c).catch(() => []))).then(r => { if (tk === s.token && viewOf(fset) === 'all' && r.some(x => x.length)) renderResults(); }); }
   const head = sset ? `<div class="shead"><div class="gridhead">
         <div class="stitle"><button class="btn ghost backsq" id="setBack" aria-label="Retour aux extensions" title="Retour aux extensions"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="cover">Extensions · ${GAMES[sset.g].label}</div><h3 class="xh">${esc(s.label)}</h3></div>
         ${yearsOf(sset.x) ? `<span class="count">Sorties de ${yearsOf(sset.x).replace(' – ', ' à ')}</span>` : sset.x.date ? `<span class="count">Sortie le ${new Date(sset.x.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span>` : ''}
-        <div class="seg vmode" role="group" aria-label="Affichage des versions"><button type="button" data-m="stack" class="${setView === 'stack' ? 'on' : ''}">${VM_ICON.stack}Empilées</button><button type="button" data-m="all" class="${setView === 'all' ? 'on' : ''}">${VM_ICON.all}Toutes les raretés</button></div>${busy.length ? `<span class="hint">Recherche : ${busy.join(', ')}…</span>` : ''}</div>
+        ${busy.length ? `<span class="hint">Recherche : ${busy.join(', ')}…</span>` : ''}</div>
       <div class="sstats"><div class="sgroup" id="setprog">${setProgHTML()}</div>
         <div class="scard sval" id="setval">${setValHTML()}</div></div></div>`
     : `<div class="gridhead"><h3 class="xh" style="margin:0">${esc(s.label)}</h3>
@@ -4488,13 +4504,13 @@ function renderResults(msg){
   // Volet de raretés ouvert : rouvert après l'arrivée de nouvelles cartes
   const popAt = sset && document.querySelector('#rgrid .tile:has(.vpop)'), popId = popAt && popAt.dataset.id;
   box.innerHTML = head + toolbarHTML(fset, shown.length, tiles.length < stotal && !allv ? stotal : tiles.length) + body;
-  if (xPan) drawPanel(side, panelHTML(FT.opts, FT.wait ? -1 : shown.length, fset, fset && (need || s.eaLoading || busy.some(x => x !== 'illustrations étendues')) ? 'Chargement des cartes…' : ''));
+  if (xPan) drawPanel(side, panelHTML(FT.opts, FT.wait ? -1 : shown.length, fset, fset && (need || s.eaLoading || busy.some(x => x !== 'illustrations étendues')) ? 'Chargement des cartes…' : '', !fset && (need || busy.some(x => x !== 'illustrations étendues'))));
   bindFilters(box, side); if ($('#fNone')) $('#fNone').onclick = () => { xfClear(); renderResults(); };
-  if (allv && $('#rgrid')){ $('#rgrid').classList.add('allv'); shown.forEach((c, i) => { if (c._vk){ const t = document.querySelector(`#rgrid .tile[data-r="${i}"]`); if (t) pickVar(t, c, c._vk); } }); fillYgo(shown); }
+  if ((allv || allQ) && $('#rgrid')){ $('#rgrid').classList.add('allv'); shown.forEach((c, i) => { if (c._vk){ const t = document.querySelector(`#rgrid .tile[data-r="${i}"]`); if (t) pickVar(t, c, c._vk); } }); fillYgo(shown); }
   else if (shown.length){ fillSpecials(shown, '#rgrid'); fillYgo(shown); }
   if (sset) document.querySelectorAll('#rgrid .tile').forEach(t => markOwned(t, shown[+t.dataset.r], sset));
-  if (popId && setView !== 'all'){ const t = [...document.querySelectorAll('#rgrid .tile')].find(x => x.dataset.id === popId); if (t) openVpop(t, shown[+t.dataset.r], sset); }
-  box.querySelectorAll('.vmode button').forEach(b => b.onclick = () => { if (setView === b.dataset.m) return; setView = b.dataset.m; renderResults(); });
+  if (popId && !allv){ const t = [...document.querySelectorAll('#rgrid .tile')].find(x => x.dataset.id === popId); if (t) openVpop(t, shown[+t.dataset.r], sset); }
+  box.querySelectorAll('.vmode button').forEach(b => b.onclick = () => { if (viewOf(fset) === b.dataset.m) return; (state.view ||= {})[fset ? 'set' : 'q'] = b.dataset.m; save(); renderResults(); });
   const openResult = c => { if (c.yg){ openYgPrint(c); return; }
     if (xf.market === 'asia' && c.game === 'ygo' && c.ocgPrints && c.ocgPrints.length){ renderConfigure(...ygoOcgOpen(c)); return; }
     renderConfigure(c.eaPick ? { ...c, ...(c.eaPick.ocg ? { lang:'ja' } : {}), extraPrint: c.eaPick, img: c.baseImg || c.img, imgHi: c.baseImgHi || c.imgHi } : c,
@@ -4542,7 +4558,7 @@ function renderResults(msg){
     setNav(top.length, i, j => openTop(top[j])); openTop(top[i]); };
   // Bloc « Par rareté » : un clic n'affiche que cette rareté, un second clic remet toutes les cartes
   if ($('#setprog')) $('#setprog').onclick = e => { const b = e.target.closest('.rarc'); if (!b) return;
-    FL['rar|' + b.dataset.k] ||= { t: (b.querySelector('.rn') || b).textContent, i: '', o: 45 }; fToggle('rar', b.dataset.k); renderResults(); };
+    FL['rar|' + b.dataset.k] ||= { t: (b.querySelector('.rn') || b).textContent, i: '', o: 45, g: sset.g }; fToggle('rar', b.dataset.k); renderResults(); };
   if ($('#moreBtn')){ let going = false;
     const more = async () => { if (going) return; going = true; $('#moreBtn').textContent = 'Chargement…'; $('#moreBtn').disabled = true; const tok = s.token; await loadMore(moreMk, tok); if (tok === s.token) renderResults(); };
     $('#moreBtn').onclick = more;
