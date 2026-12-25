@@ -1094,9 +1094,6 @@ button.wsum,label.wsum{cursor:pointer}
 button.wsum:hover .wl,label.wsum:hover .wl,.wrow.open .wl{color:var(--ink)}
 .wv{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
 .wch{width:18px;height:18px;flex:none;margin-right:-3px;fill:none;stroke:var(--faint);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s,stroke .15s}
-.wpl{display:flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;margin-right:-3px;border-radius:50%;background:rgba(255,255,255,.09);color:#c3c8d2;transition:background-color .15s,color .15s}
-.wpl svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;transition:transform .15s}
-button.wsum:hover .wpl,.wrow.open .wpl{background:rgba(255,255,255,.17);color:#fff}.wrow.open .wpl svg{transform:rotate(45deg)}
 button.wsum:hover .wch{stroke:var(--ink)}.wrow.open .wch{transform:rotate(180deg)}
 .wsum:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:8px}
 .wq{display:flex;align-items:center;gap:4px;margin-right:-7px}
@@ -1113,6 +1110,9 @@ button.wsum:hover .wch{stroke:var(--ink)}.wrow.open .wch{transform:rotate(180deg
 .wi svg{flex:none;color:var(--muted)}
 .wi input{position:absolute;opacity:0;pointer-events:none}
 .wi.on::after,.wi:has(input:checked)::after{content:'';position:absolute;right:15px;top:50%;width:5px;height:10px;margin-top:-7px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+/* Listes et langues : « + » sur ce qu'on peut encore ajouter (plusieurs choix possibles), coche sur ce qui est choisi */
+#lpick .wi:not(.on):not(.add):not([data-l=""])::after,#langpick .wi:not(:has(input:checked))::after{content:'';position:absolute;right:11px;top:50%;width:12px;height:12px;margin-top:-6px;background:linear-gradient(currentColor,currentColor) center/12px 1.6px no-repeat,linear-gradient(currentColor,currentColor) center/1.6px 12px no-repeat;color:#8a90a0;transition:color .15s}
+#lpick .wi:hover::after,#langpick .wi:hover::after{color:#fff}
 .wi .flag{width:20px;height:15px;border-radius:3px;box-shadow:none}
 .wi.add{color:var(--muted)}#lpick input.field{width:100%;height:38px;margin:2px 0;border-radius:9px;font-size:13.5px}
 .wcols{display:grid;grid-template-columns:1fr 92px;gap:6px}.wcols .wgr{max-height:266px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#4a5160 transparent;border-left:1px solid rgba(255,255,255,.08);padding-left:6px}.wgr.off{opacity:.4}
@@ -5256,8 +5256,7 @@ const WPREC = [['cond', 'État'], ['grad', 'Gradation'], ['eur', 'Prix souhaité
 function wantHTML(card, pre){
   const g = !!pre.graded, px = card.prices && card.prices.normal;
   const lab = (k, t) => `<span class="wl">${DI[k] || ''}${t}</span>`, chev = '<svg class="wch" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>';
-  const plus = '<span class="wpl" title="Tu peux en choisir plusieurs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></span>';   // plusieurs choix possibles
-  const row = (k, t, menu, hide) => `<div class="wrow" data-k="${k}"${hide ? ' hidden' : ''}><button type="button" class="wsum" aria-expanded="false">${lab(k, t)}<span class="wv"></span>${/^(list|lang)$/.test(k) ? plus : chev}</button><div class="wmenu" hidden>${menu}</div></div>`;
+  const row = (k, t, menu, hide) => `<div class="wrow" data-k="${k}"${hide ? ' hidden' : ''}><button type="button" class="wsum" aria-expanded="false">${lab(k, t)}<span class="wv"></span>${chev}</button><div class="wmenu" hidden>${menu}</div></div>`;
   const item = (f, v, t) => `<button type="button" class="wi" data-f="${f}" data-v="${esc(v)}">${esc(t)}</button>`;
   return `<div class="want" id="want">
     ${row('list', 'Liste', listChipsHTML(pre.lists || [lastList().id].filter(Boolean)))}
@@ -5276,7 +5275,7 @@ const wRowOf = k => document.querySelector(`#want .wrow[data-k="${k}"]`);
 function wantPaint(){
   if (!$('#want')) return;
   const set = (k, t) => { const e = wRowOf(k).querySelector('.wv'); if (e.textContent !== t) e.textContent = t; };
-  const few = l => l.length > 3 ? l.slice(0, 2).join(', ') + ` et ${l.length - 2} autres` : l.join(', ');
+  const few = l => l.length > 3 ? l.slice(0, 2).join(', ') + ' +' + (l.length - 2) : l.join(', ');
   set('list', few([...document.querySelectorAll('#lpick .wi.on')].map(x => x.textContent)));
   set('lang', few(readLangs().map((l, i) => i ? LANG_NAME[l].toLowerCase() : LANG_NAME[l])) || 'À choisir');
   set('cond', (CONDS.find(([v]) => v === $('#ccond').value) || CONDS[0])[1]);
