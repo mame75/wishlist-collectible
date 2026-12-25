@@ -880,6 +880,62 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .side .prices{display:flex;gap:8px}
 .side .prices .field{width:84px}
 .side .reset{align-self:center}
+/* Tri, filtres et panneau (25/12, demande d'Ivan) */
+.tbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px;min-height:42px}
+.tbar .tl{min-width:0}.tbar .tn{font-size:15px;font-weight:700;color:var(--muted)}
+.tbar .tr{display:flex;gap:10px;flex:none}
+.tbar .chip{height:42px;border-radius:12px;font-size:14px}
+.tb{height:42px;padding:0 16px 0 13px;border:0;border-radius:12px;background:var(--btn);box-shadow:var(--btn-sh);color:var(--ink);font:700 14px/1 Manrope,system-ui,sans-serif;display:inline-flex;align-items:center;gap:9px;cursor:pointer;white-space:nowrap}
+.tb:hover{background:var(--btn-h)}.tb.on{background:#f3f4f6;color:#0a0b0e}
+.tb svg{flex:none;opacity:.85}
+.tb i{font-style:normal;font-size:12px;font-weight:800;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:grid;place-items:center;background:#f3f4f6;color:#0a0b0e}.tb.on i{background:#0a0b0e;color:#f3f4f6}
+.srt{position:relative}
+.srtm{position:absolute;right:0;top:calc(100% + 8px);z-index:12;min-width:210px;padding:6px;border-radius:14px;background:#262a33;box-shadow:0 18px 44px -12px rgba(0,0,0,.8)}
+.srtm button{display:flex;align-items:center;justify-content:space-between;width:100%;height:40px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--ink);font:600 14px/1 Manrope,system-ui,sans-serif;cursor:pointer;text-align:left}
+.srtm button:hover{background:rgba(255,255,255,.08)}.srtm [aria-checked=true]::after{content:'✓';font-weight:800}
+.fact{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 20px}
+.fchip{height:34px;padding:0 11px 0 13px;border:0;border-radius:10px;background:rgba(255,255,255,.13);color:var(--ink);font:700 13px/1 Manrope,system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.fchip:hover{background:rgba(255,255,255,.2)}.fchip svg{opacity:.7}
+.fclr{height:34px;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--muted);font:700 13px/1 Manrope,system-ui,sans-serif;cursor:pointer}.fclr:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+.gwrap{display:flex;align-items:flex-start;gap:26px}.gmain{flex:1;min-width:0}
+.fpan[hidden]{display:none}
+.fpan{flex:none;width:316px;position:sticky;top:96px;max-height:calc(100vh - 120px);display:flex;flex-direction:column;border-radius:18px;background:var(--card,#1a1d24);overflow:hidden}
+.fhead{display:flex;align-items:center;gap:6px;padding:16px 12px 10px 20px}.fhead h3{margin:0;flex:1;font-size:18px}
+.fx{width:38px;height:38px;border:0;border-radius:50%;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer}.fx:hover{background:rgba(255,255,255,.09)}
+.fbody{overflow:auto;padding:4px 20px 20px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent;overscroll-behavior:contain}
+.fsec{padding:13px 0 4px}
+.fsec h4{margin:0 0 11px;font-size:13px;font-weight:700;color:var(--muted)}
+.fsec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between}.fsec>summary::-webkit-details-marker{display:none}
+.fsec>summary::after{content:'';width:7px;height:7px;margin:0 4px 11px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s}.fsec[open]>summary::after{transform:translateY(3px) rotate(225deg)}
+.fsec>summary:hover h4{color:var(--ink)}
+.fpan .chips{display:flex;flex-wrap:wrap;gap:7px}
+.fpan .chip{height:36px;padding:0 12px;border-radius:10px;background:var(--btn);color:var(--ink);font-size:13px;gap:7px;max-width:100%}.fpan .chip:hover{background:var(--btn-h)}
+.fpan .chip span,.fpan .chip.on span{font-size:inherit;color:inherit;font-weight:700}
+.fpan .ft{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fpan .chip.on{background:#f3f4f6;color:#0a0b0e}
+.fi{display:inline-grid;place-items:center;flex:none}.fi img,.fi svg{width:18px;height:18px;object-fit:contain;display:block}
+.fpan .chip.on .fi:has(.ri,.rico){filter:none}
+.fpr{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}.fpr .field{width:0;flex:1;height:40px}
+.fq{width:100%;height:38px;margin-bottom:8px}
+.flist{max-height:236px;overflow:auto;margin:0 -8px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
+.frow{display:flex;align-items:center;gap:9px;width:100%;min-height:36px;padding:6px 8px;border:0;border-radius:9px;background:none;color:var(--ink);font:600 13px/1.3 Manrope,system-ui,sans-serif;text-align:left;cursor:pointer}
+.frow[hidden]{display:none}.frow:hover{background:rgba(255,255,255,.07)}
+.frow::before{content:'';flex:none;width:18px;height:18px;border-radius:5px;background:var(--btn);display:grid;place-items:center;font:900 12px/18px Manrope,sans-serif;text-align:center}
+.frow.on::before{content:'✓';background:#f3f4f6;color:#0a0b0e}
+.ffoot{display:none}
+:is(.tb,.fchip,.fclr,.fx,.frow,.srtm button,.fsec>summary):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#sres .gwrap.on .results.clean{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:1500px){#sres .gwrap.on .results.clean{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1180px){#sres .gwrap.on .results.clean{grid-template-columns:repeat(3,minmax(0,1fr))}.fpan{width:280px}}
+@media(max-width:900px){
+  #sres .gwrap.on .results.clean{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .fpan{position:fixed;inset:0;z-index:70;width:auto;max-height:none;border-radius:0;background:#14161c}
+  .fpan .fhead{padding-top:20px}.fbody{flex:1}
+  .ffoot{display:block;padding:12px 20px calc(14px + env(safe-area-inset-bottom))}.ffoot .btn{width:100%;height:50px;justify-content:center;font-size:15px}
+  html.fpon{overflow:hidden}
+}
+@media(max-width:560px){#sres .gwrap.on .results.clean{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tbar{gap:8px}.tbar .tr{gap:7px}.tb{padding:0 11px 0 10px;gap:7px;font-size:13px}.tbar .chip{padding:0 11px;font-size:13px}.tbar:has(.chips) #srtB span{display:none}}
 /* Séries d'extensions */
 .bloc>summary{position:relative;overflow:hidden;isolation:isolate}
 .bloc>summary h3{font-size:26px;line-height:1.2}
@@ -1663,11 +1719,12 @@ const API = {
         .filter((p, i, l) => l.findIndex(q => q.code === p.code && q.set === p.set && q.rarity === p.rarity) === i),
       cmId: null, nameEn: c.name_en || c.name,
       ytype: c.type || null, race: c.race || null, attribute: c.attribute || null,
+      lvl: c.linkval ? 'l' + c.linkval : c.level ? (/xyz/i.test(c.type || '') ? 'r' : 'n') + c.level : null,   // niveau, rang (Xyz) ou classification Lien
       priceDate: null
     };
   },
   ygoUrl(params, lang){ return `https://db.ygoprodeck.com/api/v7/cardinfo.php?${params}${lang && lang !== 'en' ? '&language=' + lang : ''}`; },
-  ygoSearch(q, lang){ return cached(`ys12:${lang}:${q.toLowerCase()}`, () => this._ygoSearch(q, lang)); },
+  ygoSearch(q, lang){ return cached(`ys13:${lang}:${q.toLowerCase()}`, () => this._ygoSearch(q, lang)); },
   async _ygoSearch(q, lang){
     const get = (l, term = q) => this.getJSON(this.ygoUrl(`fname=${encodeURIComponent(term)}&num=60&offset=0`, l)).then(r => r && Array.isArray(r.data) ? r.data : []);
     if (lang === 'en') return (await get('en')).map(c => this.ygoNorm(c, lang));
@@ -1696,7 +1753,7 @@ const API = {
     return loc.map(c => this.ygoNorm(c, lang)).concat(more.map(c => ({ ...this.ygoNorm(c, lang), noLocalName: true })));
   },
   // Carte pas encore traduite dans cette langue : on garde la version anglaise (nom anglais), avec la langue demandée
-  ygoCard(id, lang){ return cached(`yc10:${lang}:${id}`, async () => (await this._ygoCard(id, lang))
+  ygoCard(id, lang){ return cached(`yc11:${lang}:${id}`, async () => (await this._ygoCard(id, lang))
     || (lang !== 'en' ? await this._ygoCard(id, 'en').then(c => c && { ...c, lang }) : null)); },
   async _ygoCard(id, lang){
     const r = await this.getJSON(this.ygoUrl(`id=${encodeURIComponent(id)}`, lang));
@@ -2958,17 +3015,19 @@ const newGroup = () => ({ briefs:[], cards:[], shown:0, loaded:false, loading:fa
 let search = { q:'', token:0, mode:'home', label:'', link:null, linkCards:[],
   groups:{ intl:newGroup(), asia:newGroup() }, ygoAll:null, ygoLoading:false, ocgLoading:false, eaLoading:false, pkmBusy:false };
 // Filtres d'Explore (colonne de gauche)
-let xf = { game:'all', market:'all', set:'', rarity:'', min:'', max:'', ea:false };
+let xf = { game:'all', market:'all', min:'', max:'', f:{} };   // f : filtres du panneau, catégorie → valeurs choisies (25/12)
+const xfClear = () => { xf = { ...xf, min:'', max:'', f:{} }; };
+let xPan = false;   // panneau de filtres ouvert
 let xSideOpen = false, xScroll = 0;
 function resetResults(s){
   s.groups = { intl:newGroup(), asia:newGroup() }; s.ygoAll = null; s.link = null; s.linkCards = [];
-  s.ygoLoading = s.ocgLoading = s.eaLoading = s.pkmBusy = false; s.rarF = '';
+  s.ygoLoading = s.ocgLoading = s.eaLoading = s.pkmBusy = false;
 }
 // Navigation entre onglets (la page carte garde la position dans les résultats)
 function goView(v){
   if (view === 'explore' && v !== 'explore') xScroll = window.scrollY;
   if (v !== 'card') pasteHandler = null;
-  view = v; render();
+  document.documentElement.classList.remove('fpon'); view = v; render();
   window.scrollTo(0, v === 'explore' ? xScroll : 0);
 }
 let rrT = null;
@@ -3001,12 +3060,10 @@ addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey &
 function renderExplore(){
   const s = search;
   if (document.activeElement !== $('#sq')){ $('#sq').value = s.q || ''; syncSearch(); }
-  $('#main').innerHTML = `<section class="xhead xfilt"><button class="btn filtersToggle" type="button" id="xfToggle">Filtres</button></section>
-    <div class="layout">
-      <aside class="side ${xSideOpen ? 'open' : ''}" id="xside"></aside>
+  $('#main').innerHTML = `<div class="layout">
+      <aside class="fpan" id="xside" aria-label="Filtres" hidden></aside>
       <section id="sres"></section>
     </div>`;
-  $('#xfToggle').onclick = () => { xSideOpen = !xSideOpen; $('#xside').classList.toggle('open', xSideOpen); };
   renderResults();
 }
 
@@ -3025,7 +3082,7 @@ function mergeIntl(fr, en){
 async function runSearch(){
   const s = search, tok = ++s.token;
   resetResults(s); s.mode = 'query'; s.label = `Résultats pour « ${s.q} »`; s.isSet = false;
-  xf.set = ''; xf.rarity = '';
+  xfClear(); xPan = false;
   if (xf.autoGame){ xf.game = 'all'; xf.autoGame = false; }   // jeu choisi en ouvrant une extension : on revient aux deux jeux
   if ($('#lurl')){ $('#lurl').value = ''; $('.xlink').open = false; }
   if (view !== 'explore') goView('explore'); else renderResults();
@@ -3262,61 +3319,147 @@ const inTcg = c => c.game === 'pkm' ? marketOf('pkm', c.lang) === 'intl' : (c.pr
 const inOcg = c => c.game === 'pkm' ? marketOf('pkm', c.lang) === 'asia' : !!(c.ocgPrints && c.ocgPrints.length);
 const cardPrintsIn = (c, mk) => c.game === 'pkm' ? [{ set: c.set, rarity: c.rarity }]
   : [...(mk !== 'asia' ? (c.prints || []) : []), ...(mk !== 'intl' ? (c.ocgPrints || []) : [])];
-function xMatch(c, skip){
-  const f = xf;
+// Marché (boutons au-dessus des résultats) ; les autres filtres s'appliquent aux tuiles (filterTiles)
+function xMatch(c){
   if (c.game === 'ygo' && !inTcg(c) && !search.ocgLoading && !inOcg(c)) return false;   // ni TCG ni OCG : carte d'anime, jeu vidéo…
-  if (skip !== 'game' && f.game !== 'all' && c.game !== f.game) return false;
-  if (skip !== 'market' && f.market === 'intl' && !inTcg(c)) return false;
-  if (skip !== 'market' && f.market === 'asia' && !inOcg(c)) return false;
-  if (skip !== 'set' && f.set && !cardPrintsIn(c, f.market).some(p => p.set === f.set)) return false;
-  if (skip !== 'rarity' && f.rarity && !cardPrintsIn(c, f.market).some(p => p.rarity && sameRarity(p.rarity, f.rarity))) return false;
-  if (skip !== 'ea' && f.ea && !c.eaPick) return false;
-  if (skip !== 'price'){
-    const p = c.prices ? c.prices.normal : null, min = num(f.min), max = num(f.max);
-    if (min != null && (p == null || p < min)) return false;
-    if (max != null && (p == null || p > max)) return false;
+  if (xf.game !== 'all' && c.game !== xf.game) return false;
+  return xf.market === 'intl' ? inTcg(c) : xf.market === 'asia' ? inOcg(c) : true;
+}
+/* ---- Filtres et tri des résultats (25/12, demande d'Ivan) : panneau à droite des cartes, filtres actifs au-dessus, tri à part ----
+   Plusieurs valeurs d'une même catégorie = l'une ou l'autre ; plusieurs catégories = toutes à la fois.
+   Une catégorie n'apparaît que si elle sépare vraiment les cartes affichées. */
+const cap1 = t => t ? t[0].toUpperCase() + t.slice(1).toLowerCase() : '';
+const FL = {};   // « catégorie|valeur » → texte et icône affichés
+const FCATS = [
+  { k: 'own', t: 'Ma collection', set: 1 }, { k: 'wish', t: 'Wishlist', set: 1, one: 1 },
+  { k: 'game', t: 'Jeu', q: 1 }, { k: 'rar', t: 'Rareté' }, { k: 'price', t: 'Prix (€)' },
+  { k: 'cat', t: 'Catégorie' }, { k: 'ptype', t: 'Type' }, { k: 'ykind', t: 'Type de carte' }, { k: 'attr', t: 'Attribut' }, { k: 'ea', t: 'Illustration', one: 1 },
+  { k: 'race', t: 'Type de monstre', shut: 1 }, { k: 'lvl', t: 'Niveau', shut: 1 }, { k: 'set', t: 'Extension', q: 1, shut: 1 }, { k: 'year', t: 'Année de sortie', q: 1, shut: 1 }, { k: 'illus', t: 'Illustrateur', shut: 1 }];
+const fOpen = {};   // catégories dépliées ou repliées à la main
+const catKey = t => /^pok|ポケモン/i.test(t || '') ? 'Pokémon' : /trainer|dresseur|トレーナー/i.test(t || '') ? 'Dresseur' : /nerg|エネルギー/i.test(t || '') ? 'Énergie' : '';
+let PKD = null;   // extension Pokémon → date de sortie
+const pkDates = () => { if (PKD && PKD.n === (homeSets ? 1 : 0) + (jpBlocs ? 1 : 0)) return PKD.m; const m = {};
+  (jpBlocs || []).forEach(b => b.sets.forEach(x => { m[x.id] = x.date || ''; if (x.dx) m['dx:' + x.dx] = x.date || ''; })); ((homeSets && homeSets.pkm) || []).forEach(x => { m[x.id] = x.date || m[x.id] || ''; });
+  PKD = { n: (homeSets ? 1 : 0) + (jpBlocs ? 1 : 0), m }; return m; };
+const tileDate = c => c.yg ? yDate(YDATES, c.yg.prints[0]) : c.game === 'pkm' ? pkDates()[pkSid(c)] || '' : '';
+const inWish = c => state.items.some(it => it.game === c.game && String(it.id) === String(c.id) && (!c.yg || c.yg.prints.some(p => p.code === it.printCode)));
+// Valeurs d'une tuile dans chaque catégorie
+function tileVals(c, set, allv){
+  const v = {}, put = (k, id, label, icon) => { if (!id) return; (v[k] ||= []).push(id); FL[k + '|' + id] ||= { t: label || id, i: icon || '' }; };
+  const ps = !c.yg ? [] : allv ? [c.yg.prints[c.ygSel]] : c.yg.prints;
+  if (set){
+    const own = allv ? !!owned()[ownFull(set, c, c.yg ? c.ygSel : c._vk)] : hasCard(ownKey(set.g, set.x.name, c.id, ygCode(c)));
+    put('own', own ? 'own' : 'miss', own ? 'Possédées' : 'Manquantes'); if (inWish(c)) put('wish', 'wish', 'Dans ma wishlist');
+  } else { put('game', c.game, (GAMES[c.game] || {}).label); put('set', c.yg ? c.yg.set : c.game === 'pkm' ? setTitle(c.set) : c.set); put('year', tileDate(c).slice(0, 4)); }
+  if (c.game === 'pkm'){
+    const cx = rarCtx(c); if (rarKey(c.rarity, cx)) put('rar', rarLabel(c.rarity, cx), rarLabel(c.rarity, cx), rarIcon(c.rarity, cx));
+    put('cat', catKey(c.category)); (c.types || []).forEach(t => { const k = typeKey(t); if (k) put('ptype', k, PK_TYPES[k], `<img src="data/type/pkm/${k}.png" alt="">`); });
+    put('illus', c.illustrator);
+  } else {
+    [...new Map(ps.map(p => [set ? yRarKey(p) : norm(p.rarity), p])).entries()].forEach(([k, p]) => put('rar', k, rarTxt(p.rarity) + (set ? yEaTxt(p) : '')));
+    if (ps.some(p => p.ea || p.eaOnly) || (c.eaPick && c.yg && c.eaPick.set === c.yg.set)) put('ea', 'ea', 'Illustration étendue');
+    const y = c.ytype || '', kind = /spell/i.test(y) ? 'Magie' : /trap/i.test(y) ? 'Piège' : /skill/i.test(y) ? 'Compétence' : y ? 'Monstre' : ''; put('ykind', kind);
+    if (kind === 'Monstre'){ const at = String(c.attribute || '').toLowerCase(), ra = String(c.race || '').toLowerCase();
+      if (YG_ATTR[at]) put('attr', at, cap1(YG_ATTR[at]), `<img src="data/type/ygo/${at}.webp" alt="">`);
+      put('race', ra, YG_RACE[ra] || c.race, ygIcon(ra)); if (c.lvl) put('lvl', c.lvl, { n: 'Niveau ', r: 'Rang ', l: 'Lien ' }[c.lvl[0]] + c.lvl.slice(1)); }
   }
-  return true;
+  return v;
 }
-function xSideHTML(s, list){
-  const base = key => list.filter(c => xMatch(c, key));
-  const chips = (title, key, opts) => `<div class="fgroup"><h4>${title}</h4><div class="chips" data-key="${key}">
-    ${opts.map(([v, l]) => `<button class="chip ${xf[key]===v?'on':''}" data-v="${v}">${l}</button>`).join('')}</div></div>`;
-  const inSet = s.isSet && s.set;
-  let html = inSet ? '' : chips('Marché', 'market', [['all','Tous'],['intl','TCG'],['asia','OCG']]);
-  // Extensions et raretés présentes dans les résultats (avec le nombre de cartes)
-  const tally = (key, field) => { const m = new Map();
-    base(key).forEach(c => new Set(cardPrintsIn(c, xf.market).map(p => p[field]).filter(Boolean)).forEach(v => m.set(v, (m.get(v) || 0) + 1)));
-    return [...m.entries()]; };
-  const sets = tally('set', 'set').sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  const rars = tally('rarity', 'rarity').sort((a, b) => rarityRank(b[0]) - rarityRank(a[0]) || a[0].localeCompare(b[0]));
-  const sel = (id, label, all, rows, cur) => `<div class="fgroup"><h4>${label}</h4><select class="field" id="${id}">
-      <option value="">${all}</option>${cur && !rows.some(r => r[0] === cur) ? `<option value="${esc(cur)}" selected>${esc(cur)}</option>` : ''}
-      ${rows.map(([v, n]) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>`;
-  html += (inSet ? '' : sel('xset', 'Extension', 'Toutes les extensions', sets, xf.set)) + sel('xrar', 'Rareté', 'Toutes les raretés', rars, xf.rarity);
-  html += `<div class="fgroup"><h4>Prix (€)</h4><div class="prices">
-      <input class="field num" id="xmin" inputmode="decimal" placeholder="Min" value="${esc(xf.min)}" aria-label="Prix minimum">
-      <input class="field num" id="xmax" inputmode="decimal" placeholder="Max" value="${esc(xf.max)}" aria-label="Prix maximum">
-    </div></div>`;
-  const nEa = base('ea').filter(c => c.eaPick).length;
-  if (!inSet && (nEa || xf.ea)) html += `<div class="fgroup"><h4 hidden>Illustration</h4><div class="chips"><button class="chip ${xf.ea ? 'on' : ''}" id="xea">Illustration étendue</button></div></div>`;   // Yu-Gi-Oh! seulement : affiché s'il y en a dans les résultats
-  const active = inSet ? xf.rarity || xf.min || xf.max : xf.game !== 'all' || xf.market !== 'all' || xf.set || xf.rarity || xf.min || xf.max || xf.ea;
-  return html + (active ? '<button class="reset" id="xreset">Réinitialiser les filtres</button>' : '');
+// Prix d'une tuile, le même que celui affiché ; undefined : pas encore connu
+const TPR = new Map();
+const tprKey = c => c.yg ? 'y|' + printKey(c.yg.prints[c.ygSel] || c.yg.prints[0]) : 'p|' + c.id + '|' + (c._vk || '');
+const tilePrice = c => { if (c.yg) return TPR.get(tprKey(c)); if (c.game !== 'pkm') return null;
+  const f = c._vk ? pkVars(c).find(x => x.k === c._vk) : varFirst(c); return f && f.pid ? TPR.get(tprKey(c)) : c.priceSrc === 'tcgp' ? null : f ? f.price ?? null : (c.prices || {}).normal ?? null; };
+async function loadPrices(l){ await mapLimit(l.filter(c => tilePrice(c) === undefined), 10, async c => { let p = null;
+    if (c.yg){ const pr = c.yg.prints[c.ygSel] || c.yg.prints[0], cm = await ygCmOf(pr).catch(() => null); if (cm) p = cm.price > 0 ? cm.price : null; else if (!pr.ocg){ const t = await tpTrend(pr).catch(() => null); p = t && t.usd > 0 ? t.usd * FX : null; } }
+    else { const x = c._vk ? pkVars(c).find(y => y.k === c._vk) : varFirst(c); p = await verPrice(c, x).catch(() => null); }
+    TPR.set(tprKey(c), p ?? null); }); }
+const fActive = () => Object.values(xf.f).some(l => l.length) || num(xf.min) != null || num(xf.max) != null;
+const fCount = () => Object.values(xf.f).reduce((t, l) => t + l.length, 0) + (num(xf.min) != null || num(xf.max) != null ? 1 : 0);
+// Tri : gardé en mémoire, un choix pour les extensions et un pour les recherches
+const SORTS = { set: [['num', 'Numéro'], ['down', 'Prix décroissant'], ['up', 'Prix croissant'], ['rar', 'Rareté'], ['name', 'Nom']],
+  q: [['rel', 'Pertinence'], ['down', 'Prix décroissant'], ['up', 'Prix croissant'], ['rar', 'Rareté'], ['new', 'Plus récentes'], ['name', 'Nom']] };
+const sortOf = set => { const l = SORTS[set ? 'set' : 'q'], v = (state.sort || {})[set ? 'set' : 'q']; return l.some(x => x[0] === v) ? v : l[0][0]; };
+// Numéro d'une carte Yu-Gi-Oh! dans son extension : « RA04-EN055 », « LOB-E003 », « L5DD-ENY07 » (deck Y)…
+const codeSort = (a, b, byCd) => { if (byCd) return codeRank(ygCode(a)) - codeRank(ygCode(b));
+  const k = c => { const m = String(((c.yg && c.yg.prints[0]) || {}).code || '').toUpperCase().match(/^([A-Z0-9]+)-(?:EN|AE|NA|E(?=\d))?([A-Z]*)(\d+)/); return m ? [m[1], m[2], +m[3]] : ['~', '', 0]; }, x = k(a), y = k(b);
+  return x[0].localeCompare(y[0]) || x[1].localeCompare(y[1]) || x[2] - y[2]; };
+const RAR_PK = ['common', 'uncommon', 'rare1', 'rare', 'holo', 'promo', 'double', 'ace', 'shiny1', 'shiny', 'illus', 'ultra1', 'ultra', 'shinyV', 'shinyUltra', 'sir', 'secret', 'hyper', 'bwr', 'mur'];
+const tileRar = c => { if (c.yg) return Math.max(...(c.yg.prints.length && c._one ? [c.yg.prints[c.ygSel]] : c.yg.prints).map(p => rarityRank(p.rarity)));
+  if (c.game !== 'pkm') return 0; const k = rarKey(c.rarity, rarCtx(c)), i = RAR_PK.indexOf(k); return i >= 0 ? i * 5 : k ? Math.max(30, rarityRank(c.rarity)) : 0; };
+function sortTiles(l, how, set, byCd){
+  const by = (f, d) => l.map((c, i) => [c, f(c), i]).sort((a, b) => (a[1] == null) - (b[1] == null) || (a[1] == null ? 0 : d * (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0)) || a[2] - b[2]).map(x => x[0]);
+  if (set && set.g === 'ygo') l = [...l].sort((a, b) => codeSort(a, b, byCd));   // numéro d'abord : départage aussi les autres tris
+  return how === 'down' ? by(tilePrice, -1) : how === 'up' ? by(tilePrice, 1) : how === 'rar' ? by(tileRar, -1) : how === 'new' ? by(c => tileDate(c) || null, -1)
+    : how === 'name' ? [...l].sort((a, b) => a.name.localeCompare(b.name, 'fr', { numeric: true })) : l;
 }
-function bindXSide(){
-  const side = $('#xside'); if (!side) return;
-  side.onclick = e => {
-    const c = e.target.closest('.chip');
-    if (c && c.id === 'xea'){ xf.ea = !xf.ea; renderResults(); return; }
-    if (c && c.parentElement.dataset.key){ xf[c.parentElement.dataset.key] = c.dataset.v; if (c.parentElement.dataset.key === 'game') xf.autoGame = false; renderResults(); return; }
-    if (e.target.id === 'xreset'){ xf = search.isSet && search.set ? { ...xf, rarity:'', min:'', max:'' } : { game:'all', market:'all', set:'', rarity:'', min:'', max:'', ea:false }; renderResults(); }
-  };
-  if ($('#xset')) $('#xset').onchange = e => { xf.set = e.target.value; renderResults(); };
-  if ($('#xrar')) $('#xrar').onchange = e => { xf.rarity = e.target.value; renderResults(); };
-  ['min','max'].forEach(k => { const el = $('#x' + k); if (!el) return;
-    el.oninput = e => { xf[k] = e.target.value; };
-    el.onchange = () => renderResults(); });
+// Tuiles filtrées et triées, avec les choix possibles de chaque catégorie (ceux qui donnent encore des cartes, plus ceux déjà cochés)
+function filterTiles(tiles, set, allv, byCd){
+  const how = sortOf(set), min = num(xf.min), max = num(xf.max), pr = min != null || max != null, act = Object.entries(xf.f).filter(([, l]) => l.length);
+  const V = tiles.map(c => tileVals(c, set, allv)), sel = xf.f.rar || [];
+  // Rareté choisie : la carte est montrée dans cette rareté
+  if (sel.length && !allv) tiles = tiles.map(c => { if (!c.yg) return c; const i = c.yg.prints.findIndex(p => sel.includes(set ? yRarKey(p) : norm(p.rarity))); return i >= 0 && i !== c.ygSel ? { ...c, ygSel: i } : c; });
+  const okBut = (i, skip) => act.every(([k, l]) => k === skip || (V[i][k] || []).some(x => l.includes(x)));
+  const priceOk = c => { if (!pr) return true; const p = tilePrice(c); return p != null && (min == null || p >= min) && (max == null || p <= max); };
+  const pass = tiles.filter((c, i) => okBut(i)), wait = (pr || how === 'up' || how === 'down') && pass.some(c => tilePrice(c) === undefined) ? pass : null;
+  const opts = {};
+  if (xPan || act.length) for (const { k } of FCATS){ if (k === 'price') continue; const m = new Map();
+    tiles.forEach((c, i) => { if (V[i][k] && okBut(i, k) && (wait || priceOk(c))) V[i][k].forEach(x => m.set(x, (m.get(x) || 0) + 1)); });
+    (xf.f[k] || []).forEach(x => m.has(x) || m.set(x, 0)); opts[k] = m; opts[k].all = tiles.length; }
+  return { list: wait ? [] : sortTiles(pass.filter(priceOk), how, set, byCd), opts, wait };
 }
+const fSortOpts = (k, m) => { const l = [...m.keys()], t = x => (FL[k + '|' + x] || {}).t || x;
+  if (k === 'year') return l.sort().reverse(); if (k === 'lvl') return l.sort((a, b) => 'nrl'.indexOf(a[0]) - 'nrl'.indexOf(b[0]) || a.slice(1) - b.slice(1));
+  if (k === 'rar') return l.sort((a, b) => rarSortKey(a) - rarSortKey(b) || t(a).localeCompare(t(b), 'fr'));
+  const fix = { own: ['own', 'miss'], cat: ['Pokémon', 'Dresseur', 'Énergie'], ykind: ['Monstre', 'Magie', 'Piège', 'Compétence'], ptype: Object.keys(PK_TYPES), attr: ['light', 'dark', 'earth', 'water', 'fire', 'wind', 'divine'] }[k];
+  return fix ? l.sort((a, b) => fix.indexOf(a) - fix.indexOf(b)) : l.sort((a, b) => t(a).localeCompare(t(b), 'fr')); };
+const rarSortKey = x => { const r = RARITY_RANK[norm(x)]; return r ?? ({ Commune: 10, 'Peu Commune': 20, 'Peu commune': 20, Rare: 30 }[x] ?? 45); };
+const ICO_F = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>',
+  ICO_S = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14M3.5 15.5 7 19l3.5-3.5M17 19V5M13.5 8.5 17 5l3.5 3.5"/></svg>',
+  ICO_X = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+function panelHTML(opts, n){
+  const sec = FCATS.map(({ k, t, one, shut }) => {
+    if (k === 'price') return `<div class="fsec"><h4>${t}</h4><div class="fpr"><input class="field num" id="xmin" inputmode="decimal" placeholder="Min" value="${esc(xf.min)}" aria-label="Prix minimum"><span>à</span><input class="field num" id="xmax" inputmode="decimal" placeholder="Max" value="${esc(xf.max)}" aria-label="Prix maximum"></div></div>`;
+    const m = opts[k], on = xf.f[k] || []; if (!m || !m.size) return '';
+    if (!on.length && !one && m.size < 2) return '';   // une seule valeur : rien à séparer
+    if (one && !on.length && [...m.values()][0] === m.all) return '';
+    const l = fSortOpts(k, m), long = l.length > 14, open = fOpen[k] ?? (!shut || on.length > 0);
+    const b = x => { const d = FL[k + '|' + x] || { t: x, i: '' }, o = on.includes(x);
+      return `<button type="button" class="${long ? 'frow' : 'chip'}${o ? ' on' : ''}" data-k="${k}" data-v="${esc(x)}" aria-pressed="${o}">${d.i ? `<span class="fi">${d.i}</span>` : ''}<span class="ft">${esc(d.t)}</span></button>`; };
+    return `<details class="fsec" data-k="${k}" ${open ? 'open' : ''}><summary><h4>${t}</h4></summary>${long ? `<input class="field fq" data-q="${k}" placeholder="Chercher…" aria-label="Chercher : ${t}"><div class="flist">${l.map(b).join('')}</div>` : `<div class="chips">${l.map(b).join('')}</div>`}</details>`; }).join('');
+  return `<div class="fhead"><h3>Filtres</h3>${fActive() ? '<button type="button" class="fclr" data-a="clear">Tout effacer</button>' : ''}<button type="button" class="fx" data-a="close" aria-label="Fermer les filtres"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="fbody">${sec}</div><div class="ffoot"><button type="button" class="btn primary" data-a="close">Voir ${n} carte${n > 1 ? 's' : ''}</button></div>`;
+}
+const fq = {};   // texte tapé dans « Chercher… »
+const fqApply = el => { const q = norm(el.value); fq[el.dataset.q] = el.value; el.nextElementSibling.querySelectorAll('.frow').forEach(b => { b.hidden = !!q && !norm(b.textContent).includes(q); }); };
+// Barre au-dessus des cartes : marché ou nombre de cartes à gauche, tri et filtres à droite ; filtres actifs dessous
+function toolbarHTML(set, n, tot){
+  const how = sortOf(set), l = SORTS[set ? 'set' : 'q'], c = fCount(), mk = [['all', 'Tous'], ['intl', 'TCG'], ['asia', 'OCG']];
+  const chips = [...Object.entries(xf.f).flatMap(([k, v]) => v.map(x => [k, x, (FL[k + '|' + x] || { t: x }).t])), ...(num(xf.min) != null || num(xf.max) != null ? [['price', '', num(xf.min) == null ? `Jusqu'à ${xf.max} €` : num(xf.max) == null ? `À partir de ${xf.min} €` : `${xf.min} à ${xf.max} €`]] : [])];
+  return `<div class="tbar"><div class="tl">${set ? `<b class="tn">${c ? `${n} sur ${tot} cartes` : `${tot} carte${tot > 1 ? 's' : ''}`}</b>` : `<div class="chips" role="group" aria-label="Marché">${mk.map(([v, t]) => `<button type="button" class="chip${xf.market === v ? ' on' : ''}" data-mk="${v}" aria-pressed="${xf.market === v}">${t}</button>`).join('')}</div>`}</div>
+      <div class="tr"><div class="srt"><button type="button" class="tb" id="srtB" aria-haspopup="menu" aria-expanded="false" title="Trier les cartes">${ICO_S}<span>${l.find(x => x[0] === how)[1]}</span></button>
+        <div class="srtm" role="menu" hidden>${l.map(([v, t]) => `<button type="button" role="menuitemradio" aria-checked="${v === how}" data-s="${v}">${t}</button>`).join('')}</div></div>
+      <button type="button" class="tb${xPan ? ' on' : ''}" id="fltB" aria-expanded="${xPan}">${ICO_F}<span>Filtres</span>${c ? `<i>${c}</i>` : ''}</button></div></div>
+    ${chips.length ? `<div class="fact">${chips.map(([k, v, t]) => `<button type="button" class="fchip" data-k="${k}" data-v="${esc(v)}" aria-label="Retirer le filtre ${esc(t)}">${esc(t)}${ICO_X}</button>`).join('')}<button type="button" class="fclr" data-a="clear">Tout effacer</button></div>` : ''}`;
+}
+const fToggle = (k, v) => { const l = xf.f[k] || []; xf.f[k] = l.includes(v) ? l.filter(x => x !== v) : [...l, v]; };
+let fTimer = 0;
+function bindFilters(box, side){
+  const act = e => { const a = e.target.closest('[data-a]'); if (!a) return false; if (a.dataset.a === 'clear') xfClear(); else xPan = false; renderResults(); if (a.dataset.a === 'close' && $('#fltB')) $('#fltB').focus(); return true; };
+  side.onclick = e => { if (act(e)) return; const b = e.target.closest('[data-v]'); if (b){ fToggle(b.dataset.k, b.dataset.v); renderResults(); } };
+  side.oninput = e => { const t = e.target; if (t.dataset.q){ fqApply(t); return; }
+    if (t.id === 'xmin' || t.id === 'xmax'){ xf[t.id.slice(1)] = t.value.trim(); clearTimeout(fTimer); fTimer = setTimeout(renderResults, 450); } };
+  side.querySelectorAll('details').forEach(d => d.ontoggle = () => { fOpen[d.dataset.k] = d.open; });
+  const T = box.querySelector('.tbar'); if (!T) return;
+  $('#fltB').onclick = () => { xPan = !xPan; renderResults(); };
+  T.querySelectorAll('[data-mk]').forEach(b => b.onclick = () => { xf.market = b.dataset.mk; renderResults(); });
+  const m = T.querySelector('.srtm'), sb = $('#srtB'), shut = () => { m.hidden = true; sb.setAttribute('aria-expanded', 'false'); document.removeEventListener('click', out); }, out = e => { if (!e.target.closest('.srt')) shut(); };
+  sb.onclick = () => { if (!m.hidden){ shut(); return; } m.hidden = false; sb.setAttribute('aria-expanded', 'true'); (m.querySelector('[aria-checked=true]') || m.firstElementChild).focus(); setTimeout(() => document.addEventListener('click', out)); };
+  m.onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; (state.sort ||= {})[search.isSet ? 'set' : 'q'] = b.dataset.s; save(); shut(); renderResults(); $('#srtB') && $('#srtB').focus(); };
+  m.onkeydown = e => { const l = [...m.children], i = l.indexOf(document.activeElement); if (e.key === 'Escape'){ e.stopPropagation(); shut(); sb.focus(); } else if (/^Arrow(Down|Up)$/.test(e.key)){ e.preventDefault(); l[(i + (e.key === 'ArrowDown' ? 1 : l.length - 1)) % l.length].focus(); } };
+  const fa = box.querySelector('.fact'); if (fa) fa.onclick = e => { if (act(e)) return; const b = e.target.closest('.fchip'); if (!b) return; if (b.dataset.k === 'price') xf.min = xf.max = ''; else fToggle(b.dataset.k, b.dataset.v); renderResults(); };
+}
+addEventListener('keydown', e => { if (e.key === 'Escape' && xPan && view === 'explore' && !document.querySelector('.scrim.open')){ xPan = false; renderResults(); } });
 
 /* ---- Versions d'une carte Pokémon : Normale, Holo, Reverse, 1re édition / Illimitée ---- */
 const VICON = {
@@ -3632,13 +3775,12 @@ function expandYgo(cards, mk, onlySet){
     if (c.game !== 'ygo'){ out.push(c); continue; }
     const groups = new Map();
     const add = (pr, ocg) => { if (!pr.set || (onlySet && pr.set !== onlySet)) return;
-      if (xf.set && pr.set !== xf.set) return;
       const code = BYCODE.has(pr.set) ? pr.code : '', k = (ocg ? 'J|' : 'T|') + pr.set + '|' + code; if (!groups.has(k)) groups.set(k, { set: pr.set, ocg, prints: [], ...(code ? { code } : {}) });
       const g = groups.get(k); if (!g.prints.some(x => yRarKey(x) === yRarKey(pr) && x.code === pr.code)) g.prints.push(pr); };
     if (mk !== 'asia') (c.prints || []).forEach(pr => add(pr, false));
     if (c.eaPick && !c.eaPick.ocg && mk !== 'asia') add(c.eaPick, false);
     if (mk !== 'intl') (c.ocgPrints || []).forEach(pr => add({ ...pr, ocg: true }, true));
-    let gs = [...groups.values()].filter(g => (!xf.rarity || g.prints.some(x => sameRarity(x.rarity, xf.rarity))) && (!xf.ea || g.prints.some(x => x.ea)));
+    let gs = [...groups.values()];
     if (!gs.length){ if (!(c.prints || []).length && !(c.ocgPrints || []).length) out.push(c); continue; }
     gs.sort((a, b) => (a.ocg - b.ocg) || yDate(dates, b.prints[0]).localeCompare(yDate(dates, a.prints[0])));
     for (const g of gs){
@@ -3723,7 +3865,7 @@ const VM_ICON = { stack: '<svg viewBox="0 0 24 24" width="15" height="15" fill="
 function expandAll(cards){
   const out = [];
   for (const c of cards){
-    if (c.yg && c.yg.prints.length > 1){ c.yg.prints.forEach((pr, j) => out.push({ ...c, ygSel: j })); continue; }
+    if (c.yg && c.yg.prints.length > 1){ c.yg.prints.forEach((pr, j) => out.push({ ...c, ygSel: j, _one: true })); continue; }
     const vs = c.game === 'pkm' ? pkVars(c) : [];
     if (vs.length > 1){ vs.forEach(x => out.push({ ...c, _vk: x.k })); continue; }
     out.push(c);
@@ -4137,7 +4279,7 @@ async function openSet(g, x){
   if (g === 'pkm' && MERGED_INTO[x.id]){ const t = MERGED_INTO[x.id]; x = ((homeSets && homeSets.pkm) || []).find(y => y.id === t) || { id: t, name: MERGED_NAME[x.id] || t }; }
   const s = search, tok = ++s.token;
   resetResults(s); s.mode = 'query'; s.q = ''; s.label = x.name; s.isSet = true; s.set = { g, x };
-  xf = { ...xf, game: g, market: 'all', set: '', rarity: '', min: '', max: '', ea: false, autoGame: true };   // plus de filtres visibles dans une extension
+  xf = { ...xf, game: g, market: 'all', autoGame: true }; xfClear(); xPan = false;   // filtres remis à zéro à chaque extension, tri gardé (25/12, choix d'Ivan)
   view = 'explore'; render();
   window.scrollTo(0, 0);
   if (g === 'pkm'){
@@ -4173,7 +4315,7 @@ async function openSet(g, x){
     if (tok !== s.token) return;
     const get = l => API.getJSON(API.ygoUrl(ids ? `id=${ids.join(',')}` : `cardset=${encodeURIComponent(x.name)}`, l)).then(r => r && Array.isArray(r.data) ? r.data : []).catch(() => []);
     // Cartes de l'extension (nom français si traduit, sinon anglais)
-    const cards = await cached(`yset9:${x.name}`, async () => { const [fr, en] = await Promise.all([get('fr'), get('en')]);
+    const cards = await cached(`yset10:${x.name}`, async () => { const [fr, en] = await Promise.all([get('fr'), get('en')]);
       const seen = new Set(fr.map(c => String(c.id)));
       return fr.map(c => API.ygoNorm(c, 'fr')).concat(en.filter(c => !seen.has(String(c.id))).map(c => ({ ...API.ygoNorm(c, 'fr'), noLocalName: true }))); }).catch(() => []);
     if (tok !== s.token) return;
@@ -4188,13 +4330,16 @@ async function openSet(g, x){
 
 function renderResults(msg){
   const box = $('#sres'), side = $('#xside'); if (!box) return;
-  // Filtres : placés sous le titre des résultats (fin de la fonction) ; remis hors de la zone redessinée d'abord
-  if (side.parentElement === box) box.before(side);
+  // Panneau de filtres : sorti de la zone redessinée, puis remis à droite des cartes (fin de la fonction)
+  const pf = side.contains(document.activeElement) ? document.activeElement : null, pfk = pf && (pf.id ? '#' + pf.id : pf.dataset.q ? `[data-q="${pf.dataset.q}"]` : pf.dataset.v != null ? `[data-k="${pf.dataset.k}"][data-v="${CSS.escape(pf.dataset.v)}"]` : ''),
+    pTop = side.querySelector('.fbody') ? side.querySelector('.fbody').scrollTop : 0;   // champ actif et défilement du panneau, remis après l'affichage
+  if (box.contains(side)) box.before(side);
   markNav();
   document.querySelectorAll('#main > .layout, #main > .xhead').forEach(e => e.classList.toggle('setview', search.mode === 'home' || !!(search.isSet && search.set)));
   const s = search;
   if (s.mode === 'home' || !(s.isSet && s.set)){ xf.game = 'all'; xf.autoGame = false; }   // plus de filtre « Jeu » : toujours les deux jeux hors d'une extension
   const ae = document.activeElement, focusId = ae && /^x(min|max)$/.test(ae.id) ? ae.id : null;
+  if (msg || s.mode !== 'query'){ side.hidden = true; document.documentElement.classList.remove('fpon'); }
   if (msg){ box.innerHTML = `<div class="status">${esc(msg)}</div>`; return; }
   if (s.mode === 'link' && s.link){   // candidats d'un lien Cardmarket
     const n = s.linkCards.length;
@@ -4215,14 +4360,12 @@ function renderResults(msg){
       openTrending(c); };
     return;
   }
-  const list = allCards(s), rarF = s.isSet && s.set ? s.rarF || '' : '';
-  let cards = expandYgo(list.filter(c => xMatch(c)), xf.market, s.isSet && s.set && s.set.g === 'ygo' ? s.set.x.name : null);
-  const byCd = s.isSet && s.set && s.set.g === 'ygo' && BYCODE.has(s.set.x.name);
-  if (byCd) cards.sort((a, b) => codeRank(ygCode(a)) - codeRank(ygCode(b)));
-  // Rareté choisie dans le bloc « Par rareté » : la carte est montrée dans cette rareté
-  if (rarF) cards = s.set.g === 'pkm' ? cards.filter(c => rarKey(c.rarity, rarCtx(c)) && rarLabel(c.rarity, rarCtx(c)) === rarF)
-    : cards.filter(c => c.yg).map(c => ({ c, i: c.yg.prints.findIndex(p => yRarKey(p) === rarF) })).filter(x => x.i >= 0).map(({ c, i }) => ({ ...c, ygSel: i }));
-  side.innerHTML = xSideHTML(s, list); bindXSide();
+  const list = allCards(s), fset = s.isSet && s.set || null, allv = !!fset && setView === 'all', byCd = !!fset && fset.g === 'ygo' && BYCODE.has(fset.x.name);
+  const cards = expandYgo(list.filter(c => xMatch(c)), xf.market, fset && fset.g === 'ygo' ? fset.x.name : null);
+  const tiles = allv ? expandAll(cards) : cards, FT = filterTiles(tiles, fset, allv, byCd), shown = FT.list, how = sortOf(fset);
+  if (FT.wait){ const tk = s.token; loadPrices(FT.wait).then(() => { if (tk === s.token) renderResults(); }); }
+  // Années de sortie Pokémon : listes des extensions chargées à la demande
+  if (!fset && (xPan || how === 'new') && !s.datesAsk){ s.datesAsk = true; const tk = s.token; Promise.all([homeSets || getHomeSets().then(d => { homeSets = d; }).catch(() => {}), jpBlocs || getJpBlocs().then(d => { jpBlocs = d; }).catch(() => {})]).then(() => { if (tk === s.token) renderResults(); }); }
   // Pokémon : « Voir plus » charge d'abord la suite TCG, puis la suite OCG
   const moreMk = xf.game === 'ygo' ? null : xf.market !== 'all' ? (s.groups[xf.market].shown < s.groups[xf.market].briefs.length ? xf.market : null)
     : ['intl','asia'].find(m => s.groups[m].shown < s.groups[m].briefs.length) || null;
@@ -4244,8 +4387,8 @@ function renderResults(msg){
     return `<div class="sprow${two ? ' two' : ''}"><div class="scard"><div class="ov">Set complet</div><div class="sprog"><div class="snum"><b>${own}</b><span>sur ${stotal || '?'}<small>cartes</small></span></div>${ringHTML(pc)}</div></div>
       ${two ? `<div class="scard"><div class="ov ms">Master set</div><div class="sprog"><div class="snum"><b>${vc}</b><span>sur ${mt}<small>toutes raretés</small></span></div>${ringHTML(Math.min(100, vc / mt * 100), 'ms')}</div></div>` : ''}</div>
       <div class="scard"><div class="ov">Par rareté</div>${!rr ? '<div class="hint">Calcul des raretés…</div>' : !rr.length ? '<div class="hint">Raretés inconnues pour cette extension.</div>'
-        : `<div class="rarp${s.rarF ? ' f' : ''}">${rr.map(x => { const n = x.keys.filter(k => sset.g === 'pkm' ? hasCard(k) : owned()[k]).length;
-          const k = x.k || x.name, on = s.rarF === k; return `<button type="button" class="rarc${on ? ' on' : ''}" data-k="${esc(k)}" aria-pressed="${on}" title="${on ? 'Afficher toutes les raretés' : 'Afficher seulement : ' + esc(x.name)}"><span class="ri${x.tx ? ' tx' : ''}">${x.icon || ''}</span><span class="rn">${esc(x.name)}</span><span class="rq">${n}<small> / ${x.keys.length}</small></span><div class="prog"><i style="width:${x.keys.length ? n / x.keys.length * 100 : 0}%"></i></div></button>`; }).join('')}</div>`}</div>`; };
+        : `<div class="rarp${(xf.f.rar || []).length ? ' f' : ''}">${rr.map(x => { const n = x.keys.filter(k => sset.g === 'pkm' ? hasCard(k) : owned()[k]).length;
+          const k = x.k || x.name, on = (xf.f.rar || []).includes(k); return `<button type="button" class="rarc${on ? ' on' : ''}" data-k="${esc(k)}" aria-pressed="${on}" title="${on ? 'Afficher toutes les raretés' : 'Afficher seulement : ' + esc(x.name)}"><span class="ri${x.tx ? ' tx' : ''}">${x.icon || ''}</span><span class="rn">${esc(x.name)}</span><span class="rq">${n}<small> / ${x.keys.length}</small></span><div class="prog"><i style="width:${x.keys.length ? n / x.keys.length * 100 : 0}%"></i></div></button>`; }).join('')}</div>`}</div>`; };
   // Yu-Gi-Oh! : moyenne Cardmarket 7 j de chaque impression (produit exact via CardTrader, data/cmpg), comme Pokémon ;
   // prix TCGplayer du jour (data/tcgpx) seulement pour une impression sans produit Cardmarket connu
   // Impression dont le prix est affiché dans « Prix du marché » (clé TCGplayer « code|rareté|EA »)
@@ -4291,7 +4434,6 @@ function renderResults(msg){
     const tok = s.token;
     computeMaster(sset.x, s.groups.intl.briefs.length ? s.groups.intl.briefs : s.groups.asia.briefs, () => { if (tok !== s.token) return; if ($('#setprog')) $('#setprog').innerHTML = setProgHTML(); if ($('#setval')) $('#setval').innerHTML = setValHTML(); });
   }
-  const shown = sset && setView === 'all' ? expandAll(cards).filter(c => !rarF || !c.yg || yRarKey(c.yg.prints[c.ygSel]) === rarF) : cards;
   if (sset && setView === 'all' && sset.g === 'pkm'){ const tk = s.token, todo = cards.filter(c => c.game === 'pkm' && c.spec === undefined);
     if (todo.length && TCGPV) Promise.all(todo.map(c => loadSpecials(c).catch(() => []))).then(r => { if (tk === s.token && setView === 'all' && r.some(x => x.length)) renderResults(); }); }
   const head = sset ? `<div class="shead"><div class="gridhead">
@@ -4301,27 +4443,36 @@ function renderResults(msg){
       <div class="sstats"><div class="sgroup" id="setprog">${setProgHTML()}</div>
         <div class="scard sval" id="setval">${setValHTML()}</div></div></div>`
     : `<div class="gridhead"><h3 class="xh" style="margin:0">${esc(s.label)}</h3>
-      <span class="count">${cards.length} carte${cards.length > 1 ? 's' : ''}</span>
+      <span class="count">${shown.length} carte${shown.length > 1 ? 's' : ''}</span>
       ${busy.length ? `<span class="hint">Recherche : ${busy.join(', ')}…</span>` : ''}</div>`;
   let body;
   // Filtre TCG / OCG sans carte encore chargée de ce marché (les cartes OCG viennent après les cartes TCG) : on charge la suite tout de suite
-  if (rarF && moreMk && !s.autoMore){ s.autoMore = true; const tk = s.token;   // rareté choisie : toute l'extension est chargée d'un coup
-    (async () => { while (tk === s.token && s.groups[moreMk].shown < s.groups[moreMk].briefs.length){ const n = s.groups[moreMk].shown; await loadMore(moreMk, tk); if (s.groups[moreMk].shown === n) break; } })()
+  // Filtre, tri ou panneau ouvert dans une extension : toutes les cartes sont nécessaires (au plus 480 pour une recherche, puis « Voir plus »)
+  const need = moreMk && (fActive() || how !== (fset ? 'num' : 'rel') || (xPan && fset)) && (fset || s.groups.intl.shown + s.groups.asia.shown < 480), lTot = moreMk ? s.groups[moreMk].briefs.length : 0;
+  if (need && !s.autoMore){ s.autoMore = true; const tk = s.token;
+    (async () => { while (tk === s.token && s.groups[moreMk].shown < lTot && (fset || s.groups.intl.shown + s.groups.asia.shown < 480)){ const n = s.groups[moreMk].shown; await loadMore(moreMk, tk); if (s.groups[moreMk].shown === n) break;
+        if ($('#moreSt')) $('#moreSt').textContent = `Chargement des cartes… ${Math.min(s.groups[moreMk].shown, lTot)} sur ${lTot}`; } })()
       .finally(() => { s.autoMore = false; if (tk === s.token) renderResults(); }); }
   else if (!cards.length && moreMk && !s.autoMore){ s.autoMore = true; const tk = s.token;
     loadMore(moreMk, tk).finally(() => { s.autoMore = false; if (tk === s.token) renderResults(); }); }
-  if (!cards.length) body = `<div class="status">${busy.length || s.autoMore ? 'Recherche…' : 'Aucune carte ne correspond. Modifie la recherche ou les filtres.'}</div>`;
+  const loadSt = need ? `<div class="status" id="moreSt">Chargement des cartes… ${s.groups[moreMk].shown} sur ${lTot}</div>` : '';
+  if (!shown.length) body = FT.wait ? '<div class="status">Calcul des prix…</div>' : loadSt || `<div class="status">${busy.length || s.autoMore ? 'Recherche…' : fActive() ? 'Aucune carte ne correspond à ces filtres.<br><button type="button" class="btn" data-a="clear" id="fNone" style="margin-top:14px">Tout effacer</button>' : 'Aucune carte ne correspond. Modifie la recherche.'}</div>`;
   else {
     const left = moreMk ? s.groups[moreMk].briefs.length - s.groups[moreMk].shown : 0;
-    body = resultTiles(shown, xf.market, sset || null) + (rarF && moreMk ? '<div class="status">Chargement…</div>' : moreMk ? `<div style="text-align:center;margin-top:16px"><button class="btn" id="moreBtn">Voir plus de cartes Pokémon (${left} restantes${xf.market === 'all' ? ' en ' + MARKET_LABEL[moreMk] : ''})</button></div>` : '')
+    body = resultTiles(shown, xf.market, sset || null) + (loadSt || (moreMk ? `<div style="text-align:center;margin-top:16px"><button class="btn" id="moreBtn">Voir plus de cartes Pokémon (${left} restantes${xf.market === 'all' ? ' en ' + MARKET_LABEL[moreMk] : ''})</button></div>` : ''))
       + ((s.ygoAll || []).length >= 60 && s.q ? '<div class="hint" style="margin-top:10px">Yu-Gi-Oh! : 60 premiers résultats, précise ta recherche.</div>' : '');
   }
   // Volet de raretés ouvert : rouvert après l'arrivée de nouvelles cartes
   const popAt = sset && document.querySelector('#rgrid .tile:has(.vpop)'), popId = popAt && popAt.dataset.id;
-  box.innerHTML = head + body;
-  if (!sset && box.querySelector('.gridhead')) box.querySelector('.gridhead').after(side);   // titre, filtres, puis cartes
-  if (shown !== cards && $('#rgrid')){ $('#rgrid').classList.add('allv'); shown.forEach((c, i) => { if (c._vk){ const t = document.querySelector(`#rgrid .tile[data-r="${i}"]`); if (t) pickVar(t, c, c._vk); } }); fillYgo(shown); }
-  else if (cards.length){ fillSpecials(cards, '#rgrid'); fillYgo(cards); }
+  box.innerHTML = head + toolbarHTML(fset, shown.length, tiles.length < stotal && !allv ? stotal : tiles.length) + `<div class="gwrap${xPan ? ' on' : ''}"><div class="gmain">${body}</div></div>`;
+  // Panneau : à droite des cartes, redessiné seulement s'il a changé
+  side.hidden = !xPan; document.documentElement.classList.toggle('fpon', xPan); box.querySelector('.gwrap').append(side);
+  if (xPan){ const h = panelHTML(FT.opts, shown.length); if (side._h !== h || !side.firstChild){ side._h = h; side.innerHTML = h; }
+    side.querySelectorAll('[data-q]').forEach(el => { if (fq[el.dataset.q]){ el.value = fq[el.dataset.q]; fqApply(el); } });
+    side.querySelector('.fbody').scrollTop = pTop; const el = pfk && side.querySelector(pfk); if (el){ el.focus({ preventScroll: true }); if (el.setSelectionRange) el.setSelectionRange(el.value.length, el.value.length); } }
+  bindFilters(box, side); if ($('#fNone')) $('#fNone').onclick = () => { xfClear(); renderResults(); };
+  if (allv && $('#rgrid')){ $('#rgrid').classList.add('allv'); shown.forEach((c, i) => { if (c._vk){ const t = document.querySelector(`#rgrid .tile[data-r="${i}"]`); if (t) pickVar(t, c, c._vk); } }); fillYgo(shown); }
+  else if (shown.length){ fillSpecials(shown, '#rgrid'); fillYgo(shown); }
   if (sset) document.querySelectorAll('#rgrid .tile').forEach(t => markOwned(t, shown[+t.dataset.r], sset));
   if (popId && setView !== 'all'){ const t = [...document.querySelectorAll('#rgrid .tile')].find(x => x.dataset.id === popId); if (t) openVpop(t, shown[+t.dataset.r], sset); }
   box.querySelectorAll('.vmode button').forEach(b => b.onclick = () => { if (setView === b.dataset.m) return; setView = b.dataset.m; renderResults(); });
@@ -4372,7 +4523,7 @@ function renderResults(msg){
     setNav(top.length, i, j => openTop(top[j])); openTop(top[i]); };
   // Bloc « Par rareté » : un clic n'affiche que cette rareté, un second clic remet toutes les cartes
   if ($('#setprog')) $('#setprog').onclick = e => { const b = e.target.closest('.rarc'); if (!b) return;
-    s.rarF = s.rarF === b.dataset.k ? '' : b.dataset.k; renderResults(); };
+    FL['rar|' + b.dataset.k] ||= { t: (b.querySelector('.rn') || b).textContent, i: '' }; fToggle('rar', b.dataset.k); renderResults(); };
   if ($('#moreBtn')){ let going = false;
     const more = async () => { if (going) return; going = true; $('#moreBtn').textContent = 'Chargement…'; $('#moreBtn').disabled = true; const tok = s.token; await loadMore(moreMk, tok); if (tok === s.token) renderResults(); };
     $('#moreBtn').onclick = more;
@@ -4380,7 +4531,7 @@ function renderResults(msg){
     if ('IntersectionObserver' in window){ const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)){ io.disconnect(); more(); } }, { rootMargin: '900px 0px' });
       io.observe($('#moreBtn')); } }
   if ($('#setBack')) $('#setBack').onclick = () => { s.token++; resetResults(s); s.mode = 'home'; s.isSet = false;
-    if (xf.autoGame){ xf.game = 'all'; xf.autoGame = false; } xf.set = xf.rarity = ''; goView('sets'); };
+    if (xf.autoGame){ xf.game = 'all'; xf.autoGame = false; } xfClear(); goView('sets'); };
   if (focusId && $('#' + focusId)){ const el = $('#' + focusId); el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch(e){} }
 }
 
@@ -6076,7 +6227,7 @@ async function importFromCm(d){
 
 /* ========= Navigation & démarrage ========= */
 $('#nav').onclick = e => { const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.view === 'explore' && view === 'explore' && search.mode !== 'home'){ search.mode = 'home'; search.q = ''; search.token++; resetResults(search); xf = { ...xf, set:'', rarity:'' }; }
+  if (b.dataset.view === 'explore' && view === 'explore' && search.mode !== 'home'){ search.mode = 'home'; search.q = ''; search.token++; resetResults(search); xfClear(); xPan = false; }
   if (b.dataset.view === 'sets' && view === 'sets') setsGame = null;   // re-clic sur « Sets » : retour au choix du jeu
   if (b.dataset.view === 'wishlist') filters.list = 'all';   // menu : toujours la page des listes
   goView(b.dataset.view); };
