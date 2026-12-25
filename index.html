@@ -1007,6 +1007,11 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .mhead .x::before,.mhead .x::after{content:'';position:absolute;left:50%;top:50%;width:32px;height:2px;margin:-1px 0 0 -16px;border-radius:2px;background:#989dab;transform:rotate(45deg);transition:background-color .15s}
 .mhead .x::after{transform:rotate(-45deg)}
 .mhead .x:hover::before,.mhead .x:hover::after{background:#fff}
+/* Survol (ou clavier) : rond gris derrière la croix, sans la déplacer */
+.mhead .x,.mhead .x:hover{overflow:visible;isolation:isolate}
+#cardScrim .mhead .x,.mhead .x{border-radius:50%;transition:background-color .15s,box-shadow .15s}
+#cardScrim .mhead .x:hover,#cardScrim .mhead .x:focus-visible,.mhead .x:hover,.mhead .x:focus-visible{border-radius:50%;background:#2f3440;box-shadow:0 0 0 9px #2f3440;outline:none}
+.modal.sm .mhead .x:hover,.modal.sm .mhead .x:focus-visible{box-shadow:0 0 0 4px #2f3440}
 .modal.sm .mhead .x::before,.modal.sm .mhead .x::after{width:24px;margin-left:-12px}
 #cardPage .detail > .img:not(.pk),#detScrim .detail > .img:not(.pk){border-radius:0}
 @media(max-width:820px){#cardScrim .mhead,#detScrim .mhead{top:14px;right:14px}}
