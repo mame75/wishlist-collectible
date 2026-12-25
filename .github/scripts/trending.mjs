@@ -339,7 +339,7 @@ try {
   for (const c of (all && all.data) || []) for (const s of c.card_sets || []) count[s.set_rarity] = (count[s.set_rarity] || 0) + 1;
   for (const c of (all && all.data) || []) for (const s of c.card_sets || []){
     const mark = BAD.test(String(s.set_rarity || '').trim());
-    if (!mark && (legit.has(nm(s.set_rarity)) || count[s.set_rarity] > 3)) continue;   // vraie rareté
+    if (!mark && (/\brare$/i.test(s.set_rarity) || legit.has(nm(s.set_rarity)) || count[s.set_rarity] > 3)) continue;   // vraie rareté (« … Rare », même peu courante)
     const same = c.card_sets.filter(q => q.set_code === s.set_code && q.set_name === s.set_name && q !== s && !BAD.test(q.set_rarity)).map(q => nm(q.set_rarity));
     const tp = await byCode(String(s.set_code).toUpperCase()), miss = tp.filter(n => !same.includes(nm(n)));
     if (mark) fix[`${s.set_code}|${s.set_rarity}`] = miss.length || same.length ? miss : ['Common'];   // aucune autre information (decks) : Commune
