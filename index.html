@@ -552,14 +552,6 @@ select.field.sm{padding-right:30px;background-position:calc(100% - 17px) 14px,ca
 .qty.sm{margin:0;gap:10px}
 .qty.sm button{width:32px;height:32px;font-size:18px}
 .qty.sm b{min-width:16px;text-align:center;font-variant-numeric:tabular-nums}
-.eurin{position:relative;display:inline-flex;align-items:center}
-.eurin .field.sm{width:120px;text-align:right;padding-right:30px;-moz-appearance:textfield}
-.eurin input::-webkit-inner-spin-button,.eurin input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.eurin span{position:absolute;right:11px;color:var(--muted);font-weight:700;font-size:13px;pointer-events:none}
-.wantkv dd.gradsel{gap:8px}
-.wantkv dd.gradsel select:disabled{opacity:.55;cursor:default}
-.wantkv dd.wnote{grid-column:1/-1;border-top:0;padding-top:0}
-.wantkv dd.wnote textarea{width:100%;height:auto;min-height:62px;padding:10px 12px;font:600 13px/1.45 Manrope,sans-serif;resize:vertical;text-align:left}
 .btn.wadd{display:flex;width:calc(100% - 36px);margin:6px 18px 18px}
 @media(max-width:520px){.ctab span{display:none}.ctab{gap:6px}}
 .dside .actions{margin-top:24px}
@@ -1089,7 +1081,49 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
   .wgrid .pic .sabbr,.prar.txt{min-width:35px;height:19px;font-size:9.7px;padding:0 1px}.prar.txt{width:35px}.prar.txt small{font-size:7.8px}.prar.txt .yric{height:17px}}
 .lpc span .flag{width:20px;height:15px;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .fltxt{display:inline-flex;align-items:center;gap:7px;margin-right:12px}.fltxt .flag{width:20px;height:15px;border-radius:3px}
-.wacts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.wacts .wadd{flex:1 1 auto;width:auto;margin:0;white-space:nowrap}
+/* Onglet Want : lignes en texte, menus au clic */
+.want{padding:4px 18px 2px}
+.wrow{position:relative;border-top:1px solid rgba(255,255,255,.075)}.wrow:first-child{border-top:0}
+.wsum{display:flex;align-items:center;gap:8px;width:100%;min-height:50px;padding:0;border:0;background:none;color:var(--ink);font:700 13.5px/1.3 Manrope,system-ui,sans-serif;text-align:left}
+button.wsum,label.wsum{cursor:pointer}
+.wl{display:flex;align-items:center;gap:10px;margin-right:auto;color:var(--muted);font-weight:600;white-space:nowrap;transition:color .15s}
+.wl svg{width:16px;height:16px;flex:none;color:var(--faint)}
+button.wsum:hover .wl,label.wsum:hover .wl,.wrow.open .wl{color:var(--ink)}
+.wv{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+.wch{width:18px;height:18px;flex:none;margin-right:-3px;fill:none;stroke:var(--faint);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s,stroke .15s}
+button.wsum:hover .wch{stroke:var(--ink)}.wrow.open .wch{transform:rotate(180deg)}
+.wsum:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:8px}
+.wq{display:flex;align-items:center;gap:4px;margin-right:-7px}
+.wq b{min-width:22px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+.wq button{width:32px;height:32px;padding:0;border:0;border-radius:50%;background:none;color:var(--muted);font:500 20px/1 Manrope,sans-serif;cursor:pointer;transition:background-color .15s,color .15s}
+.wq button:hover{background:rgba(255,255,255,.08);color:var(--ink)}
+.wmore .wl svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.wmenu{position:absolute;z-index:8;right:-6px;top:calc(100% - 4px);width:max-content;min-width:200px;max-width:min(300px,100%);max-height:320px;overflow-y:auto;padding:6px;border-radius:14px;background:#2a2f3a;box-shadow:0 18px 40px -12px rgba(0,0,0,.8),0 2px 8px rgba(0,0,0,.35);scrollbar-width:thin;scrollbar-color:#4a5160 transparent}
+.wrow.up .wmenu{top:auto;bottom:calc(100% - 4px)}
+.wmore .wmenu{right:auto;left:-6px}
+.wi{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:7px 36px 7px 11px;border:0;border-radius:9px;background:none;color:#dfe2e8;font:650 13.5px/1.25 Manrope,system-ui,sans-serif;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.wi:hover,.wi:has(:focus-visible),.wi:focus-visible{background:rgba(255,255,255,.08);color:#fff;outline:none}
+.wi svg{flex:none;color:var(--muted)}
+.wi input{position:absolute;opacity:0;pointer-events:none}
+.wi.on::after,.wi:has(input:checked)::after{content:'';position:absolute;right:15px;top:50%;width:5px;height:10px;margin-top:-7px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.wi .flag{width:20px;height:15px;border-radius:3px;box-shadow:none}
+.wi.add{color:var(--muted)}#lpick input.field{width:100%;height:38px;margin:2px 0;border-radius:9px;font-size:13.5px}
+.wcols{display:grid;grid-template-columns:1fr 92px;gap:6px}.wcols .wgr{max-height:266px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#4a5160 transparent;border-left:1px solid rgba(255,255,255,.08);padding-left:6px}.wgr.off{opacity:.4}
+.weur{display:flex;align-items:center;gap:4px}
+.weur input{width:110px;padding:6px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:right;-moz-appearance:textfield;outline:none}
+.weur input::-webkit-inner-spin-button,.weur input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.wsum input::placeholder,.wsum textarea::placeholder{color:var(--faint);font-weight:600}
+.wsum.wnt{display:block;padding:14px 0 12px}
+.wnt textarea{display:block;width:100%;min-height:24px;margin-top:8px;padding:0;border:0;background:none;color:var(--ink);font:600 13.5px/1.5 Manrope,sans-serif;resize:none;outline:none;field-sizing:content}
+.wrow:has(.weur input:focus),.wrow:has(textarea:focus){border-top-color:rgba(255,255,255,.3)}
+.wbar{position:relative;z-index:5;display:grid;gap:4px;padding:10px 18px 18px;background:var(--surface);border-radius:0 0 18px 18px}
+.wbar .btn.wadd{width:100%;height:46px;margin:0}
+.wdel{height:38px;border:0;border-radius:10px;background:none;color:var(--muted);font:700 13px/1 Manrope,sans-serif;cursor:pointer}.wdel:hover{color:#ff7b7b}
+.wbar:has(.wdel){padding-bottom:8px}
+/* Ordinateur : le bouton reste visible en bas de la fiche quand la colonne défile */
+@media(min-width:821px){.wbar{position:sticky;bottom:-30px}
+  .dside:has(.cpanel[data-on="want"]).fadeb::after{content:none}
+  .dside.more .wbar::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:22px;background:linear-gradient(transparent,var(--surface));pointer-events:none}}
 .cpane{display:flow-root}   /* la marge du bouton reste dans le bloc */
 .lpick .chip.add{color:#c3c8d2}
 .lpick input.field{height:40px;width:190px;border-radius:12px;font-size:13px}
@@ -1243,26 +1277,26 @@ const inList = (it, id) => id === 'main' ? !(it.lists || []).some(x => lists().s
 const curList = () => shared || filters.list === 'all' ? null : filters.list === 'main' ? { id: 'main', name: 'Ma wishlist' } : lists().find(l => l.id === filters.list) || null;
 const listItems = id => state.items.filter(it => inList(it, id));
 // Choix de la liste d'une carte : « Ma wishlist » (aucune liste), les listes, et la création d'une liste sur place
-const listChipsHTML = sel => `<div class="lpick" id="lpick"><button type="button" class="chip ${lists().some(l => sel.includes(l.id)) ? '' : 'on'}" data-l="">Ma wishlist</button>${lists().map(l =>
-    `<button type="button" class="chip ${sel.includes(l.id) ? 'on' : ''}" data-l="${esc(l.id)}">${esc(l.name)}</button>`).join('')}<button type="button" class="chip add" data-l="new">+ Nouvelle liste</button></div>`;
+const listChipsHTML = sel => `<div id="lpick"><button type="button" class="wi ${lists().some(l => sel.includes(l.id)) ? '' : 'on'}" data-l="">Ma wishlist</button>${lists().map(l =>
+    `<button type="button" class="wi ${sel.includes(l.id) ? 'on' : ''}" data-l="${esc(l.id)}">${esc(l.name)}</button>`).join('')}<button type="button" class="wi add" data-l="new">+ Nouvelle liste</button></div>`;
 function bindListPick(){
   const b = $('#lpick'); if (!b) return;
   const main = b.querySelector('[data-l=""]'), sync = () => main.classList.toggle('on', !readListPick().length);
-  b.onclick = e => { const c = e.target.closest('.chip'); if (!c) return;
+  b.onclick = e => { const c = e.target.closest('.wi'); if (!c) return;
     if (c.dataset.l === 'new'){ newList(c); return; }
-    if (c === main) b.querySelectorAll('.chip').forEach(x => x.classList.remove('on')); else c.classList.toggle('on');
+    if (c === main) b.querySelectorAll('.wi').forEach(x => x.classList.remove('on')); else c.classList.toggle('on');
     sync(); };
   const newList = add => {
     const inp = document.createElement('input'); Object.assign(inp, { className: 'field', maxLength: 40, placeholder: 'Nom de la liste' }); inp.setAttribute('aria-label', 'Nom de la nouvelle liste');
     add.hidden = true; add.after(inp); inp.focus(); let done = false;
     const end = ok => { if (done) return; done = true; const name = inp.value.trim().replace(/\s+/g, ' ');
       if (ok && name){ const l = { id: uid(), name }; lists().push(l); save();
-        const c = document.createElement('button'); c.type = 'button'; c.className = 'chip on'; c.dataset.l = l.id; c.textContent = name; add.before(c); }
+        const c = document.createElement('button'); c.type = 'button'; c.className = 'wi on'; c.dataset.l = l.id; c.textContent = name; add.before(c); }
       inp.remove(); add.hidden = false; sync(); };
     inp.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); end(true); } else if (e.key === 'Escape'){ e.stopPropagation(); end(false); } };
     inp.onblur = () => end(true); };
 }
-const readListPick = () => [...document.querySelectorAll('#lpick .chip.on')].map(c => c.dataset.l).filter(Boolean);
+const readListPick = () => [...document.querySelectorAll('#lpick .wi.on')].map(c => c.dataset.l).filter(Boolean);
 function save(){ migrateOwned(); try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e){ toast('Sauvegarde impossible dans ce navigateur'); } }
 
 /* ========= Cache local (24 h) =========
@@ -4289,8 +4323,9 @@ const langsOf = it => (it.langs && it.langs.length ? it.langs : [it.lang]).filte
 // Seulement les langues du marché de la carte : TCG (FR, EN, DE, IT…) ou OCG (JP, KR, CN)
 const ASIA_L = ['ja', 'ko', 'zh'];
 // Aucune langue choisie dans ce marché (ex. passage à une édition japonaise) : celle de la carte
-const langPickHTML = (game, sel, lang) => { const of = l => ASIA_L.includes(l) === ASIA_L.includes(lang); if (!sel.some(of)) sel = [lang]; return `<div class="lpk" id="langpick">${GAMES[game].langs.filter(([l]) => of(l)).map(([l, lab]) =>
-  `<label class="lpc"><input type="checkbox" value="${l}" ${sel.includes(l) ? 'checked' : ''}><span>${flagImg(l)}${lab}</span></label>`).join('')}</div>`; };
+const LANG_NAME = { fr: 'Français', en: 'Anglais', de: 'Allemand', it: 'Italien', es: 'Espagnol', pt: 'Portugais', ja: 'Japonais', ko: 'Coréen', zh: 'Chinois' };
+const langPickHTML = (game, sel, lang) => { const of = l => ASIA_L.includes(l) === ASIA_L.includes(lang); if (!sel.some(of)) sel = [lang]; return `<div id="langpick">${GAMES[game].langs.filter(([l]) => of(l)).map(([l]) =>
+  `<label class="wi"><input type="checkbox" value="${l}" ${sel.includes(l) ? 'checked' : ''}>${flagImg(l)}<span>${LANG_NAME[l] || l}</span></label>`).join('')}</div>`; };
 const readLangs = () => [...document.querySelectorAll('#langpick input:checked')].map(i => i.value);
 function bindVersionFields(){
   if ($('#ced')) $('#ced').onclick = e => { const b = e.target.closest('button'); if (!b) return;
@@ -5185,6 +5220,74 @@ async function openPkmVersions(card, onPick, box){
 let cardTab = 'det', cardTabRep = null;
 const CONDS = [['', 'Peu importe'], ['MT', 'Mint'], ['NM', 'Near Mint'], ['EX', 'Excellent'], ['GD', 'Good'], ['LP', 'Light Played'], ['PL', 'Played'], ['PO', 'Poor']];
 const TABI = { det: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>', rep: DI_RAW.rep, want: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>' };
+/* Onglet Want : chaque ligne montre sa valeur en texte, un clic ouvre un petit menu. Trois lignes au départ (liste, quantité, langues) ;
+   les précisions (état, gradation, prix souhaité, note) n'apparaissent que remplies ou ajoutées par « Ajouter une précision » */
+const WPREC = [['cond', 'État'], ['grad', 'Gradation'], ['eur', 'Prix souhaité'], ['note', 'Note']];
+function wantHTML(card, pre){
+  const g = !!pre.graded, px = card.prices && card.prices.normal;
+  const lab = (k, t) => `<span class="wl">${DI[k] || ''}${t}</span>`, chev = '<svg class="wch" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>';
+  const row = (k, t, menu, hide) => `<div class="wrow" data-k="${k}"${hide ? ' hidden' : ''}><button type="button" class="wsum" aria-expanded="false">${lab(k, t)}<span class="wv"></span>${chev}</button><div class="wmenu" hidden>${menu}</div></div>`;
+  const item = (f, v, t) => `<button type="button" class="wi" data-f="${f}" data-v="${esc(v)}">${esc(t)}</button>`;
+  return `<div class="want" id="want">
+    ${row('list', 'Liste', listChipsHTML(pre.lists || [lastList().id].filter(Boolean)))}
+    <div class="wrow"><div class="wsum">${lab('qty', 'Quantité')}<span class="wq" id="wqty"><button type="button" data-d="-1" aria-label="Un de moins">−</button><b id="wqtyn">${Math.max(1, +pre.qty || 1)}</b><button type="button" data-d="1" aria-label="Un de plus">+</button></span></div></div>
+    ${row('lang', 'Langues', langPickHTML(card.game, pre.langs || [card.lang], card.lang))}
+    ${row('cond', 'État', `<input type="hidden" id="ccond" value="${esc(pre.cond || '')}">` + CONDS.map(([v, l]) => item('ccond', v, l)).join(''), !pre.cond)}
+    ${row('grad', 'Gradation', `<input type="hidden" id="cgrader" value="${g ? esc(pre.grader || 'PSA') : ''}"><input type="hidden" id="cgrade" value="${g ? esc(pre.grade || '10') : ''}">
+      <div class="wcols"><div>${['', ...GRADERS].map(x => item('cgrader', x, x || 'Aucune')).join('')}</div><div class="wgr">${GRADES.map(x => item('cgrade', x, x)).join('')}</div></div>`, !g)}
+    <div class="wrow" data-k="eur"${pre.wantPrice == null || pre.wantPrice === '' ? ' hidden' : ''}><label class="wsum">${lab('eur', 'Prix souhaité')}<span class="weur"><input id="cwant" type="number" min="0" step="0.01" inputmode="decimal" placeholder="${px != null ? px : '0'}" value="${pre.wantPrice ?? ''}"> €</span></label></div>
+    <div class="wrow" data-k="note"${pre.note ? '' : ' hidden'}><label class="wsum wnt">${lab('note', 'Note')}<textarea id="cnote" rows="1" placeholder="Ex. : seulement bien centrée…">${esc(pre.note || '')}</textarea></label></div>
+    <div class="wrow wmore" data-k="add"><button type="button" class="wsum" aria-expanded="false"><span class="wl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter une précision</span></button>
+      <div class="wmenu" hidden>${WPREC.map(([k, t]) => `<button type="button" class="wi" data-add="${k}">${DI[k] || ''}${t}</button>`).join('')}</div></div>
+  </div>`;
+}
+const wRowOf = k => document.querySelector(`#want .wrow[data-k="${k}"]`);
+function wantPaint(){
+  if (!$('#want')) return;
+  const set = (k, t) => { const e = wRowOf(k).querySelector('.wv'); if (e.textContent !== t) e.textContent = t; };
+  const few = l => l.length > 3 ? l.slice(0, 2).join(', ') + ' +' + (l.length - 2) : l.join(', ');
+  set('list', few([...document.querySelectorAll('#lpick .wi.on')].map(x => x.textContent)));
+  set('lang', few(readLangs().map((l, i) => i ? LANG_NAME[l].toLowerCase() : LANG_NAME[l])) || 'À choisir');
+  set('cond', (CONDS.find(([v]) => v === $('#ccond').value) || CONDS[0])[1]);
+  set('grad', $('#cgrader').value ? `${$('#cgrader').value} ${$('#cgrade').value}` : 'Aucune');
+  document.querySelectorAll('#want .wi[data-f]').forEach(b => b.classList.toggle('on', $('#' + b.dataset.f).value === b.dataset.v));
+  document.querySelector('#want .wgr').classList.toggle('off', !$('#cgrader').value);
+  // Précisions encore disponibles
+  WPREC.forEach(([k]) => { document.querySelector(`#want [data-add="${k}"]`).hidden = !wRowOf(k).hidden; });
+  wRowOf('add').hidden = WPREC.every(([k]) => !wRowOf(k).hidden);
+}
+// Ferme le menu ouvert ; une précision laissée vide disparaît
+function wantClose(){
+  const o = document.querySelector('#want .wrow.open'); if (!o) return false;
+  o.classList.remove('open', 'up'); o.querySelector('.wmenu').hidden = true; o.querySelector('.wsum').setAttribute('aria-expanded', 'false');
+  if (o.dataset.k === 'cond' && !$('#ccond').value || o.dataset.k === 'grad' && !$('#cgrader').value) o.hidden = true;
+  wantPaint(); return true;
+}
+function wantOpen(o){
+  wantClose(); o.hidden = false; o.classList.add('open'); const m = o.querySelector('.wmenu'); m.hidden = false; o.querySelector('.wsum').setAttribute('aria-expanded', 'true');
+  // Pas la place en dessous : le menu s'ouvre au-dessus de sa ligne
+  const low = Math.min(innerHeight - 12, ...[...document.querySelectorAll('#cardScrim .modal')].map(x => x.getBoundingClientRect().bottom - 8)), r = m.getBoundingClientRect();
+  if (r.bottom > low && o.getBoundingClientRect().top - r.height > 70) o.classList.add('up');
+  wantPaint();
+}
+function bindWant(){
+  const box = $('#want'); if (!box) return;
+  new MutationObserver(wantPaint).observe($('#lpick'), { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  $('#langpick').onchange = wantPaint;
+  box.addEventListener('click', e => {
+    const a = e.target.closest('[data-add]');
+    if (a){ wantClose(); const o = wRowOf(a.dataset.add); o.hidden = false; const f = o.querySelector('input:not([type=hidden]),textarea'); if (f){ wantPaint(); f.focus(); } else wantOpen(o); return; }
+    const i = e.target.closest('.wi[data-f]');
+    if (i){ const f = i.dataset.f, gr = $('#cgrade'); if (f === 'cgrade' && !$('#cgrader').value) $('#cgrader').value = 'PSA';
+      $('#' + f).value = i.dataset.v; if (f === 'cgrader') gr.value = i.dataset.v ? gr.value || '10' : '';
+      if (f === 'cgrader' && i.dataset.v) wantPaint(); else wantClose(); return; }   // société choisie : le menu reste ouvert pour la note
+    const sm = e.target.closest('button.wsum');
+    if (sm){ const o = sm.closest('.wrow'); if (o.classList.contains('open')) wantClose(); else wantOpen(o); } });
+  box.addEventListener('focusout', e => { const o = e.target.closest('.wrow'); if (o && /^(eur|note)$/.test(o.dataset.k) && !e.target.value.trim()){ o.hidden = true; wantPaint(); } });
+  wantPaint();
+}
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#want .wrow.open')) wantClose(); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !(e.target.matches && e.target.matches('#lpick input')) && wantClose()){ e.stopPropagation(); e.preventDefault(); } }, true);
 function cardTabsHTML(card, market, pre){
   const ico = k => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TABI[k]}</svg>`;
   const ygN = card.game === 'ygo' ? withExtra(card).length : 0;
@@ -5205,19 +5308,9 @@ function cardTabsHTML(card, market, pre){
       </dl></div>
       <div class="cpane" data-p="rep" ${cardTab === 'rep' ? '' : 'hidden'}>${card.game === 'pkm' || ygN ? '<div id="repPanel" class="reppanel"></div>'
         : '<div class="status">Aucune autre édition connue.</div>'}</div>
-      <div class="cpane" data-p="want" ${cardTab === 'want' ? '' : 'hidden'}>${pre.ro ? roWantHTML(card, pre.ro) : `<dl class="kv wantkv">
-        ${dt('list', 'Liste')}<dd>${listChipsHTML(pre.lists || [lastList().id].filter(Boolean))}</dd>
-        ${dt('qty', 'Quantité')}<dd><div class="qty sm" id="wqty"><button type="button" data-d="-1" aria-label="Un de moins">−</button><b id="wqtyn">${Math.max(1, +pre.qty || 1)}</b><button type="button" data-d="1" class="plus" aria-label="Un de plus">+</button></div></dd>
-        ${dt('lang', 'Langues')}<dd>${langPickHTML(card.game, pre.langs || [card.lang], card.lang)}</dd>
-        ${dt('cond', 'État')}<dd><select class="field sm" id="ccond">${CONDS.map(([v, l]) => `<option value="${v}" ${(pre.cond || '') === v ? 'selected' : ''}>${v ? v + ' · ' : ''}${l}</option>`).join('')}</select></dd>
-        ${dt('grad', 'Gradation')}<dd class="gradsel">
-          <select class="field sm" id="cgrader" aria-label="Société de gradation">${['', ...GRADERS].map(x => `<option value="${x}" ${g ? x === (pre.grader || 'PSA') ? 'selected' : '' : !x ? 'selected' : ''}>${x || '—'}</option>`).join('')}</select>
-          <select class="field sm" id="cgrade" aria-label="Note de gradation" ${g ? '' : 'disabled'}>${['', ...GRADES].map(x => `<option value="${x}" ${g ? x === (pre.grade || '10') ? 'selected' : '' : !x ? 'selected' : ''}>${x || '—'}</option>`).join('')}</select></dd>
-        ${dt('eur', 'Prix souhaité')}<dd><label class="eurin"><input class="field sm" id="cwant" type="number" min="0" step="0.01" inputmode="decimal" placeholder="${card.prices && card.prices.normal != null ? String(card.prices.normal).replace('.', ',') : '—'}" value="${pre.wantPrice ?? ''}"><span>€</span></label></dd>
-        ${dt('note', 'Note')}<dd class="wnote"><textarea class="field" id="cnote" rows="2" placeholder="Ex. : pour l'anniversaire de…, seulement centrée…">${esc(pre.note || '')}</textarea></dd>
-      </dl>
-      ${pre.item ? '<div class="wacts"><button class="btn primary wadd" id="confirmAdd">Enregistrer</button><button class="btn danger wadd" id="delItem">Retirer de ma wishlist</button></div>'
-        : '<button class="btn primary wadd" id="confirmAdd">Ajouter à ma wishlist</button>'}`}</div>
+      <div class="cpane" data-p="want" ${cardTab === 'want' ? '' : 'hidden'}>${pre.ro ? roWantHTML(card, pre.ro) : `${wantHTML(card, pre)}
+      ${pre.item ? '<div class="wbar"><button class="btn primary wadd" id="confirmAdd">Enregistrer</button><button type="button" class="wdel" id="delItem">Retirer de ma wishlist</button></div>'
+        : '<div class="wbar"><button class="btn primary wadd" id="confirmAdd">Ajouter à ma wishlist</button></div>'}`}</div>
     </div>`;
 }
 // Nom de l'extension en tête de fiche : ouvre l'extension (cartes dans Explore)
@@ -5257,9 +5350,6 @@ function bindCardTabs(card){
     const pnl = box.nextElementSibling; pnl.dataset.on = cardTab; pnl.querySelectorAll('.cpane').forEach(p => p.hidden = p.dataset.p !== cardTab);
     if (cardTab === 'rep' && cardTabRep) cardTabRep(); };
   const q = $('#wqty'); if (q) q.onclick = e => { const b = e.target.closest('button'); if (!b) return; $('#wqtyn').textContent = Math.max(1, +$('#wqtyn').textContent + +b.dataset.d); };
-  // Sans société de gradation : pas de note (« — ») ; une société choisie : note 10 par défaut
-  if ($('#cgrader')) $('#cgrader').onchange = () => { const on = !!$('#cgrader').value, gr = $('#cgrade');
-    gr.disabled = !on; if (!on) gr.value = ''; else if (!gr.value) gr.value = '10'; };
 }
 
 function openCardPage(){
@@ -5453,7 +5543,7 @@ function renderConfigure(card, pre){
   bindImgPaste(d => { card.userImg = d; card.img = card.imgHi = d; card.printArt = true; swapImg('#cardPage', card); setUserArt(card, curKey(), d); render(); },
     async () => { await setUserArt(card, curKey(), null); card.userImg = null; card.img = card.baseImg; card.imgHi = card.baseImgHi; card.printArt = false;
                   swapImg('#cardPage', card); if (card.game === 'ygo' && curKey()) applyArt(curKey()); render(); });
-  bindListPick(); bindCardTabs(card);
+  bindListPick(); bindCardTabs(card); bindWant();
   // Carte Yu-Gi-Oh! venue d'une liste (Explore, wishlist) sans son type : complété depuis la fiche complète
   if (card.game === 'ygo' && !card.ytype && !card.manual) API.ygoCard(card.id, card.lang || 'fr').then(c2 => {
     if (!c2 || !c2.ytype || !$('#ygRar')) return; Object.assign(card, { ytype: c2.ytype, race: c2.race, attribute: c2.attribute });
