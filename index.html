@@ -1751,7 +1751,8 @@ async function cmyOf(p){
   const m = await jsonOnce(CMY, pre, `data/cmy/${encodeURIComponent(pre)}.json`);
   const k = `${code}|${norm(p.rarity)}`;
   // Appariement par prix seulement fiable quand le code n'existe qu'en une version chez Cardmarket
-  if (Object.keys(m).filter(x => x.startsWith(code + '|')).length > 1) return null;
+  const ks = Object.keys(m).filter(x => x.startsWith(code + '|')); if (ks.length > 1) return null;
+  if (ks.length && !p.ea && /\|(new|reprint|\d+)$/.test(ks[0])) return m[ks[0]];   // mention de la liste (« New », « 2 »…) à la place de la rareté : code unique, même carte
   return (p.ea ? m[k + '|EA'] : m[k] || (p.eaOnly ? m[k + '|EA'] : null)) || null;
 }
 // CardTrader (data/ct) : n° produit TCGplayer → n° produit Cardmarket, correspondance exacte version par version
@@ -4187,6 +4188,12 @@ function renderResults(msg){
         const pc = g ? (g[0] ?? g[1] ?? g[3]) : null, p = pc > 0 ? pc : !cm && v && v[0] > 0 ? v[0] * FX : null; if (!p) return;   // produit Cardmarket connu mais sans vente récente : pas de prix, comme sur la fiche
         const a = agg[c.id] ||= {   /* une fois par carte : LOB-001 et LOB-EN001 sont la même */ id: String(c.id), name: c.name, img: c.img, low: Infinity, price: 0, tpN: 0 };
         a.low = Math.min(a.low, p);   /* total : secours TCGplayer compris ; liste des plus chères : prix Cardmarket seulement, comme la fiche */ if (pc > 0 && p > a.price){ a.price = p; a.key = k; } if (!(pc > 0)) a.tpN++; });
+      // Carte inconnue de TCGplayer (Legendary 5D's Decks…) : prix Cardmarket de son code, comme sur la fiche
+      const known = new Set([...Object.keys(m || {}), ...Object.keys(tp || {})].map(k => k.split('|')[0]));
+      await mapLimit(list.flatMap(c => (c.prints || []).filter(p => p.set === sset.x.name && p.code && !known.has(String(p.code).toUpperCase())).map(p => [c, p])), 8, async ([c, p]) => {
+        const g = await cmyOf(p).catch(() => null), pr = g ? (g[0] ?? g[1] ?? g[3]) : null; if (!(pr > 0)) return;
+        const a = agg[c.id] ||= { id: String(c.id), name: c.name, img: c.img, low: Infinity, price: 0, tpN: 0 };
+        a.low = Math.min(a.low, pr); if (pr > a.price){ a.price = pr; a.key = `${String(p.code).toUpperCase()}|${norm(p.rarity)}${p.ea ? '|EA' : ''}`; } });
       const vals = Object.values(agg);
       // Vignettes : la version dont le prix est affiché (une carte peut avoir plusieurs illustrations), comme sur la fiche
       await mapLimit(vals.filter(v => v.key).sort((a, b) => b.price - a.price).slice(0, 10), 5, async t => { const c0 = list.find(c => String(c.id) === t.id), pr = c0 && topPrint(t, c0).p; if (!pr) return;
