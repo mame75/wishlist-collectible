@@ -754,6 +754,8 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .layout{padding-top:20px}
 .side{top:104px}
 .xhead:not(.xfilt){padding-top:14px}
+.ygcats{margin-top:8px;flex-wrap:wrap}.ygcats .chip small{margin-left:7px;font-size:12px;font-weight:600;opacity:.6}
+@media(max-width:900px){.ygcats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding:2px 14px 6px}.ygcats::-webkit-scrollbar{display:none}.ygcats .chip{flex:none}}
 /* Écrans moyens : menu réduit aux icônes */
 @media(min-width:901px) and (max-width:1240px){
   :root{--side:66px}
@@ -3639,7 +3641,18 @@ function resultTiles(cards, mk, sset){
 }
 
 /* ---- Accueil d'Explore : dernières extensions ---- */
-const YGO_TOURNEY = /tournament|\bots\b|championship|prize card|winner'?s pack|thank you pack|duelist league|turbo pack|astral pack|participation|\bycs\b|world champ|regional|national|premiere|sneak peek|special edition prize|wcq/i;
+// Extensions Yu-Gi-Oh! (25/12, choix d'Ivan) : les classiques par année, le reste dans des catégories à part, d'après leur nom
+const YCATS = [['main', 'Classiques'], ['deck', 'Decks'], ['box', 'Coffrets et tins'], ['tour', 'Tournois'], ['dt', 'Duel Terminal'], ['spec', 'Éditions spéciales'], ['promo', 'Promos']];
+function ygoCat(x){
+  const t = x.name;
+  if (/: (?:super|advance|deluxe|special) edition|\bspecial edition$|special set$|^structure deck: deluxe/i.test(t) && x.n < 16 && !/movie pack/i.test(t)) return 'spec';
+  if (/\bots\b|tournament pack|astral pack|turbo pack|champion pack|star pack|battle pack|winner'?s pack|thank you pack|duelist league|hobby league|prize card|championship|national|regional|\bycs\b|\bwcs\b|\bwcq\b|grand tournament|limited pack|event pack|war of the giants/i.test(t)) return 'tour';
+  if (/sneak peek|participation|promo|collaboration|subscription|demo (deck|pack)|sweepstakes|theater|movie pack|premiere|launch event|advent calendar|exclusive|mcdonald|sample|duel disk|power of chaos|\bplus$/i.test(t)) return 'promo';
+  if (/duel terminal|hidden arsenal/i.test(t)) return 'dt';
+  if (/\bdecks?\b|starter set|super starter|speed duel.*box|speed duel gx/i.test(t)) return 'deck';
+  if (/\btins?\b|legendary collection|collector box|master collection|box set|kaiba set|hero collection|pot collection|duel overload|duel devastator|duel power$/i.test(t)) return 'box';
+  return x.n < 10 ? 'promo' : 'main';   // les tout petits produits (1 à 9 cartes) sont des promos
+}
 // Séries Pokémon hors blocs principaux : affichées à la fin
 // (dans l'ordre de Dex : McDonald's, Decks, Kits du dresseur, POP, Énergies, Collections diverses)
 const SIDE_SERIES = ['mc', 'decks', 'tk', 'pop', 'nrj', 'misc'];
@@ -3659,9 +3672,9 @@ async function getHomeSets(){
   const today = new Date().toISOString().slice(0, 10);
   const [ps, ys, series] = await Promise.all([
     cached('home2:psets', () => API.getJSON('https://api.tcgdex.net/v2/fr/sets')).catch(() => []),
-    cached('home5:ysets', () => API.getJSON('https://db.ygoprodeck.com/api/v7/cardsets.php').then(r => Array.isArray(r)
-      ? r.filter(x => x.tcg_date && x.num_of_cards >= 10).sort((a, b) => b.tcg_date.localeCompare(a.tcg_date)).slice(0, 160)
-          .map(x => ({ name: String(x.set_name).replace(/&apos;|&#0?39;/g, "'").replace(/&amp;/g, '&'), code: x.set_code, n: x.num_of_cards, date: x.tcg_date, img: x.set_image || null })) : [])).catch(() => []),
+    cached('home6:ysets', () => API.getJSON('https://db.ygoprodeck.com/api/v7/cardsets.php').then(r => Array.isArray(r)
+      ? [...r].sort((a, b) => (b.tcg_date || '').localeCompare(a.tcg_date || ''))
+          .map(x => ({ name: String(x.set_name).replace(/&apos;|&#0?39;/g, "'").replace(/&amp;/g, '&'), code: x.set_code, n: x.num_of_cards, date: x.tcg_date || '', img: x.set_image || null })) : [])).catch(() => []),
     cached('home4:pseries', async () => { const l = await API.getJSON('https://api.tcgdex.net/v2/fr/series');
       return (await Promise.all((l || []).filter(s => s.id !== 'tcgp').map(s => API.getJSON(`https://api.tcgdex.net/v2/fr/series/${encodeURIComponent(s.id)}`).catch(() => null)))).filter(Boolean)
         .map(s => ({ id: s.id, name: s.name, logo: s.logo ? s.logo + '.png' : '', date: s.releaseDate || '', sets: (s.sets || []).map(x => ({ id: x.id, name: x.name, n: x.cardCount && (x.cardCount.total || x.cardCount.official), img: x.logo ? x.logo + '.png' : '' })) })); }).catch(() => [])
@@ -3716,9 +3729,10 @@ async function getHomeSets(){
   const allSets = blocs.flatMap(s => s.sets);
   for (const [sub, main] of Object.entries(LOGO_OF)){ const a = allSets.find(x => x.id === sub), b = allSets.find(x => x.id === main);
     if (a && b && !a.img && !LOGO[a.id]) a.img = LOGO[b.id] && (b.card || !b.img) ? `data/logo/${b.id}.png` : b.img; }
-  // Yu-Gi-Oh! : extensions classiques (boosters, decks, coffrets…) et extensions de tournoi (packs OTS, lots de tournoi, cartes de championnat…)
-  const yr = (ys || []).filter(x => x.date <= today).map(x => ({ ...x, tour: YGO_TOURNEY.test(x.name) || /^(OP|UP|TP|WI|TYP|YCS|WCS|WCP)\d/i.test(x.code || '') }));
-  return { blocs, pkm: blocs.flatMap(s => s.sets), ygo: [...yr.filter(x => !x.tour).slice(0, 36), ...yr.filter(x => x.tour).slice(0, 18)] };
+  // Yu-Gi-Oh! : toutes les extensions sorties ; nombre de cartes différentes et carte de couverture : data/ygsets.json (refait chaque jour)
+  const yinfo = await fetch('data/ygsets.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  const yr = (ys || []).filter(x => x.date <= today).map(x => { const i = yinfo[x.name] || [], y = { ...x, n: i[0] || x.n, cover: i[1] ? `https://images.ygoprodeck.com/images/cards_small/${i[1]}.jpg` : '' }; return { ...y, cat: ygoCat(y) }; });
+  return { blocs, pkm: blocs.flatMap(s => s.sets), ygo: yr };
 }
 // Extensions anglaises : nom français quand il existe, sinon le nom anglais (le jeu n'est pas sorti en France)
 const EN_SET_FR = { base4: 'Set de Base 2', lc: 'Collection Légendaire', bw11: 'Trésors Légendaires', pop5: 'POP Série 5', pop6: 'POP Série 6', pop8: 'POP Série 8',
@@ -3866,11 +3880,12 @@ function blocLogos(s){
 function setTileHTML(g, x, k){
   const yimg = g === 'ygo' ? ygoSetImg(x) : null, alt = g === 'ygo' ? x.img || `https://images.ygoprodeck.com/images/sets/${x.code}.jpg` : null;
   const src = g === 'pkm' ? pkmSetLogo(x) : yimg || alt;
-  const fb = g === 'pkm' ? enAlt(src) : yimg ? alt : null;   // logo français introuvable : logo anglais
+  const cov = g === 'ygo' && x.cover || '';   // aucun visuel d'extension : une carte de l'extension
+  const fb = g === 'pkm' ? enAlt(src) : yimg ? alt : cov || null;   // logo français introuvable : logo anglais
   const sym = g === 'pkm' ? symHTML(x.id, x.name) : x.code ? `<span class="sabbr">${esc(x.code)}</span>` : '';
   const own = ownCount(g, x), mt = masterTot(g, x), pc = x.n ? Math.min(100, own / x.n * 100) : 0;
   return `<button class="settile${g === 'ygo' ? ' yg' : ''}" data-g="${g}" data-k="${esc(k)}">
-      <div class="lg">${src ? `${g === 'pkm' ? `<img class="lgbg" src="${esc(src)}" alt="" aria-hidden="true" loading="lazy"${fb ? ` data-fb="${esc(fb)}"` : ''} onerror="if(this.dataset.fb){this.src=this.dataset.fb;delete this.dataset.fb}else this.remove()">` : ''}<img class="lgi${yimg ? ' ybanner' : ''}" src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer"${fb ? ` data-fb="${esc(fb)}"` : ''} onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.classList.remove('ybanner');delete this.dataset.fb}else{const b=this.previousElementSibling;if(b&&b.classList.contains('lgbg'))b.remove();this.remove()}">` : g === 'pkm' ? sym : ''}</div>
+      <div class="lg">${src ? `${g === 'pkm' ? `<img class="lgbg" src="${esc(src)}" alt="" aria-hidden="true" loading="lazy"${fb ? ` data-fb="${esc(fb)}"` : ''} onerror="if(this.dataset.fb){this.src=this.dataset.fb;delete this.dataset.fb}else this.remove()">` : ''}<img class="lgi${yimg ? ' ybanner' : ''}" src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer"${fb ? ` data-fb="${esc(fb)}"` : ''}${yimg && cov ? ` data-fb2="${esc(cov)}"` : ''} onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.classList.remove('ybanner');delete this.dataset.fb}else if(this.dataset.fb2){this.src=this.dataset.fb2;delete this.dataset.fb2}else{const b=this.previousElementSibling;if(b&&b.classList.contains('lgbg'))b.remove();this.remove()}">` : g === 'pkm' ? sym : ''}</div>
       <div class="sinfo">
         <div class="tname" title="${esc(x.name)}">${esc(x.name)}</div>
         <div class="tsub">${x.date ? new Date(x.date).toLocaleDateString('fr-FR', { day:'numeric', month:'short', year:'numeric' }) : ''}</div>
@@ -3880,7 +3895,7 @@ function setTileHTML(g, x, k){
     </button>`;
 }
 const autoOpened = new Set();   // série la plus récente dépliée à la première visite (la refermer la garde fermée)
-const openLatest = (k, id) => { if (id && !autoOpened.has(k)){ autoOpened.add(k); openBlocs.add(id); } };
+let ygTab = 'main';   // catégorie Yu-Gi-Oh! affichée
 function setsHTML(){
   if (!homeSets){
     getHomeSets().then(d => { homeSets = d; if (view === 'sets' || view === 'collection') render(); });
@@ -3890,16 +3905,20 @@ function setsHTML(){
     if (!jpLoading){ jpLoading = true; getJpBlocs().then(b => { jpBlocs = b; jpLoading = false; if (view === 'sets') renderSets(); }).catch(() => { jpLoading = false; }); }
     return '<div class="status">Chargement des extensions japonaises…</div>';
   }
-  if (setsGame === 'ygo') openLatest('ygo', 'ygofalse');
-  else { const jp = setsMkt === 'jp', l = (jp ? jpBlocs : homeSets.blocs) || []; const k = jp ? 'jp' : 'intl';
+  if (setsGame !== 'ygo'){ const jp = setsMkt === 'jp', l = (jp ? jpBlocs : homeSets.blocs) || []; const k = jp ? 'jp' : 'intl';
     if (l.length && !autoOpened.has(k)){ autoOpened.add(k); l.forEach(b => openBlocs.add(b.id)); } }   // Pokémon : toutes les séries dépliées à l'arrivée
   const pk = setsGame === 'ygo' ? '' : ((setsGame === 'pkm' && setsMkt === 'jp' ? jpBlocs : homeSets.blocs) || []).map((s, i) => { const own = s.sets.reduce((t, x) => t + ownCount('pkm', x), 0), tot = s.sets.reduce((t, x) => t + (x.n || 0), 0);
     return `${s.head ? `<h2 class="blocsec">${esc(s.head)}</h2>` : ''}<details class="bloc${s.deck ? ' deckbloc' : ''}" ${openBlocs.has(s.id) ? 'open' : ''} data-b="${esc(s.id)}"><summary>${blocLogos(s)}<h3 title="${esc(s.name)}">${esc(s.name)}${s.deck ? '<span class="dtag">Decks</span>' : ''}</h3><span class="hint">${s.sets.length} ${s.unit || 'extension'}${s.sets.length > 1 ? 's' : ''}${own ? ` · ${own} / ${tot} cartes possédées` : ''}</span></summary>
       <div class="sets">${s.sets.map(x => setTileHTML('pkm', x, x.key || x.id)).join('')}</div></details>`; }).join('') || (setsGame === 'pkm' ? '<div class="status">Indisponible pour le moment.</div>' : '');
-  const ygBlock = (title, tour, open) => { const l = (homeSets.ygo || []).map((x, i) => [x, i]).filter(([x]) => !!x.tour === tour);
-    return l.length ? `<details class="bloc" ${openBlocs.has('ygo' + tour) ? 'open' : ''} data-b="ygo${tour}"><summary><h3>${title}</h3><span class="hint">${l.length} extension${l.length > 1 ? 's' : ''}</span></summary>
-      <div class="sets">${l.map(([x, i]) => setTileHTML('ygo', x, i)).join('')}</div></details>` : ''; };
-  const yg = setsGame === 'pkm' ? '' : (ygBlock('Extensions classiques', false, true) + ygBlock('Extensions de tournoi', true, true)) || '<div class="status">Indisponible pour le moment.</div>';
+  let yg = '';
+  if (setsGame !== 'pkm'){
+    const l = (homeSets.ygo || []).map((x, i) => [x, i]).filter(([x]) => x.cat === ygTab), tiles = l => `<div class="sets">${l.map(([x, i]) => setTileHTML('ygo', x, i)).join('')}</div>`;
+    if (!l.length) yg = '<div class="status">Indisponible pour le moment.</div>';
+    else if (ygTab !== 'main') yg = tiles(l);
+    else { const by = new Map(); l.forEach(e => { const y = e[0].date.slice(0, 4) || 'Sans date'; (by.get(y) || by.set(y, []).get(y)).push(e); });
+      if (!autoOpened.has('ygo')){ autoOpened.add('ygo'); by.forEach((v, y) => openBlocs.add('yg' + y)); }   // toutes les années dépliées à l'arrivée, comme les séries Pokémon
+      yg = [...by].map(([y, v]) => `<details class="bloc" ${openBlocs.has('yg' + y) ? 'open' : ''} data-b="yg${y}"><summary><h3>${y}</h3><span class="hint">${v.length} extension${v.length > 1 ? 's' : ''}</span></summary>${tiles(v)}</details>`).join(''); }
+  }
   return pk + yg;
 }
 const setOf = (g, k) => g === 'pkm' ? (String(k).startsWith('jp:') ? (jpBlocs || []).flatMap(b => b.sets).find(x => x.key === k) : (homeSets.pkm || []).find(x => x.id === k)) : homeSets.ygo[+k];
@@ -3917,9 +3936,11 @@ function renderSets(){
   $('#main').innerHTML = `<section class="xhead"><div class="gridhead" style="margin:0">
       ${setsGame ? '<button class="btn ghost backsq" id="setsBackG" aria-label="Retour aux jeux" title="Retour aux jeux"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' : ''}<h2 style="margin:0;font-size:22px">${title}</h2>
       ${setsGame ? '' : '<span class="hint">Choisis un jeu pour voir ses extensions</span>'}
-      ${setsGame === 'pkm' ? `<div class="chips mktsw">${[['intl', 'International'], ['jp', 'Japon']].map(([m, l]) => `<button class="chip ${setsMkt === m ? 'on' : ''}" data-mkt="${m}">${l}</button>`).join('')}</div>` : ''}</div></section>
+      ${setsGame === 'pkm' ? `<div class="chips mktsw">${[['intl', 'International'], ['jp', 'Japon']].map(([m, l]) => `<button class="chip ${setsMkt === m ? 'on' : ''}" data-mkt="${m}">${l}</button>`).join('')}</div>` : ''}</div>
+      ${setsGame === 'ygo' && homeSets ? `<div class="chips ygcats" role="group" aria-label="Catégories">${YCATS.map(([k, l]) => `<button class="chip ${ygTab === k ? 'on' : ''}" data-c="${k}" aria-pressed="${ygTab === k}">${l}<small>${homeSets.ygo.filter(x => x.cat === k).length}</small></button>`).join('')}</div>` : ''}</section>
     <section style="padding:20px 0 80px" id="setsBody">${setsGame ? setsHTML() : gamePickHTML()}</section>`;
   if ($('#setsBackG')) $('#setsBackG').onclick = () => { setsGame = null; renderSets(); window.scrollTo(0, 0); };
+  document.querySelectorAll('.ygcats .chip').forEach(b => b.onclick = () => { ygTab = b.dataset.c; const sx = b.parentElement.scrollLeft; renderSets(); $('.ygcats').scrollLeft = sx; window.scrollTo(0, 0); });
   document.querySelectorAll('.mktsw .chip').forEach(b => b.onclick = () => { setsMkt = b.dataset.mkt; renderSets(); window.scrollTo(0, 0); });
   $('#setsBody').querySelectorAll('.gametile').forEach(b => b.onclick = () => { setsGame = b.dataset.g; renderSets(); window.scrollTo(0, 0); });
   $('#setsBody').querySelectorAll('.settile').forEach(b => b.onclick = () => openSet(b.dataset.g, setOf(b.dataset.g, b.dataset.k)));

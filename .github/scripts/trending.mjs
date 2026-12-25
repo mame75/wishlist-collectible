@@ -348,5 +348,10 @@ try {
     if (mark) fix[`${s.set_code}|${s.set_rarity}`] = miss.length || same.length ? miss : ['Common'];   // aucune autre information (decks) : Commune
     else if (miss.length) fix[`${s.set_code}|${s.set_rarity}`] = miss;   // rareté inconnue, presque unique : faute de saisie
   }
+  // Extensions : nombre de cartes différentes et carte de couverture (la première de la liste) → data/ygsets.json
+  const sets = {};
+  for (const c of (all && all.data) || []) for (const s of c.card_sets || []){ const n = String(s.set_name).replace(/&apos;|&#0?39;/g, "'").replace(/&amp;/g, '&'), e = sets[n] ||= { ids: new Set(), code: '~', id: 0 };
+    e.ids.add(c.id); if (String(s.set_code) < e.code){ e.code = String(s.set_code); e.id = c.id; } }
+  if (Object.keys(sets).length > 500) await writeFile('data/ygsets.json', JSON.stringify(Object.fromEntries(Object.entries(sets).map(([n, e]) => [n, [e.ids.size, e.id]]))));
   if (Object.keys(count).length > 20){ await writeFile('data/yfix.json', JSON.stringify(fix)); console.log('raretés corrigées :', Object.keys(fix).length); }
 } catch (e) { console.log('Raretés Yu-Gi-Oh! :', e); }
