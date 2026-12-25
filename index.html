@@ -3512,7 +3512,7 @@ const YRAR = { 'common': 'C', 'rare': 'R', 'superrare': 'SR', 'ultrarare': 'UR',
   'premiumgoldrare': 'PGR', 'platinumrare': 'PlR', 'starlightrare': 'StR', 'quartercenturysecretrare': 'QCSR', 'collectorsrare': 'CR', 'prismaticsecretrare': 'PScR',
   'platinumsecretrare': 'PlScR', 'starfoilrare': 'SFR', 'mosaicrare': 'MSR', 'shatterfoilrare': 'SHR', 'goldsecretrare': 'GScR', 'ghostgoldrare': 'GGR', '10000secretrare': '10000',
   'shortprint': 'SP', 'supershortprint': 'SSP', 'extrasecretrare': 'ESR', 'normalparallelrare': 'NPR', 'holographicrare': 'HGR', 'parallelrare': 'PR', 'grandmasterrare': 'GMR',
-  'overrushrare': 'ORR', 'secretparallelrare': 'SPR', 'ultraparallelrare': 'UPR', 'duelterminalnormalparallelrare': 'DNPR', 'ultrararepharaohsrare': 'URPR', 'qcsr': 'QCSR' };
+  'overrushrare': 'ORR', 'secretparallelrare': 'SPR', 'ultraparallelrare': 'UPR', 'duelterminalnormalparallelrare': 'DNPR', 'ultrararepharaohsrare': 'URPR', 'secretrarepharaohsrare': 'SRPR', 'qcsr': 'QCSR' };
 const yRarKey = p => norm(p.rarity) + (p.ea ? 'ea' : '');
 // Libellé de pastille : abréviation, plus le numéro si la même rareté existe sous plusieurs numéros dans la liste
 const yChip = (list, x) => { const ab = yRarAb(x), n = (String(x.code || '').match(/(\d+)$/) || [])[1]; return ab + (n && list.filter(y => yRarAb(y) === ab).length > 1 ? ' ' + n : ''); };
@@ -4103,12 +4103,12 @@ function renderResults(msg){
         const cm = tp && tp[k] ? await ctOf('ygo', tp[k]).catch(() => null) : null, g = cm ? await cmpgOf('ygo', cm).catch(() => null) : null;
         const pc = g ? (g[0] ?? g[1] ?? g[3]) : null, p = pc > 0 ? pc : !cm && v && v[0] > 0 ? v[0] * FX : null; if (!p) return;   // produit Cardmarket connu mais sans vente récente : pas de prix, comme sur la fiche
         const a = agg[code] ||= { id: String(c.id), name: c.name, img: c.img, low: Infinity, price: 0, tpN: 0 };
-        a.low = Math.min(a.low, p); if (p > a.price){ a.price = p; a.key = k; } if (!(pc > 0)) a.tpN++; });
+        a.low = Math.min(a.low, p);   /* total : secours TCGplayer compris ; liste des plus chères : prix Cardmarket seulement, comme la fiche */ if (pc > 0 && p > a.price){ a.price = p; a.key = k; } if (!(pc > 0)) a.tpN++; });
       const vals = Object.values(agg);
       // Vignettes : la version dont le prix est affiché (une carte peut avoir plusieurs illustrations), comme sur la fiche
-      await mapLimit([...vals].sort((a, b) => b.price - a.price).slice(0, 10), 5, async t => { const c0 = list.find(c => String(c.id) === t.id), pr = c0 && topPrint(t, c0).p; if (!pr) return;
+      await mapLimit(vals.filter(v => v.key).sort((a, b) => b.price - a.price).slice(0, 10), 5, async t => { const c0 = list.find(c => String(c.id) === t.id), pr = c0 && topPrint(t, c0).p; if (!pr) return;
         const art = await tcgpImg(pr).catch(() => null) || await editionArt(c0, pr, c0.lang).catch(() => null); if (art && art.img) t.img = art.img; });
-      SETVAL[key] = { tot: vals.reduce((t, v) => t + v.low, 0), n: vals.length, tp: vals.filter(v => v.tpN).length, top: vals.sort((a, b) => b.price - a.price).slice(0, 10) };
+      SETVAL[key] = { tot: vals.reduce((t, v) => t + v.low, 0), n: vals.length, tp: vals.filter(v => v.tpN).length, top: vals.filter(v => v.key).sort((a, b) => b.price - a.price).slice(0, 10) };
       if (tk === search.token && $('#setval')) $('#setval').innerHTML = setValHTML(); });
   }
   const setValHTML = () => { const v = SETVAL[sset.g === 'pkm' ? 'pkm:' + sset.x.id : 'ygo:' + sset.x.name];
