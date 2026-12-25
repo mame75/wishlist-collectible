@@ -1707,7 +1707,7 @@ const API = {
       set:'', num:'', rarity:'',
       prices: { normal: num(p.cardmarket_price) || null, reverse:null },
       // Raretés erronées (« Cr », « force-SMW ») ou simples mentions (« New », « Reprint », nombre d'exemplaires « 2 ») : corrigées (YFIX), sinon écartées
-      prints: (c.card_sets || []).filter(s => s.set_name !== LART + ' (series)').flatMap(s => (YFIX[`${s.set_code}|${s.set_rarity}`] || (YBAD.test(String(s.set_rarity || '').trim()) ? [] : [s.set_rarity])).map(rarity => { const set = ysn(s.set_name); return { code: s.set_code, set, rarity, ...(BYCODE.has(set) ? { from: s.set_name } : {}) }; })).concat(YADD[c.id] || [])
+      prints: (c.card_sets || []).filter(s => s.set_name !== LART + ' (series)').flatMap(s => (YFIX[`${s.set_code}|${s.set_rarity}`] || (YBAD.test(String(s.set_rarity || '').trim()) ? [] : [s.set_rarity])).map(x => { const set = ysn(s.set_name), rarity = x === 'Starfoil' ? 'Starfoil Rare' : x; return { code: s.set_code, set, rarity, ...(BYCODE.has(set) ? { from: s.set_name } : {}) }; })).concat(YADD[c.id] || [])
         .filter((p, i, l) => l.findIndex(q => q.code === p.code && q.set === p.set && q.rarity === p.rarity) === i),
       cmId: null, nameEn: c.name_en || c.name,
       ytype: c.type || null, race: c.race || null, attribute: c.attribute || null,
@@ -1716,7 +1716,7 @@ const API = {
     };
   },
   ygoUrl(params, lang){ return `https://db.ygoprodeck.com/api/v7/cardinfo.php?${params}${lang && lang !== 'en' ? '&language=' + lang : ''}`; },
-  ygoSearch(q, lang){ return cached(`ys13:${lang}:${q.toLowerCase()}`, () => this._ygoSearch(q, lang)); },
+  ygoSearch(q, lang){ return cached(`ys14:${lang}:${q.toLowerCase()}`, () => this._ygoSearch(q, lang)); },
   async _ygoSearch(q, lang){
     const get = (l, term = q) => this.getJSON(this.ygoUrl(`fname=${encodeURIComponent(term)}&num=60&offset=0`, l)).then(r => r && Array.isArray(r.data) ? r.data : []);
     if (lang === 'en') return (await get('en')).map(c => this.ygoNorm(c, lang));
@@ -1745,7 +1745,7 @@ const API = {
     return loc.map(c => this.ygoNorm(c, lang)).concat(more.map(c => ({ ...this.ygoNorm(c, lang), noLocalName: true })));
   },
   // Carte pas encore traduite dans cette langue : on garde la version anglaise (nom anglais), avec la langue demandée
-  ygoCard(id, lang){ return cached(`yc11:${lang}:${id}`, async () => (await this._ygoCard(id, lang))
+  ygoCard(id, lang){ return cached(`yc12:${lang}:${id}`, async () => (await this._ygoCard(id, lang))
     || (lang !== 'en' ? await this._ygoCard(id, 'en').then(c => c && { ...c, lang }) : null)); },
   async _ygoCard(id, lang){
     const r = await this.getJSON(this.ygoUrl(`id=${encodeURIComponent(id)}`, lang));
@@ -2052,7 +2052,9 @@ const unslug = s => String(s || '').replace(/-/g, ' ').replace(/\s+/g, ' ').trim
 /* ========= Yugipedia : éditions japonaises (OCG) de Yu-Gi-Oh! =========
    La galerie d'une carte (« Card Gallery:Nom ») liste toutes ses éditions par région, avec un scan pour chacune.
    On garde la région JP. Usage personnel : réponses gardées 24 h pour solliciter le wiki le moins possible. */
-const YP_RARITY = { C:'Common', R:'Rare', SR:'Super Rare', UR:'Ultra Rare', ScR:'Secret Rare', PScR:'Prismatic Secret Rare',
+const YP_RARITY = { DNPR:'Duel Terminal Normal Parallel Rare', DNRPR:'Duel Terminal Normal Rare Parallel Rare', DRPR:'Duel Terminal Rare Parallel Rare', DSPR:'Duel Terminal Super Parallel Rare',
+  DUPR:'Duel Terminal Ultra Parallel Rare', DScPR:'Duel Terminal Secret Parallel Rare', KCC:'Kaiba Corporation Common', HGPR:'Holographic Parallel Rare', ScRRed:'Secret Rare (Red)', ScRBlue:'Secret Rare (Blue)', URBlue:'Ultra Rare (Blue)',
+  EScPR:'Extra Secret Parallel Rare', '20 ScR':'20th Secret Rare', MlR:'Millennium Rare', RPR:'Rare Parallel Rare', C:'Common', R:'Rare', SR:'Super Rare', UR:'Ultra Rare', ScR:'Secret Rare', PScR:'Prismatic Secret Rare',
   UtR:'Ultimate Rare', HR:'Holographic Rare', GR:'Ghost Rare', CR:"Collector's Rare", QCScR:'Quarter Century Secret Rare',
   NR:'Normal Rare', NPR:'Normal Parallel Rare', SPR:'Super Parallel Rare', UPR:'Ultra Parallel Rare', ScPR:'Secret Parallel Rare',
   HGR:'Holographic Parallel Rare', GScR:'Gold Secret Rare', GUR:'Gold Rare', PGR:'Premium Gold Rare', PlR:'Platinum Rare',
@@ -2069,6 +2071,9 @@ const RARITY_RANK = Object.fromEntries(Object.entries({
   'Kaiba Corporation Ultra Rare':47, 'Super Parallel Rare':42, 'Super Rare':40, 'Millennium Super Rare':38,
   'Parallel Rare':35, 'Normal Parallel Rare':34, 'Millennium Rare':32, 'Kaiba Corporation Rare':31, 'Rare':30,
   'Short Print':15, 'Super Short Print':16, 'Common':10, 'Normal Rare':10, 'Normal':10,
+  'Duel Terminal Normal Parallel Rare':33, 'Duel Terminal Normal Rare Parallel Rare':33, 'Duel Terminal Rare Parallel Rare':36, 'Rare Parallel Rare':36, 'Duel Terminal Super Parallel Rare':43, 'Duel Terminal Ultra Parallel Rare':53,
+  'Duel Terminal Secret Parallel Rare':62, 'Kaiba Corporation Common':11, 'Secret Rare (Red)':61, 'Secret Rare (Blue)':61, 'Ultra Rare (Blue)':51, 'Extra Secret Parallel Rare':74, 'Mosaic Rare':44, 'Starfoil Rare':44, 'Shatterfoil Rare':45,
+  "Ultra Rare (Pharaoh's Rare)":57, "Secret Rare (Pharaoh's Rare)":63, 'Ghost/Gold Rare':68,
   // Pokémon (TCGdex)
   'Mega Hyper Rare':92, 'Hyper rare':90, 'Special illustration rare':86, 'Illustration rare':70, 'Shiny Ultra Rare':68,
   'Shiny rare':60, 'ACE SPEC Rare':58, 'Double rare':55, 'Rare Holo':40, 'Holo Rare':40, 'Uncommon':20, 'None':0
@@ -2302,7 +2307,7 @@ const sameBase = (a, b) => !!a && !!b && a.code === b.code && sameRarity(a.rarit
 
 async function ocgPrints(nameEn){
   if (!nameEn) return [];
-  return cached(`yp7:${nameEn}`, async () => {
+  return cached(`yp8:${nameEn}`, async () => {
     const g = await ygoGallery(nameEn); if (!g) return null;
     const text = g.text, files = g.files;
     const out = [], seen = new Set();
@@ -3386,12 +3391,17 @@ const codeSort = (a, b, byCd) => { if (byCd) return codeRank(ygCode(a)) - codeRa
 // Raretés Pokémon, de la plus courante à la plus rare (internationales et japonaises)
 const RAR_PK = 'common jC uncommon jU rare1 rare jR holo ggHolo gddHolo promo classic holoEx star lvx prime legend pikachu rgb amazing jA radiant jK double jRR holoV gddV holoVMAX holoVSTAR jRRR jPR jTR ace jACE shiny1 shiny jS shinyV ultra1 ultra gddUltra ggUltra jSR illus jAR jCHR jCSR shinyUltra jSSR sir jSAR secret gddSecret ggSecret hyper jHR jUR ma jMA fur jFUR bwr jBWR mur jMUR jHikaru'.split(' ');
 // Recherche : toutes les raretés du jeu, celles absentes des résultats grisées (25/12, demande d'Ivan)
-const RAR_YG = ['Common', 'Normal Rare', 'Short Print', 'Super Short Print', 'Rare', 'Normal Parallel Rare', 'Parallel Rare', 'Duel Terminal Normal Parallel Rare', 'Super Rare', 'Super Parallel Rare', 'Mosaic Rare', 'Starfoil Rare', 'Shatterfoil Rare', 'Ultra Rare', 'Ultra Parallel Rare', 'Gold Rare', 'Platinum Rare', 'Secret Rare', 'Premium Gold Rare', 'Gold Secret Rare', 'Ghost/Gold Rare', 'Holographic Rare', 'Holographic Parallel Rare', 'Platinum Secret Rare', 'Extra Secret Rare', '20th Secret Rare', "Collector's Rare", 'Ultimate Rare', 'Secret Parallel Rare', 'Prismatic Secret Rare', 'Ghost Rare', 'Starlight Rare', 'Quarter Century Secret Rare', 'Grand Master Rare', '10000 Secret Rare'];
+const RAR_YG = ['Common', 'Normal Rare', 'Short Print', 'Super Short Print', 'Rare', 'Super Rare', 'Ultra Rare', 'Secret Rare', 'Ultimate Rare', 'Ghost Rare', "Collector's Rare", 'Starlight Rare', 'Quarter Century Secret Rare', 'Grand Master Rare',
+  'Prismatic Secret Rare', 'Platinum Secret Rare', 'Extra Secret Rare', '20th Secret Rare', '10000 Secret Rare', 'Secret Rare (Red)', 'Secret Rare (Blue)', 'Ultra Rare (Blue)', "Ultra Rare (Pharaoh's Rare)", "Secret Rare (Pharaoh's Rare)",
+  'Gold Rare', 'Gold Secret Rare', 'Premium Gold Rare', 'Ghost/Gold Rare', 'Platinum Rare', 'Mosaic Rare', 'Starfoil Rare', 'Shatterfoil Rare', 'Holographic Rare',
+  'Normal Parallel Rare', 'Parallel Rare', 'Super Parallel Rare', 'Ultra Parallel Rare', 'Secret Parallel Rare', 'Extra Secret Parallel Rare', 'Holographic Parallel Rare',
+  'Duel Terminal Normal Parallel Rare', 'Duel Terminal Normal Rare Parallel Rare', 'Duel Terminal Rare Parallel Rare', 'Duel Terminal Super Parallel Rare', 'Duel Terminal Ultra Parallel Rare', 'Duel Terminal Secret Parallel Rare',
+  'Millennium Rare', 'Millennium Super Rare', 'Millennium Ultra Rare', 'Millennium Secret Rare', 'Millennium Gold Rare', 'Kaiba Corporation Common', 'Kaiba Corporation Rare', 'Kaiba Corporation Ultra Rare'];
 let RPK = null;   // libellés Pokémon dans l'ordre (même libellé au Japon et à l'international : une seule entrée)
 function seedRar(){ if (RPK || !Object.keys(RAR || {}).length) return; RPK = [];
   RAR_PK.forEach((k, i) => { const x = RK[k]; if (!x) return; const t = RAR[x[1]] ? x[0].replace(/^[A-Z0-9☆]+ · /, '') : x[0]; if (RPK.includes(t)) return; RPK.push(t);
     FL['rar|' + t] = { t, i: RAR[x[1]] ? `<img src="data/rar/${encodeURIComponent(x[1])}" alt="" loading="lazy">` : '', o: i, g: 'pkm' }; });
-  RAR_YG.forEach((t, i) => { FL['rar|' + norm(t)] = { t, i: '', o: i, g: 'ygo' }; }); }
+  RAR_YG.forEach((t, i) => { FL['rar|' + norm(t)] = { t, i: '', o: i, o2: rarityRank(t), g: 'ygo' }; }); }
 const pkRarRank = c => { const k = rarKey(c.rarity, rarCtx(c)); return k ? (RAR_PK.indexOf(k) + 1 || 30) * 1.6 : 0; };
 const tileRar = c => c.yg ? Math.max(...(c._one ? [c.yg.prints[c.ygSel]] : c.yg.prints).map(p => rarityRank(p.rarity))) : c.game === 'pkm' ? pkRarRank(c) : 0;
 function sortTiles(l, how, set, byCd, allv){
@@ -3421,9 +3431,10 @@ function filterTiles(tiles, set, allv, byCd){
     if (has('pkm')){ all('cat', ['Pokémon', 'Dresseur', 'Énergie']); if (!set) all('ptype', Object.keys(PK_TYPES)); Object.keys(PK_TYPES).forEach(k => { FL['ptype|' + k] ||= { t: PK_TYPES[k], i: `<img src="data/type/pkm/${k}.png" alt="">` }; }); } }
   return { list: wait ? [] : sortTiles(pass.filter(priceOk), how, set, byCd, allv), opts, wait };
 }
+const rarO = x => { const f = FL['rar|' + x] || {}, set = search.isSet; return (set ? f.o2 ?? f.o : f.o2 == null && f.g === 'ygo' ? 900 : f.o) ?? 900; };   // recherche : familles de raretés ; extension : de la plus courante à la plus rare
 const fSortOpts = (k, m) => { const l = [...m.keys()], t = x => (FL[k + '|' + x] || {}).t || x;
   if (k === 'year') return l.sort().reverse(); if (k === 'lvl') return l.sort((a, b) => 'nrl'.indexOf(a[0]) - 'nrl'.indexOf(b[0]) || a.slice(1) - b.slice(1));
-  if (k === 'rar') return l.sort((a, b) => ((FL[k + '|' + a] || {}).o ?? 45) - ((FL[k + '|' + b] || {}).o ?? 45) || t(a).localeCompare(t(b), 'fr'));
+  if (k === 'rar') return l.sort((a, b) => rarO(a) - rarO(b) || t(a).localeCompare(t(b), 'fr'));
   const fix = { own: ['own', 'miss'], cat: ['Pokémon', 'Dresseur', 'Énergie'], ykind: ['Monstre', 'Magie', 'Piège', 'Compétence'], ptype: Object.keys(PK_TYPES), attr: ['light', 'dark', 'earth', 'water', 'fire', 'wind', 'divine'] }[k];
   return fix ? l.sort((a, b) => fix.indexOf(a) - fix.indexOf(b)) : l.sort((a, b) => t(a).localeCompare(t(b), 'fr')); };
 const ICO_F = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>',
@@ -4355,7 +4366,7 @@ async function openSet(g, x){
     if (tok !== s.token) return;
     const get = l => API.getJSON(API.ygoUrl(ids ? `id=${ids.join(',')}` : `cardset=${encodeURIComponent(x.name)}`, l)).then(r => r && Array.isArray(r.data) ? r.data : []).catch(() => []);
     // Cartes de l'extension (nom français si traduit, sinon anglais)
-    const cards = await cached(`yset10:${x.name}`, async () => { const [fr, en] = await Promise.all([get('fr'), get('en')]);
+    const cards = await cached(`yset11:${x.name}`, async () => { const [fr, en] = await Promise.all([get('fr'), get('en')]);
       const seen = new Set(fr.map(c => String(c.id)));
       return fr.map(c => API.ygoNorm(c, 'fr')).concat(en.filter(c => !seen.has(String(c.id))).map(c => ({ ...API.ygoNorm(c, 'fr'), noLocalName: true }))); }).catch(() => []);
     if (tok !== s.token) return;
