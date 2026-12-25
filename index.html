@@ -2407,7 +2407,7 @@ async function computeMaster(x, briefs, onDone){
   await mapLimit(briefs, 6, async b => { const c = b.lang === 'ja' ? await API.pkmCard(b.id, 'ja').catch(() => null) : await API.pkmCard(b.id, 'fr').catch(() => null) || await API.pkmCard(b.id, 'en').catch(() => null);
     if (!c){ tot += 1; return; }
     if (rarKey(c.rarity, rarCtx(c))){ const l = rarLabel(c.rarity, rarCtx(c)); (rar[l] ||= { name: l, icon: rarIcon(c.rarity, rarCtx(c)), keys: [] }).keys.push(ownKey('pkm', '', c.id)); }
-    { const v = c.prices && (c.prices.normal ?? c.prices.reverse); if (v > 0) vals.push({ id: c.id, name: c.name, img: c.img, lang: c.lang, price: v }); }
+    { const v = c.prices && (c.prices.normal ?? c.prices.reverse); if (v > 0) vals.push({ id: c.id, name: c.name, img: (varFirst(c) || {}).img || c.img, lang: c.lang, price: v }); }
     // Versions relevées sur Pokécardex : même compte que les pastilles
     const pcx = await pcxVersOf(c);
     if (pcx){ const more = pcx.filter(l => !(/reverse/i.test(l) && c.variants && c.variants.reverse)); tot += pkVars({ ...c, pcx, spec: more.map(l => ({ kind: PCX_KIND(l) })) }).length; return; }
@@ -4087,6 +4087,12 @@ function renderResults(msg){
           const k = x.k || x.name, on = s.rarF === k; return `<button type="button" class="rarc${on ? ' on' : ''}" data-k="${esc(k)}" aria-pressed="${on}" title="${on ? 'Afficher toutes les raretés' : 'Afficher seulement : ' + esc(x.name)}"><span class="ri${x.tx ? ' tx' : ''}">${x.icon || ''}</span><span class="rn">${esc(x.name)}</span><span class="rq">${n}<small> / ${x.keys.length}</small></span><div class="prog"><i style="width:${x.keys.length ? n / x.keys.length * 100 : 0}%"></i></div></button>`; }).join('')}</div>`}</div>`; };
   // Yu-Gi-Oh! : moyenne Cardmarket 7 j de chaque impression (produit exact via CardTrader, data/cmpg), comme Pokémon ;
   // prix TCGplayer du jour (data/tcgpx) seulement pour une impression sans produit Cardmarket connu
+  // Impression dont le prix est affiché dans « Prix du marché » (clé TCGplayer « code|rareté|EA »)
+  const topPrint = (t, c0) => {
+    const [code, rk, ea] = String(t.key || '').split('|'), here = (c0.prints || []).filter(p => String(p.code).toUpperCase() === code), base = here.find(p => norm(p.rarity) === rk && !!p.ea === !!ea) || (ea ? here.find(p => norm(p.rarity) === rk && p.eaOnly) : null);
+    // Version absente de la liste officielle (illustration étendue…) : créée d'après TCGplayer
+    const nm = [...here, ...list.flatMap(c => c.prints || [])].find(p => norm(p.rarity) === rk);
+    return { base, p: base || (nm ? { code, set: sset.x.name, rarity: nm.rarity, ...(ea ? { ea: true } : {}) } : here[0]) }; };
   if (sset && sset.g === 'ygo' && !s.ygoLoading && list.length && !SETVAL['ygo:' + sset.x.name]){
     const key = 'ygo:' + sset.x.name, tk = s.token, byCode = {}; SETVAL[key] = { busy: true };
     list.forEach(c => (c.prints || []).filter(p => p.set === sset.x.name && p.code).forEach(p => { byCode[String(p.code).toUpperCase()] = c; }));
@@ -4099,6 +4105,9 @@ function renderResults(msg){
         const a = agg[code] ||= { id: String(c.id), name: c.name, img: c.img, low: Infinity, price: 0, tpN: 0 };
         a.low = Math.min(a.low, p); if (p > a.price){ a.price = p; a.key = k; } if (!(pc > 0)) a.tpN++; });
       const vals = Object.values(agg);
+      // Vignettes : la version dont le prix est affiché (une carte peut avoir plusieurs illustrations), comme sur la fiche
+      await mapLimit([...vals].sort((a, b) => b.price - a.price).slice(0, 10), 5, async t => { const c0 = list.find(c => String(c.id) === t.id), pr = c0 && topPrint(t, c0).p; if (!pr) return;
+        const art = await tcgpImg(pr).catch(() => null) || await editionArt(c0, pr, c0.lang).catch(() => null); if (art && art.img) t.img = art.img; });
       SETVAL[key] = { tot: vals.reduce((t, v) => t + v.low, 0), n: vals.length, tp: vals.filter(v => v.tpN).length, top: vals.sort((a, b) => b.price - a.price).slice(0, 10) };
       if (tk === search.token && $('#setval')) $('#setval').innerHTML = setValHTML(); });
   }
@@ -4185,9 +4194,7 @@ function renderResults(msg){
       if (tk !== itemTok) return; if (!c){ toast('Carte indisponible pour le moment'); return; }
       renderConfigure(c, varPre((varFirst(c) || {}).k, c)); return; }
     if (!c0) return;
-    const [code, rk, ea] = String(t.key || '').split('|'), here = (c0.prints || []).filter(p => String(p.code).toUpperCase() === code), base = here.find(p => norm(p.rarity) === rk && !!p.ea === !!ea) || (ea ? here.find(p => norm(p.rarity) === rk && p.eaOnly) : null);
-    // Version absente de la liste officielle (illustration étendue…) : créée d'après TCGplayer
-    const nm = [...here, ...list.flatMap(c => c.prints || [])].find(p => norm(p.rarity) === rk), p = base || (nm ? { code, set: sset.x.name, rarity: nm.rarity, ...(ea ? { ea: true } : {}) } : here[0]);
+    const { base, p } = topPrint(t, c0);
     const { yg, ygSel, ...c } = c0;
     if (!p){ renderConfigure(c); return; }
     renderConfigure(base && !base.ea ? c : { ...c, extraPrint: p }, { printKey: printKey(p), printCode: p.code }); };
