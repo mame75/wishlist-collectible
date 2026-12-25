@@ -1637,7 +1637,7 @@ const API = {
     };
   },
   ygoUrl(params, lang){ return `https://db.ygoprodeck.com/api/v7/cardinfo.php?${params}${lang && lang !== 'en' ? '&language=' + lang : ''}`; },
-  ygoSearch(q, lang){ return cached(`ys8:${lang}:${q.toLowerCase()}`, () => this._ygoSearch(q, lang)); },
+  ygoSearch(q, lang){ return cached(`ys9:${lang}:${q.toLowerCase()}`, () => this._ygoSearch(q, lang)); },
   async _ygoSearch(q, lang){
     const get = (l, term = q) => this.getJSON(this.ygoUrl(`fname=${encodeURIComponent(term)}&num=60&offset=0`, l)).then(r => r && Array.isArray(r.data) ? r.data : []);
     if (lang === 'en') return (await get('en')).map(c => this.ygoNorm(c, lang));
@@ -1666,7 +1666,7 @@ const API = {
     return loc.map(c => this.ygoNorm(c, lang)).concat(more.map(c => ({ ...this.ygoNorm(c, lang), noLocalName: true })));
   },
   // Carte pas encore traduite dans cette langue : on garde la version anglaise (nom anglais), avec la langue demandée
-  ygoCard(id, lang){ return cached(`yc6:${lang}:${id}`, async () => (await this._ygoCard(id, lang))
+  ygoCard(id, lang){ return cached(`yc7:${lang}:${id}`, async () => (await this._ygoCard(id, lang))
     || (lang !== 'en' ? await this._ygoCard(id, 'en').then(c => c && { ...c, lang }) : null)); },
   async _ygoCard(id, lang){
     const r = await this.getJSON(this.ygoUrl(`id=${encodeURIComponent(id)}`, lang));
@@ -2088,7 +2088,7 @@ async function setUserArt(c, key, d){
 // Photos TCGplayer (impression anglaise) : catalogue public tcgcsv.com, compilé chaque semaine dans data/tcgp/<PRÉFIXE>.json
 const tcgpSets = {};
 // Noms de rareté propres à TCGplayer (Rarity Collection, Pharaoh's Rare) → noms officiels
-const TP_RAR = { prismaticcollectorsrare: 'collectorsrare', prismaticultimaterare: 'ultimaterare', ultrapharaohsrare: 'ultrararepharaohsrare' };
+const TP_RAR = { prismaticcollectorsrare: 'collectorsrare', prismaticultimaterare: 'ultimaterare', ultrapharaohsrare: 'ultrararepharaohsrare', secretpharaohsrare: 'secretrarepharaohsrare' };
 const tpKeys = m => { for (const k of Object.keys(m || {})){ const a = k.split('|'), n = TP_RAR[a[1]]; if (!n) continue; a[1] = n; const nk = a.join('|'); if (!(nk in m)) m[nk] = m[k]; delete m[k]; } return m; };
 const tcgpSet = pre => jsonOnce(tcgpSets, pre, `data/tcgp/${encodeURIComponent(pre)}.json`).then(tpKeys);
 const TCGP = 'https://tcgplayer-cdn.tcgplayer.com/product/';
@@ -4015,7 +4015,7 @@ async function openSet(g, x){
     s.groups.intl.loaded = s.groups.asia.loaded = true; s.ygoLoading = true;
     const get = l => API.getJSON(API.ygoUrl(`cardset=${encodeURIComponent(x.name)}`, l)).then(r => r && Array.isArray(r.data) ? r.data : []).catch(() => []);
     // Cartes de l'extension (nom français si traduit, sinon anglais)
-    const cards = await cached(`yset4:${x.name}`, async () => { const [fr, en] = await Promise.all([get('fr'), get('en')]);
+    const cards = await cached(`yset5:${x.name}`, async () => { const [fr, en] = await Promise.all([get('fr'), get('en')]);
       const seen = new Set(fr.map(c => String(c.id)));
       return fr.map(c => API.ygoNorm(c, 'fr')).concat(en.filter(c => !seen.has(String(c.id))).map(c => ({ ...API.ygoNorm(c, 'fr'), noLocalName: true }))); }).catch(() => []);
     if (tok !== s.token) return;

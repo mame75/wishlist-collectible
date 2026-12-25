@@ -330,7 +330,8 @@ try {
     goldrare: 'Gold Rare', premiumgoldrare: 'Premium Gold Rare', goldsecretrare: 'Gold Secret Rare', platinumrare: 'Platinum Rare', starlightrare: 'Starlight Rare', collectorsrare: "Collector's Rare",
     quartercenturysecretrare: 'Quarter Century Secret Rare', platinumsecretrare: 'Platinum Secret Rare', prismaticsecretrare: 'Prismatic Secret Rare', grandmasterrare: 'Grand Master Rare',
     starfoilrare: 'Starfoil Rare', mosaicrare: 'Mosaic Rare', shatterfoilrare: 'Shatterfoil Rare', prismaticcollectorsrare: "Collector's Rare", prismaticultimaterare: 'Ultimate Rare',
-    emblazonedultrarare: 'Ultra Rare', emblazonedsecretrare: 'Secret Rare', ultrapharaohsrare: "Ultra Rare (Pharaoh's Rare)" };
+    emblazonedultrarare: 'Ultra Rare', emblazonedsecretrare: 'Secret Rare', ultrapharaohsrare: "Ultra Rare (Pharaoh's Rare)", secretpharaohsrare: "Secret Rare (Pharaoh's Rare)" };
+  const UPR = "Ultra Rare (Pharaoh's Rare)", SPR = "Secret Rare (Pharaoh's Rare)";
   const nm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''), BAD = /^(\d+|new|reprint|new artwork|.*\bdebut)$/i, legit = new Set(Object.values(NAME).map(nm));
   const all = await get('https://db.ygoprodeck.com/api/v7/cardinfo.php'), T = {}, count = {}, fix = {};
   const byCode = async code => { const pre = code.split('-')[0];
@@ -339,6 +340,8 @@ try {
   for (const c of (all && all.data) || []) for (const s of c.card_sets || []) count[s.set_rarity] = (count[s.set_rarity] || 0) + 1;
   for (const c of (all && all.data) || []) for (const s of c.card_sets || []){
     const mark = BAD.test(String(s.set_rarity || '').trim());
+    // Pharaoh's Rare : YGOPRODeck n'a que la version Ultra, TCGplayer et Cardmarket ont aussi la version Secret
+    if (s.set_rarity === UPR){ if ((await byCode(String(s.set_code).toUpperCase())).includes(SPR) && !c.card_sets.some(q => q.set_code === s.set_code && q.set_rarity === SPR)) fix[`${s.set_code}|${UPR}`] = [UPR, SPR]; continue; }
     if (!mark && (/\brare$/i.test(s.set_rarity) || legit.has(nm(s.set_rarity)) || count[s.set_rarity] > 3)) continue;   // vraie rareté (« … Rare », même peu courante)
     const same = c.card_sets.filter(q => q.set_code === s.set_code && q.set_name === s.set_name && q !== s && !BAD.test(q.set_rarity)).map(q => nm(q.set_rarity));
     const tp = await byCode(String(s.set_code).toUpperCase()), miss = tp.filter(n => !same.includes(nm(n)));
