@@ -351,7 +351,8 @@ try {
   // Extensions : nombre de cartes différentes et carte de couverture (la première de la liste) → data/ygsets.json
   const sets = {};
   for (const c of (all && all.data) || []) for (const s of c.card_sets || []){ const n0 = String(s.set_name).replace(/&apos;|&#0?39;/g, "'").replace(/&amp;/g, '&'), n = n0.startsWith('The Lost Art Promotion') ? 'The Lost Art Promotion' : n0, e = sets[n] ||= { ids: new Set(), code: '~', id: 0 };
+    if (n !== String(s.set_name)) e.ids_ = true;   // nom différent dans l'API (regroupé, ou apostrophe encodée qu'elle refuse) : la page demande les cartes par numéro
     e.ids.add(c.id); if (String(s.set_code) < e.code){ e.code = String(s.set_code); e.id = c.id; } }
-  if (Object.keys(sets).length > 500) await writeFile('data/ygsets.json', JSON.stringify(Object.fromEntries(Object.entries(sets).map(([n, e]) => [n, n === 'The Lost Art Promotion' ? [e.ids.size, e.id, [...e.ids]] : [e.ids.size, e.id]]))));
+  if (Object.keys(sets).length > 500) await writeFile('data/ygsets.json', JSON.stringify(Object.fromEntries(Object.entries(sets).map(([n, e]) => [n, e.ids_ ? [e.ids.size, e.id, [...e.ids]] : [e.ids.size, e.id]]))));
   if (Object.keys(count).length > 20){ await writeFile('data/yfix.json', JSON.stringify(fix)); console.log('raretés corrigées :', Object.keys(fix).length); }
 } catch (e) { console.log('Raretés Yu-Gi-Oh! :', e); }

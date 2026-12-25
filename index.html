@@ -3938,7 +3938,7 @@ function setTileHTML(g, x, k){
 }
 const autoOpened = new Set();   // série la plus récente dépliée à la première visite (la refermer la garde fermée)
 // Catégories de la page Extensions, avec « Tout » (25/12, demande d'Ivan) : même principe pour Yu-Gi-Oh! et Pokémon
-const setTab = { ygo: 'main', intl: 'all', jp: 'all' };   // catégorie affichée
+const setTab = { ygo: 'all', intl: 'all', jp: 'all' };   // catégorie affichée
 const tabKey = () => setsGame === 'ygo' ? 'ygo' : setsMkt;
 const PCATS = { intl: [['main', 'Classiques'], ['deck', 'Decks'], ['promo', 'Promos'], ['nrj', 'Énergies'], ['misc', 'Collections diverses']], jp: [['main', 'Classiques'], ['deck', 'Decks'], ['promo', 'Promos'], ['misc', 'Autres collections']] };
 const blocCat = b => b.deck ? 'deck' : b.side ? 'misc' : ({ mc: 'promo', pop: 'promo', decks: 'deck', tk: 'deck', nrj: 'nrj', misc: 'misc' })[b.id] || 'main';
@@ -4098,7 +4098,7 @@ async function openSet(g, x){
     if (tok !== s.token) return;
     const get = l => API.getJSON(API.ygoUrl(ids ? `id=${ids.join(',')}` : `cardset=${encodeURIComponent(x.name)}`, l)).then(r => r && Array.isArray(r.data) ? r.data : []).catch(() => []);
     // Cartes de l'extension (nom français si traduit, sinon anglais)
-    const cards = await cached(`yset6:${x.name}`, async () => { const [fr, en] = await Promise.all([get('fr'), get('en')]);
+    const cards = await cached(`yset7:${x.name}`, async () => { const [fr, en] = await Promise.all([get('fr'), get('en')]);
       const seen = new Set(fr.map(c => String(c.id)));
       return fr.map(c => API.ygoNorm(c, 'fr')).concat(en.filter(c => !seen.has(String(c.id))).map(c => ({ ...API.ygoNorm(c, 'fr'), noLocalName: true }))); }).catch(() => []);
     if (tok !== s.token) return;
