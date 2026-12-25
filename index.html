@@ -895,7 +895,8 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .fchip{height:34px;padding:0 11px 0 13px;border:0;border-radius:10px;background:rgba(255,255,255,.13);color:var(--ink);font:700 13px/1 Manrope,system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
 .fchip:hover{background:rgba(255,255,255,.2)}.fchip svg{opacity:.7}
 .fclr{height:34px;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--muted);font:700 13px/1 Manrope,system-ui,sans-serif;cursor:pointer}.fclr:hover{color:var(--ink);background:rgba(255,255,255,.06)}
-.fback{position:fixed;inset:0;z-index:58;background:rgba(5,6,8,.38);opacity:0;pointer-events:none;transition:opacity .22s}
+.fback{position:fixed;inset:0;z-index:58;background:rgba(5,6,8,.2);opacity:0;pointer-events:none;transition:opacity .22s}
+@media(min-width:901px){.fpon #sres{min-height:190vh}} /* peu de résultats : la page garde sa hauteur, donc sa position */
 .fpon .fback{opacity:1;pointer-events:auto}
 .fpan{position:fixed;z-index:60;top:0;right:0;bottom:0;width:min(540px,100vw);display:flex;flex-direction:column;background:#15181f;border-radius:28px 0 0 28px;box-shadow:-30px 0 70px -10px rgba(0,0,0,.75);transform:translateX(104%);visibility:hidden;transition:transform .26s cubic-bezier(.2,.8,.2,1),visibility 0s .26s}
 .fpon .fpan{transform:none;visibility:visible;transition:transform .26s cubic-bezier(.2,.8,.2,1)}
@@ -3447,7 +3448,10 @@ function drawPanel(side, h){
   B.scrollTop = top; B.querySelectorAll('.fopts.box').forEach(e => { e.scrollTop = tops[e.parentElement.dataset.k] || 0; });
   const el = key && B.querySelector(key); if (el){ el.focus({ preventScroll: true }); if (el.setSelectionRange) el.setSelectionRange(el.value.length, el.value.length); }
 }
-const setPan = v => { xPan = v; renderResults(); if (v) setTimeout(() => { const x = $('#xside .fx'); if (x) x.focus({ preventScroll: true }); }); else if ($('#fltB')) $('#fltB').focus({ preventScroll: true }); };
+const setPan = v => { xPan = v; renderResults();
+  // Extension : les cartes remontent sous la barre de recherche, pour voir le résultat derrière le panneau
+  if (v && innerWidth > 900){ const T = document.querySelector('.tbar'), y = T ? T.getBoundingClientRect().top - 104 : 0; if (y > 60) scrollBy({ top: y, behavior: 'smooth' }); }
+  if (v) setTimeout(() => { const x = $('#xside .fx'); if (x) x.focus({ preventScroll: true }); }); else if ($('#fltB')) $('#fltB').focus({ preventScroll: true }); };
 const fq = {};   // texte tapé dans « Chercher… »
 const fqApply = el => { const q = norm(el.value); fq[el.dataset.q] = el.value; el.nextElementSibling.querySelectorAll('.fopt').forEach(b => { b.hidden = !!q && !norm(b.textContent).includes(q); }); };
 // Barre au-dessus des cartes : marché ou nombre de cartes à gauche, tri et filtres à droite ; filtres actifs dessous
