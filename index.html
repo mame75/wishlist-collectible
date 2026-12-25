@@ -973,6 +973,9 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 @container (max-width:175px){.sprog .ring{display:none}}
 .rarp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 22px;align-content:center;flex:1}
 .rarc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:7px 9px;font-size:13px;font-weight:600}
+.rarc{padding:8px 10px;margin:-8px -10px;border:0;border-radius:12px;background:none;color:var(--ink);font-family:inherit;text-align:left;cursor:pointer;transition:background-color .15s,opacity .15s}
+.rarc:hover{background:rgba(255,255,255,.06)}.rarc.on{background:rgba(255,255,255,.11)}.rarc.on .rn{color:#fff}
+.rarp.f .rarc:not(.on):not(:hover){opacity:.5}.rarc:focus-visible{outline:2px solid var(--accent)}
 .rarc .ri{width:22px;height:22px;display:flex;align-items:center;justify-content:center}
 .rarc .ri .ricon{width:22px;height:22px;max-width:none;object-fit:contain;margin:0}
 .rarc .ri.tx{width:auto;font-size:12px;font-weight:800}
@@ -1091,6 +1094,9 @@ button.wsum,label.wsum{cursor:pointer}
 button.wsum:hover .wl,label.wsum:hover .wl,.wrow.open .wl{color:var(--ink)}
 .wv{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
 .wch{width:18px;height:18px;flex:none;margin-right:-3px;fill:none;stroke:var(--faint);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s,stroke .15s}
+.wpl{display:flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;margin-right:-3px;border-radius:50%;background:rgba(255,255,255,.09);color:#c3c8d2;transition:background-color .15s,color .15s}
+.wpl svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;transition:transform .15s}
+button.wsum:hover .wpl,.wrow.open .wpl{background:rgba(255,255,255,.17);color:#fff}.wrow.open .wpl svg{transform:rotate(45deg)}
 button.wsum:hover .wch{stroke:var(--ink)}.wrow.open .wch{transform:rotate(180deg)}
 .wsum:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:8px}
 .wq{display:flex;align-items:center;gap:4px;margin-right:-7px}
@@ -2843,7 +2849,7 @@ let xf = { game:'all', market:'all', set:'', rarity:'', min:'', max:'', ea:false
 let xSideOpen = false, xScroll = 0;
 function resetResults(s){
   s.groups = { intl:newGroup(), asia:newGroup() }; s.ygoAll = null; s.link = null; s.linkCards = [];
-  s.ygoLoading = s.ocgLoading = s.eaLoading = s.pkmBusy = false;
+  s.ygoLoading = s.ocgLoading = s.eaLoading = s.pkmBusy = false; s.rarF = '';
 }
 // Navigation entre onglets (la page carte garde la position dans les résultats)
 function goView(v){
@@ -4036,7 +4042,11 @@ function renderResults(msg){
       openTrending(c); };
     return;
   }
-  const list = allCards(s), cards = expandYgo(list.filter(c => xMatch(c)), xf.market, s.isSet && s.set && s.set.g === 'ygo' ? s.set.x.name : null);
+  const list = allCards(s), rarF = s.isSet && s.set ? s.rarF || '' : '';
+  let cards = expandYgo(list.filter(c => xMatch(c)), xf.market, s.isSet && s.set && s.set.g === 'ygo' ? s.set.x.name : null);
+  // Rareté choisie dans le bloc « Par rareté » : la carte est montrée dans cette rareté
+  if (rarF) cards = s.set.g === 'pkm' ? cards.filter(c => rarKey(c.rarity, rarCtx(c)) && rarLabel(c.rarity, rarCtx(c)) === rarF)
+    : cards.filter(c => c.yg).map(c => ({ c, i: c.yg.prints.findIndex(p => yRarKey(p) === rarF) })).filter(x => x.i >= 0).map(({ c, i }) => ({ ...c, ygSel: i }));
   side.innerHTML = xSideHTML(s, list); bindXSide();
   // Pokémon : « Voir plus » charge d'abord la suite TCG, puis la suite OCG
   const moreMk = xf.game === 'ygo' ? null : xf.market !== 'all' ? (s.groups[xf.market].shown < s.groups[xf.market].briefs.length ? xf.market : null)
@@ -4051,15 +4061,15 @@ function renderResults(msg){
     if (sset.g === 'pkm') return (SETVAL['pkm:' + sset.x.id] || {}).rar || null;
     if (s.ygoLoading || !list.length) return null;
     const m = {}; list.forEach(c => new Map((c.prints || []).filter(pr => pr.set === sset.x.name).map(pr => [yRarKey(pr), pr])).forEach((pr, k) => {
-      (m[k] ||= { name: rarTxt(pr.rarity) + yEaTxt(pr), icon: yChipH([pr], pr), tx: !YRIC[norm(pr.rarity)], rank: rarityRank(pr.rarity), keys: [] }).keys.push(ownKey('ygo', sset.x.name, c.id) + '#' + k); }));
+      (m[k] ||= { name: rarTxt(pr.rarity) + yEaTxt(pr), icon: yChipH([pr], pr), tx: !YRIC[norm(pr.rarity)], rank: rarityRank(pr.rarity), k, keys: [] }).keys.push(ownKey('ygo', sset.x.name, c.id) + '#' + k); }));
     return Object.values(m).sort((a, b) => a.rank - b.rank); };
   const setProgHTML = () => { const own = ownCount(sset.g, sset.x), pc = stotal ? Math.min(100, own / stotal * 100) : 0, mt = masterTot(sset.g, sset.x), vc = verCount(sset.g, sset.x);
     const two = mt && mt > stotal, rr = setRar();   // master set = set complet : un seul bloc
     return `<div class="sprow${two ? ' two' : ''}"><div class="scard"><div class="ov">Set complet</div><div class="sprog"><div class="snum"><b>${own}</b><span>sur ${stotal || '?'}<small>cartes</small></span></div>${ringHTML(pc)}</div></div>
       ${two ? `<div class="scard"><div class="ov ms">Master set</div><div class="sprog"><div class="snum"><b>${vc}</b><span>sur ${mt}<small>toutes raretés</small></span></div>${ringHTML(Math.min(100, vc / mt * 100), 'ms')}</div></div>` : ''}</div>
       <div class="scard"><div class="ov">Par rareté</div>${!rr ? '<div class="hint">Calcul des raretés…</div>' : !rr.length ? '<div class="hint">Raretés inconnues pour cette extension.</div>'
-        : `<div class="rarp">${rr.map(x => { const n = x.keys.filter(k => sset.g === 'pkm' ? hasCard(k) : owned()[k]).length;
-          return `<div class="rarc" title="${esc(x.name)}"><span class="ri${x.tx ? ' tx' : ''}">${x.icon || ''}</span><span class="rn">${esc(x.name)}</span><span class="rq">${n}<small> / ${x.keys.length}</small></span><div class="prog"><i style="width:${x.keys.length ? n / x.keys.length * 100 : 0}%"></i></div></div>`; }).join('')}</div>`}</div>`; };
+        : `<div class="rarp${s.rarF ? ' f' : ''}">${rr.map(x => { const n = x.keys.filter(k => sset.g === 'pkm' ? hasCard(k) : owned()[k]).length;
+          const k = x.k || x.name, on = s.rarF === k; return `<button type="button" class="rarc${on ? ' on' : ''}" data-k="${esc(k)}" aria-pressed="${on}" title="${on ? 'Afficher toutes les raretés' : 'Afficher seulement : ' + esc(x.name)}"><span class="ri${x.tx ? ' tx' : ''}">${x.icon || ''}</span><span class="rn">${esc(x.name)}</span><span class="rq">${n}<small> / ${x.keys.length}</small></span><div class="prog"><i style="width:${x.keys.length ? n / x.keys.length * 100 : 0}%"></i></div></button>`; }).join('')}</div>`}</div>`; };
   // Yu-Gi-Oh! : moyenne Cardmarket 7 j de chaque impression (produit exact via CardTrader, data/cmpg), comme Pokémon ;
   // prix TCGplayer du jour (data/tcgpx) seulement pour une impression sans produit Cardmarket connu
   if (sset && sset.g === 'ygo' && !s.ygoLoading && list.length && !SETVAL['ygo:' + sset.x.name]){
@@ -4072,7 +4082,7 @@ function renderResults(msg){
         const cm = tp && tp[k] ? await ctOf('ygo', tp[k]).catch(() => null) : null, g = cm ? await cmpgOf('ygo', cm).catch(() => null) : null;
         const pc = g ? (g[0] ?? g[1] ?? g[3]) : null, p = pc > 0 ? pc : !cm && v && v[0] > 0 ? v[0] * FX : null; if (!p) return;   // produit Cardmarket connu mais sans vente récente : pas de prix, comme sur la fiche
         const a = agg[code] ||= { id: String(c.id), name: c.name, img: c.img, low: Infinity, price: 0, tpN: 0 };
-        a.low = Math.min(a.low, p); a.price = Math.max(a.price, p); if (!(pc > 0)) a.tpN++; });
+        a.low = Math.min(a.low, p); if (p > a.price){ a.price = p; a.key = k; } if (!(pc > 0)) a.tpN++; });
       const vals = Object.values(agg);
       SETVAL[key] = { tot: vals.reduce((t, v) => t + v.low, 0), n: vals.length, tp: vals.filter(v => v.tpN).length, top: vals.sort((a, b) => b.price - a.price).slice(0, 10) };
       if (tk === search.token && $('#setval')) $('#setval').innerHTML = setValHTML(); });
@@ -4088,12 +4098,12 @@ function renderResults(msg){
     const tok = s.token;
     computeMaster(sset.x, s.groups.intl.briefs.length ? s.groups.intl.briefs : s.groups.asia.briefs, () => { if (tok !== s.token) return; if ($('#setprog')) $('#setprog').innerHTML = setProgHTML(); if ($('#setval')) $('#setval').innerHTML = setValHTML(); });
   }
-  const shown = sset && setView === 'all' ? expandAll(cards) : cards;
+  const shown = sset && setView === 'all' ? expandAll(cards).filter(c => !rarF || !c.yg || yRarKey(c.yg.prints[c.ygSel]) === rarF) : cards;
   if (sset && setView === 'all' && sset.g === 'pkm'){ const tk = s.token, todo = cards.filter(c => c.game === 'pkm' && c.spec === undefined);
     if (todo.length && TCGPV) Promise.all(todo.map(c => loadSpecials(c).catch(() => []))).then(r => { if (tk === s.token && setView === 'all' && r.some(x => x.length)) renderResults(); }); }
   const head = sset ? `<div class="shead"><div class="gridhead">
         <div class="stitle"><button class="btn ghost backsq" id="setBack" aria-label="Retour aux extensions" title="Retour aux extensions"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="cover">Extensions · ${GAMES[sset.g].label}</div><h3 class="xh">${esc(s.label)}</h3></div>
-        <span class="count">${(n => `${n} carte${n > 1 ? 's' : ''}`)(stotal || cards.length)}${shown.length !== cards.length ? ` · ${shown.length} versions affichées` : ''}${sset.x.date ? ` · sortie le ${new Date(sset.x.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}</span>
+        ${sset.x.date ? `<span class="count">Sortie le ${new Date(sset.x.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span>` : ''}
         <div class="seg vmode" role="group" aria-label="Affichage des versions"><button type="button" data-m="stack" class="${setView === 'stack' ? 'on' : ''}">${VM_ICON.stack}Empilées</button><button type="button" data-m="all" class="${setView === 'all' ? 'on' : ''}">${VM_ICON.all}Toutes les raretés</button></div>${busy.length ? `<span class="hint">Recherche : ${busy.join(', ')}…</span>` : ''}</div>
       <div class="sstats"><div class="sgroup" id="setprog">${setProgHTML()}</div>
         <div class="scard sval" id="setval">${setValHTML()}</div></div></div>`
@@ -4102,12 +4112,15 @@ function renderResults(msg){
       ${busy.length ? `<span class="hint">Recherche : ${busy.join(', ')}…</span>` : ''}</div>`;
   let body;
   // Filtre TCG / OCG sans carte encore chargée de ce marché (les cartes OCG viennent après les cartes TCG) : on charge la suite tout de suite
-  if (!cards.length && moreMk && !s.autoMore){ s.autoMore = true; const tk = s.token;
+  if (rarF && moreMk && !s.autoMore){ s.autoMore = true; const tk = s.token;   // rareté choisie : toute l'extension est chargée d'un coup
+    (async () => { while (tk === s.token && s.groups[moreMk].shown < s.groups[moreMk].briefs.length){ const n = s.groups[moreMk].shown; await loadMore(moreMk, tk); if (s.groups[moreMk].shown === n) break; } })()
+      .finally(() => { s.autoMore = false; if (tk === s.token) renderResults(); }); }
+  else if (!cards.length && moreMk && !s.autoMore){ s.autoMore = true; const tk = s.token;
     loadMore(moreMk, tk).finally(() => { s.autoMore = false; if (tk === s.token) renderResults(); }); }
   if (!cards.length) body = `<div class="status">${busy.length || s.autoMore ? 'Recherche…' : 'Aucune carte ne correspond. Modifie la recherche ou les filtres.'}</div>`;
   else {
     const left = moreMk ? s.groups[moreMk].briefs.length - s.groups[moreMk].shown : 0;
-    body = resultTiles(shown, xf.market, sset || null) + (moreMk ? `<div style="text-align:center;margin-top:16px"><button class="btn" id="moreBtn">Voir plus de cartes Pokémon (${left} restantes${xf.market === 'all' ? ' en ' + MARKET_LABEL[moreMk] : ''})</button></div>` : '')
+    body = resultTiles(shown, xf.market, sset || null) + (rarF && moreMk ? '<div class="status">Chargement…</div>' : moreMk ? `<div style="text-align:center;margin-top:16px"><button class="btn" id="moreBtn">Voir plus de cartes Pokémon (${left} restantes${xf.market === 'all' ? ' en ' + MARKET_LABEL[moreMk] : ''})</button></div>` : '')
       + ((s.ygoAll || []).length >= 60 && s.q ? '<div class="hint" style="margin-top:10px">Yu-Gi-Oh! : 60 premiers résultats, précise ta recherche.</div>' : '');
   }
   // Volet de raretés ouvert : rouvert après l'arrivée de nouvelles cartes
@@ -4149,10 +4162,26 @@ function renderResults(msg){
     // Carte montrée en illustration étendue : on ouvre directement cette édition
     renderConfigure(c.eaPick ? { ...c, ...(c.eaPick.ocg ? { lang:'ja' } : {}), extraPrint: c.eaPick, img: c.baseImg || c.img, imgHi: c.baseImgHi || c.imgHi } : c,
       c.eaPick ? { printKey: printKey(c.eaPick), printCode: c.eaPick.code } : null); };
-  if ($('#setval')) $('#setval').onclick = async e => { const b = e.target.closest('.topc'); if (!b) return;
-    const i = shown.findIndex(c => String(c.id) === b.dataset.id);
-    if (i >= 0){ const t = document.querySelector(`#rgrid .tile[data-r="${i}"]`); if (t){ t.click(); return; } }
-    if (sset.g === 'pkm'){ const c = await API.pkmCard(b.dataset.id, 'fr').catch(() => null); if (c){ cardNav = null; renderConfigure(c); } } };
+  // Liste « Prix du marché » : ouvre la version dont le prix est affiché ; les flèches passent d'une carte de la liste à l'autre
+  const openTop = async t => {
+    const tk = ++itemTok, c0 = list.find(c => String(c.id) === String(t.id));
+    if (sset.g === 'pkm'){
+      const c = c0 || await API.pkmCard(t.id, t.lang || 'fr').catch(() => null) || await API.pkmCard(t.id, 'en').catch(() => null);
+      if (tk !== itemTok) return; if (!c){ toast('Carte indisponible pour le moment'); return; }
+      renderConfigure(c, varPre((varFirst(c) || {}).k, c)); return; }
+    if (!c0) return;
+    const [code, rk, ea] = String(t.key || '').split('|'), here = (c0.prints || []).filter(p => String(p.code).toUpperCase() === code), base = here.find(p => norm(p.rarity) === rk && !!p.ea === !!ea) || (ea ? here.find(p => norm(p.rarity) === rk && p.eaOnly) : null);
+    // Version absente de la liste officielle (illustration étendue…) : créée d'après TCGplayer
+    const nm = [...here, ...list.flatMap(c => c.prints || [])].find(p => norm(p.rarity) === rk), p = base || (nm ? { code, set: sset.x.name, rarity: nm.rarity, ...(ea ? { ea: true } : {}) } : here[0]);
+    const { yg, ygSel, ...c } = c0;
+    if (!p){ renderConfigure(c); return; }
+    renderConfigure(base && !base.ea ? c : { ...c, extraPrint: p }, { printKey: printKey(p), printCode: p.code }); };
+  if ($('#setval')) $('#setval').onclick = e => { const b = e.target.closest('.topc'); if (!b) return;
+    const top = (SETVAL[sset.g === 'pkm' ? 'pkm:' + sset.x.id : 'ygo:' + sset.x.name] || {}).top || [], i = [...b.parentElement.querySelectorAll('.topc')].indexOf(b); if (!top[i]) return;
+    setNav(top.length, i, j => openTop(top[j])); openTop(top[i]); };
+  // Bloc « Par rareté » : un clic n'affiche que cette rareté, un second clic remet toutes les cartes
+  if ($('#setprog')) $('#setprog').onclick = e => { const b = e.target.closest('.rarc'); if (!b) return;
+    s.rarF = s.rarF === b.dataset.k ? '' : b.dataset.k; renderResults(); };
   if ($('#moreBtn')){ let going = false;
     const more = async () => { if (going) return; going = true; $('#moreBtn').textContent = 'Chargement…'; $('#moreBtn').disabled = true; const tok = s.token; await loadMore(moreMk, tok); if (tok === s.token) renderResults(); };
     $('#moreBtn').onclick = more;
@@ -5227,7 +5256,8 @@ const WPREC = [['cond', 'État'], ['grad', 'Gradation'], ['eur', 'Prix souhaité
 function wantHTML(card, pre){
   const g = !!pre.graded, px = card.prices && card.prices.normal;
   const lab = (k, t) => `<span class="wl">${DI[k] || ''}${t}</span>`, chev = '<svg class="wch" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>';
-  const row = (k, t, menu, hide) => `<div class="wrow" data-k="${k}"${hide ? ' hidden' : ''}><button type="button" class="wsum" aria-expanded="false">${lab(k, t)}<span class="wv"></span>${chev}</button><div class="wmenu" hidden>${menu}</div></div>`;
+  const plus = '<span class="wpl" title="Tu peux en choisir plusieurs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></span>';   // plusieurs choix possibles
+  const row = (k, t, menu, hide) => `<div class="wrow" data-k="${k}"${hide ? ' hidden' : ''}><button type="button" class="wsum" aria-expanded="false">${lab(k, t)}<span class="wv"></span>${/^(list|lang)$/.test(k) ? plus : chev}</button><div class="wmenu" hidden>${menu}</div></div>`;
   const item = (f, v, t) => `<button type="button" class="wi" data-f="${f}" data-v="${esc(v)}">${esc(t)}</button>`;
   return `<div class="want" id="want">
     ${row('list', 'Liste', listChipsHTML(pre.lists || [lastList().id].filter(Boolean)))}
@@ -5246,7 +5276,7 @@ const wRowOf = k => document.querySelector(`#want .wrow[data-k="${k}"]`);
 function wantPaint(){
   if (!$('#want')) return;
   const set = (k, t) => { const e = wRowOf(k).querySelector('.wv'); if (e.textContent !== t) e.textContent = t; };
-  const few = l => l.length > 3 ? l.slice(0, 2).join(', ') + ' +' + (l.length - 2) : l.join(', ');
+  const few = l => l.length > 3 ? l.slice(0, 2).join(', ') + ` et ${l.length - 2} autres` : l.join(', ');
   set('list', few([...document.querySelectorAll('#lpick .wi.on')].map(x => x.textContent)));
   set('lang', few(readLangs().map((l, i) => i ? LANG_NAME[l].toLowerCase() : LANG_NAME[l])) || 'À choisir');
   set('cond', (CONDS.find(([v]) => v === $('#ccond').value) || CONDS[0])[1]);
