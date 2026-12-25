@@ -905,12 +905,13 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .fx{width:46px;height:46px;border:0;border-radius:50%;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer}.fx:hover{background:rgba(255,255,255,.09)}
 .fbody{flex:1;overflow-y:scroll;padding:4px 24px 34px 34px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent;overscroll-behavior:contain}
 .fsec{padding:16px 0 10px}
-.fsec h4{margin:0 0 14px;font-size:17px;font-weight:700;color:var(--ink)}
+.fhi{flex:none;color:var(--muted)}
+.fsec h4{display:flex;align-items:center;gap:11px;margin:0 0 14px;font-size:17px;font-weight:700;color:var(--ink)}
 .fsec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between}.fsec>summary::-webkit-details-marker{display:none}
 .fsec>summary::after{content:'';width:9px;height:9px;margin:0 8px 14px;border:solid var(--muted);border-width:0 2.2px 2.2px 0;transform:rotate(45deg);transition:transform .15s}.fsec[open]>summary::after{transform:translateY(4px) rotate(225deg)}
-.fopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fopts.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.fopts.c1{grid-template-columns:minmax(0,1fr);gap:4px}
+.fopts{display:flex;flex-wrap:wrap;gap:10px}.fopts.c1{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
 .fopts.box{height:292px;overflow-y:auto;align-content:start;padding:2px 8px 2px 2px;margin:-2px;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
-.fopt{display:flex;align-items:center;gap:11px;min-width:0;min-height:52px;padding:8px 15px;border:0;border-radius:13px;background:var(--btn);color:var(--ink);font:700 15px/1.25 Manrope,system-ui,sans-serif;text-align:left;cursor:pointer;transition:background-color .12s,opacity .12s}
+.fopt{display:flex;align-items:center;gap:11px;max-width:100%;min-width:0;min-height:48px;padding:7px 17px;border:0;border-radius:13px;background:var(--btn);color:var(--ink);font:700 15px/1.25 Manrope,system-ui,sans-serif;text-align:left;cursor:pointer;transition:background-color .12s,opacity .12s}
 .fopt[hidden]{display:none}.fopt:hover{background:var(--btn-h)}
 .fopt.on{background:#f3f4f6;color:#0a0b0e}
 .fopt.no{opacity:.32;cursor:default}.fopt.no:hover{background:var(--btn)}
@@ -926,7 +927,7 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 :is(.tb,.fchip,.fclr,.fx,.fopt,.srtm button,.fsec>summary):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.fpan,.fpon .fpan,.fback{transition:none}}
 @media(max-width:900px){html.fpon{overflow:hidden}}
-@media(max-width:640px){.fpan{width:100vw;border-radius:0}.fhead{padding:16px 12px 8px 20px}.fhead h3{font-size:22px}.fbody{padding:2px 14px 24px 20px}.ffoot{padding:12px 20px calc(16px + env(safe-area-inset-bottom))}.fopt{padding:8px 12px;gap:9px;font-size:14.5px}.fopts{gap:8px}}
+@media(max-width:640px){.fpan{width:100vw;border-radius:0}.fhead{padding:16px 12px 8px 20px}.fhead h3{font-size:22px}.fbody{padding:2px 14px 24px 20px}.ffoot{padding:12px 20px calc(16px + env(safe-area-inset-bottom))}.fopt{padding:7px 14px;gap:9px;font-size:14.5px}.fopts{gap:8px}}
 @media(max-width:560px){.tbar{gap:8px}.tbar .tr{gap:7px}.tb{padding:0 11px 0 10px;gap:7px;font-size:13px}.tbar .chip{padding:0 11px;font-size:13px}.tbar:has(.chips) #srtB span{display:none}}
 /* Séries d'extensions */
 .bloc>summary{position:relative;overflow:hidden;isolation:isolate}
@@ -3327,7 +3328,7 @@ const FCATS = [
   { k: 'own', t: 'Ma collection', set: 1 }, { k: 'wish', t: 'Wishlist', set: 1, one: 1 },
   { k: 'game', t: 'Jeu', q: 1 }, { k: 'rar', t: 'Rareté' }, { k: 'price', t: 'Prix (€)' },
   { k: 'cat', t: 'Catégorie' }, { k: 'ptype', t: 'Type' }, { k: 'ykind', t: 'Type de carte' }, { k: 'attr', t: 'Attribut' }, { k: 'ea', t: 'Illustration', one: 1 },
-  { k: 'race', t: 'Type de monstre', shut: 1 }, { k: 'lvl', t: 'Niveau', shut: 1 }, { k: 'set', t: 'Extension', q: 1, shut: 1 }, { k: 'year', t: 'Année de sortie', q: 1, shut: 1 }, { k: 'illus', t: 'Illustrateur', shut: 1 }];
+  { k: 'race', t: 'Type de monstre' }, { k: 'lvl', t: 'Niveau' }, { k: 'set', t: 'Extension', q: 1 }, { k: 'year', t: 'Année de sortie', q: 1 }, { k: 'illus', t: 'Illustrateur' }];
 const fOpen = {};   // catégories dépliées ou repliées à la main
 const catKey = t => /^pok|ポケモン/i.test(t || '') ? 'Pokémon' : /trainer|dresseur|トレーナー/i.test(t || '') ? 'Dresseur' : /nerg|エネルギー/i.test(t || '') ? 'Énergie' : '';
 let PKD = null;   // extension Pokémon → date de sortie
@@ -3420,14 +3421,20 @@ const fSortOpts = (k, m) => { const l = [...m.keys()], t = x => (FL[k + '|' + x]
 const ICO_F = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>',
   ICO_S = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14M3.5 15.5 7 19l3.5-3.5M17 19V5M13.5 8.5 17 5l3.5 3.5"/></svg>',
   ICO_X = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+// Icône de chaque catégorie : celles de la fiche quand elles existent
+const FICO = { own: '<path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="m8.8 12 2.3 2.3 4.2-4.4"/>', wish: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  cat: '<rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/>',
+  ykind: '<rect x="4" y="3" width="12" height="16" rx="2"/><path d="M8 21h10a2 2 0 0 0 2-2V7"/>', race: '<path d="M5 20c0-7 1-11 7-16 6 5 7 9 7 16l-3.5-2.5L12 20l-3.5-2.5z"/><path d="M9.5 11.5v.01M14.5 11.5v.01"/>',
+  lvl: '<path d="M5 20v-4M10 20v-8M15 20V8M20 20V4"/>', ea: '<path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/><path d="m8 15 3-3.5 2 2 1.5-1.5L17 15"/>' };
+const fIcon = k => { const d = FICO[k] || DI_RAW[{ price: 'eur', ptype: 'type', year: 'date', illus: 'art' }[k] || k]; return d ? `<svg class="fhi" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>` : ''; };
 function panelHTML(opts, n, set, st){
-  const act = fActive(), sec = FCATS.map(({ k, t, one, shut }) => {
+  const act = fActive(), sec = FCATS.map(({ k, t: name, one }) => { const t = fIcon(k) + name;
     if (k === 'price') return `<div class="fsec"><h4>${t}</h4><div class="fpr"><input class="field num" id="xmin" inputmode="decimal" placeholder="Min" value="${esc(xf.min)}" aria-label="Prix minimum"><span>à</span><input class="field num" id="xmax" inputmode="decimal" placeholder="Max" value="${esc(xf.max)}" aria-label="Prix maximum"></div></div>`;
     const m = opts[k], on = xf.f[k] || []; if (!m || !m.size || (!on.length && !one && m.size < 2)) return '';   // une seule valeur dans toutes les cartes : rien à séparer
-    const grow = !set && /^(rar|set|year|illus)$/.test(k), l = fSortOpts(k, m), long = l.length > 16, open = fOpen[k] ?? !shut;
+    const grow = !set && /^(rar|set|year|illus)$/.test(k), l = fSortOpts(k, m), long = l.length > 16, open = fOpen[k] ?? true;
     const b = x => { const d = FL[k + '|' + x] || { t: x, i: '' }, o = on.includes(x), no = !o && !m.get(x);
       return `<button type="button" class="fopt${o ? ' on' : ''}${no ? ' no' : ''}" data-k="${k}" data-v="${esc(x)}" aria-pressed="${o}"${no ? ' aria-disabled="true" title="Aucune carte avec les filtres actuels"' : ''}>${d.i ? `<span class="fi">${d.i}</span>` : ''}<span class="ft">${esc(d.t)}</span></button>`; };
-    return `<details class="fsec" data-k="${k}" ${open ? 'open' : ''}><summary><h4>${t}</h4></summary>${(long || grow) && k !== 'rar' ? `<input class="field fq" data-q="${k}" placeholder="Chercher…" aria-label="Chercher : ${t}">` : ''}<div class="fopts${long || grow ? ' box' : ''}${/^(set|illus)$/.test(k) ? ' c1' : /^(ptype|attr|year|lvl|cat|ykind)$/.test(k) ? ' c3' : ''}">${l.map(b).join('')}</div></details>`; }).join('');
+    return `<details class="fsec" data-k="${k}" ${open ? 'open' : ''}><summary><h4>${t}</h4></summary>${(long || grow) && k !== 'rar' ? `<input class="field fq" data-q="${k}" placeholder="Chercher…" aria-label="Chercher : ${name}">` : ''}<div class="fopts${long || grow ? ' box' : ''}${/^(set|illus)$/.test(k) ? ' c1' : ''}">${l.map(b).join('')}</div></details>`; }).join('');
   return { body: st ? `<div class="status">${st}</div>` : sec, foot: n < 0 ? 'Calcul des prix…' : n ? `Voir ${n} carte${n > 1 ? 's' : ''}` : 'Aucune carte', act };
 }
 // Dessine le panneau : quand les choix sont les mêmes, seuls les états changent (ni défilement, ni champ actif, ni position perdus)
@@ -3449,8 +3456,6 @@ function drawPanel(side, h){
   const el = key && B.querySelector(key); if (el){ el.focus({ preventScroll: true }); if (el.setSelectionRange) el.setSelectionRange(el.value.length, el.value.length); }
 }
 const setPan = v => { xPan = v; renderResults();
-  // Extension : les cartes remontent sous la barre de recherche, pour voir le résultat derrière le panneau
-  if (v && innerWidth > 900){ const T = document.querySelector('.tbar'), y = T ? T.getBoundingClientRect().top - 104 : 0; if (y > 60) scrollBy({ top: y, behavior: 'smooth' }); }
   if (v) setTimeout(() => { const x = $('#xside .fx'); if (x) x.focus({ preventScroll: true }); }); else if ($('#fltB')) $('#fltB').focus({ preventScroll: true }); };
 const fq = {};   // texte tapé dans « Chercher… »
 const fqApply = el => { const q = norm(el.value); fq[el.dataset.q] = el.value; el.nextElementSibling.querySelectorAll('.fopt').forEach(b => { b.hidden = !!q && !norm(b.textContent).includes(q); }); };
