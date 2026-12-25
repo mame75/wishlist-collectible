@@ -3431,7 +3431,7 @@ function panelHTML(opts, n, set, st){
   const act = fActive(), sec = FCATS.map(({ k, t: name, one }) => { const t = fIcon(k) + name;
     if (k === 'price') return `<div class="fsec"><h4>${t}</h4><div class="fpr"><input class="field num" id="xmin" inputmode="decimal" placeholder="Min" value="${esc(xf.min)}" aria-label="Prix minimum"><span>à</span><input class="field num" id="xmax" inputmode="decimal" placeholder="Max" value="${esc(xf.max)}" aria-label="Prix maximum"></div></div>`;
     const m = opts[k], on = xf.f[k] || []; if (!m || !m.size || (!on.length && !one && m.size < 2)) return '';   // une seule valeur dans toutes les cartes : rien à séparer
-    const grow = !set && /^(rar|set|year|illus)$/.test(k), l = fSortOpts(k, m), long = l.length > 16, open = fOpen[k] ?? true;
+    const grow = !set && /^(rar|set|year|illus)$/.test(k), l = fSortOpts(k, m), long = l.length > 16 && /^(set|illus)$/.test(k), open = fOpen[k] ?? true;
     const b = x => { const d = FL[k + '|' + x] || { t: x, i: '' }, o = on.includes(x), no = !o && !m.get(x);
       return `<button type="button" class="fopt${o ? ' on' : ''}${no ? ' no' : ''}" data-k="${k}" data-v="${esc(x)}" aria-pressed="${o}"${no ? ' aria-disabled="true" title="Aucune carte avec les filtres actuels"' : ''}>${d.i ? `<span class="fi">${d.i}</span>` : ''}<span class="ft">${esc(d.t)}</span></button>`; };
     return `<details class="fsec" data-k="${k}" ${open ? 'open' : ''}><summary><h4>${t}</h4></summary>${(long || grow) && k !== 'rar' ? `<input class="field fq" data-q="${k}" placeholder="Chercher…" aria-label="Chercher : ${name}">` : ''}<div class="fopts${long || grow ? ' box' : ''}${/^(set|illus)$/.test(k) ? ' c1' : ''}">${l.map(b).join('')}</div></details>`; }).join('');
