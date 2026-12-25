@@ -422,7 +422,7 @@ nav button.on{box-shadow:none;background:#23262e}
 .settile .lg .sicon{height:44px;max-width:80%;margin:0}
 .settile.yg .lg .lgi{transition:opacity .2s}.settile.yg .lg .lgi.wait{opacity:0}
 .settile.yg .lg .lgi.ph{max-width:80%;max-height:80%;border-radius:7px}
-.settile.yg .lg .lgi[src*="cards_small"]{max-height:86%;border-radius:3px}
+.settile.yg .lg .lgi[src*="images/ygo/"]:not([src*="/sets/"]){max-height:86%;border-radius:3px}
 .settile.yg .lg .lgi.dk{filter:drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 0 9px rgba(255,255,255,.45))}
 .settile.yg .lg .lgbg:not([src]){display:none}
 .settile .sinfo{flex:1;display:flex;flex-direction:column;gap:3px;padding:16px 18px 14px}
@@ -1281,6 +1281,7 @@ function load(){ try { const s = JSON.parse(localStorage.getItem(STORE_KEY)); if
   state.items.forEach(it => { if (it.linkPrint && !it.extraPrint) it.extraPrint = it.linkPrint; delete it.linkPrint; });
   // Photos collées avant leur rattachement aux versions : rangées dans la bibliothèque de photos
   state.arts = state.arts || {}; migrateOwned();
+  state.items.forEach(it => { if (it.game === 'ygo') for (const k of ['img', 'imgHi', 'baseImg', 'baseImgHi']) if (it[k]) it[k] = ygImg(it[k]); });
   state.items.forEach(it => { if (it.userImg){ const k = `${it.game}:${it.id}:${it.printKey || ''}`; if (!state.arts[k]) state.arts[k] = it.userImg; } }); }
 /* ---- Listes : { id, name } ; chaque carte garde les identifiants de ses listes dans it.lists ---- */
 const lists = () => (state.lists ||= []);
@@ -1415,6 +1416,13 @@ const EN_IMG_SET = /^(base\d|basep|wp|gym\d|neo\d|si1|lc|ecard\d|sp|bog|ex\d+(\.
 const isPocketCard = id => POCKET_SET.test(String(id || '').slice(0, String(id || '').lastIndexOf('-')) || String(id || ''));
 // Noms des cartes TCG écrits comme Pokécardex (13/12, choix d'Ivan) : « Pikachu ex » (TCGdex : « Pikachu-ex »), « Nidoran ♀ »
 const pcxName = n => String(n || '').replace(/-ex\b/g, ' ex').replace(/(\S)([♀♂])/g, '$1 $2');
+// Images YGOPRODeck : copiées sur le site (images/ygo, tâche quotidienne « Images Yu-Gi-Oh! ») ; leur règle est de ne pas les afficher en lien direct (25/12)
+const ygImg = u => { const m = String(u || '').match(/images\.ygoprodeck\.com\/images\/(?:cards(?:_small|_cropped)?\/(\d+)|sets\/([\w-]+))\.\w+$/);
+  return !m ? u : m[2] ? `images/ygo/sets/${m[2]}.webp` : `images/ygo/${String(m[1] % 100).padStart(2, '0')}/${m[1]}.webp`; };
+// Carte toute neuve, pas encore copiée : l'original une seule fois, avant les autres secours
+document.addEventListener('error', e => { const i = e.target; if (!i || i.tagName !== 'IMG') return;
+  const m = String(i.getAttribute('src') || '').match(/images\/ygo\/\d\d\/(\d+)\.webp$/); if (!m) return;
+  e.stopImmediatePropagation(); i.src = `https://images.ygoprodeck.com/images/cards_small/${m[1]}.jpg`; }, true);
 // Nom d'une extension Yu-Gi-Oh! : caractères décodés ; « The Lost Art Promotion 2020 A »… regroupées en une seule (25/12, demande d'Ivan)
 const LART = 'The Lost Art Promotion';
 // Cartes du magazine Shonen Jump (codes JMP, JUMP et JMPS), une extension par numéro du magazine chez YGOPRODeck (25/12, demande d'Ivan) ; les prix de tournoi « Championship » restent à part
@@ -1647,7 +1655,7 @@ const API = {
     const p = (c.card_prices || [])[0] || {};
     return {
       game:'ygo', id:String(c.id), lang, name:c.name,
-      img: im.image_url_small || null, imgHi: im.image_url || null,
+      img: ygImg(im.image_url_small) || null, imgHi: ygImg(im.image_url) || null,
       set:'', num:'', rarity:'',
       prices: { normal: num(p.cardmarket_price) || null, reverse:null },
       // Raretés erronées (« Cr », « force-SMW ») ou simples mentions (« New », « Reprint », nombre d'exemplaires « 2 ») : corrigées (YFIX), sinon écartées
@@ -1659,7 +1667,7 @@ const API = {
     };
   },
   ygoUrl(params, lang){ return `https://db.ygoprodeck.com/api/v7/cardinfo.php?${params}${lang && lang !== 'en' ? '&language=' + lang : ''}`; },
-  ygoSearch(q, lang){ return cached(`ys11:${lang}:${q.toLowerCase()}`, () => this._ygoSearch(q, lang)); },
+  ygoSearch(q, lang){ return cached(`ys12:${lang}:${q.toLowerCase()}`, () => this._ygoSearch(q, lang)); },
   async _ygoSearch(q, lang){
     const get = (l, term = q) => this.getJSON(this.ygoUrl(`fname=${encodeURIComponent(term)}&num=60&offset=0`, l)).then(r => r && Array.isArray(r.data) ? r.data : []);
     if (lang === 'en') return (await get('en')).map(c => this.ygoNorm(c, lang));
@@ -1688,7 +1696,7 @@ const API = {
     return loc.map(c => this.ygoNorm(c, lang)).concat(more.map(c => ({ ...this.ygoNorm(c, lang), noLocalName: true })));
   },
   // Carte pas encore traduite dans cette langue : on garde la version anglaise (nom anglais), avec la langue demandée
-  ygoCard(id, lang){ return cached(`yc9:${lang}:${id}`, async () => (await this._ygoCard(id, lang))
+  ygoCard(id, lang){ return cached(`yc10:${lang}:${id}`, async () => (await this._ygoCard(id, lang))
     || (lang !== 'en' ? await this._ygoCard(id, 'en').then(c => c && { ...c, lang }) : null)); },
   async _ygoCard(id, lang){
     const r = await this.getJSON(this.ygoUrl(`id=${encodeURIComponent(id)}`, lang));
@@ -2042,9 +2050,15 @@ function yp(params){
   return p.then(t => { try { return t ? JSON.parse(t) : null; } catch (e){ return null; } });
 }
 // Galerie Yugipedia d'une carte : texte (liste des éditions) + noms des fichiers de scans
+// Liste préparée chaque semaine (tâche « Visuels Yugipedia », data/yp) : lue avant toute demande à Yugipedia ; elle ne reste interrogée que pour une page absente (carte toute neuve)
+const YPD = {}, YPF = {}, ypShard = (s, n) => { let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)) >>> 0; return h % n; };   // même calcul dans ygo-index.mjs
+const ypData = (d, n, key) => { const f = `data/yp/${d}/${ypShard(key, n)}.json`; return jsonOnce(YPD, f, f).then(m => m[key]); };
 async function ygoGallery(nameEn){
   if (!nameEn) return null;
-  return cached(`yg:${nameEn}`, async () => {
+  const g = await ypData('c', 512, nameEn);
+  if (g === 0) return { text: '', files: [] };
+  if (g) return { text: g.t, files: g.f.map(x => { const f = x.slice(2); YPF[f] = x.slice(0, 2); return f; }) };
+  return cached(`yg2:${nameEn}`, async () => {
     const page = 'Card_Gallery:' + nameEn.replace(/ /g, '_');
     const j = await yp(`action=parse&page=${encodeURIComponent(page)}&prop=wikitext|images&redirects=1&format=json&origin=*`); if (!j) return null;
     if (!j.parse) return { text:'', files:[] };
@@ -2054,7 +2068,7 @@ async function ygoGallery(nameEn){
 // Adresse des fichiers (par paquets de 50), gardée 24 h
 async function fileUrls(files){
   const out = {}, need = [];
-  files.forEach(f => { const v = cacheGet(`yfu:${f}`); if (v !== undefined) out[f] = v; else need.push(f); });
+  files.forEach(f => { if (YPF[f]){ out[f] = `https://img.yugipedia.com/${YPF[f][0]}/${YPF[f]}/${encodeURIComponent(f.replace(/ /g, '_'))}`; return; } const v = cacheGet(`yfu:${f}`); if (v !== undefined) out[f] = v; else need.push(f); });
   for (let i = 0; i < need.length; i += 50){
     const q = await yp(`action=query&prop=imageinfo&iiprop=url&format=json&origin=*&titles=${encodeURIComponent(need.slice(i, i + 50).map(f => 'File:' + f).join('|'))}`);
     Object.values((q && q.query && q.query.pages) || {}).forEach(pg => { if (pg.imageinfo){ const f = pg.title.replace(/^File:/, ''); out[f] = pg.imageinfo[0].url; cacheSet(`yfu:${f}`, out[f]); } });
@@ -2190,6 +2204,7 @@ const artNote = a => !a ? '' : a.generic ? ART_NOTE
 async function setArtInfo(setName, ocg){
   if (!setName || BYCODE.has(setName) || (ocg ? false : /promotional card|prize card|subscription bonus/i.test(setName))) return null;   // séries regroupées, promos isolées : pas de liste officielle
   const page = `Set Card Lists:${setName} (${ocg ? 'OCG-JP' : 'TCG-EN'})`;
+  const d = await ypData('s', 64, page); if (d) return Object.fromEntries(Object.entries(d).map(([k, [normal, ea]]) => [k, { normal, ea }]));
   return cached(`ysl2:${page}`, async () => {
     const j = await yp(`action=parse&page=${encodeURIComponent(page)}&prop=wikitext&redirects=1&format=json&origin=*`); if (!j) return null;
     if (!j.parse) return {};
@@ -2238,7 +2253,7 @@ const sameBase = (a, b) => !!a && !!b && a.code === b.code && sameRarity(a.rarit
 
 async function ocgPrints(nameEn){
   if (!nameEn) return [];
-  return cached(`yp6:${nameEn}`, async () => {
+  return cached(`yp7:${nameEn}`, async () => {
     const g = await ygoGallery(nameEn); if (!g) return null;
     const text = g.text, files = g.files;
     const out = [], seen = new Set();
@@ -2307,7 +2322,7 @@ async function printArt(code){
   if (!code) return null;
   const id = await cached(`ysi:${code}`, () => API.getJSON(`https://db.ygoprodeck.com/api/v7/cardsetsinfo.php?setcode=${encodeURIComponent(code)}`)
     .then(r => r && r.id ? r.id : null)).catch(() => null);
-  return id ? { img:`https://images.ygoprodeck.com/images/cards_small/${id}.jpg`, imgHi:`https://images.ygoprodeck.com/images/cards/${id}.jpg` } : null;
+  return id ? { img: ygImg(`https://images.ygoprodeck.com/images/cards/${id}.jpg`), imgHi: ygImg(`https://images.ygoprodeck.com/images/cards/${id}.jpg`) } : null;
 }
 let ygoDates = null;
 async function getYgoDates(){
@@ -2417,7 +2432,7 @@ const ygoSetImg = x => { const cd = String(x.code || '').toUpperCase();
 const YCUT = {};
 window.wlcCut = im => {
   const bg = im.previousElementSibling, done = u => { im.classList.remove('wait'); if (bg && bg.classList.contains('lgbg')) bg.src = u; };
-  im.onload = null; if (!im.crossOrigin){ done(im.src); return; }
+  im.onload = null; if (!im.crossOrigin && !/images\/ygo\/sets\//.test(im.getAttribute('src'))){ done(im.src); return; }
   try {
     const key = im.getAttribute('src'), W = im.naturalWidth, H = im.naturalHeight, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(im, 0, 0);
@@ -2439,7 +2454,7 @@ window.wlcCut = im => {
       if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; lum += .3 * d[p] + .59 * d[p + 1] + .11 * d[p + 2]; n++; }
     if (n < 200){ done(im.src); return; }
     cx.putImageData(D, 0, 0); const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext('2d').drawImage(cv, -x0, -y0);
-    o.toBlob(b => { if (!b){ done(im.src); return; } const u = URL.createObjectURL(b), dk = lum / n < 62; YCUT[key] = { u, dk }; im.classList.toggle('dk', dk); im.removeAttribute('crossorigin'); im.src = u; done(u); }, 'image/png');
+    o.toBlob(b => { if (!b){ done(im.src); return; } const u = URL.createObjectURL(b), dk = lum / n < 62; YCUT[key] = { u, dk }; im.classList.remove('ph'); im.classList.toggle('dk', dk); im.removeAttribute('crossorigin'); im.src = u; done(u); }, 'image/png');
   } catch (e){ done(im.src); }
 };
 /* ---- Collection : cartes possédées, par extension (« pkm:<id de carte> », « ygo:<nom d'extension>|<id> ») ---- */
@@ -3829,7 +3844,7 @@ async function getHomeSets(){
     if (a && b && !a.img && !LOGO[a.id]) a.img = LOGO[b.id] && (b.card || !b.img) ? `data/logo/${b.id}.png` : b.img; }
   // Yu-Gi-Oh! : toutes les extensions sorties ; nombre de cartes différentes et carte de couverture : data/ygsets.json (refait chaque jour)
   const yinfo = await ygInfo();
-  const yr = (ys || []).filter(x => x.date <= today).map(x => { const i = yinfo[x.name] || [], y = { ...x, n: i[0] || x.n, cover: i[1] ? `https://images.ygoprodeck.com/images/cards_small/${i[1]}.jpg` : '' }; return { ...y, cat: ygoCat(y) }; });
+  const yr = (ys || []).filter(x => x.date <= today).map(x => { const i = yinfo[x.name] || [], y = { ...x, n: i[0] || x.n, img: ygImg(x.img), cover: i[1] ? ygImg(`https://images.ygoprodeck.com/images/cards/${i[1]}.jpg`) : '' }; return { ...y, cat: ygoCat(y) }; });
   return { blocs, pkm: blocs.flatMap(s => s.sets), ygo: yr };
 }
 // Extensions anglaises : nom français quand il existe, sinon le nom anglais (le jeu n'est pas sorti en France)
@@ -3979,9 +3994,9 @@ function blocLogos(s){
 const yearsOf = x => x.date0 && x.date && x.date0.slice(0, 4) !== x.date.slice(0, 4) ? `${x.date0.slice(0, 4)} – ${x.date.slice(0, 4)}` : '';
 function setTileHTML(g, x, k){
   const solo = g === 'ygo' && x.n === 1 && !!x.cover;   // une seule carte (promos) : son visuel plutôt que celui du produit
-  const yimg = g === 'ygo' && !solo ? ygoSetImg(x) : null, alt = g === 'ygo' ? x.img || `https://images.ygoprodeck.com/images/sets/${x.code}.jpg` : null;
+  const yimg = g === 'ygo' && !solo ? ygoSetImg(x) : null, alt = g === 'ygo' ? ygImg(x.img || `https://images.ygoprodeck.com/images/sets/${x.code}.jpg`) : null;
   const src = g === 'pkm' ? pkmSetLogo(x) : solo ? x.cover : yimg || alt;
-  const cut = yimg ? YCUT[yimg] : null;
+  const cut = g === 'ygo' ? YCUT[src] : null;
   const cov = g === 'ygo' && x.cover || '';   // aucun visuel d'extension : une carte de l'extension
   const fb = g === 'pkm' ? enAlt(src) : solo ? alt : yimg ? alt : cov || null;   // logo français introuvable : logo anglais
   const sym = g === 'pkm' ? symHTML(x.id, x.name) : x.code ? `<span class="sabbr">${esc(x.code)}</span>` : '';
@@ -4071,7 +4086,7 @@ function renderSets(){
 let trending = null, trendAsk = null;
 function trendingHTML(){
   if (!trending){
-    trendAsk ||= fetch('data/trending.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : { cards: [] }).catch(() => ({ cards: [] }))
+    trendAsk ||= fetch('data/trending.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : { cards: [] }).then(t => { (t.cards || []).forEach(c => { if (c.game === 'ygo'){ c.fb = ygImg(c.fb); c.img = ygImg(c.img); } }); return t; }).catch(() => ({ cards: [] }))
       .then(d => { trending = d; if (view === 'explore' && search.mode === 'home') renderResults(); });
     return '<div class="status">Chargement des tendances…</div>';
   }
@@ -4158,7 +4173,7 @@ async function openSet(g, x){
     if (tok !== s.token) return;
     const get = l => API.getJSON(API.ygoUrl(ids ? `id=${ids.join(',')}` : `cardset=${encodeURIComponent(x.name)}`, l)).then(r => r && Array.isArray(r.data) ? r.data : []).catch(() => []);
     // Cartes de l'extension (nom français si traduit, sinon anglais)
-    const cards = await cached(`yset8:${x.name}`, async () => { const [fr, en] = await Promise.all([get('fr'), get('en')]);
+    const cards = await cached(`yset9:${x.name}`, async () => { const [fr, en] = await Promise.all([get('fr'), get('en')]);
       const seen = new Set(fr.map(c => String(c.id)));
       return fr.map(c => API.ygoNorm(c, 'fr')).concat(en.filter(c => !seen.has(String(c.id))).map(c => ({ ...API.ygoNorm(c, 'fr'), noLocalName: true }))); }).catch(() => []);
     if (tok !== s.token) return;
