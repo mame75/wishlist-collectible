@@ -899,7 +899,7 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .fback{position:fixed;inset:0;z-index:58;background:rgba(5,6,8,.2);opacity:0;pointer-events:none;transition:opacity .22s}
 @media(min-width:901px){.fpon #sres{min-height:190vh}} /* peu de résultats : la page garde sa hauteur, donc sa position */
 .fpon .fback{opacity:1;pointer-events:auto}
-.fpan{position:fixed;z-index:60;top:0;right:0;bottom:0;width:min(540px,100vw);display:flex;flex-direction:column;background:#15181f;border-radius:28px 0 0 28px;box-shadow:-30px 0 70px -10px rgba(0,0,0,.75);transform:translateX(104%);visibility:hidden;transition:transform .26s cubic-bezier(.2,.8,.2,1),visibility 0s .26s}
+.fpan{position:fixed;z-index:60;top:0;right:0;bottom:0;width:clamp(540px,54vw,920px);max-width:100vw;display:flex;flex-direction:column;background:#15181f;border-radius:28px 0 0 28px;box-shadow:-30px 0 70px -10px rgba(0,0,0,.75);transform:translateX(104%);visibility:hidden;transition:transform .26s cubic-bezier(.2,.8,.2,1),visibility 0s .26s}
 .fpon .fpan{transform:none;visibility:visible;transition:transform .26s cubic-bezier(.2,.8,.2,1)}
 .fhead{display:flex;align-items:center;gap:10px;padding:26px 24px 14px 34px}.fhead h3{margin:0;flex:1;font-size:26px}
 .fhead .fclr{height:44px;padding:0 14px;font-size:15px}.fclr.off{opacity:.35;pointer-events:none}
@@ -926,7 +926,7 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 :is(.tb,.fchip,.fclr,.fx,.fopt,.srtm button,.fsec>summary):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.fpan,.fpon .fpan,.fback{transition:none}}
 @media(max-width:900px){html.fpon{overflow:hidden}}
-@media(max-width:640px){.fpan{width:100vw;border-radius:0}.fhead{padding:16px 12px 8px 20px}.fhead h3{font-size:22px}.fbody{padding:2px 14px 24px 20px}.ffoot{padding:12px 20px calc(16px + env(safe-area-inset-bottom))}.fopt{padding:7px 14px;gap:9px;font-size:14.5px}.fopts{gap:8px}}
+@media(max-width:640px){.fpan{width:100vw;min-width:0;border-radius:0}.fhead{padding:16px 12px 8px 20px}.fhead h3{font-size:22px}.fbody{padding:2px 14px 24px 20px}.ffoot{padding:12px 20px calc(16px + env(safe-area-inset-bottom))}.fopt{padding:7px 14px;gap:9px;font-size:14.5px}.fopts{gap:8px}}
 @media(max-width:560px){.tbar{gap:8px}.tbar .tr{gap:7px}.tb{padding:0 11px 0 10px;gap:7px;font-size:13px}.tbar .chip{padding:0 11px;font-size:13px}.tbar #srtB span,.tbar .vmode span,.tbar:has(.chips) #fltB span{display:none}.tbar .vmode button{padding:0 9px}}
 /* Séries d'extensions */
 .bloc>summary{position:relative;overflow:hidden;isolation:isolate}
@@ -1108,6 +1108,8 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .flag{display:block;width:28px;height:21px;border-radius:4px;background:center/cover no-repeat;box-shadow:0 2px 7px rgba(0,0,0,.5);flex:none}
 .wgrid .badges{left:7px;top:7px;right:7px;gap:5px;align-items:center}
 :is(#sres,.wgrid) .results.clean.float .badges .bdg.show{display:block}
+:is(#sres,.wgrid) .results.clean.float .badges:has(.ver){left:7px;top:7px}
+.bdg.ver{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 7px;height:21px;line-height:21px;border-radius:6px;background:#f2f2f4;color:#0a0b0e;font:800 11px/21px Manrope,system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 /* Cadre gris tout autour : la carte au milieu, le prix et les infos dessous */
 :is(#sres,.wgrid) .results.clean.float#grid{gap:20px;grid-template-columns:repeat(auto-fill,minmax(max(184px,(100% - 101px)/6),1fr))}   /* 6 par ligne, moins si les cartes deviennent trop étroites pour les infos */
 :is(#sres,.wgrid) .results.clean.float#grid .tile{padding:10px;border-radius:18px;background:#262a33;box-shadow:0 16px 24px -14px rgba(0,0,0,.9);transition:background-color .15s}
@@ -1711,12 +1713,12 @@ const API = {
         .filter((p, i, l) => l.findIndex(q => q.code === p.code && q.set === p.set && q.rarity === p.rarity) === i),
       cmId: null, nameEn: c.name_en || c.name,
       ytype: c.type || null, race: c.race || null, attribute: c.attribute || null,
-      lvl: c.linkval ? 'l' + c.linkval : c.level ? (/xyz/i.test(c.type || '') ? 'r' : 'n') + c.level : null,   // niveau, rang (Xyz) ou classification Lien
+      lvl: c.linkval ? 'l' + c.linkval : c.level != null && (c.level || /xyz/i.test(c.type || '')) ? (/xyz/i.test(c.type || '') ? 'r' : 'n') + c.level : null,   // niveau, rang (Xyz) ou classification Lien
       priceDate: null
     };
   },
   ygoUrl(params, lang){ return `https://db.ygoprodeck.com/api/v7/cardinfo.php?${params}${lang && lang !== 'en' ? '&language=' + lang : ''}`; },
-  ygoSearch(q, lang){ return cached(`ys14:${lang}:${q.toLowerCase()}`, () => this._ygoSearch(q, lang)); },
+  ygoSearch(q, lang){ return cached(`ys15:${lang}:${q.toLowerCase()}`, () => this._ygoSearch(q, lang)); },
   async _ygoSearch(q, lang){
     const get = (l, term = q) => this.getJSON(this.ygoUrl(`fname=${encodeURIComponent(term)}&num=60&offset=0`, l)).then(r => r && Array.isArray(r.data) ? r.data : []);
     if (lang === 'en') return (await get('en')).map(c => this.ygoNorm(c, lang));
@@ -1745,7 +1747,7 @@ const API = {
     return loc.map(c => this.ygoNorm(c, lang)).concat(more.map(c => ({ ...this.ygoNorm(c, lang), noLocalName: true })));
   },
   // Carte pas encore traduite dans cette langue : on garde la version anglaise (nom anglais), avec la langue demandée
-  ygoCard(id, lang){ return cached(`yc12:${lang}:${id}`, async () => (await this._ygoCard(id, lang))
+  ygoCard(id, lang){ return cached(`yc13:${lang}:${id}`, async () => (await this._ygoCard(id, lang))
     || (lang !== 'en' ? await this._ygoCard(id, 'en').then(c => c && { ...c, lang }) : null)); },
   async _ygoCard(id, lang){
     const r = await this.getJSON(this.ygoUrl(`id=${encodeURIComponent(id)}`, lang));
@@ -3429,6 +3431,10 @@ function filterTiles(tiles, set, allv, byCd){
     if (set){ all('own', ['own', 'miss']); all('wish', ['wish']); FL['own|own'] ||= { t: 'Possédées', i: '' }; FL['own|miss'] ||= { t: 'Manquantes', i: '' }; FL['wish|wish'] ||= { t: 'Dans ma wishlist', i: '' }; }
     if (!set){ if (has('pkm')) all('rar', RPK || []); if (has('ygo')) all('rar', RAR_YG.map(norm));
       const y = new Date().getFullYear(), y0 = has('pkm') ? 1996 : 1999; if (tiles.length) all('year', Array.from({ length: y - y0 + 1 }, (_, i) => String(y0 + i))); }
+    if (!set && has('ygo')){ const seed = (k, id, t, i) => { FL[k + '|' + id] ||= { t, i: i || '', g: 'ygo' }; return id; };
+      all('ykind', ['Monstre', 'Magie', 'Piège']); all('attr', Object.keys(YG_ATTR).filter(a => !/spell|trap/.test(a)).map(a => seed('attr', a, cap1(YG_ATTR[a]), `<img src="data/type/ygo/${a}.webp" alt="">`)));
+      all('race', Object.keys(YG_RACE).map(x => seed('race', x, YG_RACE[x], ygIcon(x))));
+      all('lvl', [['n', 'Niveau ', 1, 12], ['r', 'Rang ', 0, 13], ['l', 'Lien ', 1, 6]].flatMap(([c, t, a, b]) => Array.from({ length: b - a + 1 }, (_, i) => seed('lvl', c + (a + i), t + (a + i))))); }
     if (has('pkm')){ all('cat', ['Pokémon', 'Dresseur', 'Énergie']); if (!set) all('ptype', Object.keys(PK_TYPES)); Object.keys(PK_TYPES).forEach(k => { FL['ptype|' + k] ||= { t: PK_TYPES[k], i: `<img src="data/type/pkm/${k}.png" alt="">` }; }); } }
   return { list: wait ? [] : sortTiles(pass.filter(priceOk), how, set, byCd, allv), opts, wait };
 }
@@ -3488,7 +3494,7 @@ function toolbarHTML(set, n, tot){
   const how = sortOf(set), l = SORTS[set ? 'set' : 'q'], c = fCount(), mk = [['all', 'Tous'], ['intl', 'TCG'], ['asia', 'OCG']];
   const chips = [...Object.entries(xf.f).flatMap(([k, v]) => v.map(x => [k, x, (FL[k + '|' + x] || { t: x }).t])), ...(num(xf.min) != null || num(xf.max) != null ? [['price', '', num(xf.min) == null ? `Jusqu'à ${xf.max} €` : num(xf.max) == null ? `À partir de ${xf.min} €` : `${xf.min} à ${xf.max} €`]] : [])];
   return `<div class="tbar"><div class="tl">${set ? `<b class="tn">${c ? `${n} sur ${tot} cartes` : `${tot} carte${tot > 1 ? 's' : ''}`}</b>` : `<div class="chips" role="group" aria-label="Marché">${mk.map(([v, t]) => `<button type="button" class="chip${xf.market === v ? ' on' : ''}" data-mk="${v}" aria-pressed="${xf.market === v}">${t}</button>`).join('')}</div>`}</div>
-      <div class="tr"><div class="seg vmode" role="group" aria-label="Versions affichées">${[['stack', 'Une version', 'Une seule version par carte (les autres sont sur sa fiche)'], ['all', 'Toutes', 'Toutes les versions de chaque carte']].map(([m, t, h]) => `<button type="button" data-m="${m}" class="${viewOf(set) === m ? 'on' : ''}" aria-pressed="${viewOf(set) === m}" title="${h}">${VM_ICON[m]}<span>${t}</span></button>`).join('')}</div>
+      <div class="tr"><div class="seg vmode" role="group" aria-label="Versions affichées">${[['stack', 'Une version', 'Chaque carte une fois par extension (ses autres raretés sont sur sa fiche)'], ['all', 'Toutes', 'Une case pour chaque rareté ou finition']].map(([m, t, h]) => `<button type="button" data-m="${m}" class="${viewOf(set) === m ? 'on' : ''}" aria-pressed="${viewOf(set) === m}" title="${h}">${VM_ICON[m]}<span>${t}</span></button>`).join('')}</div>
       <div class="srt"><button type="button" class="tb" id="srtB" aria-haspopup="menu" aria-expanded="false" title="Trier les cartes">${ICO_S}<span>${l.find(x => x[0] === how)[1]}</span></button>
         <div class="srtm" role="menu" hidden>${l.map(([v, t]) => `<button type="button" role="menuitemradio" aria-checked="${v === how}" data-s="${v}">${t}</button>`).join('')}</div></div>
       <button type="button" class="tb${xPan ? ' on' : ''}" id="fltB" aria-expanded="${xPan}">${ICO_F}<span>Filtres</span>${c ? `<i>${c}</i>` : ''}</button></div></div>
@@ -3929,15 +3935,18 @@ const cardIcon = c => { const h = c.yg ? ygoAbbr((c.yg.prints[0] || {}).code, c.
 // Visuel au format carte (à 6 % près) : ajusté pile à la largeur de la barre de prix ; les formats spéciaux (paysage…) restent entiers
 document.addEventListener('load', e => { const i = e.target; if (i.tagName !== 'IMG' || !i.closest('.results.float .img')) return;
   i.classList.toggle('fit', i.naturalHeight > 0 && Math.abs(i.naturalWidth / i.naturalHeight / (63 / 88) - 1) < .06); }, true);
-function resultTiles(cards, mk, sset){
+// Recherche, « Toutes » : rareté (Yu-Gi-Oh!) ou finition (Pokémon) en haut du visuel, pour distinguer les versions d'une même carte
+const verBdg = c => { const x = c._vk && pkVars(c).find(y => y.k === c._vk), p = c.yg && c.yg.prints[c.ygSel], t = p ? yRarAb(p) : x && !/^(normal|holo)$/.test(c._vk) ? x.label || VLABEL[x.k] : '';
+  return t ? `<span class="bdg show ver" title="${esc(p ? rarTxt(p.rarity) + yEaTxt(p) : x.label || VLABEL[x.k])}">${esc(t)}</span>` : ''; };
+function resultTiles(cards, mk, sset, vers){
   return `<div class="results clean float${sset ? ' setg' : ''}" id="rgrid">${cards.map((c, i) => { const any = sset && hasCard(ownKey(sset.g, sset.x.name, c.id, ygCode(c)));
       const f = c.game === 'pkm' ? (c._vk && pkVars(c).find(x => x.k === c._vk)) || varFirst(c) : null; return `
       <button class="tile${sset ? (any ? ' owned' : ' missing') : ''}" data-r="${i}" data-id="${esc(String(c.id))}"${f ? ` data-var="${f.k}"` : c.yg ? ` data-var="${c.ygSel}"` : ''} aria-label="${esc(c.name)}">
         ${sset ? `<span class="fav" role="button" aria-label="Favori">${ICON_HEART}</span>` : ''}
         ${imgBox(!c.yg && mk === 'asia' && c.game === 'ygo' && c.ocgPrints && c.ocgPrints.length ? ygoOcgOpen(c)[0] : f && /^(1st|unl)$/.test(f.k) ? { ...c, edition: f.k } : c, false,
-          c.yg ? (c.yg.ocg ? '<span class="bdg">OCG</span>' : '') :
+          (vers ? verBdg(c) : '') + (c.yg ? (c.yg.ocg ? '<span class="bdg">OCG</span>' : '') :
           (marketOf(c.game, c.lang) === 'asia' ? `<span class="bdg">${esc(langLabel(c.game, c.lang))}</span>` : '')
-          + (c.game === 'ygo' && c.ocgPrints && c.ocgPrints.length && !(c.prints || []).length ? '<span class="bdg">OCG</span>' : ''))}
+          + (c.game === 'ygo' && c.ocgPrints && c.ocgPrints.length && !(c.prints || []).length ? '<span class="bdg">OCG</span>' : '')))}
         <div><div class="tname">${esc(c.name)}</div><div class="tsub">${c.yg ? ygoAbbr((c.yg.prints[0] || {}).code, c.yg.set) + `<span class="ysn">${esc(c.yg.set)}</span>` : c.game === 'pkm' ? setLabel(pkSid(c), c.setAb && c.set && !c.set.startsWith(c.setAb) ? `${c.setAb}: ${c.set}` : (c.set || '')) + (c.rarity ? rarIcon(c.rarity, rarCtx(c)) : '') : (c.prints || []).length === 1 && c.prints[0].code ? ygoAbbr(c.prints[0].code, c.prints[0].set || c.set) : esc(c.set || (c.prints ? c.prints.length + ' impression(s)' : ''))}</div></div>
         <div class="tprice">${sset ? '' : `<b>${eur(c.priceSrc === 'tcgp' || (f && f.pid) ? null : f ? f.price : c.prices.normal)}</b>`}${!sset ? cardIcon(c)
           : (c.game === 'pkm' ? varsHTML(c) : c.yg ? ygVarsHTML(c) : '') || '<div class="vars"><span class="var on" role="button" data-var="" title="Je l\'ai">✓</span></div>'}</div>
@@ -4367,7 +4376,7 @@ async function openSet(g, x){
     if (tok !== s.token) return;
     const get = l => API.getJSON(API.ygoUrl(ids ? `id=${ids.join(',')}` : `cardset=${encodeURIComponent(x.name)}`, l)).then(r => r && Array.isArray(r.data) ? r.data : []).catch(() => []);
     // Cartes de l'extension (nom français si traduit, sinon anglais)
-    const cards = await cached(`yset11:${x.name}`, async () => { const [fr, en] = await Promise.all([get('fr'), get('en')]);
+    const cards = await cached(`yset12:${x.name}`, async () => { const [fr, en] = await Promise.all([get('fr'), get('en')]);
       const seen = new Set(fr.map(c => String(c.id)));
       return fr.map(c => API.ygoNorm(c, 'fr')).concat(en.filter(c => !seen.has(String(c.id))).map(c => ({ ...API.ygoNorm(c, 'fr'), noLocalName: true }))); }).catch(() => []);
     if (tok !== s.token) return;
@@ -4411,10 +4420,9 @@ function renderResults(msg){
   }
   const list = allCards(s), fset = s.isSet && s.set || null, allv = !!fset && viewOf(1) === 'all', allQ = !fset && viewOf(0) === 'all', byCd = !!fset && fset.g === 'ygo' && BYCODE.has(fset.x.name);
   const cards = expandYgo(list.filter(c => xMatch(c)), xf.market, fset && fset.g === 'ygo' ? fset.x.name : null);
-  // Recherche : toutes les versions = une tuile par extension (Yu-Gi-Oh!) ou par finition (Pokémon) ; sinon une par carte, la première dans l'ordre du tri
-  const tiles = allv ? expandAll(cards) : allQ ? cards.flatMap(c => c.game === 'pkm' ? expandAll([c]) : [c]) : cards, FT = filterTiles(tiles, fset, allv, byCd), how = sortOf(fset),
-    one = new Set(), shown = fset || allQ ? FT.list : FT.list.filter(c => c.game !== 'ygo' || (!one.has(String(c.id)) && one.add(String(c.id))));
-  if (FT.wait){ const tk = s.token; loadPrices(FT.wait, fset, allv).then(() => { if (tk === s.token) renderResults(); }); }
+  // « Une version » : toutes les cartes, une tuile par carte et par extension (illustration étendue d'abord) ; « Toutes » : une tuile par rareté / finition (précisé par Ivan le 25/12)
+  const every = allv || allQ, tiles = every ? expandAll(cards) : cards, FT = filterTiles(tiles, fset, every, byCd), how = sortOf(fset), shown = FT.list;
+  if (FT.wait){ const tk = s.token; loadPrices(FT.wait, fset, every).then(() => { if (tk === s.token) renderResults(); }); }
   // Années de sortie Pokémon : listes des extensions chargées à la demande
   if (!fset && (xPan || how === 'new') && !s.datesAsk){ s.datesAsk = true; const tk = s.token; Promise.all([homeSets || getHomeSets().then(d => { homeSets = d; }).catch(() => {}), jpBlocs || getJpBlocs().then(d => { jpBlocs = d; }).catch(() => {})]).then(() => { if (tk === s.token) renderResults(); }); }
   // Pokémon : « Voir plus » charge d'abord la suite TCG, puis la suite OCG
@@ -4510,7 +4518,7 @@ function renderResults(msg){
   if (!shown.length) body = FT.wait ? '<div class="status">Calcul des prix…</div>' : loadSt || `<div class="status">${busy.length || s.autoMore ? 'Recherche…' : fActive() ? 'Aucune carte ne correspond à ces filtres.<br><button type="button" class="btn" data-a="clear" id="fNone" style="margin-top:14px">Tout effacer</button>' : 'Aucune carte ne correspond. Modifie la recherche.'}</div>`;
   else {
     const left = moreMk ? s.groups[moreMk].briefs.length - s.groups[moreMk].shown : 0;
-    body = resultTiles(shown, xf.market, sset || null) + (loadSt || (moreMk ? `<div style="text-align:center;margin-top:16px"><button class="btn" id="moreBtn">Voir plus de cartes Pokémon (${left} restantes${xf.market === 'all' ? ' en ' + MARKET_LABEL[moreMk] : ''})</button></div>` : ''))
+    body = resultTiles(shown, xf.market, sset || null, allQ) + (loadSt || (moreMk ? `<div style="text-align:center;margin-top:16px"><button class="btn" id="moreBtn">Voir plus de cartes Pokémon (${left} restantes${xf.market === 'all' ? ' en ' + MARKET_LABEL[moreMk] : ''})</button></div>` : ''))
       + ((s.ygoAll || []).length >= 60 && s.q ? '<div class="hint" style="margin-top:10px">Yu-Gi-Oh! : 60 premiers résultats, précise ta recherche.</div>' : '');
   }
   // Volet de raretés ouvert : rouvert après l'arrivée de nouvelles cartes
@@ -4777,7 +4785,7 @@ function bindPrintPicker(prints, onPick, nameEn, getLang, owner){
     if ($('#ygCode')) $('#ygCode').textContent = p ? (p.link ? 'Lien Cardmarket' : p.code || '—') : '—';
     if ($('#cDate') && $('#ygSet')){ const el = $('#cDate'), fill = () => { el.textContent = frDate(p && p.set ? yDate(ygoDates, p) : null); };
       fill(); if (!ygoDates && p && p.set) getYgoDates().then(fill).catch(() => {}); }
-    if ($('#ygRar')) $('#ygRar').textContent = p ? rarityLabel(p) + (p.ea || p.eaOnly ? ' · illustration étendue' : '') : '—';
+    if ($('#ygRar')) $('#ygRar').textContent = p ? rarityLabel(p) + (!p.ea && p.eaOnly ? ' · illustration étendue' : '') : '—';
     { const cv = document.querySelector('#cardPage #coverSet'); if (cv && $('#ygSet') && p && p.set){ cv.outerHTML = `<button type="button" class="coverset" id="coverSet" title="Voir l'extension" data-set="${esc(p.set)}">${esc(p.set)}${ICON_GO}</button>`; bindCoverSet(); } }
     drawEa(); drawRar(); };
   // Raretés de l'extension de l'impression choisie (et ses illustrations étendues), en pastilles
@@ -4801,7 +4809,7 @@ function bindPrintPicker(prints, onPick, nameEn, getLang, owner){
       if (tok !== rarTok || !$('#ygvars')) return;
       same.sort((a, b) => (!!a.ocg - !!b.ocg) * (cur.ocg ? -1 : 1) || rarityRank(a.rarity) - rarityRank(b.rarity) || (!!(a.ea || a.eaOnly) - !!(b.ea || b.eaOnly)));
       const ck = printKey(findPrint(list, $('#cprint').value) || cur);
-      { const cp = findPrint(list, $('#cprint').value); if (cp && $('#ygRar')) $('#ygRar').textContent = rarityLabel(cp) + (cp.ea || cp.eaOnly ? ' · illustration étendue' : ''); }
+      { const cp = findPrint(list, $('#cprint').value); if (cp && $('#ygRar')) $('#ygRar').textContent = rarityLabel(cp) + (!cp.ea && cp.eaOnly ? ' · illustration étendue' : ''); }
       const chip = x => `<button type="button" class="var txt ${printKey(x) === ck ? 'on' : ''}" data-k="${esc(printKey(x))}">${yChipH(same.filter(y => !!y.ocg === !!x.ocg), x)} <small>${esc(rarTxt(x.rarity))}${x.ea || x.eaOnly ? ' · étendue' : ''}</small></button>`;
       const mine = same.filter(x => !!x.ocg === !!cur.ocg), other = same.filter(x => !!x.ocg !== !!cur.ocg);
       $('#ygvars').style.display = same.length ? '' : 'none';   // même une seule rareté : sa pastille, comme pour Pokémon
@@ -5547,7 +5555,7 @@ async function withCmMeta(card, ref, me, vs, keep, res){
     // du même marché (« Southern Islands JP » n'est pas la carte TCG « Southern Islands »)
     return n != null ? a === b && n === vn : cmAsian(r) === !!v.ocg && (a.startsWith(b) || b.startsWith(a));
   };
-  const out = [...res], add = [];
+  const out = [...res], add = [], seenCm = new Set();
   const refRow = rows.find(r => r[0] === Number(ctp || me.cm || ref.cmId));
   for (const r of rows){
     // versions « Additionals » (motif Poké Ball, Master Ball… : « 151 - Poké Ball Reverse Holo ») : des raretés de la fiche, pas des éditions
@@ -5568,6 +5576,8 @@ async function withCmMeta(card, ref, me, vs, keep, res){
     if (!lab || norm(lab) === norm(rar)) lab = /^fixed$/i.test(rar) ? '' : rar || '';
     const ocg = cmAsian(r);
     const big = img ? img.replace('/preview_', '/show_') : '';
+    // Produits identiques (même extension, même numéro, même libellé, même photo ou aucune) : une seule tuile (« M-P Asian Promos » ×3, signalé par Ivan le 25/12)
+    const dk = [exp, cmNum(num) ?? num ?? '', lab, big].join('|'); if (seenCm.has(dk)) continue; seenCm.add(dk);
     add.push({ id: `cm-${pid}`, cmOnly: true, cmPid: pid, name: card.name, localId: num || '', set: exp, rarity: lab, ocg, lang: ocg ? 'ja' : (ref.lang || 'fr'),
       img: big || card.img || null, imgHi: big || card.imgHi || card.img || null });
   }
