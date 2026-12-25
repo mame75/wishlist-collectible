@@ -3936,7 +3936,7 @@ const cardIcon = c => { const h = c.yg ? ygoAbbr((c.yg.prints[0] || {}).code, c.
 document.addEventListener('load', e => { const i = e.target; if (i.tagName !== 'IMG' || !i.closest('.results.float .img')) return;
   i.classList.toggle('fit', i.naturalHeight > 0 && Math.abs(i.naturalWidth / i.naturalHeight / (63 / 88) - 1) < .06); }, true);
 // Recherche, « Toutes » : rareté (Yu-Gi-Oh!) ou finition (Pokémon) en haut du visuel, pour distinguer les versions d'une même carte
-const verBdg = c => { const x = c._vk && pkVars(c).find(y => y.k === c._vk), p = c.yg && c.yg.prints[c.ygSel], t = p ? yRarAb(p) : x && !/^(normal|holo)$/.test(c._vk) ? x.label || VLABEL[x.k] : '';
+const verBdg = c => { const x = c._vk && pkVars(c).find(y => y.k === c._vk), p = c.yg && c.yg.prints[c.ygSel], t = p ? yRarAb(p) : x && x.k !== pkVars(c)[0].k ? x.label || VLABEL[x.k] : '';
   return t ? `<span class="bdg show ver" title="${esc(p ? rarTxt(p.rarity) + yEaTxt(p) : x.label || VLABEL[x.k])}">${esc(t)}</span>` : ''; };
 function resultTiles(cards, mk, sset, vers){
   return `<div class="results clean float${sset ? ' setg' : ''}" id="rgrid">${cards.map((c, i) => { const any = sset && hasCard(ownKey(sset.g, sset.x.name, c.id, ygCode(c)));
