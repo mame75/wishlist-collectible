@@ -800,12 +800,12 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 :is(#sres,.wgrid) .results.clean.float .img:has(img.fit) .ph{visibility:hidden}
 :is(#sres,.wgrid) .results.clean.float .img img.fit{object-fit:fill;border-radius:4.5%/3.2%}
 :is(#sres,.wgrid) .results.clean.float .tile>.tprice{position:relative;left:auto;right:auto;bottom:auto;z-index:0;display:flex;align-items:center;justify-content:flex-start;gap:9px;margin:-7% 0 0;padding:calc(7% + 12px) 13px 12px;border:0;border-radius:0 0 14px 14px;background:#262a33;box-shadow:0 16px 24px -14px rgba(0,0,0,.9)}
-.pic{display:flex;align-items:center;font-style:normal;flex:none;height:26px;margin-left:auto}
-.pic .sicon{height:26px;max-width:50px;margin:0}
-.pic .sabbr{margin:0;font-size:12px;padding:4px 6px}
+.pic{display:flex;align-items:center;font-style:normal;flex:none;height:22px;margin-left:auto}
+.pic .sicon{height:22px;max-width:43px;margin:0}
+.pic .sabbr{margin:0;font-size:10.5px;padding:3px 5px}
 #tgrid .tprice .tr{font-size:14px;font-weight:700}
 :is(#sres,.wgrid) .results.clean.float .tprice b{font-size:19px;line-height:1;white-space:nowrap}
-@media (max-width:640px){:is(#sres,.wgrid) .results.clean.float{gap:20px 14px}:is(#sres,.wgrid) .results.clean.float .tile>.tprice{gap:6px;padding:calc(7% + 9px) 10px 10px;border-radius:0 0 12px 12px}:is(#sres,.wgrid) .results.clean.float .tprice b{font-size:16.5px}#tgrid .tprice .tr{font-size:12px}.pic{height:21px}.pic .sicon{height:21px;max-width:38px}.pic .sabbr{font-size:11px;padding:3px 5px}}
+@media (max-width:640px){:is(#sres,.wgrid) .results.clean.float{gap:20px 14px}:is(#sres,.wgrid) .results.clean.float .tile>.tprice{gap:6px;padding:calc(7% + 9px) 10px 10px;border-radius:0 0 12px 12px}:is(#sres,.wgrid) .results.clean.float .tprice b{font-size:16.5px}#tgrid .tprice .tr{font-size:12px}.pic{height:18px}.pic .sicon{height:18px;max-width:33px}.pic .sabbr{font-size:9.7px;padding:3px 4px}}
 .blocsec{margin-left:0;margin-right:0}
 /* Extension ouverte : les raretés dans la barre (sans prix : la collection n'est pas le marché) ; un clic = « je l'ai » (en vert).
    Chaque rareté : bouton carré plein, icône centrée dans le même carré quelle que soit sa forme */
@@ -3123,6 +3123,7 @@ async function searchYgo(tok){
   try { s.ygoAll = await API.ygoSearch(s.q, 'fr'); } catch(e){ s.ygoAll = []; }
   if (tok !== s.token) return;
   s.ygoLoading = false; renderResults();
+  prepEa(s.ygoAll).then(ch => { if (ch && tok === s.token) renderResults(); }).catch(() => {});
   findYgoOcg(tok);
   showExtendedArt(s.ygoAll, tok).finally(() => loadYgoTrends(s.ygoAll, tok));
 }
@@ -3826,6 +3827,19 @@ const yChipCls = (list, x) => { const n = yChip(list, x).length, ic = YRIC[norm(
 const yRarAb = p => (YRAR[norm(p.rarity)] || String(p.rarity || '?').split(/\s+/).map(w => w[0]).join('').toUpperCase().slice(0, 5)) + (p.ea || p.eaOnly ? '·EA' : '');
 const yEaTxt = p => p.ea || p.eaOnly ? ' (illustration étendue)' : '';
 // Résultats Yu-Gi-Oh! dépliés : une entrée par extension (TCG, puis OCG à part avec le tampon OCG), dans l'ordre des sorties
+// Illustrations étendues d'après la liste officielle (Yugipedia), sinon TCGplayer : version à part quand les deux existent (comptée dans le Master set),
+// simple mention (eaOnly) quand la rareté n'existe qu'en étendue
+async function prepEa(cards, setName){
+  let ch = false;
+  await mapLimit(cards.filter(c => c.game === 'ygo' && !c.eaPrep), 8, async c => { c.eaPrep = true;
+    for (const p of (c.prints || []).filter(x => x.code && !x.ea && (!setName || x.set === setName))){
+      let k = await artVariants(p).catch(() => null);
+      if (k == null && setName){ const m = await tcgpSet(String(p.code).split('-')[0].toUpperCase()).catch(() => ({})), key = `${String(p.code).toUpperCase()}|${norm(p.rarity)}`; k = m[key + '|EA'] ? m[key] ? 'both' : 'ea' : null; }
+      if (k === 'ea' && !p.eaOnly){ p.eaOnly = true; ch = true; }
+      if (k === 'both' && !c.prints.some(x => x.ea && x.code === p.code && sameRarity(x.rarity, p.rarity))){ c.prints.splice(c.prints.indexOf(p) + 1, 0, { ...p, ea: true }); ch = true; } } });
+  return ch;
+}
+const isPick = (c, x) => !!c.eaPick && (x === c.eaPick || (x.code === c.eaPick.code && sameRarity(x.rarity, c.eaPick.rarity) && !!(x.ea || x.eaOnly)));
 function expandYgo(cards, mk, onlySet){
   const dates = YDATES || {}, out = [];
   for (const c of cards){
@@ -3833,7 +3847,7 @@ function expandYgo(cards, mk, onlySet){
     const groups = new Map();
     const add = (pr, ocg) => { if (!pr.set || (onlySet && pr.set !== onlySet)) return;
       const code = BYCODE.has(pr.set) ? pr.code : '', k = (ocg ? 'J|' : 'T|') + pr.set + '|' + code; if (!groups.has(k)) groups.set(k, { set: pr.set, ocg, prints: [], ...(code ? { code } : {}) });
-      const g = groups.get(k); if (!g.prints.some(x => yRarKey(x) === yRarKey(pr) && x.code === pr.code)) g.prints.push(pr); };
+      const g = groups.get(k); if (!g.prints.some(x => x.code === pr.code && (yRarKey(x) === yRarKey(pr) || (pr.ea && x.eaOnly && sameRarity(x.rarity, pr.rarity))))) g.prints.push(pr); };
     if (mk !== 'asia') (c.prints || []).forEach(pr => add(pr, false));
     if (c.eaPick && !c.eaPick.ocg && mk !== 'asia') add(c.eaPick, false);
     if (mk !== 'intl') (c.ocgPrints || []).forEach(pr => add({ ...pr, ocg: true }, true));
@@ -3842,9 +3856,9 @@ function expandYgo(cards, mk, onlySet){
     gs.sort((a, b) => (a.ocg - b.ocg) || yDate(dates, b.prints[0]).localeCompare(yDate(dates, a.prints[0])));
     for (const g of gs){
       g.prints.sort((a, b) => rarityRank(a.rarity) - rarityRank(b.rarity) || (!!a.ea - !!b.ea));
-      const p0 = (c.eaPick && g.prints.find(x => x === c.eaPick)) || g.prints[0];
+      const p0 = g.prints.find(x => isPick(c, x)) || g.prints[0];
       // Illustration étendue trouvée (TCGplayer / Yugipedia) : son image est rangée dans la carte (c.img), pas dans l'impression
-      const ea = c.eaPick && c.eaPick === p0;
+      const ea = isPick(c, p0);
       out.push({ ...c, yg: g, ygSel: g.prints.indexOf(p0), eaImg: c.eaPick ? { img: c.img, imgHi: c.imgHi } : null,
         img: p0.img || (ea ? c.img : c.baseImg || c.img), imgHi: p0.img || (ea ? c.imgHi : c.baseImgHi || c.imgHi),
         tp: undefined, prices: { normal: null, reverse: null } });
@@ -3862,7 +3876,7 @@ function ygVarsHTML(e){
 }
 // Photo et prix d'une impression : scan Yugipedia (OCG) / photo TCGplayer, prix TCGplayer du jour
 async function ygPrintInfo(e, pr){
-  const img = pr.img ? { img: pr.img, imgHi: hiRes(pr.img) } : pr === e.eaPick && e.eaImg && e.eaImg.img ? e.eaImg : pr.ocg ? await pcYgoImg(pr).catch(() => null) : await tcgpImg(pr).catch(() => null);
+  const img = pr.img ? { img: pr.img, imgHi: hiRes(pr.img) } : isPick(e, pr) && e.eaImg && e.eaImg.img ? e.eaImg : pr.ocg ? await pcYgoImg(pr).catch(() => null) : await tcgpImg(pr).catch(() => null);
   const t = pr.ocg ? null : await tpTrend(pr).catch(() => null);
   // Prix : moyenne Cardmarket 7 j du produit exact, comme sur la fiche ; TCGplayer seulement si le produit est inconnu
   const cm = await ygCmOf(pr).catch(() => null), ok = cm && cm.price > 0;
@@ -4381,6 +4395,7 @@ async function openSet(g, x){
       return fr.map(c => API.ygoNorm(c, 'fr')).concat(en.filter(c => !seen.has(String(c.id))).map(c => ({ ...API.ygoNorm(c, 'fr'), noLocalName: true }))); }).catch(() => []);
     if (tok !== s.token) return;
     s.ygoAll = cards || [];
+    await prepEa(s.ygoAll, x.name).catch(() => {}); if (tok !== s.token) return;
     s.ygoLoading = false;
     renderResults();
     showExtendedArt(s.ygoAll, tok, x.name).finally(() => loadYgoTrends(s.ygoAll, tok));   // illustrations étendues de l'extension en premier
