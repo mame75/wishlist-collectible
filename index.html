@@ -4027,9 +4027,10 @@ function renderResults(msg){
     list.forEach(c => (c.prints || []).filter(p => p.set === sset.x.name && p.code).forEach(p => { byCode[String(p.code).toUpperCase()] = c; }));
     const pre = String(sset.x.code || (Object.keys(byCode)[0] || '').split('-')[0]).toUpperCase();
     Promise.all([tcgpxSet(pre), tcgpSet(pre).catch(() => ({}))]).then(async ([m, tp]) => { const agg = {};
-      await mapLimit(Object.entries(m || {}), 8, async ([k, v]) => { const code = k.split('|')[0], c = byCode[code]; if (!c) return;
+      // Toutes les impressions connues : celles cotées par TCGplayer, et celles que seul Cardmarket cote (Grand Master Rare…)
+      await mapLimit([...new Set([...Object.keys(m || {}), ...Object.keys(tp || {})])].map(k => [k, (m || {})[k]]), 8, async ([k, v]) => { const code = k.split('|')[0], c = byCode[code]; if (!c) return;
         const cm = tp && tp[k] ? await ctOf('ygo', tp[k]).catch(() => null) : null, g = cm ? await cmpgOf('ygo', cm).catch(() => null) : null;
-        const pc = g ? (g[0] ?? g[1] ?? g[3]) : null, p = pc > 0 ? pc : v && v[0] > 0 ? v[0] * FX : null; if (!p) return;
+        const pc = g ? (g[0] ?? g[1] ?? g[3]) : null, p = pc > 0 ? pc : !cm && v && v[0] > 0 ? v[0] * FX : null; if (!p) return;   // produit Cardmarket connu mais sans vente récente : pas de prix, comme sur la fiche
         const a = agg[code] ||= { id: String(c.id), name: c.name, img: c.img, low: Infinity, price: 0, tpN: 0 };
         a.low = Math.min(a.low, p); a.price = Math.max(a.price, p); if (!(pc > 0)) a.tpN++; });
       const vals = Object.values(agg);
