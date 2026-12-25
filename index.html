@@ -4125,7 +4125,7 @@ function renderResults(msg){
       await mapLimit([...new Set([...Object.keys(m || {}), ...Object.keys(tp || {})])].map(k => [k, (m || {})[k]]), 8, async ([k, v]) => { const code = k.split('|')[0], c = byCode[code]; if (!c) return;
         const cm = tp && tp[k] ? await ctOf('ygo', tp[k]).catch(() => null) : null, g = cm ? await cmpgOf('ygo', cm).catch(() => null) : null;
         const pc = g ? (g[0] ?? g[1] ?? g[3]) : null, p = pc > 0 ? pc : !cm && v && v[0] > 0 ? v[0] * FX : null; if (!p) return;   // produit Cardmarket connu mais sans vente récente : pas de prix, comme sur la fiche
-        const a = agg[code] ||= { id: String(c.id), name: c.name, img: c.img, low: Infinity, price: 0, tpN: 0 };
+        const a = agg[c.id] ||= {   /* une fois par carte : LOB-001 et LOB-EN001 sont la même */ id: String(c.id), name: c.name, img: c.img, low: Infinity, price: 0, tpN: 0 };
         a.low = Math.min(a.low, p);   /* total : secours TCGplayer compris ; liste des plus chères : prix Cardmarket seulement, comme la fiche */ if (pc > 0 && p > a.price){ a.price = p; a.key = k; } if (!(pc > 0)) a.tpN++; });
       const vals = Object.values(agg);
       // Vignettes : la version dont le prix est affiché (une carte peut avoir plusieurs illustrations), comme sur la fiche
