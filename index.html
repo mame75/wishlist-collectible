@@ -2045,7 +2045,15 @@ function scanFile(files, code, rarity, region, ea, text){
   return files.filter(f => f.includes(`-${prefix}-${region}-${abbr}`) && !/artwork|-NC\b/i.test(f) && (ea ? /-EA\b/.test(f) : !/-EA\b/.test(f)))
     .sort((a, b) => (/-1E\b/.test(b) - /-1E\b/.test(a)) || a.length - b.length)[0] || null;
 }
+// Scans fournis à la main (data/ygimg.json : « code|rareté » → image du site), prioritaires sur Yugipedia et TCGplayer
+const YGIMG = {};
+const ygOwnImg = async p => !p || p.link || !p.code ? null : (await jsonOnce(YGIMG, 'own', 'data/ygimg.json?h=' + Math.floor(Date.now() / 36e5)))[`${String(p.code).toUpperCase()}|${norm(p.rarity)}${p.ea ? '|EA' : ''}`] || null;
 async function tcgScans(nameEn, prints, lang){
+  const own = {}; for (const p of prints){ const u = await ygOwnImg(p).catch(() => null); if (u) own[printKey(p)] = u; }
+  const rest = prints.filter(p => !own[printKey(p)]);
+  return rest.length ? { ...await yugiScans(nameEn, rest, lang), ...own } : own;
+}
+async function yugiScans(nameEn, prints, lang){
   const g = await ygoGallery(nameEn); if (!g) return {};
   // Un fichier peut être cité dans la galerie sans avoir été mis en ligne : on essaie la langue de la carte, puis l'anglais
   const want = {};
@@ -2087,6 +2095,7 @@ const TCGP = 'https://tcgplayer-cdn.tcgplayer.com/product/';
 const JPIMG = {};
 async function tcgpImg(p){
   if (!p || p.ocg || p.link || !p.code) return null;
+  const own = await ygOwnImg(p).catch(() => null); if (own) return { img: own, imgHi: own };
   const code = String(p.code).toUpperCase(), map = await tcgpSet(code.split('-')[0]);
   const hits = Object.entries(map).filter(([k]) => { const [c, r] = k.split('|'); return c === code && sameRarity(r, p.rarity); });
   // Version normale / étendue ; si TCGplayer n'en a qu'une pour cette rareté (ex. Starlight uniquement étendue), on la prend
