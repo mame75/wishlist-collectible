@@ -3356,7 +3356,7 @@ function tileVals(c, set, allv){
     put('cat', catKey(c.category)); (c.types || []).forEach(t => { const k = typeKey(t); if (k) put('ptype', k, PK_TYPES[k], `<img src="data/type/pkm/${k}.png" alt="">`); });
     put('illus', c.illustrator);
   } else {
-    [...new Map(ps.map(p => [set ? yRarKey(p) : norm(p.rarity), p])).entries()].forEach(([k, p]) => put('rar', k, rarTxt(p.rarity) + (set ? yEaTxt(p) : '')));
+    [...new Map(ps.map(p => [set ? yRarKey(p) : norm(p.rarity), p])).entries()].forEach(([k, p]) => put('rar', k, rarTxt(p.rarity) + (set && p.ea ? yEaTxt(p) : '')));
     if (ps.some(p => p.ea || p.eaOnly) || (c.eaPick && c.yg && c.eaPick.set === c.yg.set)) put('ea', 'ea', 'Illustration étendue');
     const y = c.ytype || '', kind = /spell/i.test(y) ? 'Magie' : /trap/i.test(y) ? 'Piège' : /skill/i.test(y) ? 'Compétence' : y ? 'Monstre' : ''; put('ykind', kind);
     if (kind === 'Monstre'){ const at = String(c.attribute || '').toLowerCase(), ra = String(c.race || '').toLowerCase();
@@ -3370,10 +3370,16 @@ const TPR = new Map();
 const tprKey = c => c.yg ? 'y|' + printKey(c.yg.prints[c.ygSel] || c.yg.prints[0]) : 'p|' + c.id + '|' + (c._vk || '');
 const tilePrice = c => { if (c.yg) return TPR.get(tprKey(c)); if (c.game !== 'pkm') return null;
   const f = c._vk ? pkVars(c).find(x => x.k === c._vk) : varFirst(c); return f && f.pid ? TPR.get(tprKey(c)) : c.priceSrc === 'tcgp' ? null : f ? f.price ?? null : (c.prices || {}).normal ?? null; };
-async function loadPrices(l){ await mapLimit(l.filter(c => tilePrice(c) === undefined), 10, async c => { let p = null;
-    if (c.yg){ const pr = c.yg.prints[c.ygSel] || c.yg.prints[0], cm = await ygCmOf(pr).catch(() => null); if (cm) p = cm.price > 0 ? cm.price : null; else if (!pr.ocg){ const t = await tpTrend(pr).catch(() => null); p = t && t.usd > 0 ? t.usd * FX : null; } }
-    else { const x = c._vk ? pkVars(c).find(y => y.k === c._vk) : varFirst(c); p = await verPrice(c, x).catch(() => null); }
-    TPR.set(tprKey(c), p ?? null); }); }
+// Extension en vue « Empilées » : toutes les versions de la carte (ou celles de la rareté choisie), la plus chère pour « décroissant », la moins chère pour « croissant »
+const stackPrints = (c, set, allv) => set && !allv && c.yg ? c.yg.prints.filter(p => !(xf.f.rar || []).length || xf.f.rar.includes(yRarKey(p))) : null;
+const tilePrices = (c, set, allv) => { const l = stackPrints(c, set, allv); if (!l || !l.length) return [tilePrice(c)]; return l.map(p => TPR.get('y|' + printKey(p))); };
+const priceEdge = (c, set, allv, f) => { const l = tilePrices(c, set, allv).filter(x => x != null); return l.length ? f(...l) : null; };
+async function loadPrices(l, set, allv){
+  const ygP = async pr => { const cm = await ygCmOf(pr).catch(() => null); if (cm) return cm.price > 0 ? cm.price : null; if (pr.ocg) return null; const t = await tpTrend(pr).catch(() => null); return t && t.usd > 0 ? t.usd * FX : null; };
+  await mapLimit(l, 10, async c => {
+    if (c.yg){ for (const pr of stackPrints(c, set, allv) || [c.yg.prints[c.ygSel] || c.yg.prints[0]]){ const k = 'y|' + printKey(pr); if (!TPR.has(k)) TPR.set(k, (await ygP(pr)) ?? null); } if (tilePrice(c) !== undefined) return; }
+    if (tilePrice(c) !== undefined) return;
+    const x = c.yg ? null : c._vk ? pkVars(c).find(y => y.k === c._vk) : varFirst(c); TPR.set(tprKey(c), (c.yg ? await ygP(c.yg.prints[c.ygSel] || c.yg.prints[0]) : await verPrice(c, x).catch(() => null)) ?? null); }); }
 const fActive = () => Object.values(xf.f).some(l => l.length) || num(xf.min) != null || num(xf.max) != null;
 const fCount = () => Object.values(xf.f).reduce((t, l) => t + l.length, 0) + (num(xf.min) != null || num(xf.max) != null ? 1 : 0);
 // Tri : gardé en mémoire, un choix pour les extensions et un pour les recherches
@@ -3387,10 +3393,10 @@ const codeSort = (a, b, byCd) => { if (byCd) return codeRank(ygCode(a)) - codeRa
 const RAR_PK = ['common', 'uncommon', 'rare1', 'rare', 'holo', 'promo', 'double', 'ace', 'shiny1', 'shiny', 'illus', 'ultra1', 'ultra', 'shinyV', 'shinyUltra', 'sir', 'secret', 'hyper', 'bwr', 'mur'];
 const tileRar = c => { if (c.yg) return Math.max(...(c.yg.prints.length && c._one ? [c.yg.prints[c.ygSel]] : c.yg.prints).map(p => rarityRank(p.rarity)));
   if (c.game !== 'pkm') return 0; const k = rarKey(c.rarity, rarCtx(c)), i = RAR_PK.indexOf(k); return i >= 0 ? i * 5 : k ? Math.max(30, rarityRank(c.rarity)) : 0; };
-function sortTiles(l, how, set, byCd){
+function sortTiles(l, how, set, byCd, allv){
   const by = (f, d) => l.map((c, i) => [c, f(c), i]).sort((a, b) => (a[1] == null) - (b[1] == null) || (a[1] == null ? 0 : d * (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0)) || a[2] - b[2]).map(x => x[0]);
   if (set && set.g === 'ygo') l = [...l].sort((a, b) => codeSort(a, b, byCd));   // numéro d'abord : départage aussi les autres tris
-  return how === 'down' ? by(tilePrice, -1) : how === 'up' ? by(tilePrice, 1) : how === 'rar' ? by(tileRar, -1) : how === 'new' ? by(c => tileDate(c) || null, -1)
+  return how === 'down' ? by(c => priceEdge(c, set, allv, Math.max), -1) : how === 'up' ? by(c => priceEdge(c, set, allv, Math.min), 1) : how === 'rar' ? by(tileRar, -1) : how === 'new' ? by(c => tileDate(c) || null, -1)
     : how === 'name' ? [...l].sort((a, b) => a.name.localeCompare(b.name, 'fr', { numeric: true })) : l;
 }
 // Tuiles filtrées et triées, avec les choix possibles de chaque catégorie (ceux qui donnent encore des cartes, plus ceux déjà cochés)
@@ -3400,20 +3406,20 @@ function filterTiles(tiles, set, allv, byCd){
   // Rareté choisie : la carte est montrée dans cette rareté
   if (sel.length && !allv) tiles = tiles.map(c => { if (!c.yg) return c; const i = c.yg.prints.findIndex(p => sel.includes(set ? yRarKey(p) : norm(p.rarity))); return i >= 0 && i !== c.ygSel ? { ...c, ygSel: i } : c; });
   const okBut = (i, skip) => act.every(([k, l]) => k === skip || (V[i][k] || []).some(x => l.includes(x)));
-  const priceOk = c => { if (!pr) return true; const p = tilePrice(c); return p != null && (min == null || p >= min) && (max == null || p <= max); };
-  const pass = tiles.filter((c, i) => okBut(i)), wait = (pr || how === 'up' || how === 'down') && pass.some(c => tilePrice(c) === undefined) ? pass : null;
+  const priceOk = c => { if (!pr) return true; return tilePrices(c, set, allv).some(p => p != null && (min == null || p >= min) && (max == null || p <= max)); };
+  const pass = tiles.filter((c, i) => okBut(i)), wait = (pr || how === 'up' || how === 'down') && pass.some(c => tilePrices(c, set, allv).includes(undefined)) ? pass : null;
   const opts = {};
   if (xPan || act.length) for (const { k } of FCATS){ if (k === 'price') continue; const m = new Map();
     tiles.forEach((c, i) => { if (V[i][k] && okBut(i, k) && (wait || priceOk(c))) V[i][k].forEach(x => m.set(x, (m.get(x) || 0) + 1)); });
     (xf.f[k] || []).forEach(x => m.has(x) || m.set(x, 0)); opts[k] = m; opts[k].all = tiles.length; }
-  return { list: wait ? [] : sortTiles(pass.filter(priceOk), how, set, byCd), opts, wait };
+  return { list: wait ? [] : sortTiles(pass.filter(priceOk), how, set, byCd, allv), opts, wait };
 }
 const fSortOpts = (k, m) => { const l = [...m.keys()], t = x => (FL[k + '|' + x] || {}).t || x;
   if (k === 'year') return l.sort().reverse(); if (k === 'lvl') return l.sort((a, b) => 'nrl'.indexOf(a[0]) - 'nrl'.indexOf(b[0]) || a.slice(1) - b.slice(1));
   if (k === 'rar') return l.sort((a, b) => rarSortKey(a) - rarSortKey(b) || t(a).localeCompare(t(b), 'fr'));
   const fix = { own: ['own', 'miss'], cat: ['Pokémon', 'Dresseur', 'Énergie'], ykind: ['Monstre', 'Magie', 'Piège', 'Compétence'], ptype: Object.keys(PK_TYPES), attr: ['light', 'dark', 'earth', 'water', 'fire', 'wind', 'divine'] }[k];
   return fix ? l.sort((a, b) => fix.indexOf(a) - fix.indexOf(b)) : l.sort((a, b) => t(a).localeCompare(t(b), 'fr')); };
-const rarSortKey = x => { const r = RARITY_RANK[norm(x)]; return r ?? ({ Commune: 10, 'Peu Commune': 20, 'Peu commune': 20, Rare: 30 }[x] ?? 45); };
+const rarSortKey = x => { const ea = /ea$/.test(x) && RARITY_RANK[x.slice(0, -2)]; if (ea) return ea + .5; const r = RARITY_RANK[norm(x)]; return r ?? ({ Commune: 10, 'Peu Commune': 20, 'Peu commune': 20, Rare: 30 }[x] ?? 45); };
 const ICO_F = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>',
   ICO_S = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14M3.5 15.5 7 19l3.5-3.5M17 19V5M13.5 8.5 17 5l3.5 3.5"/></svg>',
   ICO_X = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
@@ -4363,7 +4369,7 @@ function renderResults(msg){
   const list = allCards(s), fset = s.isSet && s.set || null, allv = !!fset && setView === 'all', byCd = !!fset && fset.g === 'ygo' && BYCODE.has(fset.x.name);
   const cards = expandYgo(list.filter(c => xMatch(c)), xf.market, fset && fset.g === 'ygo' ? fset.x.name : null);
   const tiles = allv ? expandAll(cards) : cards, FT = filterTiles(tiles, fset, allv, byCd), shown = FT.list, how = sortOf(fset);
-  if (FT.wait){ const tk = s.token; loadPrices(FT.wait).then(() => { if (tk === s.token) renderResults(); }); }
+  if (FT.wait){ const tk = s.token; loadPrices(FT.wait, fset, allv).then(() => { if (tk === s.token) renderResults(); }); }
   // Années de sortie Pokémon : listes des extensions chargées à la demande
   if (!fset && (xPan || how === 'new') && !s.datesAsk){ s.datesAsk = true; const tk = s.token; Promise.all([homeSets || getHomeSets().then(d => { homeSets = d; }).catch(() => {}), jpBlocs || getJpBlocs().then(d => { jpBlocs = d; }).catch(() => {})]).then(() => { if (tk === s.token) renderResults(); }); }
   // Pokémon : « Voir plus » charge d'abord la suite TCG, puis la suite OCG
@@ -4380,7 +4386,7 @@ function renderResults(msg){
     if (sset.g === 'pkm') return (SETVAL['pkm:' + sset.x.id] || {}).rar || null;
     if (s.ygoLoading || !list.length) return null;
     const m = {}; list.forEach(c => new Map(inSet(c).map(pr => [vk(pr), pr])).forEach(pr => { const k = yRarKey(pr);
-      (m[k] ||= { name: rarTxt(pr.rarity) + yEaTxt(pr), icon: yChipH([pr], pr), tx: !YRIC[norm(pr.rarity)], rank: rarityRank(pr.rarity), k, keys: [] }).keys.push(ownKey('ygo', sset.x.name, c.id, pr.code) + '#' + k); }));
+      (m[k] ||= { name: rarTxt(pr.rarity) + (pr.ea ? yEaTxt(pr) : ''), icon: yChipH([pr], { ...pr, eaOnly: false }), tx: !YRIC[norm(pr.rarity)], rank: rarityRank(pr.rarity), k, keys: [] }).keys.push(ownKey('ygo', sset.x.name, c.id, pr.code) + '#' + k); }));
     return Object.values(m).sort((a, b) => a.rank - b.rank); };
   const setProgHTML = () => { const own = ownCount(sset.g, sset.x), pc = stotal ? Math.min(100, own / stotal * 100) : 0, mt = masterTot(sset.g, sset.x), vc = verCount(sset.g, sset.x);
     const two = mt && mt > stotal, rr = setRar();   // master set = set complet : un seul bloc
