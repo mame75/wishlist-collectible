@@ -421,6 +421,7 @@ nav button.on{box-shadow:none;background:#23262e}
 .settile .lg .lgi{position:absolute;inset:0;margin:auto;z-index:1;max-width:84%;max-height:72%;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55))}
 .settile .lg .sicon{height:44px;max-width:80%;margin:0}
 .settile.yg .lg{background:#fff}
+.settile.yg .lg .lgi[src*="cards_small"]{max-height:86%}
 .settile.yg .lg img.ybanner{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;filter:none}
 .settile .sinfo{flex:1;display:flex;flex-direction:column;gap:3px;padding:16px 18px 14px}
 .settile .tname{font-family:var(--disp);font-weight:700;font-size:15px;line-height:1.25;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -3878,10 +3879,11 @@ function blocLogos(s){
   return `<span class="bhalo" aria-hidden="true">${l.map(img).join('')}</span>`;
 }
 function setTileHTML(g, x, k){
-  const yimg = g === 'ygo' ? ygoSetImg(x) : null, alt = g === 'ygo' ? x.img || `https://images.ygoprodeck.com/images/sets/${x.code}.jpg` : null;
-  const src = g === 'pkm' ? pkmSetLogo(x) : yimg || alt;
+  const solo = g === 'ygo' && x.n === 1 && !!x.cover;   // une seule carte (promos) : son visuel plutôt que celui du produit
+  const yimg = g === 'ygo' && !solo ? ygoSetImg(x) : null, alt = g === 'ygo' ? x.img || `https://images.ygoprodeck.com/images/sets/${x.code}.jpg` : null;
+  const src = g === 'pkm' ? pkmSetLogo(x) : solo ? x.cover : yimg || alt;
   const cov = g === 'ygo' && x.cover || '';   // aucun visuel d'extension : une carte de l'extension
-  const fb = g === 'pkm' ? enAlt(src) : yimg ? alt : cov || null;   // logo français introuvable : logo anglais
+  const fb = g === 'pkm' ? enAlt(src) : solo ? alt : yimg ? alt : cov || null;   // logo français introuvable : logo anglais
   const sym = g === 'pkm' ? symHTML(x.id, x.name) : x.code ? `<span class="sabbr">${esc(x.code)}</span>` : '';
   const own = ownCount(g, x), mt = masterTot(g, x), pc = x.n ? Math.min(100, own / x.n * 100) : 0;
   return `<button class="settile${g === 'ygo' ? ' yg' : ''}" data-g="${g}" data-k="${esc(k)}">
