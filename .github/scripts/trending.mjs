@@ -322,3 +322,28 @@ try {
 } catch (e) { console.log('Cardmarket Yu-Gi-Oh! :', e); }
 await writeFile('data/trending.json', JSON.stringify({ updated: new Date().toISOString(), source: 'TCGplayer', from: then, to: now, stats, cards }));
 console.log('tendances :', cards.length, '— avec prix Cardmarket :', cards.filter(c => c.cm7).length);
+
+// ---- Raretés erronées ou manquantes de YGOPRODeck (« Cr », « force-SMW », « New », « 2 »…) : data/yfix.json
+// « code|rareté lue » → vraies raretés, d'après le catalogue TCGplayer (data/tcgp) ; liste vide = mention à ignorer
+try {
+  const NAME = { common: 'Common', rare: 'Rare', superrare: 'Super Rare', ultrarare: 'Ultra Rare', secretrare: 'Secret Rare', ultimaterare: 'Ultimate Rare', ghostrare: 'Ghost Rare',
+    goldrare: 'Gold Rare', premiumgoldrare: 'Premium Gold Rare', goldsecretrare: 'Gold Secret Rare', platinumrare: 'Platinum Rare', starlightrare: 'Starlight Rare', collectorsrare: "Collector's Rare",
+    quartercenturysecretrare: 'Quarter Century Secret Rare', platinumsecretrare: 'Platinum Secret Rare', prismaticsecretrare: 'Prismatic Secret Rare', grandmasterrare: 'Grand Master Rare',
+    starfoilrare: 'Starfoil Rare', mosaicrare: 'Mosaic Rare', shatterfoilrare: 'Shatterfoil Rare', prismaticcollectorsrare: "Collector's Rare", prismaticultimaterare: 'Ultimate Rare',
+    emblazonedultrarare: 'Ultra Rare', emblazonedsecretrare: 'Secret Rare', ultrapharaohsrare: "Ultra Rare (Pharaoh's Rare)" };
+  const nm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''), BAD = /^(\d+|new|reprint|new artwork|.*\bdebut)$/i, legit = new Set(Object.values(NAME).map(nm));
+  const all = await get('https://db.ygoprodeck.com/api/v7/cardinfo.php'), T = {}, count = {}, fix = {};
+  const byCode = async code => { const pre = code.split('-')[0];
+    if (!T[pre]){ T[pre] = {}; for (const k of Object.keys(JSON.parse(await readFile(`data/tcgp/${pre}.json`, 'utf8').catch(() => '{}')))){ const [c, r] = k.split('|'); (T[pre][c] ||= new Set()).add(NAME[r] || ''); } }
+    return [...(T[pre][code] || [])].filter(Boolean); };
+  for (const c of (all && all.data) || []) for (const s of c.card_sets || []) count[s.set_rarity] = (count[s.set_rarity] || 0) + 1;
+  for (const c of (all && all.data) || []) for (const s of c.card_sets || []){
+    const mark = BAD.test(String(s.set_rarity || '').trim());
+    if (!mark && (legit.has(nm(s.set_rarity)) || count[s.set_rarity] > 3)) continue;   // vraie rareté
+    const same = c.card_sets.filter(q => q.set_code === s.set_code && q.set_name === s.set_name && q !== s && !BAD.test(q.set_rarity)).map(q => nm(q.set_rarity));
+    const tp = await byCode(String(s.set_code).toUpperCase()), miss = tp.filter(n => !same.includes(nm(n)));
+    if (mark) fix[`${s.set_code}|${s.set_rarity}`] = miss.length || same.length ? miss : ['Common'];   // aucune autre information (decks) : Commune
+    else if (miss.length) fix[`${s.set_code}|${s.set_rarity}`] = miss;   // rareté inconnue, presque unique : faute de saisie
+  }
+  if (Object.keys(count).length > 20){ await writeFile('data/yfix.json', JSON.stringify(fix)); console.log('raretés corrigées :', Object.keys(fix).length); }
+} catch (e) { console.log('Raretés Yu-Gi-Oh! :', e); }

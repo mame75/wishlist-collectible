@@ -1412,6 +1412,7 @@ const isPocketCard = id => POCKET_SET.test(String(id || '').slice(0, String(id |
 const pcxName = n => String(n || '').replace(/-ex\b/g, ' ex').replace(/(\S)([♀♂])/g, '$1 $2');
 const API = {
   async getJSON(url){
+    if (/ygoprodeck\.com\/.*cardinfo/.test(url)) await YFIX_READY;   // corrections de raretés chargées avant les cartes
     const r = await fetch(url);
     if (r.status === 400 || r.status === 404) return null;     // YGOPRODeck renvoie 400 quand rien ne correspond
     if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -1627,16 +1628,16 @@ const API = {
       img: im.image_url_small || null, imgHi: im.image_url || null,
       set:'', num:'', rarity:'',
       prices: { normal: num(p.cardmarket_price) || null, reverse:null },
-      // « New » / « Reprint » sont des mentions d'impression que YGOPRODeck a prises pour des raretés : écartées
-      prints: (c.card_sets || []).filter(s => !/^(new|reprint)$/i.test(String(s.set_rarity || '').trim()))
-        .flatMap(s => (YFIX[`${s.set_code}|${s.set_rarity}`] || [s.set_rarity]).map(rarity => ({code:s.set_code, set:s.set_name, rarity}))),
+      // Raretés erronées (« Cr », « force-SMW ») ou simples mentions (« New », « Reprint », nombre d'exemplaires « 2 ») : corrigées (YFIX), sinon écartées
+      prints: (c.card_sets || []).flatMap(s => (YFIX[`${s.set_code}|${s.set_rarity}`] || (YBAD.test(String(s.set_rarity || '').trim()) ? [] : [s.set_rarity])).map(rarity => ({code:s.set_code, set:s.set_name, rarity})))
+        .filter((p, i, l) => l.findIndex(q => q.code === p.code && q.set === p.set && q.rarity === p.rarity) === i),
       cmId: null, nameEn: c.name_en || c.name,
       ytype: c.type || null, race: c.race || null, attribute: c.attribute || null,
       priceDate: null
     };
   },
   ygoUrl(params, lang){ return `https://db.ygoprodeck.com/api/v7/cardinfo.php?${params}${lang && lang !== 'en' ? '&language=' + lang : ''}`; },
-  ygoSearch(q, lang){ return cached(`ys7:${lang}:${q.toLowerCase()}`, () => this._ygoSearch(q, lang)); },
+  ygoSearch(q, lang){ return cached(`ys8:${lang}:${q.toLowerCase()}`, () => this._ygoSearch(q, lang)); },
   async _ygoSearch(q, lang){
     const get = (l, term = q) => this.getJSON(this.ygoUrl(`fname=${encodeURIComponent(term)}&num=60&offset=0`, l)).then(r => r && Array.isArray(r.data) ? r.data : []);
     if (lang === 'en') return (await get('en')).map(c => this.ygoNorm(c, lang));
@@ -1665,7 +1666,7 @@ const API = {
     return loc.map(c => this.ygoNorm(c, lang)).concat(more.map(c => ({ ...this.ygoNorm(c, lang), noLocalName: true })));
   },
   // Carte pas encore traduite dans cette langue : on garde la version anglaise (nom anglais), avec la langue demandée
-  ygoCard(id, lang){ return cached(`yc5:${lang}:${id}`, async () => (await this._ygoCard(id, lang))
+  ygoCard(id, lang){ return cached(`yc6:${lang}:${id}`, async () => (await this._ygoCard(id, lang))
     || (lang !== 'en' ? await this._ygoCard(id, 'en').then(c => c && { ...c, lang }) : null)); },
   async _ygoCard(id, lang){
     const r = await this.getJSON(this.ygoUrl(`id=${encodeURIComponent(id)}`, lang));
@@ -1953,8 +1954,10 @@ async function matchYgo(L, lang){
 
 /* Une impression = code + rareté (un même code peut exister en plusieurs raretés) */
 // Édition reprise d'un lien Cardmarket (absente de la base, ex. produit japonais OCG) : clé « @extension|rareté », sans code
-// Raretés erronées de YGOPRODeck, corrigées d'après TCGplayer (data/tcgp)
-const YFIX = { 'RA05-EN136|force-SMW': ['Ultra Rare', 'Starlight Rare'] };
+// Raretés erronées de YGOPRODeck, corrigées d'après TCGplayer : data/yfix.json (« code|rareté » → vraies raretés), refait chaque jour
+let YFIX = { 'RA05-EN136|force-SMW': ['Ultra Rare', 'Starlight Rare'], 'RA04-EN055|Cr': ["Collector's Rare"] };
+const YBAD = /^(\d+|new|reprint|new artwork|.*\bdebut)$/i;
+const YFIX_READY = fetch('data/yfix.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : {}).then(j => { YFIX = { ...YFIX, ...j }; }).catch(() => {});
 const printKey = p => !p ? '' : p.link ? `@${p.set}|${p.rarity}` : `${p.code}|${p.rarity}${p.ea ? '|EA' : ''}`;
 const keyCode = k => { k = String(k || ''); return k.startsWith('@') ? '' : k.split('|')[0]; };
 const findPrint = (prints, key) => {
@@ -2076,7 +2079,10 @@ async function setUserArt(c, key, d){
 
 // Photos TCGplayer (impression anglaise) : catalogue public tcgcsv.com, compilé chaque semaine dans data/tcgp/<PRÉFIXE>.json
 const tcgpSets = {};
-const tcgpSet = pre => jsonOnce(tcgpSets, pre, `data/tcgp/${encodeURIComponent(pre)}.json`);
+// Noms de rareté propres à TCGplayer (Rarity Collection, Pharaoh's Rare) → noms officiels
+const TP_RAR = { prismaticcollectorsrare: 'collectorsrare', prismaticultimaterare: 'ultimaterare', ultrapharaohsrare: 'ultrararepharaohsrare' };
+const tpKeys = m => { for (const k of Object.keys(m || {})){ const a = k.split('|'), n = TP_RAR[a[1]]; if (!n) continue; a[1] = n; const nk = a.join('|'); if (!(nk in m)) m[nk] = m[k]; delete m[k]; } return m; };
+const tcgpSet = pre => jsonOnce(tcgpSets, pre, `data/tcgp/${encodeURIComponent(pre)}.json`).then(tpKeys);
 const TCGP = 'https://tcgplayer-cdn.tcgplayer.com/product/';
 const JPIMG = {};
 async function tcgpImg(p){
@@ -3114,7 +3120,7 @@ async function showExtendedArt(cards, tok, setName){
    Pokémon : Cardmarket, moyenne des ventes 7 j vs 30 j (TCGdex). Yu-Gi-Oh! : TCGplayer, prix du marché aujourd'hui vs il y a 7 jours,
    par impression exacte (data/tcgpx, compilé chaque jour). Hausse en vert, baisse en rouge. */
 const tcgpxSets = {};
-const tcgpxSet = pre => jsonOnce(tcgpxSets, pre, `data/tcgpx/${encodeURIComponent(pre)}.json`);
+const tcgpxSet = pre => jsonOnce(tcgpxSets, pre, `data/tcgpx/${encodeURIComponent(pre)}.json`).then(tpKeys);
 async function tpTrend(p){
   if (!p || p.ocg || p.link || !p.code) return null;
   const code = String(p.code).toUpperCase(), m = await tcgpxSet(code.split('-')[0]);
@@ -4000,7 +4006,7 @@ async function openSet(g, x){
     s.groups.intl.loaded = s.groups.asia.loaded = true; s.ygoLoading = true;
     const get = l => API.getJSON(API.ygoUrl(`cardset=${encodeURIComponent(x.name)}`, l)).then(r => r && Array.isArray(r.data) ? r.data : []).catch(() => []);
     // Cartes de l'extension (nom français si traduit, sinon anglais)
-    const cards = await cached(`yset3:${x.name}`, async () => { const [fr, en] = await Promise.all([get('fr'), get('en')]);
+    const cards = await cached(`yset4:${x.name}`, async () => { const [fr, en] = await Promise.all([get('fr'), get('en')]);
       const seen = new Set(fr.map(c => String(c.id)));
       return fr.map(c => API.ygoNorm(c, 'fr')).concat(en.filter(c => !seen.has(String(c.id))).map(c => ({ ...API.ygoNorm(c, 'fr'), noLocalName: true }))); }).catch(() => []);
     if (tok !== s.token) return;
@@ -5523,7 +5529,8 @@ function renderConfigure(card, pre){
   };
   let curKey0 = o.printKey || '';
   const syncYgCm = async (p, key) => { if (card.game !== 'ygo') return; card.cmY = null;
-    const r = await ygCmOf(p).catch(() => null); if (!r || !$('#cfgCm') || ($('#cprint') ? $('#cprint').value : '') !== key) return;
+    const r = await ygCmOf(p).catch(() => null); if (!$('#cfgCm') || ($('#cprint') ? $('#cprint').value : '') !== key) return;
+    if (!r){ if (p){ card.prices = { ...card.prices, normal: null }; setCmPrice(null); } return; }   // produit inconnu : pas de prix, plutôt que celui de la rareté précédente
     card.cmY = { k: key, pid: r.pid };
     $('#cfgCm').href = cmUrl({ ...card, printCode: p.code, printKey: key, cmLink: pre.cmLink });
     card.prices = { ...card.prices, normal: r.price ?? null }; setCmPrice(r.price, r.trend); };
@@ -5644,7 +5651,7 @@ const roWantHTML = (card, it) => `<dl class="kv wantkv">${dt('lang', 'Langues')}
 /* ========= Actualisation des prix ========= */
 // Prix Cardmarket du produit exact (impression Yu-Gi-Oh!, version spéciale Pokémon), comme sur la fiche ; undefined : pas concerné ou inconnu
 async function itemPrice(it, c){
-  if (it.game === 'ygo'){ const r = await ygCmOf(findPrint(withExtra(it), itemKey(it))).catch(() => null); return r ? r.price ?? null : undefined; }
+  if (it.game === 'ygo'){ const r = await ygCmOf(findPrint(withExtra(it), itemKey(it))).catch(() => null); return r ? r.price ?? null : it.priceSrc === 'cm7' ? it.priceRaw : null; }
   if (!it.special || !it.special.pid || !c) return undefined;
   const x = ((await loadSpecials(c).catch(() => [])) || []).find(y => String(y.pid) === String(it.special.pid));
   return await verPrice(c, x || { kind: it.special.k, label: it.special.label, pid: it.special.pid }) ?? undefined;
