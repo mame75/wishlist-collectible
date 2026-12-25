@@ -1,9 +1,6 @@
 name: Images Yu-Gi-Oh!
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/scripts/ygo-images.mjs']
   schedule:
     - cron: '41 4 * * *'
 permissions:

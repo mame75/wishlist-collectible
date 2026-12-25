@@ -27,12 +27,12 @@ const names = [...new Set(all.map(c => c.name))]; console.log('cartes', names.le
 const REG = 'EN|NA|EU|AU|FR|FC|DE|IT|SP|PT|JP', isReg = new RegExp(`-(?:${REG})-`);
 const path = f => createHash('md5').update(f.replace(/ /g, '_')).digest('hex').slice(0, 2);
 const resolve = js => { const m = {}; js.forEach(j => [...(j.query?.normalized || []), ...(j.query?.redirects || [])].forEach(x => { m[x.from] = x.to; })); return t => { for (let i = 0; i < 4 && m[t]; i++) t = m[t]; return t; }; };
-const P = 'Card Gallery:';
+const P = 'Card Gallery:', week = Math.floor(Date.now() / 6048e5) % 4;
 // 1. Pages nouvelles ou modifiées
 const todo = [], known = names.filter(n => rev[n] !== undefined), fresh = names.filter(n => rev[n] === undefined);
 for (const l of chunk(known, 50)){ const js = await full({ titles: l.map(n => P + n).join('|'), prop: 'info', redirects: '1' }); if (!js) break;
   const go = resolve(js), pg = Object.fromEntries(js.flatMap(j => j.query?.pages || []).map(p => [p.title, p]));
-  l.forEach(n => { const p = pg[go(P + n)], r = p && !p.missing ? p.lastrevid : 0; if (r !== Math.abs(rev[n]) || rev[n] < 0) todo.push(n); }); }   // négatif : il manquait un scan annoncé, on revérifie
+  l.forEach(n => { const p = pg[go(P + n)], r = p && !p.missing ? p.lastrevid : 0; if (r !== Math.abs(rev[n]) || (rev[n] < 0 && shard(n, 4) === week)) todo.push(n); }); }   // négatif : il manquait un scan annoncé, revérifié une fois par mois
 todo.push(...fresh); console.log('à lire', todo.length, '(nouvelles', fresh.length + ')');
 // 2. Galeries : texte, puis fichiers réellement en ligne
 let done = 0;

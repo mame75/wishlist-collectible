@@ -1,9 +1,6 @@
 name: Visuels Yugipedia
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/scripts/ygo-index.mjs']
   schedule:
     - cron: '12 2 * * 0'
 permissions:

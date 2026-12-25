@@ -3669,8 +3669,8 @@ async function ygPrintInfo(e, pr){
   const cm = await ygCmOf(pr).catch(() => null), ok = cm && cm.price > 0;
   return { img, price: ok ? cm.price : cm ? null : t && t.usd > 0 ? t.usd * FX : null, cm: ok, change: ok ? cm.trend : t ? t.change : null };
 }
-// Impression sans photo TCGplayer (JMP-EN002, decks récents…) : l'illustration de ce numéro d'après YGOPRODeck, quand la tuile approche de l'écran, 2 à la fois
-// (pas Yugipedia ici : une page par carte, trop de demandes pour une extension entière)
+// Impression sans photo TCGplayer (JMP-EN002, decks récents…) : même recherche que la fiche (scan de la liste préparée data/yp, sinon illustration de ce numéro),
+// quand la tuile approche de l'écran, 2 à la fois
 const SCAN_IMG = new Map(), artQ = []; let artRun = 0;
 const artNext = () => { while (artRun < 2 && artQ.length){ const f = artQ.shift(); artRun++; f().catch(() => {}).finally(() => { artRun--; artNext(); }); } };
 const artObs = new IntersectionObserver(l => l.forEach(x => { if (!x.isIntersecting) return; artObs.unobserve(x.target); if (x.target._art){ artQ.push(x.target._art); artNext(); } }), { rootMargin: '300px' });
@@ -3678,7 +3678,7 @@ function lazyArt(tile, e, pr, j){
   const k = e.id + '|' + printKey(pr), put = u => { const im = tile.querySelector('.img img'); if (u && im && e.ygSel === j && im.getAttribute('src') !== u) im.src = u; };
   if (SCAN_IMG.has(k)){ put(SCAN_IMG.get(k)); return; }
   tile._art = async () => { if (!tile.isConnected) return;
-    const a = SCAN_IMG.has(k) ? null : await printArt(pr.code).catch(() => null);
+    const a = SCAN_IMG.has(k) ? null : await editionArt(e, pr, e.lang).catch(() => null);
     if (!SCAN_IMG.has(k)) SCAN_IMG.set(k, a ? a.img : null);
     put(SCAN_IMG.get(k)); };
   artObs.observe(tile);
