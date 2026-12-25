@@ -3427,7 +3427,7 @@ function panelHTML(opts, n, set, st){
     const grow = !set && /^(rar|set|year|illus)$/.test(k), l = fSortOpts(k, m), long = l.length > 16, open = fOpen[k] ?? !shut;
     const b = x => { const d = FL[k + '|' + x] || { t: x, i: '' }, o = on.includes(x), no = !o && !m.get(x);
       return `<button type="button" class="fopt${o ? ' on' : ''}${no ? ' no' : ''}" data-k="${k}" data-v="${esc(x)}" aria-pressed="${o}"${no ? ' aria-disabled="true" title="Aucune carte avec les filtres actuels"' : ''}>${d.i ? `<span class="fi">${d.i}</span>` : ''}<span class="ft">${esc(d.t)}</span></button>`; };
-    return `<details class="fsec" data-k="${k}" ${open ? 'open' : ''}><summary><h4>${t}</h4></summary>${long || (grow && k !== 'rar') ? `<input class="field fq" data-q="${k}" placeholder="Chercher…" aria-label="Chercher : ${t}">` : ''}<div class="fopts${long || grow ? ' box' : ''}${/^(set|illus)$/.test(k) ? ' c1' : /^(ptype|attr|year|lvl)$/.test(k) ? ' c3' : ''}">${l.map(b).join('')}</div></details>`; }).join('');
+    return `<details class="fsec" data-k="${k}" ${open ? 'open' : ''}><summary><h4>${t}</h4></summary>${(long || grow) && k !== 'rar' ? `<input class="field fq" data-q="${k}" placeholder="Chercher…" aria-label="Chercher : ${t}">` : ''}<div class="fopts${long || grow ? ' box' : ''}${/^(set|illus)$/.test(k) ? ' c1' : /^(ptype|attr|year|lvl|cat|ykind)$/.test(k) ? ' c3' : ''}">${l.map(b).join('')}</div></details>`; }).join('');
   return { body: st ? `<div class="status">${st}</div>` : sec, foot: n < 0 ? 'Calcul des prix…' : n ? `Voir ${n} carte${n > 1 ? 's' : ''}` : 'Aucune carte', act };
 }
 // Dessine le panneau : quand les choix sont les mêmes, seuls les états changent (ni défilement, ni champ actif, ni position perdus)
