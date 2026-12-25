@@ -2019,14 +2019,35 @@ const RARITY_RANK = Object.fromEntries(Object.entries({
 const rarityRank = r => { const k = String(r || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   if (k in RARITY_RANK) return RARITY_RANK[k];
   return /secret/.test(k) ? 60 : /ultra/.test(k) ? 50 : /super/.test(k) ? 40 : /rare/.test(k) ? 30 : 25; };
+/* Yugipedia (site bénévole) : au plus 20 pages lues par minute et 90 demandes en tout, sinon il bloque l'adresse de l'ordinateur (arrivé le 25/12/2026).
+   Toutes les demandes passent par ici : une même page n'est demandée qu'une fois, débit limité (≈ 13 pages et 40 recherches par minute),
+   la dernière demandée passe en premier (fiche ouverte), les plus anciennes sont abandonnées ; après un refus, plus aucune demande pendant une heure. */
+const YP = { q: { parse: [], query: [] }, tok: { parse: 5, query: 8 }, live: new Map(), timer: 0 }, YP_MAX = { parse: 5, query: 8 }, YP_PER_MIN = { parse: 13, query: 40 };
+const ypPaused = () => { try { return Date.now() < +(localStorage.getItem('wlc.ypPause') || 0); } catch (e){ return Date.now() < (YP.until || 0); } };
+const ypPause = ms => { YP.until = Date.now() + ms; try { localStorage.setItem('wlc.ypPause', String(YP.until)); } catch (e){} for (const k in YP.q) YP.q[k].splice(0).forEach(j => j.done(null)); };
+function ypRun(){
+  for (const k in YP.q) while (YP.q[k].length && YP.tok[k] >= 1){ YP.tok[k]--; const j = YP.q[k].pop();
+    fetch(j.url).then(async r => { if (r.status === 403 || r.status === 429){ ypPause(3600e3); return null; } return r.ok ? r.text() : null; }).catch(() => null).then(j.done); }
+  if (!YP.timer && Object.keys(YP.q).some(k => YP.q[k].length || YP.tok[k] < YP_MAX[k])) YP.timer = setInterval(() => {
+    for (const k in YP.tok) YP.tok[k] = Math.min(YP_MAX[k], YP.tok[k] + YP_PER_MIN[k] / 60);
+    if (Object.keys(YP.q).every(k => !YP.q[k].length && YP.tok[k] >= YP_MAX[k])){ clearInterval(YP.timer); YP.timer = 0; } else ypRun(); }, 1000);
+}
+// Réponse JSON, ou null (refus, pause, abandon) : null n'est jamais gardé en mémoire
+function yp(params){
+  if (ypPaused()) return Promise.resolve(null);
+  let p = YP.live.get(params);
+  if (!p){ const k = /action=parse/.test(params) ? 'parse' : 'query';
+    p = new Promise(res => { YP.q[k].push({ url: 'https://yugipedia.com/api.php?' + params, done: res }); if (YP.q[k].length > 25) YP.q[k].shift().done(null); });
+    YP.live.set(params, p); p.then(() => YP.live.delete(params)); ypRun(); }
+  return p.then(t => { try { return t ? JSON.parse(t) : null; } catch (e){ return null; } });
+}
 // Galerie Yugipedia d'une carte : texte (liste des éditions) + noms des fichiers de scans
 async function ygoGallery(nameEn){
   if (!nameEn) return null;
   return cached(`yg:${nameEn}`, async () => {
     const page = 'Card_Gallery:' + nameEn.replace(/ /g, '_');
-    const r = await fetch(`https://yugipedia.com/api.php?action=parse&page=${encodeURIComponent(page)}&prop=wikitext|images&redirects=1&format=json&origin=*`);
-    if (!r.ok) return null;
-    const j = await r.json(); if (!j.parse) return { text:'', files:[] };
+    const j = await yp(`action=parse&page=${encodeURIComponent(page)}&prop=wikitext|images&redirects=1&format=json&origin=*`); if (!j) return null;
+    if (!j.parse) return { text:'', files:[] };
     return { text: j.parse.wikitext['*'] || '', files: (j.parse.images || []).map(f => f.replace(/_/g, ' ')) };
   }).catch(() => null);
 }
@@ -2035,8 +2056,7 @@ async function fileUrls(files){
   const out = {}, need = [];
   files.forEach(f => { const v = cacheGet(`yfu:${f}`); if (v !== undefined) out[f] = v; else need.push(f); });
   for (let i = 0; i < need.length; i += 50){
-    const q = await fetch(`https://yugipedia.com/api.php?action=query&prop=imageinfo&iiprop=url&format=json&origin=*&titles=${encodeURIComponent(need.slice(i, i + 50).map(f => 'File:' + f).join('|'))}`)
-      .then(r => r.json()).catch(() => null);
+    const q = await yp(`action=query&prop=imageinfo&iiprop=url&format=json&origin=*&titles=${encodeURIComponent(need.slice(i, i + 50).map(f => 'File:' + f).join('|'))}`);
     Object.values((q && q.query && q.query.pages) || {}).forEach(pg => { if (pg.imageinfo){ const f = pg.title.replace(/^File:/, ''); out[f] = pg.imageinfo[0].url; cacheSet(`yfu:${f}`, out[f]); } });
   }
   return out;
@@ -2168,12 +2188,11 @@ const artNote = a => !a ? '' : a.generic ? ART_NOTE
 
 // Liste officielle des cartes d'une extension (Yugipedia) : quelles raretés existent en illustration normale et/ou étendue
 async function setArtInfo(setName, ocg){
-  if (!setName) return null;
+  if (!setName || BYCODE.has(setName) || (ocg ? false : /promotional card|prize card|subscription bonus/i.test(setName))) return null;   // séries regroupées, promos isolées : pas de liste officielle
   const page = `Set Card Lists:${setName} (${ocg ? 'OCG-JP' : 'TCG-EN'})`;
   return cached(`ysl2:${page}`, async () => {
-    const r = await fetch(`https://yugipedia.com/api.php?action=parse&page=${encodeURIComponent(page)}&prop=wikitext&redirects=1&format=json&origin=*`);
-    if (!r.ok) return null;
-    const j = await r.json(); if (!j.parse) return {};
+    const j = await yp(`action=parse&page=${encodeURIComponent(page)}&prop=wikitext&redirects=1&format=json&origin=*`); if (!j) return null;
+    if (!j.parse) return {};
     const out = {}; let defaults = [];
     (j.parse.wikitext['*'] || '').split('\n').forEach(line => {
       // En-tête d'une liste : raretés par défaut des lignes qui n'en précisent pas (« Code; Nom;; … »)
@@ -3635,7 +3654,8 @@ async function ygPrintInfo(e, pr){
   const cm = await ygCmOf(pr).catch(() => null), ok = cm && cm.price > 0;
   return { img, price: ok ? cm.price : cm ? null : t && t.usd > 0 ? t.usd * FX : null, cm: ok, change: ok ? cm.trend : t ? t.change : null };
 }
-// Impression sans photo TCGplayer (JMP-EN002, decks récents…) : même recherche que la fiche (scan Yugipedia), quand la tuile approche de l'écran, 2 à la fois
+// Impression sans photo TCGplayer (JMP-EN002, decks récents…) : l'illustration de ce numéro d'après YGOPRODeck, quand la tuile approche de l'écran, 2 à la fois
+// (pas Yugipedia ici : une page par carte, trop de demandes pour une extension entière)
 const SCAN_IMG = new Map(), artQ = []; let artRun = 0;
 const artNext = () => { while (artRun < 2 && artQ.length){ const f = artQ.shift(); artRun++; f().catch(() => {}).finally(() => { artRun--; artNext(); }); } };
 const artObs = new IntersectionObserver(l => l.forEach(x => { if (!x.isIntersecting) return; artObs.unobserve(x.target); if (x.target._art){ artQ.push(x.target._art); artNext(); } }), { rootMargin: '300px' });
@@ -3643,8 +3663,8 @@ function lazyArt(tile, e, pr, j){
   const k = e.id + '|' + printKey(pr), put = u => { const im = tile.querySelector('.img img'); if (u && im && e.ygSel === j && im.getAttribute('src') !== u) im.src = u; };
   if (SCAN_IMG.has(k)){ put(SCAN_IMG.get(k)); return; }
   tile._art = async () => { if (!tile.isConnected) return;
-    const a = SCAN_IMG.has(k) ? null : await editionArt(e, pr, e.lang).catch(() => null);
-    if (!SCAN_IMG.has(k)) SCAN_IMG.set(k, a && a.img && !a.generic ? a.img : null);
+    const a = SCAN_IMG.has(k) ? null : await printArt(pr.code).catch(() => null);
+    if (!SCAN_IMG.has(k)) SCAN_IMG.set(k, a ? a.img : null);
     put(SCAN_IMG.get(k)); };
   artObs.observe(tile);
 }
