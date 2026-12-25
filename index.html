@@ -3332,7 +3332,7 @@ const FCATS = [
   { k: 'own', t: 'Ma collection', set: 1 }, { k: 'wish', t: 'Wishlist', set: 1, one: 1 },
   { k: 'game', t: 'Jeu', q: 1 }, { k: 'rar', t: 'Rareté' }, { k: 'price', t: 'Prix (€)' },
   { k: 'cat', t: 'Catégorie' }, { k: 'ptype', t: 'Type' }, { k: 'ykind', t: 'Type de carte' }, { k: 'attr', t: 'Attribut' }, { k: 'ea', t: 'Illustration', one: 1 },
-  { k: 'race', t: 'Type de monstre' }, { k: 'lvl', t: 'Niveau' }, { k: 'set', t: 'Extension', q: 1 }, { k: 'year', t: 'Année de sortie', q: 1 }, { k: 'illus', t: 'Illustrateur' }];
+  { k: 'race', t: 'Type de monstre' }, { k: 'lvl', t: 'Niveau' }, { k: 'year', t: 'Année de sortie', q: 1 }, { k: 'set', t: 'Extension', q: 1 }, { k: 'illus', t: 'Illustrateur' }];
 const fOpen = {};   // catégories dépliées ou repliées à la main
 const catKey = t => /^pok|ポケモン/i.test(t || '') ? 'Pokémon' : /trainer|dresseur|トレーナー/i.test(t || '') ? 'Dresseur' : /nerg|エネルギー/i.test(t || '') ? 'Énergie' : '';
 let PKD = null;   // extension Pokémon → date de sortie
@@ -3350,7 +3350,7 @@ function tileVals(c, set, allv){
     put('own', own ? 'own' : 'miss', own ? 'Possédées' : 'Manquantes'); if (inWish(c)) put('wish', 'wish', 'Dans ma wishlist');
   } else { put('game', c.game, (GAMES[c.game] || {}).label); put('set', c.yg ? c.yg.set : c.game === 'pkm' ? setTitle(c.set) : c.set); put('year', tileDate(c).slice(0, 4)); }
   if (c.game === 'pkm'){
-    const cx = rarCtx(c); if (rarKey(c.rarity, cx)) put('rar', rarLabel(c.rarity, cx), rarLabel(c.rarity, cx), rarIcon(c.rarity, cx), pkRarRank(c));
+    const cx = rarCtx(c); const rl = rarLabel(c.rarity, cx), ri = !set && RAR_SAME[rl] || rl; if (rarKey(c.rarity, cx)) put('rar', ri, ri, rarIcon(c.rarity, cx), pkRarRank(c));
     put('cat', catKey(c.category)); (c.types || []).forEach(t => { const k = typeKey(t); if (k) put('ptype', k, PK_TYPES[k], `<img src="data/type/pkm/${k}.png" alt="">`); });
     put('illus', c.illustrator);
   } else {
@@ -3397,10 +3397,11 @@ const RAR_YG = ['Common', 'Normal Rare', 'Short Print', 'Super Short Print', 'Ra
   'Normal Parallel Rare', 'Parallel Rare', 'Super Parallel Rare', 'Ultra Parallel Rare', 'Secret Parallel Rare', 'Extra Secret Parallel Rare', 'Holographic Parallel Rare',
   'Duel Terminal Normal Parallel Rare', 'Duel Terminal Normal Rare Parallel Rare', 'Duel Terminal Rare Parallel Rare', 'Duel Terminal Super Parallel Rare', 'Duel Terminal Ultra Parallel Rare', 'Duel Terminal Secret Parallel Rare',
   'Millennium Rare', 'Millennium Super Rare', 'Millennium Ultra Rare', 'Millennium Secret Rare', 'Millennium Gold Rare', 'Kaiba Corporation Common', 'Kaiba Corporation Rare', 'Kaiba Corporation Ultra Rare'];
+const RAR_SAME = { Radieux: 'Radieux rare', 'ACE SPEC': 'HIGH-TECH rare' };   // même rareté, nom japonais différent
 let RPK = null;   // libellés Pokémon dans l'ordre (même libellé au Japon et à l'international : une seule entrée)
 function seedRar(){ if (RPK || !Object.keys(RAR || {}).length) return; RPK = [];
-  RAR_PK.forEach((k, i) => { const x = RK[k]; if (!x) return; const t = RAR[x[1]] ? x[0].replace(/^[A-Z0-9☆]+ · /, '') : x[0]; if (RPK.includes(t)) return; RPK.push(t);
-    FL['rar|' + t] = { t, i: RAR[x[1]] ? `<img src="data/rar/${encodeURIComponent(x[1])}" alt="" loading="lazy">` : '', o: i, g: 'pkm' }; });
+  RAR_PK.forEach((k, i) => { const x = RK[k]; if (!x) return; const t = RAR[x[1]] ? x[0].replace(/^[A-Z0-9☆]+ · /, '') : x[0]; if (RPK.includes(t) || RAR_SAME[t]) return; RPK.push(t);
+    FL['rar|' + t] = { t, i: RAR[x[1]] ? `<img class="ricon" src="data/rar/${encodeURIComponent(x[1])}" alt="">` : '', o: i, g: 'pkm' }; });
   RAR_YG.forEach((t, i) => { FL['rar|' + norm(t)] = { t, i: '', o: i, o2: rarityRank(t), g: 'ygo' }; }); }
 const pkRarRank = c => { const k = rarKey(c.rarity, rarCtx(c)); return k ? (RAR_PK.indexOf(k) + 1 || 30) * 1.6 : 0; };
 const tileRar = c => c.yg ? Math.max(...(c._one ? [c.yg.prints[c.ygSel]] : c.yg.prints).map(p => rarityRank(p.rarity))) : c.game === 'pkm' ? pkRarRank(c) : 0;
