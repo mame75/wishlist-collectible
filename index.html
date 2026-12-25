@@ -2395,10 +2395,10 @@ window.wlcCut = im => {
     for (let x = 0; x < W; x++){ push(x); push((H - 1) * W + x); } for (let y = 0; y < H; y++){ push(y * W); push(y * W + W - 1); }
     if (st.length < (W + H) * 1.2){ im.classList.add('ph'); done(im.src); return; }   // photo sans fond blanc
     const fill = () => { while (st.length){ const i = st.pop(), x = i % W; if (x) push(i - 1); if (x < W - 1) push(i + 1); if (i >= W) push(i - W); if (i < W * (H - 1)) push(i + W); } }; fill();
-    // Logo en lettres (pas une photo de boîte) : blanc enfermé dans ou entre les lettres, retiré aussi (zones d'au moins 4 px, les fins contours blancs restent)
+    // Logo en lettres (pas une photo de boîte) : blanc enfermé dans ou entre les lettres, retiré aussi (zones d'au moins 3-4 px, les fins contours blancs restent)
     { let a0 = W, a1 = 0, b0 = H, b1 = 0, k = 0; for (let i = 0; i < W * H; i++) if (!out[i]){ const x = i % W, y = (i - x) / W; k++; if (x < a0) a0 = x; if (x > a1) a1 = x; if (y < b0) b0 = y; if (y > b1) b1 = y; }
-      if (k && k / ((a1 - a0 + 1) * (b1 - b0 + 1)) < .8){ for (let y = b0; y <= b1 - 3; y++) for (let x = a0; x <= a1 - 3; x++){ const i = y * W + x; if (out[i]) continue; let ok = true;
-        for (let v = 0; v < 4 && ok; v++) for (let u = 0; u < 4; u++) if (out[i + v * W + u] || lo(i + v * W + u) < 250){ ok = false; break; }
+      const wide = (a1 - a0 + 1) / (b1 - b0 + 1) > 2.6; if (k && (wide || k / ((a1 - a0 + 1) * (b1 - b0 + 1)) < .8)){ const z = wide ? 3 : 4; for (let y = b0; y <= b1 - 3; y++) for (let x = a0; x <= a1 - 3; x++){ const i = y * W + x; if (out[i]) continue; let ok = true;
+        for (let v = 0; v < z && ok; v++) for (let u = 0; u < z; u++) if (out[i + v * W + u] || lo(i + v * W + u) < 250){ ok = false; break; }
         if (ok) push(i); } fill(); } }
     let x0 = W, x1 = 0, y0 = H, y1 = 0, lum = 0, n = 0;
     for (let i = 0; i < W * H; i++){ const p = i * 4, x = i % W, y = (i - x) / W;
