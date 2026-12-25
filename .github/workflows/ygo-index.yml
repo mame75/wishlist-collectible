@@ -1,0 +1,26 @@
+name: Visuels Yugipedia
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/scripts/ygo-index.mjs']
+  schedule:
+    - cron: '12 2 * * 0'
+permissions:
+  contents: write
+concurrency: ygo-index
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+      - run: node .github/scripts/ygo-index.mjs
+      - run: |
+          git add data/yp
+          git diff --cached --quiet || (git commit -q -m "Visuels Yugipedia : mise à jour" && (git push -q || (git pull -q --rebase && git push -q)))
