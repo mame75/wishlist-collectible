@@ -86,15 +86,16 @@ async function movers(cat){
       for (const [k, v] of Object.entries(pNow)){
         if (!k.startsWith(p.productId + '|')) continue;
         const old = pThen[k];
-        if (!best || v > best.price) best = { price: v, change: old ? v / old - 1 : null, sub: k.split('|')[1] };
+        if (!best || v > best.price) best = { price: v, old, change: old ? v / old - 1 : null, sub: k.split('|')[1] };
       }
-      if (!best || best.price < MIN || best.change == null) continue;
+      if (!best || best.change == null || Math.max(best.price, best.old) < MIN) continue;
       stats[cat].cards++;
       list.push({ pid: p.productId, pimg: p.imageCount > 0, tid: g.tid, ea: /extended art/i.test(p.name), name: p.name, number: String(ex.Number), rarity: ex.Rarity, set: g.name, ...best });
     }
     console.log(cat, g.name);
   }
-  return list.sort((a, b) => b.change - a.change).slice(0, 40);
+  list.sort((a, b) => b.change - a.change);
+  return { up: list.filter(c => c.change >= .01 && c.price >= MIN).slice(0, 60), down: list.filter(c => c.change <= -.01).reverse().slice(0, 60) };
 }
 
 // ---- Liens avec nos bases
@@ -128,17 +129,19 @@ async function linkPkm(c){
 
 const out = [];
 for (const [cat, game, link] of [[3, 'pkm', linkPkm], [2, 'ygo', linkYgo]]){
-  const seen = new Set(); let k = 0;
-  for (const c of await movers(cat)){
-    if (k >= 12) break;
+  const M = await movers(cat);
+  // 25 plus fortes hausses et 25 plus fortes baisses par jeu (26/12, demande d'Ivan) ; la page garde les 25 premières des deux jeux réunis
+  for (const dir of ['up', 'down']){ const seen = new Set(); let k = 0;
+  for (const c of M[dir]){
+    if (k >= 25) break;
     const l = await link(c).catch(() => null);
     const key = l ? l.id : clean(c.name);
     if (seen.has(key)) continue;   // une seule fois par carte (la rareté qui monte le plus)
     seen.add(key); k++;
     out.push({ game, id: l ? l.id : null, q: clean(c.name), name: clean(c.name), set: c.set, rarity: c.rarity, number: c.number, ea: c.ea, sub: c.sub, tid: c.tid || null,
       img: c.pimg ? `https://tcgplayer-cdn.tcgplayer.com/product/${c.pid}_400w.jpg` : null, usd: Math.round(c.price * 100) / 100,
-      fb: game === 'ygo' && l ? `https://images.ygoprodeck.com/images/cards_small/${l.id}.jpg` : null, price: toEur(c.price), cur: 'EUR', change: c.change });
-  }
+      fb: game === 'ygo' && l ? `https://images.ygoprodeck.com/images/cards_small/${l.id}.jpg` : null, price: toEur(c.price), cur: 'EUR', change: c.change, dir });
+  } }
 }
 // Noms français quand ils existent
 // Extension Pokémon en français avec son sigle officiel (« OBF: Flammes Obsidiennes »)
@@ -156,14 +159,9 @@ const fr = async c => {
     if (d && d.data && d.data[0]) c.name = d.data[0].name; }
 };
 for (const c of out){ await fr(c).catch(() => {}); if (!c.img){ c.img = c.fb; c.fb = null; } }   // pas de photo TCGplayer : visuel de nos bases
-// Les deux jeux en alternance
 // Si un jeu n'a rien donné aujourd'hui (base injoignable), on garde ses tendances de la veille
 const prev = JSON.parse(await readFile('data/trending.json', 'utf8').catch(() => '{}')).cards || [];
-let P = out.filter(c => c.game === 'pkm'), Y = out.filter(c => c.game === 'ygo');
-if (!P.length) P = prev.filter(c => c.game === 'pkm');
-if (!Y.length) Y = prev.filter(c => c.game === 'ygo');
-const cards = [];
-for (let i = 0; i < Math.max(P.length, Y.length); i++){ if (P[i]) cards.push(P[i]); if (Y[i]) cards.push(Y[i]); }
+const cards = ['pkm', 'ygo'].flatMap(g => { const l = out.filter(c => c.game === g); return l.length ? l : prev.filter(c => c.game === g); });
 await mkdir('data', { recursive: true });
 await writeFile('data/fx.json', JSON.stringify({ usdEur, date: new Date().toISOString().slice(0, 10) }));
 await writeFile('data/trending.json', JSON.stringify({ updated: new Date().toISOString(), source: 'TCGplayer', from: then, to: now, stats, cards }));
