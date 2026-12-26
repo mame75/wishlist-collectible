@@ -1198,6 +1198,38 @@ button.wsum:hover .wch{stroke:var(--ink)}.wrow.open .wch{transform:rotate(180deg
 .dside .vars.big .var svg,.dside .vars.big .var .ricon,.dside .vars.big .var .vimg,.dside .vars.big .var .yric{width:22px;height:22px;max-width:none;object-fit:contain;margin:0;flex:none}
 .dside .qty button{width:40px;font-size:20px}
 .lpk,.lpick{gap:9px}
+/* ===== Page Recherche (26/12, maquette « piste A » validée par Ivan) : filtres à gauche, cartes en direct ===== */
+html.vfind .topbar{display:none}html.vfind .panel>.wrap{padding-top:30px}
+.fdh{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-bottom:24px}.fdh .ptitle{margin:0}
+.fdseg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--btn);box-shadow:var(--btn-sh)}
+.fdseg button{height:42px;padding:0 18px;border:0;border-radius:11px;background:none;color:var(--ink);font:700 15px/1 Manrope,system-ui,sans-serif;cursor:pointer}.fdseg button.on{background:#f3f4f6;color:#0a0b0e}
+.fdg{display:grid;grid-template-columns:clamp(320px,27vw,420px) minmax(0,1fr);gap:30px;align-items:start;padding-bottom:60px}
+#fdc{position:sticky;top:16px;max-height:calc(100vh - 32px);display:flex;flex-direction:column;border-radius:22px;background:#181b22;overflow:hidden}
+#fdc .fbody{padding:8px 14px 24px 22px}#fdc .fhead,#fdc .ffoot{display:none}
+#fdc .fsec{padding:16px 0 8px}#fdc .fsec h4{font-size:16px;margin-bottom:12px}#fdc .fopts{gap:8px}
+#fdc .fopt{min-height:44px;padding:6px 13px;font-size:14.5px;gap:9px}#fdc .fi img,#fdc .fi svg{width:21px;height:21px}
+#fdc .fpr{margin-top:10px}#fdc .fpr .field{height:46px}#fdc .field.fq,#fdq{width:100%;height:46px;margin:0 0 10px;padding:0 16px;font-size:15px;font-weight:600;border-radius:13px}
+#fdc .fmore{margin-top:10px}
+.fdcount{font-family:var(--disp);font-size:22px;font-weight:700;letter-spacing:-.01em}
+#fdr .tbar{min-height:46px}#fdr .fdf{display:none}
+#fdr.wgrid .results.clean.float{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
+#fdr .tile[aria-busy=true]{opacity:.6;cursor:progress}
+.fdi{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.fdi button{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;min-height:168px;padding:20px;border:0;border-radius:20px;background:#1d2028;color:var(--ink);text-align:left;overflow:hidden;cursor:pointer;transition:background-color .15s}
+.fdi button:hover{background:#262a33}.fdi button:focus-visible,.fdseg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fdi b{position:relative;z-index:1;font-family:var(--disp);font-size:18px;font-weight:600;letter-spacing:-.01em}.fdi small{position:relative;z-index:1;font-size:14px;color:#a9afbd}
+.fdi .fan{position:absolute;right:16px;top:18px;display:flex;flex-direction:row-reverse}.fdi .fan img{width:62px;aspect-ratio:63/88;object-fit:cover;border-radius:4px;margin-left:-26px;box-shadow:0 6px 14px -4px rgba(0,0,0,.7);background:#262a33}
+.fdt{margin:0 0 4px;font-family:var(--disp);font-size:22px}.fdt+p{margin:0 0 20px;color:#a9afbd;font-size:15px}
+@media(max-width:1000px){
+  .fdg{display:block}#fdr .fdf{display:inline-flex}
+  #fdc{position:fixed;z-index:60;inset:0;max-height:none;border-radius:0;background:#15181f;visibility:hidden;transform:translateY(12px);opacity:0;transition:opacity .16s,transform .16s,visibility 0s .16s}
+  html.fdopen{overflow:hidden}html.fdopen #fdc{visibility:visible;opacity:1;transform:none;transition:opacity .16s,transform .16s}
+  #fdc .fhead{display:flex}#fdc .ffoot{display:block}#fdc .fbody{padding:2px 14px 24px 20px}
+  #fdc .field.fq,#fdq,#fdc .fpr .field{font-size:16px}
+}
+@media(max-width:900px){nav{grid-template-columns:repeat(5,1fr)}html.vfind .panel>.wrap{padding-top:20px}nav button{font-size:11px}}
+@media(max-width:640px){#fdr.wgrid .results.clean.float{grid-template-columns:repeat(2,minmax(0,1fr))}.fdi{grid-template-columns:1fr}.fdi button{min-height:132px}.fdh{margin-bottom:18px}}
+@media(prefers-reduced-motion:reduce){#fdc,html.fdopen #fdc{transition:none}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
 </head>
@@ -1215,6 +1247,7 @@ button.wsum:hover .wch{stroke:var(--ink)}.wrow.open .wch{transform:rotate(180deg
     <nav id="nav" aria-label="Menu principal">
       <span class="navlab">Parcourir</span>
       <button data-view="explore" title="Home"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.8L12 3.6l8.5 7.2v7.7a2 2 0 01-2 2h-13a2 2 0 01-2-2z"/><path d="M9.5 20.5v-6h5v6"/></svg><span>Home</span></button>
+      <button data-view="find" title="Recherche"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.8"/><path d="M16.2 16.2L20.5 20.5"/></svg><span>Recherche</span></button>
       <button data-view="sets" title="Extensions"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 4.8-9 4.8-9-4.8z"/><path d="M3 12.4l9 4.8 9-4.8M3 16.8l9 4.8 9-4.8"/></svg><span>Extensions</span></button>
       <span class="navlab">Mes cartes</span>
       <button data-view="wishlist" class="on" title="Wishlist"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.3S3.5 15.4 3.5 9.3A4.8 4.8 0 0112 6.2a4.8 4.8 0 018.5 3.1c0 6.1-8.5 11-8.5 11z"/></svg><span>Wishlist</span><em class="cnt" id="cntWish" hidden></em></button>
@@ -2948,7 +2981,9 @@ function render(){
   markCounts();
   $('#shareBtn').style.display = 'none';   // affiché seulement dans une liste (renderWishlist)
   const main = $('#main');
+  document.documentElement.classList.toggle('vfind', view === 'find'); document.documentElement.classList.remove('fdopen');
   if (view === 'explore'){ renderExplore(); return; }
+  if (view === 'find'){ renderFind(); return; }
   if (view === 'sets'){ renderSets(); return; }
   if (view === 'card'){ if (!$('#cardBody')){ view = 'explore'; renderExplore(); } return; }   // page carte : gérée par renderConfigure
 
@@ -3072,9 +3107,10 @@ function resetResults(s){
 // Navigation entre onglets (la page carte garde la position dans les résultats)
 function goView(v){
   if (view === 'explore' && v !== 'explore') xScroll = window.scrollY;
+  if (view === 'find' && v !== 'find') fd.y = window.scrollY;
   if (v !== 'card') pasteHandler = null;
   document.documentElement.classList.remove('fpon'); view = v; render();
-  window.scrollTo(0, v === 'explore' ? xScroll : 0);
+  window.scrollTo(0, v === 'explore' ? xScroll : v === 'find' ? fd.y : 0);
 }
 let rrT = null;
 const reRender = () => { clearTimeout(rrT); rrT = setTimeout(() => { if (view === 'explore') renderResults(); }, 300); };
@@ -3102,7 +3138,7 @@ const syncSearch = () => $('#sform').classList.toggle('has', !!$('#sq').value.tr
 $('#sform').onsubmit = e => { e.preventDefault(); const q = $('#sq').value.trim(); if (q){ search.q = q; $('#sq').blur(); runSearch(); } };
 $('#sq').oninput = syncSearch;
 if (/Mac|iPhone|iPad/.test(navigator.platform || '')) $('#sqKey').textContent = '⌘ + K';
-addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k' && !document.querySelector('.scrim.open')){ e.preventDefault(); $('#sq').focus(); $('#sq').select(); } });
+addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k' && !document.querySelector('.scrim.open')){ e.preventDefault(); const f = view === 'find' && $('#fdq') || $('#sq'); f.focus(); f.select(); } });
 function renderExplore(){
   const s = search;
   if (document.activeElement !== $('#sq')){ $('#sq').value = s.q || ''; syncSearch(); }
@@ -6367,9 +6403,185 @@ async function importFromCm(d){
   toast(`${card.name} ajoutée à ta wishlist${res && res.ambiguous ? ' · vérifie l\'édition sur sa fiche' : ''}`);
 }
 
+/* ========= Page Recherche (26/12, demande d'Ivan) : partir de zéro, avec des filtres =========
+   Un jeu à la fois, cartes internationales. Toutes les cartes viennent de data/find (refait chaque jour par find.mjs) :
+   le filtrage se fait ici, sans appel aux bases. Les filtres restent à leur place ; un choix qui ne donnerait aucune carte est grisé. */
+const FD = {}, fd = { g: null, q: '', f: {}, min: '', max: '', n: 0, list: [], open: {}, sc: 0, y: 0, tok: 0 }, FD_PAGE = 48;
+const FD_CATS = { pkm: ['ptype', 'rar', 'price', 'cat', 'year', 'set', 'illus'], ygo: ['ykind', 'attr', 'rar', 'price', 'race', 'lvl', 'ea', 'year', 'set'] };
+const FD_RNG = [['', '5', 'Moins de 5 €'], ['5', '20', '5 à 20 €'], ['20', '100', '20 à 100 €'], ['100', '', 'Plus de 100 €']];
+const FD_SORT = [['new', 'Plus récentes'], ['down', 'Prix décroissant'], ['up', 'Prix croissant'], ['rar', 'Rareté'], ['name', 'Nom']];
+const fdSort = () => { const v = (state.sort || {}).f; return FD_SORT.some(x => x[0] === v) ? v : 'new'; };
+const fdOn = () => !!norm(fd.q) || num(fd.min) != null || num(fd.max) != null || Object.values(fd.f).some(l => l.length);
+const fdJson = f => fetch(`data/find/${f}.json?h=${Math.floor(Date.now() / 36e5)}`).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
+const fdGame = g => FD[g] ||= (g === 'pkm' ? fdPkm() : fdYgo()).then(d => { FD[g].d = d; return d; }).catch(e => { delete FD[g]; throw e; });
+
+async function fdPkm(){
+  const [j, p, h] = await Promise.all([fdJson('pkm'), fdJson('pkm-p'), homeSets || getHomeSets()]); homeSets = h;
+  for (let i = 0; i < 50 && !Object.keys(RAR || {}).length; i++) await new Promise(r => setTimeout(r, 100));   // noms et icônes de rareté
+  const sets = Object.fromEntries(h.pkm.map((x, i) => [x.id, { ...x, i }])), pr = p.v === j.v ? p.p : [], tiles = [];
+  j.c.forEach(([s, lid, name, r, t, cat, il, fl, tp], i) => { const sid = j.sets[s], x = sets[MERGED_INTO[sid] || sid]; if (!x) return;
+    const id = `${sid}-${lid}`, en = (fl & 2) && (!(fl & 1) || EN_IMG_SET.test(sid) || CUT_IMG.has(id)), base = fl & 3 ? `https://assets.tcgdex.net/${en ? 'en' : 'fr'}/${j.path[s]}/${lid}` : '',
+      own = CUSTOM_IMG[id] || (UNL_DEX.has(sid) && /^\d+$/.test(lid) ? `images/pokemon/${sid}/${+lid}.webp` : ''), px = (PCX_CARD[sid] || {})[lid] || [];
+    tiles.push({ game: 'pkm', id, lang: fl & 8 ? 'en' : 'fr', name: px[0] || pcxName(name), num: px[1] || lid, set: MERGED_NAME[sid] || x.name, rarity: j.rar[r] || PCX_RAR[sid] || '',
+      img: own || (base ? base + '/low.webp' : tp ? `${TCGP}${tp}_400w.jpg` : null), imgHi: own || (base ? base + '/high.webp' : null), baseImg: own && base ? base + '/low.webp' : null,
+      types: j.typ[t] ? j.typ[t].split('/') : null, category: j.cat[cat], illustrator: j.illus[il] || null, variants: fl & 4 ? { holo: true, normal: false, reverse: false } : undefined,
+      prices: { normal: pr[i] || null, reverse: null }, _d: x.date || '', _s: x.i, _n: norm(px[0] || name) }); });
+  return fdIndex('pkm', tiles, c => [{ r: null, p: c.prices.normal, ea: false }]);
+}
+async function fdYgo(){
+  const [j, p, dates] = await Promise.all([fdJson('ygo'), fdJson('ygo-p'), getYgoDates().catch(() => null), YFIX_READY]); YDATES = dates || YDATES || {};
+  const today = new Date().toISOString().slice(0, 10), U = 'https://images.ygoprodeck.com/images/', PR = {};
+  const price = (pre, rest) => { const k = pre + '-' + rest; if (PR[k]) return PR[k]; const a = (p.p[pre] || {})[rest] || [], m = {}; for (let i = 0; i < a.length; i += 2) m[p.rar[a[i]]] = a[i + 1]; return PR[k] = m; };
+  const priceOf = x => { const c = String(x.code || '').toUpperCase(), i = c.indexOf('-'), m = price(c.slice(0, i), c.slice(i + 1)), r = norm(x.rarity); return (x.ea ? m[r + '|EA'] : m[r] ?? (x.eaOnly ? m[r + '|EA'] : null)) ?? m['*'] ?? null; };
+  const tiles = [], add = (c, en, ea) => {
+    const extra = []; for (const x of c.prints){ const f = ea && ea[x.code + '|' + norm(x.rarity)]; if (f === 1) x.eaOnly = true; if (f === 2) extra.push({ ...x, ea: true }); } c.prints.push(...extra); c.eaPrep = true;
+    const nm = norm(c.name) + '|' + norm(en);
+    for (const t of expandYgo([c])){ if (!t.yg) continue; const d = yDate(YDATES, t.yg.prints[0]); if (d > today) continue; t.yg.eaChecked = true; t._d = d; t._s = 0; t._n = nm; tiles.push(t); } };
+  j.c.forEach(([id, en, fr, ty, ra, at, lv, prints], i) => { const ea = {}; let any = false;
+    const sets = prints.map(([s, code, r, f]) => { if (f){ any = true; ea[code + '|' + norm(j.rar[r])] = f; } return { set_name: j.sets[s], set_code: code, set_rarity: j.rar[r] }; });
+    const c = API.ygoNorm({ id, name: fr || en, name_en: en, type: j.type[ty], race: j.race[ra], attribute: j.attr[at], level: typeof lv === 'number' ? lv : null, linkval: typeof lv === 'string' ? +lv.slice(1) : 0,
+      card_images: [{ image_url: `${U}cards/${id}.jpg`, image_url_small: `${U}cards_small/${id}.jpg` }], card_sets: sets }, 'fr'); if (!fr) c.noLocalName = true; add(c, en, any && ea); });
+  YOWN.forEach(c => add(API.ygoNorm(c, 'fr'), c.name));
+  return fdIndex('ygo', tiles, c => c.yg.prints.map(x => ({ r: norm(x.rarity), p: priceOf(x), ea: !!(x.ea || x.eaOnly) })));
+}
+// Valeurs de chaque carte dans chaque catégorie, choix possibles (fixes) et ordre « plus récentes »
+function fdIndex(g, tiles, prints){
+  seedRar(); const opts = {}, n = {}; FD_CATS[g].forEach(k => { if (k !== 'price') opts[k] = new Map(); });
+  tiles.forEach(t => { const v = tileVals(t, null, false); t._v = v; t._p = prints(t); if (g === 'pkm') t._p[0].r = (v.rar || [])[0] || null;
+    for (const k in opts) for (const x of v[k] || []) opts[k].set(x, (opts[k].get(x) || 0) + 1); });
+  const nb = t => { const m = String(g === 'pkm' ? t.num : t.yg.prints[0].code).match(/(\d+)(?!.*\d)/); return m ? +m[1] : 9999; };
+  tiles.forEach(t => { t._o = nb(t); if (g === 'pkm'){ const m = String(t.num).match(/^\D*(\d+)/); t._o = m ? +m[1] : 9999; } });
+  const by = (a, b) => (b._d || '').localeCompare(a._d || '') || a._s - b._s || (g === 'ygo' ? a.yg.set.localeCompare(b.yg.set) : 0) || a._o - b._o;
+  tiles.sort(by).forEach((t, i) => { t._i = i; });
+  const rk = x => (FL['rar|' + x] || {}).o ?? 900, nm = x => (FL[`set|${x}`] || { t: x }).t, last = {}; if (opts.set) tiles.forEach(t => (t._v.set || []).forEach(x => { if (!(x in last)) last[x] = t._i; }));
+  const ord = { rar: (a, b) => rk(a) - rk(b), set: (a, b) => last[a] - last[b], illus: (a, b) => opts.illus.get(b) - opts.illus.get(a) || a.localeCompare(b, 'fr') };
+  for (const k in opts) opts[k] = ord[k] ? [...opts[k].keys()].sort(ord[k]) : fSortOpts(k, opts[k]);
+  return { g, tiles, opts, cards: new Set(tiles.map(t => t.id)).size };
+}
+// Cartes qui passent les filtres (avec la version à montrer) et choix qui donnent encore des cartes
+function fdRun(D, st = fd, count = true){
+  const q = norm(st.q), min = num(st.min), max = num(st.max), sel = {}, keys = []; for (const [k, l] of Object.entries(st.f)) if (l.length){ sel[k] = new Set(l); if (k !== 'rar' && k !== 'ea') keys.push(k); }
+  const R = sel.rar, EA = sel.ea, how = fdSort(), hit = {}; for (const k in D.opts) hit[k] = new Set(); const rng = FD_RNG.map(() => false), rg = FD_RNG.map(([a, b]) => [num(a), num(b)]);
+  const inP = (p, a, b) => (a == null && b == null) || (p != null && (a == null || p >= a) && (b == null || p <= b)), out = [];
+  for (const t of D.tiles){ if (q && !t._n.includes(q)) continue; const v = t._v; let fail = 0, fk = '';
+    for (const k of keys){ let ok = false; for (const x of v[k] || []) if (sel[k].has(x)){ ok = true; break; } if (!ok){ fk = k; if (++fail > 1) break; } } if (fail > 1) continue;
+    const ok = []; t._p.forEach((p, i) => { const r = !R || R.has(p.r), e = !EA || p.ea, m = inP(p.p, min, max); if (r && e && m) ok.push(i);
+      if (!fail && count){ if (e && m && p.r) hit.rar && hit.rar.add(p.r); if (r && m && p.ea && hit.ea) hit.ea.add('ea'); if (r && e) rg.forEach(([a, b], z) => { if (!rng[z] && p.p != null && inP(p.p, a, b)) rng[z] = true; }); } });
+    if (!ok.length) continue;
+    if (count) for (const k in hit){ if (k === 'rar' || k === 'ea' || (fail && fk !== k)) continue; for (const x of v[k] || []) hit[k].add(x); }
+    if (fail) continue; const P = t._p; let j = ok[0];
+    if (t.yg){ if (how === 'down') j = ok.reduce((a, b) => (P[b].p ?? -1) > (P[a].p ?? -1) ? b : a); else if (how === 'up') j = ok.reduce((a, b) => (P[b].p ?? 1e9) < (P[a].p ?? 1e9) ? b : a);
+      else if (!R && min == null && max == null){ const e = ok.find(i => P[i].ea); if (e != null) j = e; } }
+    out.push([t, j]); }
+  const p = x => x[0]._p[x[1]].p, i = (a, b) => a[0]._i - b[0]._i, nul = (a, b) => (p(a) == null) - (p(b) == null);
+  if (how === 'down') out.sort((a, b) => nul(a, b) || p(b) - p(a) || i(a, b)); else if (how === 'up') out.sort((a, b) => nul(a, b) || p(a) - p(b) || i(a, b));
+  else if (how === 'rar'){ const r = new Map(out.map(x => [x, x[0].yg ? rarityRank(x[0].yg.prints[x[1]].rarity) : pkRarRank(x[0])])); out.sort((a, b) => r.get(b) - r.get(a) || i(a, b)); }
+  else if (how === 'name'){ const c = new Intl.Collator('fr', { numeric: true }); out.sort((a, b) => c.compare(a[0].name, b[0].name) || i(a, b)); }
+  return { out, hit, rng };
+}
+// Carte prête à afficher : version choisie, prix connu tout de suite
+const fdTile = ([t, j]) => t.yg ? { ...t, ygSel: j, prices: { normal: t._p[j].p, reverse: null } } : t;
+const FD_IDEAS = { pkm: () => [['Illustrations rares', 'Les plus belles, tous prix', { f: { rar: ['Illustration rare', 'Illustration spéciale rare'] } }], ['Petits prix', 'Moins de 5 €', { max: '5' }], ['Sorties cette année', String(new Date().getFullYear()), { f: { year: [String(new Date().getFullYear())] } }],
+    ['Type Feu', 'Toutes les raretés', { f: { ptype: ['fire'] } }], ['Idée cadeau', '5 à 20 €', { min: '5', max: '20' }], ['Pièces de collection', 'Plus de 100 €', { min: '100' }]],
+  ygo: () => [['Starlight Rare', 'Les plus recherchées', { f: { rar: ['starlightrare'] } }], ['Petits prix', 'Moins de 5 €', { max: '5' }], ['Sorties cette année', String(new Date().getFullYear()), { f: { year: [String(new Date().getFullYear())] } }],
+    ['Attribut Ténèbres', 'Toutes les raretés', { f: { attr: ['dark'] } }], ['Idée cadeau', '5 à 20 €', { min: '5', max: '20' }], ['Pièces de collection', 'Plus de 100 €', { min: '100' }]] };
+const fdReset = () => { Object.assign(fd, { q: '', f: {}, min: '', max: '', sc: 0, y: 0 }); };
+const fdToggle = (k, v) => { const l = fd.f[k] || []; fd.f[k] = l.includes(v) ? l.filter(x => x !== v) : [...l, v]; };
+
+function renderFind(){
+  fd.g ||= state.findG === 'ygo' ? 'ygo' : 'pkm';
+  $('#main').innerHTML = `<div class="fdh"><h1 class="ptitle">Recherche</h1><div class="fdseg" role="group" aria-label="Jeu">${['pkm', 'ygo'].map(g => `<button type="button" data-g="${g}" class="${fd.g === g ? 'on' : ''}" aria-pressed="${fd.g === g}">${GAMES[g].label}</button>`).join('')}</div></div>
+    <div class="fdg"><aside id="fdc" aria-label="Filtres"><div class="fhead"><h3>Filtres</h3><button type="button" class="fclr" data-a="clear">Tout effacer</button><button type="button" class="fx" data-a="close" aria-label="Fermer les filtres"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="fbody"></div><div class="ffoot"><button type="button" class="btn primary" data-a="close"></button></div></aside><section id="fdr" class="wgrid" aria-label="Cartes"></section></div>`;
+  $('#main .fdseg').onclick = e => { const b = e.target.closest('[data-g]'); if (!b || b.dataset.g === fd.g) return; fd.g = state.findG = b.dataset.g; save(); fdReset(); fd.open = {}; renderFind(); $(`#main .fdseg [data-g="${fd.g}"]`).focus(); };
+  const g = fd.g, D = FD[g] && FD[g].d;
+  if (D){ fdColumn(D); fdShow(D, fd.n); if (fd.y) window.scrollTo(0, fd.y); return; }
+  $('#fdc .fbody').innerHTML = '<div class="fwait" style="padding-top:18px">Chargement des filtres…</div>'; $('#fdr').innerHTML = '<div class="status">Chargement de toutes les cartes…</div>';
+  fdGame(g).then(() => { if (view === 'find' && fd.g === g) renderFind(); }).catch(() => { if (view !== 'find' || fd.g !== g) return;
+    $('#fdr').innerHTML = '<div class="status">La liste des cartes ne répond pas.<br><button type="button" class="btn" id="fdRetry" style="margin-top:14px">Réessayer</button></div>'; $('#fdRetry').onclick = renderFind; });
+}
+// Colonne de filtres : construite une fois par jeu, ensuite seuls les états changent
+const fdOpt = (k, x) => { const d = FL[k + '|' + x] || { t: x, i: '' }, on = (fd.f[k] || []).includes(x); return `<button type="button" class="fopt${on ? ' on' : ''}" data-k="${k}" data-v="${esc(x)}" aria-pressed="${on}">${d.i ? `<span class="fi">${d.i}</span>` : ''}<span class="ft">${esc(d.t)}</span></button>`; };
+const FD_LONG = { set: 24, illus: 24 };
+function fdLong(D, k, q, all){ const l = D.opts[k], s = norm(q), on = fd.f[k] || [], m = s ? l.filter(x => norm((FL[k + '|' + x] || { t: x }).t).includes(s)) : [...on, ...l.filter(x => !on.includes(x))], n = all ? m.length : FD_LONG[k];
+  return m.length ? m.slice(0, n).map(x => fdOpt(k, x)).join('') + (m.length > n ? `<button type="button" class="btn sm ghost fmore" data-more="${k}">Voir les ${m.length - n} autres</button>` : '') : '<span class="hint">Aucun résultat</span>'; }
+function fdColumn(D){
+  const C = $('#fdc'), B = C.querySelector('.fbody'), T = Object.fromEntries(FCATS.map(x => [x.k, x.t]));
+  B.innerHTML = `<div class="fsec"><h4><label for="fdq">Nom, si tu l'as</label></h4><input id="fdq" class="field" type="search" autocomplete="off" placeholder="Laisse vide pour tout voir" value="${esc(fd.q)}"></div>`
+    + FD_CATS[D.g].map(k => { const h = `<h4>${fIcon(k)}${T[k]}</h4>`;
+      if (k === 'price') return `<div class="fsec">${h}<div class="fopts">${FD_RNG.map(([a, b, t], i) => `<button type="button" class="fopt" data-r="${i}">${t}</button>`).join('')}</div><div class="fpr"><input class="field num" id="fdmin" inputmode="decimal" placeholder="Min" value="${esc(fd.min)}" aria-label="Prix minimum"><span>à</span><input class="field num" id="fdmax" inputmode="decimal" placeholder="Max" value="${esc(fd.max)}" aria-label="Prix maximum"></div></div>`;
+      if (!D.opts[k].length) return ''; const long = !!FD_LONG[k], open = fd.open[k] ?? !(long || k === 'year' || k === 'race' || k === 'lvl');
+      return `<details class="fsec" data-k="${k}" ${open ? 'open' : ''}><summary>${h}</summary>${long ? `<input class="field fq" data-q="${k}" type="search" placeholder="Chercher…" aria-label="Chercher : ${T[k]}">` : ''}<div class="fopts" data-l="${k}">${long ? fdLong(D, k, '') : D.opts[k].map(x => fdOpt(k, x)).join('')}</div></details>`; }).join('');
+  B.scrollTop = fd.sc; B.onscroll = () => { fd.sc = B.scrollTop; };
+  B.querySelectorAll('details').forEach(d => d.ontoggle = () => { fd.open[d.dataset.k] = d.open; });
+  const go = () => fdShow(D); let tm = 0; const later = () => { clearTimeout(tm); tm = setTimeout(go, 220); };
+  C.onclick = e => { const a = e.target.closest('[data-a]'), m = e.target.closest('[data-more]'), r = e.target.closest('[data-r]'), b = e.target.closest('[data-v]');
+    if (a){ if (a.dataset.a === 'clear') fdClear(D); else fdPan(false); return; }
+    if (m){ const box = m.parentElement; box.innerHTML = fdLong(D, m.dataset.more, box.previousElementSibling.value, true); fdPaint(D, fdLast); return; }
+    if (r){ if (r.classList.contains('no')) return; const [x, y] = FD_RNG[+r.dataset.r], on = fd.min === x && fd.max === y; fd.min = on ? '' : x; fd.max = on ? '' : y; $('#fdmin').value = fd.min; $('#fdmax').value = fd.max; go(); return; }
+    if (b && !b.classList.contains('no')){ fdToggle(b.dataset.k, b.dataset.v); go(); } };
+  C.oninput = e => { const t = e.target; if (t.id === 'fdq'){ fd.q = t.value; later(); } else if (t.id === 'fdmin' || t.id === 'fdmax'){ fd[t.id.slice(2)] = t.value.trim(); later(); }
+    else if (t.dataset.q){ t.nextElementSibling.innerHTML = fdLong(D, t.dataset.q, t.value); fdPaint(D, fdLast); } };
+}
+const fdClear = D => { fdReset(); ['#fdq', '#fdmin', '#fdmax'].forEach(x => { if ($(x)) $(x).value = ''; }); fdShow(D); };
+const fdPan = v => { document.documentElement.classList.toggle('fdopen', v); const x = v ? $('#fdc .fx') : $('#fdF'); if (x) x.focus({ preventScroll: true }); };
+let fdLast = null, fdIO = null;
+// États des boutons : choisi, ou grisé quand il ne donnerait aucune carte
+function fdPaint(D, r){ if (!r) return; const C = $('#fdc');
+  C.querySelectorAll('.fopt').forEach(b => { let on, no; if (b.dataset.r){ const [x, y] = FD_RNG[+b.dataset.r]; on = fd.min === x && fd.max === y; no = !on && !r.rng[+b.dataset.r]; } else { on = (fd.f[b.dataset.k] || []).includes(b.dataset.v); no = !on && !r.hit[b.dataset.k].has(b.dataset.v); }
+    b.classList.toggle('on', on); b.classList.toggle('no', no); b.setAttribute('aria-pressed', on); if (no) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled'); });
+  const n = r.out.length; C.querySelector('.ffoot .btn').textContent = !fdOn() ? 'Fermer' : n ? `Voir ${n.toLocaleString('fr-FR')} carte${n > 1 ? 's' : ''}` : 'Aucune carte'; C.querySelector('.fclr').classList.toggle('off', !fdOn()); }
+function fdShow(D, keep){
+  const box = $('#fdr'), r = fdLast = fdRun(D), how = fdSort(); fdPaint(D, r); fd.list = r.out; fd.n = 0; if (fdIO) fdIO.disconnect(); fdIO = null; fd.shown = []; fd.tok++;
+  if (!keep){ const y = $('.fdg').getBoundingClientRect().top + scrollY - 16; if (scrollY > y) window.scrollTo(0, y); }   // nouveau choix : retour en haut des cartes, sans bouger la colonne
+  const fb = `<button type="button" class="tb fdf" id="fdF">${ICO_F}<span>Filtres</span></button>`;
+  if (!fdOn()){
+    box.innerHTML = `<div class="tbar" style="align-items:flex-start"><div><h2 class="fdt">Par où commencer ?</h2><p>${D.cards.toLocaleString('fr-FR')} cartes ${GAMES[D.g].label} internationales. Choisis un filtre, ou pars d'une idée.</p></div><div class="tr">${fb}</div></div>
+      <div class="fdi">${FD_IDEAS[D.g]().map(([t, s, o], i) => { const l = fdRun(D, { q: '', f: {}, min: '', max: '', ...o }, false).out, seen = new Set(), im = [];
+        for (const x of l){ if (!x[0].img || seen.has(x[0].id)) continue; seen.add(x[0].id); im.push(x[0].img); if (im.length === 3) break; }
+        return l.length ? `<button type="button" data-i="${i}"><span class="fan" aria-hidden="true">${im.map(u => `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`).join('')}</span><b>${esc(t)}</b><small>${esc(s)}</small></button>` : ''; }).join('')}</div>`;
+    box.querySelector('.fdi').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; fdReset(); const o = FD_IDEAS[D.g]()[+b.dataset.i][2]; Object.assign(fd, JSON.parse(JSON.stringify({ f: {}, min: '', max: '', ...o }))); $('#fdmin').value = fd.min; $('#fdmax').value = fd.max; fdShow(D); };
+    $('#fdF').onclick = () => fdPan(true); return; }
+  const n = r.out.length, chips = [...(fd.q.trim() ? [['q', '', `« ${fd.q.trim()} »`]] : []), ...Object.entries(fd.f).flatMap(([k, l]) => l.map(x => [k, x, (FL[k + '|' + x] || { t: x }).t])),
+    ...(num(fd.min) != null || num(fd.max) != null ? [['price', '', num(fd.min) == null ? `Jusqu'à ${fd.max} €` : num(fd.max) == null ? `À partir de ${fd.min} €` : `${fd.min} à ${fd.max} €`]] : [])];
+  box.innerHTML = `<div class="tbar"><div class="tl"><b class="fdcount" aria-live="polite">${n ? `${n.toLocaleString('fr-FR')} carte${n > 1 ? 's' : ''}` : 'Aucune carte'}</b></div><div class="tr">
+      <div class="srt"><button type="button" class="tb" id="srtB" aria-haspopup="menu" aria-expanded="false" title="Trier les cartes">${ICO_S}<span>${FD_SORT.find(x => x[0] === how)[1]}</span></button><div class="srtm" role="menu" hidden>${FD_SORT.map(([v, t]) => `<button type="button" role="menuitemradio" aria-checked="${v === how}" data-s="${v}">${t}</button>`).join('')}</div></div>${fb}</div></div>
+    <div class="fact">${chips.map(([k, v, t]) => `<button type="button" class="fchip" data-k="${k}" data-v="${esc(v)}" aria-label="Retirer le filtre ${esc(t)}">${esc(t)}${ICO_X}</button>`).join('')}<button type="button" class="fclr" data-a="clear">Tout effacer</button></div>
+    ${n ? `${resultTiles([], 'intl', null)}<div id="fdEnd" style="height:1px"></div>` : '<div class="status">Aucune carte avec ces filtres. Retire-en un pour élargir.</div>'}`;
+  $('#fdF').onclick = () => fdPan(true);
+  box.querySelector('.fact').onclick = e => { if (e.target.closest('[data-a]')){ fdClear(D); return; } const b = e.target.closest('.fchip'); if (!b) return;
+    if (b.dataset.k === 'q'){ fd.q = ''; $('#fdq').value = ''; } else if (b.dataset.k === 'price'){ fd.min = fd.max = ''; $('#fdmin').value = $('#fdmax').value = ''; } else fdToggle(b.dataset.k, b.dataset.v); fdShow(D); };
+  const m = box.querySelector('.srtm'), sb = $('#srtB'), shut = () => { m.hidden = true; sb.setAttribute('aria-expanded', 'false'); document.removeEventListener('click', out); }, out = e => { if (!e.target.closest('.srt')) shut(); };
+  sb.onclick = () => { if (!m.hidden){ shut(); return; } m.hidden = false; sb.setAttribute('aria-expanded', 'true'); (m.querySelector('[aria-checked=true]') || m.firstElementChild).focus(); setTimeout(() => document.addEventListener('click', out)); };
+  m.onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; (state.sort ||= {}).f = b.dataset.s; save(); shut(); fdShow(D); $('#srtB').focus(); };
+  m.onkeydown = e => { const l = [...m.children], i = l.indexOf(document.activeElement); if (e.key === 'Escape'){ e.stopPropagation(); shut(); sb.focus(); } else if (/^Arrow(Down|Up)$/.test(e.key)){ e.preventDefault(); l[(i + (e.key === 'ArrowDown' ? 1 : l.length - 1)) % l.length].focus(); } };
+  if (!n) return;
+  const open = async i => { while (fd.shown.length <= i && fd.shown.length < fd.list.length) fdMore(); const t = fd.shown[i]; if (!t) return; if (t.yg){ openYgPrint(t); return; }
+    const tk = ++itemTok, el = document.querySelector(`#rgrid .tile[data-r="${i}"]`); if (el) el.setAttribute('aria-busy', 'true');
+    const c = await API.pkmCard(t.id, t.lang).catch(() => null); if (el) el.removeAttribute('aria-busy'); if (tk !== itemTok || view !== 'find') return;
+    if (!c){ toast('Carte indisponible pour le moment'); return; } renderConfigure(c, varPre((varFirst(c) || {}).k, c)); };
+  $('#rgrid').onclick = e => { const el = e.target.closest('.tile'); if (!el) return; const i = +el.dataset.r, t = fd.shown[i];
+    if (e.target.closest('.pic')){ openCardSet(t, t.yg ? t.yg.set : t.set); return; }
+    setNav(fd.list.length, i, open); open(i); };
+  // Fiche Pokémon préparée dès que la souris s'arrête sur la carte
+  let hv = 0; $('#rgrid').onpointerover = e => { const el = e.target.closest('.tile'); clearTimeout(hv); if (el && e.pointerType === 'mouse') hv = setTimeout(() => { const t = fd.shown[+el.dataset.r]; if (t && !t.yg) API.pkmCard(t.id, t.lang).catch(() => {}); }, 140); };
+  do fdMore(); while (fd.n < (keep || 0) && fd.n < fd.list.length);
+  fdIO = new IntersectionObserver(l => { if (l.some(x => x.isIntersecting)) fdMore(); }, { rootMargin: '1200px 0px' }); fdIO.observe($('#fdEnd'));
+}
+// Cartes suivantes, ajoutées à la suite
+function fdMore(){
+  const a = fd.shown.length, l = fd.list.slice(a, a + FD_PAGE).map(fdTile), G = $('#rgrid'); if (!l.length || !G) return;
+  const d = document.createElement('div'); d.innerHTML = resultTiles(l, 'intl', null); const T = [...d.querySelectorAll('.tile')]; T.forEach((t, i) => { t.dataset.r = a + i; }); G.append(...T);
+  const sp = []; l.forEach((c, i) => { sp[a + i] = c; }); fd.shown.push(...l); fd.n = fd.shown.length;
+  if (l[0].yg) fillYgo(sp); else { const tk = fd.tok; mapLimit(l.map((c, i) => [c, T[i]]).filter(([c]) => !c.img), 3, async ([c, t]) => { const x = await API.pkmCard(c.id, c.lang).catch(() => null); if (tk !== fd.tok || !x || !x.img) return; c.img = x.img; c.imgHi = x.imgHi; const im = t.querySelector('.img'); if (im) im.outerHTML = imgBox(c, false, ''); }); }
+  if (fdIO && $('#fdEnd')){ fdIO.unobserve($('#fdEnd')); if (fd.n < fd.list.length) fdIO.observe($('#fdEnd')); }
+}
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.documentElement.classList.contains('fdopen') && !document.querySelector('.scrim.open')) fdPan(false); });
+
 /* ========= Navigation & démarrage ========= */
 $('#nav').onclick = e => { const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.view === 'explore' && view === 'explore' && search.mode !== 'home'){ search.mode = 'home'; search.q = ''; search.token++; resetResults(search); xfClear(); xPan = false; }
+  if (b.dataset.view === 'find' && view === 'find') fdReset();   // re-clic sur « Recherche » : on repart de zéro
   if (b.dataset.view === 'sets' && view === 'sets') setsGame = null;   // re-clic sur « Sets » : retour au choix du jeu
   if (b.dataset.view === 'wishlist') filters.list = 'all';   // menu : toujours la page des listes
   goView(b.dataset.view); };
