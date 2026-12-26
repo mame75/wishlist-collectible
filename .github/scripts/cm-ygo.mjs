@@ -70,6 +70,11 @@ for (const [id, list] of Object.entries(byExp)){
     byCm.forEach((p, i) => put(byTp[i].code, byTp[i].key, p)); stats.paired += ps.length;
   }
 }
+// Contrôle : petites extensions Cardmarket non reliées, avec leurs extensions YGOPRODeck possibles
+{ const small = Object.entries(byExp).filter(([id, l]) => !expName[id] && l.length <= 40).map(([id, l]) => ({ id, n: l.length, p: l.slice(0, 6).map(p => [p.idProduct, p.name, p.dateAdded, (price[p.idProduct] || {}).avg7, (price[p.idProduct] || {}).trend, (price[p.idProduct] || {}).low]) }));
+  const names = /^(crocodile|winds of victory|neymar|rescue rabbit|red-eyes black dragon|dark magician|toon dark magician girl|jinzo|zoa|shrink|gold sarcophagus)( |$|\()/i;
+  await mkdir('data/probe', { recursive: true });
+  await writeFile('data/probe/cmy-small.json', JSON.stringify({ small, exp: Object.fromEntries(Object.entries(byExp).map(([id, l]) => [id, [l.length, expName[id] || null]])), hit: prods.products.filter(p => names.test(p.name)).map(p => [p.idProduct, p.name, p.idExpansion, p.dateAdded, (price[p.idProduct] || {}).avg7, (price[p.idProduct] || {}).avg30, (price[p.idProduct] || {}).trend]) })); }
 await rm('data/cmy', { recursive: true, force: true });
 await mkdir('data/cmy', { recursive: true });
 for (const [pre, m] of Object.entries(out)) await writeFile(`data/cmy/${pre}.json`, JSON.stringify(m));
