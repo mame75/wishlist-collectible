@@ -1237,6 +1237,63 @@ html.vfind{scrollbar-gutter:stable}html.vfind .topbar{display:none}html.vfind .p
 @media(max-width:640px){.fdbar{grid-template:"n t" auto "c c" auto/minmax(0,1fr) auto;gap:10px 7px;align-items:center;margin-bottom:16px}.fdbar .fdcount{font-size:18px;line-height:42px;white-space:nowrap}.fdbar .fact{min-height:0}.fdbar .tr{gap:7px}.fdbar .tb{padding:0 11px;gap:0}.fdbar .tb span,.fdbar .vmode span{display:none}.fdbar .vmode button{padding:0 8px}}
 @media(max-width:640px){#fdr.wgrid .results.clean.float{grid-template-columns:repeat(2,minmax(0,1fr))}.fdi{grid-template-columns:1fr}.fdi button{min-height:132px}.fdi .fan img{width:54px;margin-left:-24px}.fdh{margin-bottom:18px}}
 @media(prefers-reduced-motion:reduce){#fdc,html.fdopen #fdc{transition:none}}
+/* ===== Home (26/12, maquette « piste A » validée par Ivan) : dernières extensions en grand, vues récemment, blocs ===== */
+html.vhome{scrollbar-gutter:stable}
+#hm .sr{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+#hm{display:flex;flex-direction:column;gap:38px;margin-top:calc(-1*var(--tbh,88px) - 20px + 12px);padding-bottom:70px}
+html.vhome .topbar{transition:background-color .2s}html.vhome.vtop .topbar{background:none}html.vhome.vtop .xsearch{background:rgba(10,11,14,.66)}
+#hm h2{margin:0;font-family:var(--disp);font-weight:700;letter-spacing:-.01em}
+.hhero{position:relative;isolation:isolate;display:flex;flex-direction:column;margin:0 -26px;min-height:470px;border-radius:22px;overflow:hidden;background:#1a1d25}
+.hhero .hbg{position:absolute;inset:0;z-index:-1;overflow:hidden}.hhero .hbg img{position:absolute;left:-15%;top:-60%;width:130%;height:220%;object-fit:cover;filter:blur(64px) saturate(1.5)}.hhero .hbg::after{content:'';position:absolute;inset:0;background:rgba(12,13,18,.56)}
+.hhm{flex:1;display:flex;align-items:center;gap:24px 48px;padding:calc(var(--tbh,88px) + 8px) 52px 40px}
+.hht{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.hht p{margin:0;font-size:15.5px;font-weight:600}.hht h2.hname{font-size:clamp(36px,4.2vw,64px);font-weight:800;line-height:1.05;letter-spacing:-.03em;text-wrap:balance}
+.hht .btn{height:50px;margin-top:10px;padding:0 24px;border-radius:14px;font-size:15.5px}
+.hfan{flex:0 0 clamp(330px,33vw,520px);display:flex;justify-content:center;align-items:center;padding:14px 0}
+.hfan button{position:relative;flex:none;width:35%;aspect-ratio:63/88;margin:0 -2.5%;padding:0;border:0;border-radius:4.5%/3.2%;background:#262a33;box-shadow:0 24px 40px -14px rgba(0,0,0,.8);cursor:pointer;transition:transform .2s}
+.hfan button:nth-child(1){transform:rotate(-8deg) translateY(4%)}.hfan button:nth-child(2){transform:scale(1.12);z-index:2}.hfan button:nth-child(3){transform:rotate(8deg) translateY(4%)}
+.hfan button:nth-child(1):hover{transform:rotate(-8deg) translateY(-1%)}.hfan button:nth-child(2):hover{transform:scale(1.15)}.hfan button:nth-child(3):hover{transform:rotate(8deg) translateY(-1%)}
+.hfan img,.hcard img,.hsm img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.hsets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:12px;background:rgba(10,11,14,.44)}
+.hsets button{display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:66px;padding:10px 14px;border:0;border-radius:13px;background:rgba(10,11,14,.5);color:var(--ink);text-align:left;cursor:pointer;transition:background-color .15s}
+.hsets button:hover{background:rgba(10,11,14,.8)}.hsets button.on{background:#f3f4f6;color:#0a0b0e}
+.hsets b{font-size:14.5px;font-weight:800;line-height:1.2;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.hsets small{font-size:13px;font-weight:600;color:#c9cdd6}.hsets .on small{color:#4a4f5c}
+.hsec{display:flex;flex-direction:column;gap:16px}.hsec>h2,.hsh h2{font-size:23px}.hsh{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:36px}
+.hmore{height:36px;padding:0 12px;margin-right:-12px;border:0;border-radius:10px;background:none;color:#a9afbd;font:700 14px/1 Manrope,system-ui,sans-serif;cursor:pointer;white-space:nowrap}.hmore:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+#sres .results.clean.float.hrow{grid-template-columns:repeat(auto-fill,minmax(134px,1fr));grid-template-rows:auto;grid-auto-rows:0;gap:0 16px;margin:0;padding-bottom:0;overflow:hidden}
+#sres .results.clean.float.hrow.all{grid-auto-rows:auto;gap:20px 16px}
+#sres .results.clean.float.hrow .tile>.tprice{padding:calc(7% + 9px) 10px 10px;box-shadow:none}#sres .results.clean.float.hrow .tprice b{font-size:16px}#sres .hrow .pic,#sres .hrow .pic .sicon{height:19px}#sres .hrow .pic .sicon{max-width:36px}
+.hgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}.hblk{grid-column:span 2;display:flex;flex-direction:column;gap:14px;min-width:0;padding:22px;border-radius:20px;background:#1a1d25}
+.hgrid[data-n="4"] .hblk,.hgrid[data-n="2"] .hblk,.hgrid[data-n="5"] .hblk:nth-child(n+4){grid-column:span 3}.hgrid[data-n="1"] .hblk{grid-column:1/-1}
+.hblk .hsh{align-items:flex-start;min-height:0}.hblk h2{font-size:18px;line-height:1.3}.hblk h2+p{margin:1px 0 0;color:#a9afbd;font-size:14px}.hblk .hmore{height:30px;margin-top:-2px}
+.hlist{display:flex;flex-direction:column;gap:4px;margin:0 -8px -6px}
+.hline{display:flex;align-items:center;gap:12px;width:100%;padding:7px 8px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.hline:hover{background:rgba(255,255,255,.05)}
+.hsm{flex:none;width:36px;aspect-ratio:63/88;border-radius:4px;background:#262a33;overflow:hidden}
+.hline .hn{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.hline .hn b,.hls b{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hline small,.hls small,.hpr small{font-size:13px;font-weight:500;color:#a9afbd}
+.hline .hp{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-weight:800;font-size:15px;white-space:nowrap}.hline .hp .tr{font-size:13px;font-weight:700}
+.hls{display:flex;align-items:center;gap:6px;border-radius:14px;background:#252933}.hls+.hls{margin-top:10px}.hls:hover{background:#2c313c}
+.hls>button:first-child{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;padding:13px 6px 13px 14px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.hls .hshr{flex:none;width:44px;height:44px;margin-right:8px;border:0;border-radius:12px;background:#353a47;color:var(--ink);display:grid;place-items:center;cursor:pointer}.hls .hshr:hover{background:#414757}
+.hpr{display:flex;flex-direction:column;gap:8px;width:100%;padding:9px 8px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.hpr:hover{background:rgba(255,255,255,.05)}
+.hpr>span:first-child{display:flex;justify-content:space-between;gap:12px;font-size:15px}.hpr b{font-weight:700}.hpr i{display:block;height:7px;border-radius:4px;background:#353a47;overflow:hidden}.hpr i::after{content:'';display:block;height:100%;width:var(--p);border-radius:4px;background:#f3f4f6}
+.htr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.hcard{display:flex;flex-direction:column;gap:9px;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.hcard .ci{display:block;width:100%;aspect-ratio:63/88;border-radius:4.5%/3.2%;background:#262a33;overflow:hidden;transition:transform .15s}.hcard:hover .ci{transform:translateY(-3px)}
+.hcard .cp{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:15.5px}.hcard .cp b{font-weight:800}.hcard .cp .tr{font-size:13.5px;font-weight:700}
+.hnx{display:flex;align-items:center;gap:16px}.hnx+.hnx{margin-top:12px}.hnx .d{flex:none;width:62px;height:66px;border-radius:14px;background:#252933;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.hnx .d b{font:700 23px/1 var(--disp)}.hnx .d small{font-size:12.5px;font-weight:700;color:#a9afbd}
+.hnx .t{display:flex;flex-direction:column;gap:3px;min-width:0}.hnx .t b{font-weight:700;font-size:15px}.hnx .t small{font-size:13.5px;color:#a9afbd}
+.hlk{flex-direction:row;gap:20px}.hlk .hlt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:14px}.hlk .hli{margin-top:auto;display:flex;flex-direction:column;gap:3px}.hlk .hli b{font-size:16px;font-weight:700;line-height:1.3}.hlk .hli small{font-size:13.5px;color:#a9afbd}.hlk .hli strong{margin-top:4px;font-size:19px;font-weight:800}
+.hlk .hcard{flex:none;width:46%;max-width:190px;align-self:center}.hlk .btn{height:44px}
+.hideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.hideas button{display:flex;flex-direction:column;gap:3px;min-height:62px;justify-content:center;padding:10px 18px;border:0;border-radius:14px;background:#252933;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background-color .15s}.hideas button:hover{background:#2f3440}.hideas b{font-size:15px;font-weight:700}.hideas small{font-size:13px;color:#a9afbd}
+.hfirst{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 32px;padding:26px;border-radius:20px;background:#1a1d25}.hfirst>div{flex:1 1 320px}.hfirst h2{font-size:20px}.hfirst p{margin:4px 0 0;max-width:56ch;color:#a9afbd}
+#hm button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#hm>[hidden]{display:none}
+@media(max-width:1240px){.hgrid .hblk,.hgrid[data-n] .hblk{grid-column:span 3}.hgrid[data-n="3"] .hblk:last-child,.hgrid[data-n="5"] .hblk:last-child,.hgrid[data-n="1"] .hblk{grid-column:1/-1}.hhm{padding-left:36px;padding-right:30px}.hsets{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.hhero{margin:0 -4px}#hm{gap:32px;padding-bottom:30px}
+  .hsets{display:flex;overflow-x:auto;scrollbar-width:none}.hsets::-webkit-scrollbar{display:none}.hsets button{flex:0 0 156px}}
+@media(max-width:700px){.hhm{flex-direction:column-reverse;align-items:stretch;gap:6px;padding:calc(var(--tbh,76px) + 2px) 20px 24px}.hht{flex:none}.hht h2.hname{font-size:34px}.hfan{flex:none;width:86%;margin:0 auto;padding:18px 0 14px}
+  .hgrid,.hgrid[data-n]{display:flex;flex-direction:column}.hblk{padding:18px}#sres .results.clean.float.hrow{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px}#sres .results.clean.float.hrow:not(.all){grid-template-rows:auto auto;row-gap:12px}#sres .results.clean.float.hrow.all{gap:12px 10px}
+  #sres .results.clean.float.hrow .tprice b{font-size:14px}#sres .results.clean.float.hrow .tile>.tprice{padding:calc(7% + 8px) 8px 9px;gap:4px}#sres .hrow .pic .sabbr{min-width:0;padding:2px 4px;font-size:9px}#sres .hrow .pic .sicon{max-width:27px}.hideas{grid-template-columns:repeat(2,minmax(0,1fr))}.hideas button{padding:10px 14px}}
+@media(prefers-reduced-motion:reduce){.hfan button,.hcard .ci{transition:none}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
 </head>
@@ -2988,7 +3045,7 @@ function render(){
   markCounts();
   $('#shareBtn').style.display = 'none';   // affiché seulement dans une liste (renderWishlist)
   const main = $('#main');
-  document.documentElement.classList.toggle('vfind', view === 'find'); document.documentElement.classList.remove('fdopen');
+  document.documentElement.classList.toggle('vfind', view === 'find'); if (view !== 'explore') document.documentElement.classList.remove('vhome'); document.documentElement.classList.remove('fdopen');
   if (view === 'explore'){ renderExplore(); return; }
   if (view === 'find'){ renderFind(); return; }
   if (view === 'sets'){ renderSets(); return; }
@@ -3058,7 +3115,7 @@ function render(){
 function openModal(id){ $(id).classList.add('open'); document.body.classList.add('noscroll'); }
 // Fermer une fenêtre vide aussi son contenu (évite que deux formulaires partagent les mêmes champs)
 function closeModal(id){ const s = typeof id === 'string' ? $(id) : id; s.classList.remove('open');
-  if (s.id === 'cardScrim'){ pasteHandler = null; cardNav = null; itemTok++; }
+  if (s.id === 'cardScrim'){ pasteHandler = null; cardNav = null; itemTok++; setTimeout(() => { if (hOn()){ hRec(); hBlocks(); } }); }   // Home : la carte qu'on vient de voir passe en premier
   const b = s.querySelector('#cardBody, #edBody'); if (b) b.innerHTML = ''; if (s.id === 'edScrim') edToken++;
   if (!document.querySelector('.scrim.open')) document.body.classList.remove('noscroll'); }
 // Navigation carte précédente / suivante dans l'overlay (résultats, tendances, wishlist)
@@ -3148,6 +3205,7 @@ if (/Mac|iPhone|iPad/.test(navigator.platform || '')) $('#sqKey').textContent = 
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k' && !document.querySelector('.scrim.open')){ e.preventDefault(); const f = view === 'find' && $('#fdq') || $('#sq'); f.focus(); f.select(); } });
 function renderExplore(){
   const s = search;
+  if (s.mode === 'home' && $('#hm')){ renderResults(); return; }   // Home déjà affichée : seuls les blocs qui changent sont redessinés
   if (document.activeElement !== $('#sq')){ $('#sq').value = s.q || ''; syncSearch(); }
   $('#main').innerHTML = `<div class="layout">
       <div class="fback" id="xback"></div><aside class="fpan" id="xside" role="dialog" aria-label="Filtres" inert></aside>
@@ -4434,7 +4492,7 @@ function fillTrending(){
     if (c.game === 'ygo' && c.number) p = ((await ygCmOf({ code: c.number, rarity: c.rarity, ea: c.ea }).catch(() => null)) || {}).price;
     else if (c.game === 'pkm' && c.id){ const k = await API.pkmCard(c.id, 'fr').catch(() => null); if (k) p = /reverse/i.test(c.sub || '') ? k.prices.reverse : k.prices.normal; }
     if (!(p > 0)) return; c.cm7 = p;
-    const b = document.querySelector(`#tgrid .tile[data-t="${i}"] .tprice b`); if (b) b.textContent = eur(p); });
+    document.querySelectorAll(`#tgrid .tile[data-t="${i}"] .tprice b, #hblk [data-t="${i}"] .cp b`).forEach(b => { b.textContent = eur(p); }); });
 }
 async function openTrending(c){
   // Carte pas encore reliée à nos bases : d'abord l'extension et le numéro TCGplayer (« R/RGB » → 30th-R), sinon une recherche sur son nom
@@ -4514,7 +4572,7 @@ async function openSet(g, x){
 
 function renderResults(msg){
   const box = $('#sres'), side = $('#xside'); if (!box) return;
-  markNav();
+  markNav(); document.documentElement.classList.toggle('vhome', search.mode === 'home');
   document.querySelectorAll('#main > .layout, #main > .xhead').forEach(e => e.classList.toggle('setview', search.mode === 'home' || !!(search.isSet && search.set)));
   const s = search;
   if (s.mode === 'home' || !(s.isSet && s.set)){ xf.game = 'all'; xf.autoGame = false; }   // plus de filtre « Jeu » : toujours les deux jeux hors d'une extension
@@ -4531,15 +4589,7 @@ function renderResults(msg){
   }
   if (s.mode === 'home'){
     side.innerHTML = '';   // accueil : plus de colonne (bloc « Jeu » retiré, 23/12)
-    box.innerHTML = trendingHTML(); fillTrending();
-    if ($('#tgrid')) $('#tgrid').onclick = e => { const t = e.target.closest('.tile'); if (!t) return;
-      const list = (trending.cards || []).filter(c => xf.game === 'all' || c.game === xf.game), c = list[+t.dataset.t];
-      if (e.target.closest('.pic') && (c.game === 'ygo' || pkSid(c))){ openCardSet(c, c.set); return; }   // icône : ouvre l'extension
-      // Navigation entre les cartes qui ont une fiche (les autres ouvrent une recherche)
-      const nav = list.filter(x => x.id);
-      if (c.id) setNav(nav.length, nav.indexOf(c), j => openTrending(nav[j])); else cardNav = null;
-      openTrending(c); };
-    return;
+    renderHome(box); return;
   }
   const list = allCards(s), fset = s.isSet && s.set || null, allv = !!fset && viewOf(1) === 'all', allQ = !fset && viewOf(0) === 'all', byCd = !!fset && fset.g === 'ygo' && BYCODE.has(fset.x.name);
   const cards = expandYgo(list.filter(c => xMatch(c)), xf.market, fset && fset.g === 'ygo' ? fset.x.name : null);
@@ -5919,6 +5969,7 @@ function openCardPage(){
 }
 function renderConfigure(card, pre){
   pre = pre || {};
+  recAdd(card, pre);
   openCardPage(); cardTabRep = null;
   const orig = pre.orig || card;   // carte d'origine (avant version spéciale / édition) pour changer de version
   card = { ...card, baseImg: card.baseImg || card.img, baseImgHi: card.baseImgHi || card.imgHi };
@@ -6610,6 +6661,155 @@ function fdMore(){
 }
 addEventListener('keydown', e => { if (e.key === 'Escape' && document.documentElement.classList.contains('fdopen') && !document.querySelector('.scrim.open')) fdPan(false); });
 
+/* ========= Home (26/12, demande d'Ivan) : hub =========
+   Grand bloc des dernières extensions, cartes vues récemment, puis des blocs qui n'apparaissent que s'ils ont quelque chose à montrer.
+   Les deux jeux sont mélangés pour l'instant (choix du jeu pour tout le site : à travailler avec Ivan). */
+let HOME = null, homeAsk = null, hSel = 0, hLuck = -1, hTrendAll = false, hSetsAsk = null;
+const hDrop = new Map(), hCost = {};   // évolution des cartes voulues, coût pour finir une extension
+const setH = (el, h) => { if (!el || el._h === h) return false; el._h = h; el.innerHTML = h; return true; };   // rien ne clignote si rien n'a changé
+const hOn = () => view === 'explore' && search.mode === 'home' && !!$('#hm');
+const hImg = (u, eager) => u ? `<img src="${esc(u)}" alt="" referrerpolicy="no-referrer"${eager ? '' : ' loading="lazy"'} onerror="this.remove()">` : '';
+const hTr = c => c == null || Math.abs(c) < .01 ? '' : `<span class="tr ${c > 0 ? 'pricier' : 'cheaper'}">${c > 0 ? '+' : '−'}${Math.abs(Math.round(c * 100))} %</span>`;
+const hHead = (t, sub, more) => `<div class="hsh"><div><h2>${t}</h2>${sub ? `<p>${sub}</p>` : ''}</div>${more ? `<button type="button" class="hmore" data-more="${more}">Tout voir</button>` : ''}</div>`;
+
+/* ---- Cartes vues récemment (gardées dans ce navigateur) ---- */
+const REC_KEY = 'wlc.recent', recList = () => { try { return JSON.parse(localStorage.getItem(REC_KEY)) || []; } catch (e){ return []; } };
+function recAdd(card, pre){
+  try {
+    if (!card || card.manual || !card.id) return;
+    const r = { game: card.game, id: card.id, lang: card.lang || 'fr', name: card.name, img: card.img || null, set: card.set || '' };
+    if (card.game === 'ygo'){ const p = findPrint(withExtra(card), pre.printKey || pre.printCode) || withExtra(card)[0]; if (!p) return;
+      r.print = { code: p.code, set: p.set, rarity: p.rarity, ...(p.ea ? { ea: true } : {}), ...(p.eaOnly ? { eaOnly: true } : {}), ...(p.ocg ? { ocg: true } : {}), ...(p.from ? { from: p.from } : {}), ...(p.img ? { img: p.img } : {}) }; r.number = p.code; r.set = p.set || r.set; }
+    else { r.num = card.num || ''; r.vk = pre.special ? pre.special.k : pre.variant === 'reverse' ? 'reverse' : pre.edition || null; if (pre.special && pre.special.img) r.img = pre.special.img; }
+    const key = x => `${x.game}:${x.id}:${x.number || ''}`, k = key(r);
+    localStorage.setItem(REC_KEY, JSON.stringify([r, ...recList().filter(x => key(x) !== k)].slice(0, 24)));
+  } catch (e){}
+}
+async function recOpen(r){
+  const tk = ++itemTok, c = await (r.game === 'pkm' ? API.pkmCard(r.id, r.lang) : API.ygoCard(r.id, 'fr')).catch(() => null); if (tk !== itemTok) return;
+  if (!c){ toast('Carte indisponible pour le moment'); return; }
+  if (r.game === 'ygo'){ const p = r.print, base = findPrint(c.prints || [], printKey(p)); renderConfigure(base && !p.ea && !p.ocg ? c : { ...c, extraPrint: p }, { printKey: printKey(p), printCode: p.code }); return; }
+  if (r.vk && !/^(reverse|1st|unl)$/.test(r.vk)){ await loadSpecials(c).catch(() => []); if (tk !== itemTok) return; }
+  renderConfigure(c, varPre(r.vk || (varFirst(c) || {}).k, c));
+}
+// Prix et visuel du moment, calculés comme sur la fiche
+async function recInfo(r){
+  if (r.game === 'ygo'){ const e = { game: 'ygo', id: r.id, name: r.name, lang: 'fr', prints: [r.print] }, x = await ygPrintInfo(e, r.print).catch(() => ({})), a = x.img || await editionArt(e, r.print, 'fr').catch(() => null); return { p: x.price ?? null, img: a && a.img }; }
+  const c = await API.pkmCard(r.id, r.lang).catch(() => null); if (!c) return {}; if (r.vk && !/^(reverse|1st|unl)$/.test(r.vk)) await loadSpecials(c).catch(() => []);
+  return { p: await verPrice(c, pkVars(c).find(v => v.k === r.vk) || varFirst(c)).catch(() => null) };
+}
+const recVal = new Map();
+function hRec(){
+  const el = $('#hrec'), l = recList(); if (!el) return; el.hidden = !l.length; if (!l.length) return;
+  const rk = r => `${r.game}:${r.id}:${r.number || ''}:${r.vk || ''}:${r.print ? printKey(r.print) : ''}`;
+  if (setH(el, `<div class="hsh"><h2>Vues récemment</h2><button type="button" class="hmore" id="hrecAll" hidden>Tout voir</button></div>
+    <div class="results clean float hrow">${l.map((r, i) => { const v = recVal.get(rk(r)) || {}; return `<button class="tile" data-i="${i}" aria-label="${esc(r.name)}">${imgBox({ game: r.game, id: r.id, lang: r.lang, name: r.name, set: r.set, img: v.img || r.img }, false, '')}<div class="tprice"><b>${v.p === undefined ? '' : eur(v.p)}</b>${cardIcon(r)}</div></button>`; }).join('')}</div>`)){
+    const G = el.querySelector('.hrow'), B = $('#hrecAll'), more = () => { const cols = getComputedStyle(G).gridTemplateColumns.split(' ').length * (innerWidth <= 700 ? 2 : 1); B.hidden = l.length <= cols; [...G.children].forEach((t, i) => { t.inert = !G.classList.contains('all') && i >= cols; }); };
+    more(); G._more = more; B.onclick = () => { B.textContent = G.classList.toggle('all') ? 'Réduire' : 'Tout voir'; more(); };
+    G.onclick = e => { const t = e.target.closest('.tile'); if (!t) return; const i = +t.dataset.i; if (e.target.closest('.pic')){ openCardSet(l[i], l[i].game === 'ygo' ? l[i].set : null); return; } setNav(l.length, i, j => recOpen(l[j])); recOpen(l[i]); };
+    mapLimit(l.map((r, i) => [r, i]), 4, async ([r, i]) => { const k = rk(r); if (recVal.has(k) || !G.isConnected) return; const v = await recInfo(r); recVal.set(k, { p: v.p ?? null, img: v.img || null });
+      const t = G.children[i]; if (!t) return; t.querySelector('.tprice b').textContent = eur(v.p ?? null); const im = t.querySelector('.img img'); if (v.img && im && im.getAttribute('src') !== v.img) im.src = v.img; });
+  }
+}
+addEventListener('resize', () => { const G = document.querySelector('#hrec .hrow'); if (G && G._more) G._more(); });
+
+/* ---- Grand bloc : les dernières extensions des deux jeux ---- */
+function hSets(){
+  if (!homeSets || !HOME) return []; const td = new Date().toISOString().slice(0, 10), T = HOME.tops || {};
+  const pk = homeSets.pkm.filter(x => !PROMO_SET(x) && T['pkm:' + x.id]).map(x => ({ g: 'pkm', x, top: T['pkm:' + x.id] })), yg = homeSets.ygo.filter(x => T['ygo:' + x.name] && ygoCat(x) === 'main').map(x => ({ g: 'ygo', x, top: T['ygo:' + x.name] }));
+  const by = (a, b) => (b.x.date || '').localeCompare(a.x.date || ''), last = l => l.filter(s => s.x.date && s.x.date <= td).sort(by).slice(0, 3);
+  return [...last(pk), ...last(yg)].sort(by);
+}
+const hShort = d => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+function hHero(){
+  const el = $('#hhero'), l = hSets(); if (!el) return; if (!l.length){ if (HOME && homeSets) el.hidden = true; return; } el.hidden = false;
+  const s = l[hSel] || l[0], x = s.x, own = ownCount(s.g, x), f = [s.top[1], s.top[0], s.top[2]];
+  if (!setH(el, `<div class="hbg" aria-hidden="true">${hImg(s.top[0].img, true)}</div>
+    <div class="hhm"><div class="hht"><p>${GAMES[s.g].label}, sortie le ${dFr(x.date)}</p><h2 class="hname">${esc(x.name)}</h2><p>${own ? `${own} sur ${nCards(x.n)} dans ta collection` : nCards(x.n)}</p><button type="button" class="btn primary" id="hgo">Voir l'extension</button></div>
+      <div class="hfan">${f.map((c, i) => `<button type="button" data-c="${i}" title="${esc(s.g === 'pkm' ? pcxName(c.name) : c.name)}, ${eur(c.price)}" aria-label="${esc(c.name)}, ${eur(c.price)}">${hImg(c.img, true)}</button>`).join('')}</div></div>
+    <div class="hsets" role="group" aria-label="Dernières extensions">${l.map((y, i) => `<button type="button" data-s="${i}" class="${y === s ? 'on' : ''}" aria-pressed="${y === s}"><b>${esc(y.x.name)}</b><small>${GAMES[y.g].label}, ${hShort(y.x.date)}</small></button>`).join('')}</div>`)) return;
+  $('#hgo').onclick = () => openSet(s.g, x);
+  el.querySelector('.hfan').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; setNav(3, +b.dataset.c, j => openTrending(f[j])); openTrending(f[+b.dataset.c]); };
+  el.querySelector('.hsets').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; const sc = el.querySelector('.hsets').scrollLeft; hSel = +b.dataset.s; hHero(); const S = el.querySelector('.hsets'); S.scrollLeft = sc; S.children[hSel].focus({ preventScroll: true }); };
+}
+
+/* ---- Blocs ---- */
+const hListName = it => { const l = lists().find(y => (it.lists || []).includes(y.id)); return l ? l.name : 'Ma wishlist'; };
+function hDrops(){
+  const l = state.items.filter(it => !it.graded && it.priceRaw > 0).map(it => [it, hDrop.has(it.uid) ? hDrop.get(it.uid) : it.trend]).filter(([, t]) => t != null && t <= -.02).sort((a, b) => a[1] - b[1]).slice(0, 4);
+  return l.length ? { k: 'drops', l, h: hHead('Baisses de prix', 'Dans ta wishlist, moyenne 7 jours face à 30 jours') + `<div class="hlist">${l.map(([it, t], i) => `<button type="button" class="hline" data-i="${i}"><span class="hsm">${hImg(it.img)}</span><span class="hn"><b>${esc(it.name)}</b><small>${esc(hListName(it))}</small></span><span class="hp">${eur(it.priceRaw)}${hTr(t)}</span></button>`).join('')}</div>` } : null;
+}
+function hLists(){
+  const a = [...(listItems('main').length ? [{ id: 'main', name: 'Ma wishlist' }] : []), ...lists()].map(l => { const it = listItems(l.id); return { ...l, n: it.length, tot: it.reduce((t, x) => t + (shownPrice(x) || 0), 0), at: Math.max(0, ...it.map(x => x.addedAt || 0)) }; }).sort((x, y) => y.at - x.at);
+  return a.length ? { k: 'lists', h: hHead('Tes listes', 'À partager en un clic', a.length > 3 ? 'lists' : '') + `<div>${a.slice(0, 3).map(l => `<div class="hls"><button type="button" data-l="${esc(l.id)}"><b>${esc(l.name)}</b><small>${nCards(l.n)}${l.tot ? `, ${eur(l.tot)}` : ''}</small></button>${l.n ? `<button type="button" class="hshr" data-sh="${esc(l.id)}" aria-label="Partager la liste ${esc(l.name)}" title="Partager"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 7.5L12 3.5l4 4M5 12.5V18a2 2 0 002 2h10a2 2 0 002-2v-5.5"/></svg></button>` : ''}</div>`).join('')}</div>` } : null;
+}
+const hProgList = () => Object.values(state.ownSets || {}).map(o => ({ ...o, own: ownCount(o.g, o.x) })).filter(o => o.x && o.x.n > 1 && o.own && o.own < o.x.n).sort((a, b) => b.own / b.x.n - a.own / a.x.n).slice(0, 3);
+function hProg(){
+  const l = hProgList(); if (!l.length) return null;
+  return { k: 'prog', l, h: hHead(l[0].own / l[0].x.n >= .5 ? 'Presque complètes' : 'Extensions en cours', "Ce qu'il te manque pour les finir") + `<div class="hlist">${l.map((o, i) => { const pc = Math.floor(o.own / o.x.n * 100), m = o.x.n - o.own, c = hCost[o.g + ':' + (o.x.id || o.x.name) + ':' + o.own];
+    return `<button type="button" class="hpr" data-i="${i}"><span><b>${esc(o.x.name)}</b><b>${pc} %</b></span><i style="--p:${Math.max(1, pc)}%"></i><small>${m} carte${m > 1 ? 's' : ''} manquante${m > 1 ? 's' : ''}${c ? `, environ ${eur(c)}` : ''}</small></button>`; }).join('')}</div>` };
+}
+function hTrend(){
+  const l = trending && trending.cards || []; if (!l.length) return null;
+  return { k: 'trend', h: hHead('Ça monte', 'Cartes tendance, 7 derniers jours', 'trend') + `<div class="htr">${l.slice(0, 3).map((c, i) => `<button type="button" class="hcard" data-t="${i}" aria-label="${esc(c.name)}"><span class="ci">${hImg(c.game === 'pkm' && c.fb ? c.fb : c.img)}</span><span class="cp"><b>${eur(c.cm7 ?? c.price)}</b>${hTr(c.change)}</span></button>`).join('')}</div>` };
+}
+function hNext(){
+  const td = new Date().toISOString().slice(0, 10), l = ((HOME || {}).next || []).filter(x => x.date > td).slice(0, 3); if (!l.length) return null;
+  return { k: 'next', h: hHead('Prochaines sorties', 'Les extensions annoncées') + `<div>${l.map(x => { const d = new Date(x.date), n = Math.round((d - new Date(td)) / 864e5); return `<div class="hnx"><span class="d"><b>${d.getUTCDate()}</b><small>${d.toLocaleDateString('fr-FR', { month: 'short', timeZone: 'UTC' })}</small></span><span class="t"><b>${esc(x.name)}</b><small>${GAMES[x.g].label}, ${n === 1 ? 'demain' : `dans ${n} jours`}</small></span></div>`; }).join('')}</div>` };
+}
+function hLucky(){
+  const l = (HOME || {}).luck || []; if (!l.length) return null; if (hLuck < 0 || !l[hLuck]) hLuck = Math.floor(Math.random() * l.length); const c = l[hLuck], n = c.game === 'pkm' ? pcxName(c.name) : c.name;
+  return { k: 'luck', cls: ' hlk', c, h: `<div class="hlt">${hHead('Au hasard', 'Une belle carte à découvrir')}<div class="hli"><b>${esc(n)}</b><small>${esc(c.game === 'pkm' ? rarName(c.rarity, rarCtx(c)) : c.rarity)}</small><strong>${eur(c.price)}</strong></div><button type="button" class="btn" id="hagain">Une autre</button></div><button type="button" class="hcard" data-luck aria-label="${esc(n)}"><span class="ci">${hImg(c.img)}</span></button>` };
+}
+function hBlocks(){
+  const el = $('#hblk'); if (!el) return; const L = [hDrops(), hLists(), hProg(), hTrend(), hNext(), hLucky()].filter(Boolean); el.hidden = !L.length; el.dataset.n = L.length;
+  const B = Object.fromEntries(L.map(x => [x.k, x])); el._b = B;
+  // chaque bloc garde sa place et n'est redessiné que s'il change
+  const old = Object.fromEntries([...el.children].map(x => [x.dataset.k, x]));
+  L.forEach((x, i) => { let n = old[x.k]; if (!n){ n = document.createElement('section'); n.dataset.k = x.k; n.className = 'hblk' + (x.cls || ''); } setH(n, x.h); if (el.children[i] !== n) el.insertBefore(n, el.children[i] || null); }); [...el.children].forEach(n => { if (!B[n.dataset.k]) n.remove(); });
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset, k = b.closest('.hblk').dataset.k, X = el._b[k];
+    if (d.more === 'lists'){ filters.list = 'all'; goView('wishlist'); } else if (d.more === 'trend'){ hTrendAll = !hTrendAll; hTrendFull(true); }
+    else if (d.sh){ filters.list = d.sh; $('#shareBtn').click(); } else if (d.l){ filters.list = d.l; goView('wishlist'); }
+    else if (k === 'drops'){ const l = X.l.map(x => x[0]); setNav(l.length, +d.i, j => openItem(l[j])); openItem(l[+d.i]); } else if (k === 'prog') openSet(X.l[+d.i].g, X.l[+d.i].x);
+    else if (d.t){ const l = trending.cards.slice(0, 3).filter(x => x.id), c = trending.cards[+d.t]; if (c.id) setNav(l.length, l.indexOf(c), j => openTrending(l[j])); else cardNav = null; openTrending(c); }
+    else if (b.id === 'hagain'){ const n = HOME.luck.length; if (n > 1) hLuck = (hLuck + 1 + Math.floor(Math.random() * (n - 1))) % n; hBlocks(); $('#hagain').focus({ preventScroll: true }); } else if ('luck' in d){ cardNav = null; openTrending(X.c); } };
+  const first = $('#hfirst'); if (first){ first.hidden = !!(state.items.length || lists().length); if (!first._h) setH(first, `<div><h2>Crée ta première liste</h2><p>Ajoute les cartes que tu veux avec le cœur, puis envoie le lien à tes amis pour leurs idées cadeaux.</p></div><button type="button" class="btn primary">Créer une liste</button>`); const fb = first.querySelector('button'); if (fb) fb.onclick = () => listModal(null); }
+}
+// « Tout voir » des tendances : toutes les cartes, sous les blocs
+function hTrendFull(go){
+  const el = $('#htrend'); if (!el) return; el.hidden = !hTrendAll; const b = document.querySelector('#hblk [data-more=trend]'); if (b) b.textContent = hTrendAll ? 'Réduire' : 'Tout voir'; if (!hTrendAll) return;
+  if (setH(el, trendingHTML())) fillTrending();
+  const G = $('#tgrid'); if (G) G.onclick = e => { const t = e.target.closest('.tile'); if (!t) return; const list = trending.cards, c = list[+t.dataset.t];
+    if (e.target.closest('.pic') && (c.game === 'ygo' || pkSid(c))){ openCardSet(c, c.set); return; }
+    const nav = list.filter(x => x.id); if (c.id) setNav(nav.length, nav.indexOf(c), j => openTrending(nav[j])); else cardNav = null; openTrending(c); };
+  if (go) el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+// Raccourcis vers la page Recherche, filtre déjà choisi
+const H_IDEAS = [['pkm', 0], ['ygo', 0], ['pkm', 2], ['ygo', 2], ['pkm', 4], ['ygo', 4], ['pkm', 5], ['ygo', 5]];
+function hIdeas(){
+  const el = $('#hideas'); if (!el || !setH(el, `<h2>Pas d'idée précise ?</h2><div class="hideas">${H_IDEAS.map(([g, i], k) => { const [t, s] = FD_IDEAS[g]()[i]; return `<button type="button" data-k="${k}"><b>${esc(t)}</b><small>${GAMES[g].label}${/€/.test(s) ? ', ' + esc(s.toLowerCase()) : ''}</small></button>`; }).join('')}</div>`)) return;
+  el.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const [g, i] = H_IDEAS[+b.dataset.k]; fd.g = state.findG = g; save(); fdReset(); fd.open = {}; fd.n = 0; Object.assign(fd, JSON.parse(JSON.stringify({ f: {}, min: '', max: '', ...FD_IDEAS[g]()[i][2] }))); goView('find'); };
+}
+function renderHome(box){
+  if (!$('#hm')) box.innerHTML = `<div id="hm"><h1 class="sr">Home</h1><section class="hhero" id="hhero" aria-label="Dernières extensions"></section><section class="hsec" id="hrec" aria-label="Vues récemment" hidden></section><div class="hgrid" id="hblk"></div><section class="hsec" id="htrend" aria-label="Cartes tendance" hidden></section><section class="hsec" id="hideas" aria-label="Idées"></section><section class="hfirst" id="hfirst" aria-label="Première liste" hidden></section></div>`;
+  document.documentElement.style.setProperty('--tbh', ($('.topbar').offsetHeight || 88) + 'px'); hTop();
+  const all = () => { if (!hOn()) return; hHero(); hRec(); hBlocks(); hTrendFull(); hIdeas(); }; all();
+  const h = Math.floor(Date.now() / 36e5);
+  if (!HOME) homeAsk ||= fetch('data/home.json?h=' + h).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => { HOME = j; all(); });
+  if (!homeSets) hSetsAsk ||= getHomeSets().then(r => { homeSets = r; all(); }).catch(() => { hSetsAsk = null; });
+  if (!trending) trendingHTML(); else fillTrending();
+  // Évolution des cartes voulues : produit Cardmarket exact, une fois par visite
+  const todo = state.items.filter(it => it.cmPid && !hDrop.has(it.uid));
+  if (todo.length){ todo.forEach(it => hDrop.set(it.uid, it.trend ?? null)); mapLimit(todo, 6, async it => { if (it.variant === 'reverse') return; const g = await cmpgOf(it.game, it.cmPid).catch(() => null); if (g && g[0] && g[1]) hDrop.set(it.uid, g[0] / g[1] - 1); }).then(() => { if (hOn()) hBlocks(); }); }
+  // Coût des cartes manquantes : liste de la page Recherche, chargée seulement s'il y a une extension commencée
+  const P = hProgList().filter(o => !((o.g + ':' + (o.x.id || o.x.name) + ':' + o.own) in hCost));
+  if (P.length){ P.forEach(o => { hCost[o.g + ':' + (o.x.id || o.x.name) + ':' + o.own] = 0; });
+    setTimeout(() => P.forEach(o => fdGame(o.g).then(D => { const low = new Map(); D.tiles.forEach(t => { const sid = t.yg ? t.yg.set : (s => MERGED_INTO[s] || s)(pkSid(t)); if (sid !== (o.g === 'pkm' ? o.x.id : o.x.name)) return; const k = ownKey(o.g, o.x.name, t.id, ygCode(t)); if (hasCard(k)) return; const ps = t._p.map(p => p.p).filter(p => p > 0); if (ps.length) low.set(k, Math.min(...ps, low.get(k) ?? 1e9)); });
+      hCost[o.g + ':' + (o.x.id || o.x.name) + ':' + o.own] = [...low.values()].reduce((a, b) => a + b, 0); if (hOn()) hBlocks(); }).catch(() => {})), 1500); }
+}
+const hTop = () => document.documentElement.classList.toggle('vtop', scrollY < 24);
+addEventListener('scroll', () => { if (hOn()) hTop(); }, { passive: true });
+
 /* ========= Navigation & démarrage ========= */
 $('#nav').onclick = e => { const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.view === 'explore' && view === 'explore' && search.mode !== 'home'){ search.mode = 'home'; search.q = ''; search.token++; resetResults(search); xfClear(); xPan = false; }
@@ -6622,7 +6822,7 @@ cachePrune(false);
 const m = location.hash.match(/^#share=(.+)$/);
 const cmh = location.hash.match(/^#cm=(.+)$/);
 if (m) openShared(m[1]); else {
-  view = state.items.length || lists().length ? 'wishlist' : 'explore';
+  view = 'explore';   // toujours la Home : elle montre les listes (26/12 ; avant : la wishlist quand elle n'était pas vide)
   render();
   if (cmh){ history.replaceState(null, '', location.pathname); let d = null; try { d = JSON.parse(b64d(cmh[1])); } catch(e){} importFromCm(d); }
   // Prix relevés il y a plus de 24 h (ou ancien mode de prix) : actualisation automatique en arrière-plan
