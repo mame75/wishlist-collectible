@@ -1249,7 +1249,7 @@ html.vhome{scrollbar-gutter:stable}
 .hhero .hbg{position:absolute;inset:0;z-index:-1;overflow:hidden}.hhero .hbg img{position:absolute;left:-15%;top:-60%;width:130%;height:220%;object-fit:cover;filter:blur(64px) saturate(1.5)}.hhero .hbg::after{content:'';position:absolute;inset:0;background:rgba(12,13,18,.48)}
 .hhm{flex:1;min-width:0;display:flex;align-items:center;gap:24px 48px;padding:36px 92px 62px}
 .harr{position:absolute;z-index:3;top:50%;width:48px;height:48px;margin-top:-24px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(10,11,14,.5);color:#fff;cursor:pointer;transition:background-color .15s}.harr:hover{background:rgba(10,11,14,.85)}.harr.l{left:20px}.harr.r{right:20px}
-.hhero .cdots{position:absolute;z-index:2;left:0;right:0;bottom:12px}
+.hhero .cdots{position:absolute;z-index:2;left:88px;bottom:14px}
 /* Extension annoncée : date, cartes dévoilées, produits */
 .nxp{display:flex;flex-direction:column;gap:34px;padding:14px 0 70px}.nxt{display:flex;align-items:center;gap:14px;margin-bottom:-14px;font-weight:700;color:#a9afbd}
 .nxp .hslides{min-height:380px}.nxp .hhm{padding-left:52px;padding-bottom:36px}.nxd{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.nxd span{padding:11px 16px;border-radius:13px;background:rgba(10,11,14,.55);font-weight:700;font-size:15px}
@@ -1267,8 +1267,9 @@ html.vhome{scrollbar-gutter:stable}
 .hht{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
 .hht p{margin:0;font-size:15.5px;font-weight:600}.hht h2.hname{font-size:clamp(34px,3.5vw,58px);font-weight:800;line-height:1.05;letter-spacing:-.03em;text-wrap:balance}
 .hht .btn{height:50px;margin-top:10px;padding:0 24px;border-radius:14px;font-size:15.5px}
-/* Grande carte de travers, coupée par les bords du bloc, qui glisse très lentement */
+/* Grande carte de travers, coupée par les bords du bloc, qui glisse très lentement (Pokémon : cadrée plus haut, là où est l'illustration) */
 .hbig{position:absolute;z-index:0;right:9%;top:50%;width:clamp(330px,31vw,520px);aspect-ratio:63/88;padding:0;border:0;border-radius:4.5%/3.2%;background:#262a33;box-shadow:0 40px 80px -20px rgba(0,0,0,.85);cursor:pointer;transform:translateY(-42%) rotate(13deg);animation:hdrift 16s ease-in-out infinite alternate}
+.hbig[data-g=pkm]{right:4%;width:clamp(350px,33vw,545px);transform:translateY(-35%) rotate(13deg)}
 .hbig::after{content:'';position:absolute;inset:0;border-radius:inherit;background:#fff;opacity:0;transition:opacity .2s}.hbig:hover::after{opacity:.07}
 @keyframes hdrift{from{translate:1.5% 5%}to{translate:-1.5% -8%}}
 .hht{position:relative;z-index:1;max-width:50%}
@@ -1307,9 +1308,9 @@ html.vhome{scrollbar-gutter:stable}
 #hm button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #hm>[hidden]{display:none}
 @media(max-width:1240px){.hgrid .hblk,.hgrid[data-n] .hblk{grid-column:span 3}.hgrid[data-n="3"] .hblk:last-child,.hgrid[data-n="5"] .hblk:last-child,.hgrid[data-n="1"] .hblk{grid-column:1/-1}}
-@media(max-width:900px){#hm{gap:32px;padding-bottom:30px}.hhm{padding:30px 76px 58px}}
+@media(max-width:900px){#hm{gap:32px;padding-bottom:30px}.hhm{padding:30px 76px 58px}.hhero .cdots{left:72px}}
 @media(hover:none){.hscr .harr{display:none!important}}
-@media(max-width:700px){.hslides{min-height:480px}.hhm{align-items:flex-end;padding:18px 20px 72px}.hht{max-width:none}.hht h2.hname{font-size:34px}.hbig{right:-6%;top:-34px;width:255px;transform:rotate(12deg)}
+@media(max-width:700px){.hslides{min-height:480px}.hhm{align-items:flex-end;padding:18px 20px 72px}.hht{max-width:none}.hht h2.hname{font-size:34px}.hbig,.hbig[data-g=pkm]{right:-6%;top:-34px;width:255px;transform:rotate(12deg)}.hhero .cdots{left:0;right:0}
   .hslide::after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(transparent 38%,rgba(12,13,18,.82) 64%)}.harr{top:auto;bottom:10px;width:44px;height:44px;margin:0}.harr.l{left:12px}.harr.r{right:12px}.hscr.mr .hrow{--r:60px}.hscr.ml .hrow{--l:40px}.hht{flex:none}.hht h2.hname{font-size:34px}.hfan{flex:none;width:86%;margin:0 auto;padding:18px 0 14px}
   .hgrid,.hgrid[data-n]{display:flex;flex-direction:column}.hblk{padding:18px}#sres .results.clean.float.hrow{grid-auto-columns:126px;gap:10px}
   #sres .results.clean.float.hrow .tprice b{font-size:14px}#sres .results.clean.float.hrow .tile>.tprice{padding:calc(7% + 8px) 8px 9px;gap:4px}#sres .hrow .pic .sabbr{min-width:0;padding:2px 4px;font-size:9px}#sres .hrow .pic .sicon{max-width:27px}.hideas{grid-template-columns:repeat(2,minmax(0,1fr))}.hideas button{padding:10px 14px}}
@@ -6758,7 +6759,7 @@ function hHero(){
   const el = $('#hhero'), l = hSets(); if (!el) return; if (!l.length){ if (HOME && homeSets) el.hidden = true; return; } el.hidden = false;
   const big = s => s.top.find(c => /^illustration/i.test(c.rarity || '')) || s.top[0], nm = (s, c) => `${esc(s.g === 'pkm' ? pcxName(c.name) : c.name)}, ${eur(c.price)}`;   // la plus chère, illustration pleine carte d'abord
   const im = (c, i, hd) => { const h = hd ? hBigImg(c) : hImg(c.img, true, c); return i === hSel ? h : h.replace('<img src=', '<img data-src='); };   // les autres visuels arrivent juste après
-  if (!setH(el, `<div class="hslides">${l.map((s, i) => { const x = s.x, own = ownCount(s.g, x); return `<div class="hslide" role="group" aria-label="${i + 1} sur ${l.length}"><div class="hbg" aria-hidden="true">${im(big(s), i)}</div><button type="button" class="hbig" data-s="${i}" title="${nm(s, big(s))}" aria-label="${nm(s, big(s))}">${im(big(s), i, true)}</button>
+  if (!setH(el, `<div class="hslides">${l.map((s, i) => { const x = s.x, own = ownCount(s.g, x); return `<div class="hslide" role="group" aria-label="${i + 1} sur ${l.length}"><div class="hbg" aria-hidden="true">${im(big(s), i)}</div><button type="button" class="hbig" data-g="${s.g}" data-s="${i}" title="${nm(s, big(s))}" aria-label="${nm(s, big(s))}">${im(big(s), i, true)}</button>
     <div class="hhm"><div class="hht"><p>${GAMES[s.g].label}, sortie le ${dFr(x.date)}</p><h2 class="hname">${esc(x.name)}</h2><p>${own ? `${own} sur ${nCards(x.n)} dans ta collection` : nCards(x.n)}</p><button type="button" class="btn primary" data-go="${i}">Voir l'extension</button></div></div></div>`; }).join('')}</div>
     ${l.length > 1 ? `<button type="button" class="harr l" aria-label="Extension précédente">${ARR(-1)}</button><button type="button" class="harr r" aria-label="Extension suivante">${ARR(1)}</button>` : ''}${cDots(l.length, i => esc(l[i].x.name))}`)) return;
   const S = [...el.querySelectorAll('.hslide')], fill = q => q.querySelectorAll('img[data-src]').forEach(i => { i.src = i.dataset.src; i.removeAttribute('data-src'); });
