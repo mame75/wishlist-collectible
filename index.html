@@ -1491,9 +1491,10 @@ const YSERIES = [
 const YGAME = 'Promos des jeux vidéo', YSER = new Map(YSERIES.map(g => [g[0], g[2]]));
 const yDec = n => String(n || '').replace(/&apos;|&#0?39;/g, "'").replace(/&amp;/g, '&');
 const ysn = n => { n = yDec(n); return n.startsWith(LART) ? LART : SJ_RE.test(n) ? SJ : n === 'Yu-Gi-Oh! Advent Calendar' ? n + ' (2019)' : (YSERIES.find(g => g[1].test(n)) || [n])[0]; };
-// Produit d'origine d'une carte de ces séries : « GX Tag Force 2 », « Phantom Darkness », « ZEXAL Volume 3 »…
-const yOrig = p => !p || !p.from || !YSER.has(p.set) || /^McDonald's Promotional Cards$/.test(yDec(p.from)) ? '' : yDec(p.from).replace(/^(?:Yu-Gi-Oh! (?!at Home)|Trials of the Pharaoh - |Mattel Action Figure promotional cards: )/i, '')
-  .replace(/ (?:(?:sneak peek participation|premiere! promotional|promotional|collaboration) cards?|sweepstakes)$/i, '').replace(/^EFootball/, 'eFootball').replace(/\bvolume\b/, 'Volume');
+// Nom du produit d'origine d'une carte de ces séries, affiché dans « Extension » sur la fiche (26/12, demande d'Ivan) : « GX Tag Force 2 », « Phantom Darkness Sneak Peek », « ZEXAL Volume 3 »…
+const yOrig = p => !p || !p.from || !YSER.has(p.set) ? '' : yDec(p.from).replace(/^Yu-Gi-Oh! (?!at Home)/i, '').replace(/^Mattel Action Figure promotional cards: /i, 'Mattel ')
+  .replace(/^(.+) collaboration cards?$/i, 'Collaboration $1').replace(/ (?:participation|promotional) cards?$/i, '').replace(/EFootball/, 'eFootball').replace(/\bvolume\b/, 'Volume');
+const ySetName = p => yOrig(p) || (p && p.set) || '';
 // Case d'une carte dans une série : son numéro (jeux vidéo : PCK-001 et PCK-E001 sont le même)
 const slotOf = p => p.slot || p.code;
 // Séries regroupées : une carte y figure sous plusieurs numéros (Dragon Blanc : JMP-001, JUMP-EN068, JMPS-EN002…), donc une case par numéro
@@ -4841,8 +4842,7 @@ function bindPrintPicker(prints, onPick, nameEn, getLang, owner){
   const sum = () => { if ($('#ppsumT')) $('#ppsumT').innerHTML = printSummary(list, $('#cprint').value);
     // Infos de l'impression choisie dans la liste du haut (extension, numéro, rareté)
     const p = findPrint(list, $('#cprint').value);
-    if ($('#ygSet')) $('#ygSet').innerHTML = p ? (p.code ? ygoAbbr(p.code, p.set) : '') + esc(p.set || '') : '—';
-    if ($('#ygOrig')){ const t = yOrig(p), el = $('#ygOrig'); el.textContent = t; el.style.display = el.previousElementSibling.style.display = t ? '' : 'none'; }
+    if ($('#ygSet')) $('#ygSet').innerHTML = p ? (p.code ? ygoAbbr(p.code, p.set) : '') + esc(ySetName(p)) : '—';
     if ($('#ygCode')) $('#ygCode').textContent = p ? (p.link ? 'Lien Cardmarket' : p.code || '—') : '—';
     if ($('#cDate') && $('#ygSet')){ const el = $('#cDate'), fill = () => { el.textContent = frDate(p && p.set ? yDate(ygoDates, p) : null); };
       fill(); if (!ygoDates && p && p.set) getYgoDates().then(fill).catch(() => {}); }
@@ -5000,7 +5000,7 @@ async function openEditions(prints, selKey, onPick, nameEn, lang, owner, box){
     // Onglet Réimpressions de la fiche (comme Pokémon) : visuels seuls, sigle de l'extension en bas à gauche (nom, code et raretés au survol)
     if (box){ $('#edgrid').innerHTML = rows.filter(p => !groups[p._g].some(x => x.key === selKey)).map(p => {
         const ab = (String(p.code || '').match(/^([A-Z0-9]{2,6})-/i) || [])[1];
-        return `<button class="ed mini" data-k="${esc(p.key)}" data-g="${p._g}" data-code="${esc(p.code)}" title="${esc(setTitle(p.set) + (yOrig(p) ? ' : ' + yOrig(p) : ''))}">
+        return `<button class="ed mini" data-k="${esc(p.key)}" data-g="${p._g}" data-code="${esc(p.code)}" title="${esc(setTitle(ySetName(p)))}">
           ${imgBox({ name: p.set, set: p.code, img: p.img || (arts[p.code] && arts[p.code].img), holo: p.holo, holoR: p.rarity }, false, (p.ocg ? '<span class="bdg">OCG</span>' : '') + (p.user ? '<span class="bdg grade">Ta photo</span>' : ''))}
           <span class="edsym"><span class="edsab">${esc(ab ? ab.toUpperCase() : setTitle(p.set).slice(0, 18))}</span></span></button>`; }).join('')
         || '<div class="status" style="grid-column:1/-1">Aucune édition ne correspond.</div>';
@@ -5780,7 +5780,7 @@ document.addEventListener('pointerdown', e => { if (!e.target.closest('#want .wr
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !(e.target.matches && e.target.matches('#lpick input')) && wantClose()){ e.stopPropagation(); e.preventDefault(); } }, true);
 function cardTabsHTML(card, market, pre){
   const ico = k => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TABI[k]}</svg>`;
-  const ygN = card.game === 'ygo' ? withExtra(card).length : 0, ygS = ygN && withExtra(card).some(yOrig);
+  const ygN = card.game === 'ygo' ? withExtra(card).length : 0;
   const tabs = [['det', 'Détails', ''], ['rep', 'Réimpressions', card.game === 'pkm' || ygN ? '…' : '0'], ['want', 'Want', '']];
   const g = !!pre.graded;
   return `<div class="ctabs" id="cardTabs" data-on="${cardTab}" role="tablist">
@@ -5794,7 +5794,7 @@ function cardTabsHTML(card, market, pre){
         ${card.game === 'pkm' && card.types ? `${dt('type', card.types.length > 1 ? 'Types' : 'Type')}<dd class="icn types">${card.types.map(typeChip).join('')}</dd>` : ''}
         ${card.rarity ? `${dt('rar', 'Rareté')}<dd class="icn">${rarFull(card)}</dd>` : ''}
         ${card.game === 'pkm' && card.illustrator ? `${dt('art', 'Illustrateur')}<dd>${esc(card.illustrator)}</dd>` : ''}
-        ${card.game === 'ygo' && ygN ? `${dt('set', 'Extension')}<dd id="ygSet">—</dd>${ygS ? `${dt('set', 'Origine')}<dd id="ygOrig">—</dd>` : ''}${dt('date', 'Sortie')}<dd id="cDate">—</dd>${dt('num', 'Numéro')}<dd id="ygCode">—</dd>${ygTypeRows(card)}${dt('rar', 'Rareté')}<dd id="ygRar">—</dd>` : ''}
+        ${card.game === 'ygo' && ygN ? `${dt('set', 'Extension')}<dd id="ygSet">—</dd>${dt('date', 'Sortie')}<dd id="cDate">—</dd>${dt('num', 'Numéro')}<dd id="ygCode">—</dd>${ygTypeRows(card)}${dt('rar', 'Rareté')}<dd id="ygRar">—</dd>` : ''}
       </dl></div>
       <div class="cpane" data-p="rep" ${cardTab === 'rep' ? '' : 'hidden'}>${card.game === 'pkm' || ygN ? '<div id="repPanel" class="reppanel"></div>'
         : '<div class="status">Aucune autre édition connue.</div>'}</div>
