@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/scripts/find.mjs', '.github/workflows/find.yml']
+    paths: ['.github/scripts/find.mjs', '.github/scripts/home.mjs', '.github/workflows/find.yml']
   schedule:
     - cron: '11 7 * * *'
 permissions:
@@ -18,8 +18,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: node .github/scripts/find.mjs
+      - run: node .github/scripts/home.mjs
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
-          git add data/find
+          git add data/find data/home.json
           git diff --cached --quiet || (git commit -q -m "Liste de la page Recherche : mise à jour" && (git push -q || (git pull -q --rebase && git push -q)))
