@@ -33,6 +33,7 @@ for (const f of await readdir('data/tcgp').catch(() => [])){
   const m = JSON.parse(await readFile('data/tcgp/' + f, 'utf8').catch(() => '{}'));
   for (const k of Object.keys(m)) tp[k] = 1;
 }
+const tpBy = {}; for (const k of Object.keys(tp)) (tpBy[k.split('|')[0]] ||= []).push(k);
 // Rang de rareté (plus haut = plus cher en général) : sert à apparier les versions Cardmarket, triées par prix
 const RANK = [[/10000/, 100], [/grandmaster/, 95], [/quartercentury/, 90], [/starlight/, 88], [/ghost/, 85], [/prismatic|secretparallel/, 80],
   [/ultimate/, 78], [/collector/, 76], [/platinumsecret/, 72], [/holographic/, 70], [/goldsecret/, 65], [/premiumgold/, 64], [/secret/, 60],
@@ -53,7 +54,7 @@ for (const [id, list] of Object.entries(byExp)){
   for (const [n, ps] of Object.entries(groups)){
     const prints = (printsOf[n] || []).filter(x => x.set === set);
     // Un même code peut exister en version normale et illustration étendue chez TCGplayer : on en tient compte
-    const tpKeys = prints.flatMap(x => Object.keys(tp).filter(k => k.startsWith(x.code + '|') && k.split('|')[1] === norm(x.rarity)).map(k => ({ ...x, key: k })));
+    const tpKeys = prints.flatMap(x => (tpBy[x.code] || []).filter(k => k.split('|')[1] === norm(x.rarity)).map(k => ({ ...x, key: k })));
     // Une seule version chez Cardmarket et une seule impression connue : correspondance exacte
     if (ps.length === 1 && (prints.length === 1 || tpKeys.length === 1)){
       const x = tpKeys.length === 1 ? tpKeys[0] : prints[0]; put(x.code, x.key || `${x.code}|${norm(x.rarity)}`, ps[0]); stats.exact++; continue; }
@@ -70,11 +71,9 @@ for (const [id, list] of Object.entries(byExp)){
     byCm.forEach((p, i) => put(byTp[i].code, byTp[i].key, p)); stats.paired += ps.length;
   }
 }
-// Contrôle : petites extensions Cardmarket non reliées, avec leurs extensions YGOPRODeck possibles
-{ const small = Object.entries(byExp).filter(([id, l]) => !expName[id] && l.length <= 40).map(([id, l]) => ({ id, n: l.length, p: l.slice(0, 6).map(p => [p.idProduct, p.name, p.dateAdded, (price[p.idProduct] || {}).avg7, (price[p.idProduct] || {}).trend, (price[p.idProduct] || {}).low]) }));
-  const names = /^(crocodile|winds of victory|neymar|rescue rabbit|red-eyes black dragon|dark magician|toon dark magician girl|jinzo|zoa|shrink|gold sarcophagus)( |$|\()/i;
-  await mkdir('data/probe', { recursive: true });
-  await writeFile('data/probe/cmy-small.json', JSON.stringify({ small, exp: Object.fromEntries(Object.entries(byExp).map(([id, l]) => [id, [l.length, expName[id] || null]])), hit: prods.products.filter(p => names.test(p.name)).map(p => [p.idProduct, p.name, p.idExpansion, p.dateAdded, (price[p.idProduct] || {}).avg7, (price[p.idProduct] || {}).avg30, (price[p.idProduct] || {}).trend]) })); }
+// Contrôle : extensions Cardmarket non reliées et leurs produits
+await mkdir('data/probe', { recursive: true });
+await writeFile('data/probe/cmy-small.json', JSON.stringify(Object.fromEntries(Object.entries(byExp).filter(([id]) => !expName[id]).map(([id, l]) => [id, l.map(p => { const g = price[p.idProduct] || {}; return [p.idProduct, p.name, g.avg7 ?? null, g.trend ?? null]; })]))));
 await rm('data/cmy', { recursive: true, force: true });
 await mkdir('data/cmy', { recursive: true });
 for (const [pre, m] of Object.entries(out)) await writeFile(`data/cmy/${pre}.json`, JSON.stringify(m));

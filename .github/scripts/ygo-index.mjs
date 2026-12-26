@@ -23,7 +23,7 @@ await mkdir('data/yp/c', { recursive: true }); await mkdir('data/yp/s', { recurs
 const C = await load('c', NC), S = await load('s', NS), rev = JSON.parse(await readFile('data/yp/rev.json', 'utf8').catch(() => '{}'));
 const dec = n => String(n).replace(/&apos;|&#0?39;/g, "'").replace(/&amp;/g, '&');
 const all = (await (await fetch('https://db.ygoprodeck.com/api/v7/cardinfo.php?misc=yes', { headers: { 'User-Agent': UA } })).json()).data;
-const names = [...new Set(all.map(c => c.name))]; console.log('cartes', names.length);
+const names = [...new Set([...all.map(c => c.name), 'NEYMAR JR'])];   // + cartes absentes de YGOPRODeck (YOWN dans index.html) console.log('cartes', names.length);
 const REG = 'EN|NA|EU|AU|FR|FC|DE|IT|SP|PT|JP', isReg = new RegExp(`-(?:${REG})-`);
 const path = f => createHash('md5').update(f.replace(/ /g, '_')).digest('hex').slice(0, 2);
 const resolve = js => { const m = {}; js.forEach(j => [...(j.query?.normalized || []), ...(j.query?.redirects || [])].forEach(x => { m[x.from] = x.to; })); return t => { for (let i = 0; i < 4 && m[t]; i++) t = m[t]; return t; }; };

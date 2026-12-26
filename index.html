@@ -1517,6 +1517,9 @@ function markNo(prints){
 }
 const YADD = { '10000000': [{ code: 'JMP-EN004', set: SJ, rarity: 'Secret Rare', from: 'Shonen Jump (JMP-EN004)' }],
   '46986414': [{ code: 'ADC1-EN001', set: 'Collaborations', rarity: 'Prismatic Secret Rare', from: 'Adidas collaboration card' }] };   // Magicien Sombre Adidas (Yugipedia)
+// Cartes absentes de YGOPRODeck, au même format (numéro à nous, hors des mots de passe à 8 chiffres) : jeton NEYMAR JR (Yugipedia, visuel fourni par Ivan le 26/12)
+const YOWN = [{ id: 990000001, name: 'NEYMAR JR', type: 'Token', race: '', card_images: [{ image_url: 'images/yugioh/EFC1-ENTKN.webp', image_url_small: 'images/yugioh/EFC1-ENTKN.webp' }],
+  card_sets: [{ set_name: 'EFootball collaboration cards', set_code: 'EFC1-ENTKN', set_rarity: 'Normal Parallel Rare' }] }];
 // Date d'une impression : celle de son numéro de magazine d'origine, pas celle de la série regroupée
 const yDate = (dates, p) => p ? (dates || {})[p.from ? yDec(p.from).toLowerCase() : p.set] || '' : '';
 // Dates que YGOPRODeck n'a pas ou donne fausses, d'après Yugipedia (data/ydates.json, refait chaque semaine) ; « 2004-12 » ou « 2004 » quand le jour n'est pas connu
@@ -1754,7 +1757,8 @@ const API = {
     };
   },
   ygoUrl(params, lang){ return `https://db.ygoprodeck.com/api/v7/cardinfo.php?${params}${lang && lang !== 'en' ? '&language=' + lang : ''}`; },
-  ygoSearch(q, lang){ return cached(`ys18:${lang}:${q.toLowerCase()}`, () => this._ygoSearch(q, lang)); },
+  ygoSearch(q, lang){ const own = norm(q).length > 1 ? YOWN.filter(c => norm(c.name).includes(norm(q))).map(c => this.ygoNorm(c, lang)) : [];
+    return cached(`ys18:${lang}:${q.toLowerCase()}`, () => this._ygoSearch(q, lang)).then(l => own.length ? [...(l || []), ...own] : l).catch(e => { if (own.length) return own; throw e; }); },
   async _ygoSearch(q, lang){
     const get = (l, term = q) => this.getJSON(this.ygoUrl(`fname=${encodeURIComponent(term)}&num=60&offset=0`, l)).then(r => r && Array.isArray(r.data) ? r.data : []);
     if (lang === 'en') return (await get('en')).map(c => this.ygoNorm(c, lang));
@@ -1783,7 +1787,8 @@ const API = {
     return loc.map(c => this.ygoNorm(c, lang)).concat(more.map(c => ({ ...this.ygoNorm(c, lang), noLocalName: true })));
   },
   // Carte pas encore traduite dans cette langue : on garde la version anglaise (nom anglais), avec la langue demandée
-  ygoCard(id, lang){ return cached(`yc16:${lang}:${id}`, async () => (await this._ygoCard(id, lang))
+  ygoCard(id, lang){ const own = YOWN.find(c => String(c.id) === String(id)); if (own) return Promise.resolve(this.ygoNorm(own, lang));
+    return cached(`yc16:${lang}:${id}`, async () => (await this._ygoCard(id, lang))
     || (lang !== 'en' ? await this._ygoCard(id, 'en').then(c => c && { ...c, lang }) : null)); },
   async _ygoCard(id, lang){
     const r = await this.getJSON(this.ygoUrl(`id=${encodeURIComponent(id)}`, lang));
@@ -4444,7 +4449,7 @@ async function openSet(g, x){
       const seen = new Set(fr.map(c => String(c.id)));
       return fr.map(c => API.ygoNorm(c, 'fr')).concat(en.filter(c => !seen.has(String(c.id))).map(c => ({ ...API.ygoNorm(c, 'fr'), noLocalName: true }))); }).catch(() => []);
     if (tok !== s.token) return;
-    s.ygoAll = cards || [];
+    s.ygoAll = [...(cards || []), ...YOWN.filter(c => c.card_sets.some(q => ysn(q.set_name) === x.name)).map(c => API.ygoNorm(c, 'fr'))];
     await prepEa(s.ygoAll, x.name).catch(() => {}); if (tok !== s.token) return;
     s.ygoLoading = false;
     renderResults();
@@ -4775,6 +4780,7 @@ const ygIcon = k => YG_ICON.has(k) ? `<img src="data/type/ygo/${k.replace(/ /g, 
 function ygTypeRows(card){
   const t = String(card.ytype || ''), race = String(card.race || '').toLowerCase(), isSpell = /spell/i.test(t), isTrap = /trap/i.test(t);
   if (!t && !race) return '';
+  if (/^token$/i.test(t) && !race) return `${dt('type', 'Type')}<dd>Jeton</dd>`;
   if (isSpell || isTrap){
     if (isTrap && race === 'counter') return `${dt('type', 'Type')}<dd class="icn types"><span class="ptype">${ygIcon(race)}Piège-Contre</span></dd>
       ${dt('attr', 'Attribut')}<dd class="icn types"><span class="ptype"><img src="data/type/ygo/trap.webp" width="20" height="20" alt="">PIÈGE</span></dd>`;
