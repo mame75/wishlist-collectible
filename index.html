@@ -1477,9 +1477,27 @@ document.addEventListener('error', e => { const i = e.target; if (!i || i.tagNam
 const LART = 'The Lost Art Promotion';
 // Cartes du magazine Shonen Jump (codes JMP, JUMP et JMPS), une extension par numéro du magazine chez YGOPRODeck (25/12, demande d'Ivan) ; les prix de tournoi « Championship » restent à part
 const SJ = 'Shonen Jump Magazine Promos', SJ_RE = /^(?:(?:Swedish |Weekly )?Shonen Jump (?!Championship|Magazine Promos)|W?SJ Jump Pack |Limited Edition 1$|Ultimate Edition$)/;
-const ysn = n => { n = String(n || '').replace(/&apos;|&#0?39;/g, "'").replace(/&amp;/g, '&'); return n.startsWith(LART) ? LART : SJ_RE.test(n) ? SJ : n; };
+// Promos regroupées (26/12, demande d'Ivan) : [série, noms chez YGOPRODeck, sigle]. Même liste dans .github/scripts/trending.mjs
+const YSERIES = [
+  ['Avant-premières (Sneak Peek)', /sneak peek participation|premiere! promotional/i, 'SNEAK'],
+  ['Promos des mangas', /^Yu-Gi-Oh! .*\bvolume \d+ promotional card/i, 'MANGA'],
+  ['Promos des jeux vidéo', /^Yu-Gi-Oh! (?!GX Card Almanac).*(?:promotional cards|Limited Collector's Edition)$/i, 'JEUX'],
+  ['Figurines Mattel', /^Mattel Action Figure/i, 'MF'],
+  ["McDonald's", /^McDonald's Promotional/i, 'MDP'],
+  ['Collaborations', /collaboration cards?$/i, 'COLLAB'],
+  ['Pharaoh Tour', /^Pharaoh Tour \d/i, 'PT'],
+  ['Sweepstakes', / Sweepstakes$/i, 'SBPR'],
+  ['Trials of the Pharaoh', /^Trials of the Pharaoh - /i, 'OPTP']];
+const YGAME = 'Promos des jeux vidéo', YSER = new Map(YSERIES.map(g => [g[0], g[2]]));
+const yDec = n => String(n || '').replace(/&apos;|&#0?39;/g, "'").replace(/&amp;/g, '&');
+const ysn = n => { n = yDec(n); return n.startsWith(LART) ? LART : SJ_RE.test(n) ? SJ : n === 'Yu-Gi-Oh! Advent Calendar' ? n + ' (2019)' : (YSERIES.find(g => g[1].test(n)) || [n])[0]; };
+// Produit d'origine d'une carte de ces séries : « GX Tag Force 2 », « Phantom Darkness », « ZEXAL Volume 3 »…
+const yOrig = p => !p || !p.from || !YSER.has(p.set) || /^McDonald's Promotional Cards$/.test(yDec(p.from)) ? '' : yDec(p.from).replace(/^(?:Yu-Gi-Oh! (?!at Home)|Trials of the Pharaoh - |Mattel Action Figure promotional cards: )/i, '')
+  .replace(/ (?:(?:sneak peek participation|premiere! promotional|promotional|collaboration) cards?|sweepstakes)$/i, '').replace(/^EFootball/, 'eFootball').replace(/\bvolume\b/, 'Volume');
+// Case d'une carte dans une série : son numéro (jeux vidéo : PCK-001 et PCK-E001 sont le même)
+const slotOf = p => p.slot || p.code;
 // Séries regroupées : une carte y figure sous plusieurs numéros (Dragon Blanc : JMP-001, JUMP-EN068, JMPS-EN002…), donc une case par numéro
-const BYCODE = new Set([LART, SJ]);
+const BYCODE = new Set([LART, SJ, ...YSER.keys()]);
 // Ordre des numéros : JMP 001 → 005, JUMP 006 → 090, puis JMPS ; l'édition suédoise (JMP-EN001) juste après la même carte (JMP-001)
 const codeRank = code => { const m = String(code || '').toUpperCase().match(/^([A-Z0-9]+)-([A-Z]*?)(S?)(\d+)$/); if (!m) return 1e6;
   return ({ JMP: 0, JUMP: 1, JMPS: 2 }[m[1]] || 0) * 1e5 + (m[3] ? 5e4 : 0) + m[4] * 2 + (m[2] ? 1 : 0); };
@@ -1488,15 +1506,18 @@ const codeRank = code => { const m = String(code || '').toUpperCase().match(/^([
 // Codes régionaux du même numéro (MRD-098, MRD-E098, MRD-EN098) : une seule version. Le premier numéro garde la clé simple (collection déjà cochée).
 const YNO_BAD = new Set(['45236142|BLCR-EN016', '46358784|BLCR-EN013', '71620241|BLCR-EN015', '72843899|BLCR-EN012', '24508238|SGX3-ENE10', '94820406|SGX3-ENA11', '78060096|SGX3-ENI25']);   // numéro d'une autre carte (erreurs YGOPRODeck, vérifiées sur Yugipedia le 25/12/2026)
 function markNo(prints){
+  const sl = {}; prints.forEach(p => { if (p.set === YGAME) (sl[String(p.code).replace(/-(?:EN|E)(?=\d)/, '-')] ||= []).push(p); });
+  Object.values(sl).forEach(l => { const c0 = l.map(p => p.code).sort()[0]; l.forEach(p => { if (p.code !== c0) p.slot = c0; }); });
   const g = {};
   prints.forEach(p => { if (BYCODE.has(p.set)) return; const m = String(p.code || '').toUpperCase().match(/^([A-Z0-9]+)-(EN|E(?=\d)|)([A-Z]*)(\d+)$/); if (!m) return;
     (g[`${p.set}|${norm(p.rarity)}|${m[1]}-${m[2]}/${m[4].length}`] ||= []).push(p); });
   Object.values(g).forEach(l => { const cs = [...new Set(l.map(p => p.code))].sort(); if (cs.length > 1) l.forEach(p => { if (p.code !== cs[0]) p.no = p.code; }); });
   return prints;
 }
-const YADD = { '10000000': [{ code: 'JMP-EN004', set: SJ, rarity: 'Secret Rare', from: 'Shonen Jump (JMP-EN004)' }] };
+const YADD = { '10000000': [{ code: 'JMP-EN004', set: SJ, rarity: 'Secret Rare', from: 'Shonen Jump (JMP-EN004)' }],
+  '46986414': [{ code: 'ADC1-EN001', set: 'Collaborations', rarity: 'Prismatic Secret Rare', from: 'Adidas collaboration card' }] };   // Magicien Sombre Adidas (Yugipedia)
 // Date d'une impression : celle de son numéro de magazine d'origine, pas celle de la série regroupée
-const yDate = (dates, p) => p ? (dates || {})[p.from || p.set] || '' : '';
+const yDate = (dates, p) => p ? (dates || {})[p.from ? yDec(p.from).toLowerCase() : p.set] || '' : '';
 // data/ygsets.json (refait chaque jour) : nom → [nombre de cartes différentes, carte de couverture, cartes si extension regroupée]
 let ygInfoP = null;
 const ygInfo = () => ygInfoP ||= fetch('data/ygsets.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : {}).catch(() => ({}));
@@ -1728,7 +1749,7 @@ const API = {
     };
   },
   ygoUrl(params, lang){ return `https://db.ygoprodeck.com/api/v7/cardinfo.php?${params}${lang && lang !== 'en' ? '&language=' + lang : ''}`; },
-  ygoSearch(q, lang){ return cached(`ys16:${lang}:${q.toLowerCase()}`, () => this._ygoSearch(q, lang)); },
+  ygoSearch(q, lang){ return cached(`ys17:${lang}:${q.toLowerCase()}`, () => this._ygoSearch(q, lang)); },
   async _ygoSearch(q, lang){
     const get = (l, term = q) => this.getJSON(this.ygoUrl(`fname=${encodeURIComponent(term)}&num=60&offset=0`, l)).then(r => r && Array.isArray(r.data) ? r.data : []);
     if (lang === 'en') return (await get('en')).map(c => this.ygoNorm(c, lang));
@@ -1757,7 +1778,7 @@ const API = {
     return loc.map(c => this.ygoNorm(c, lang)).concat(more.map(c => ({ ...this.ygoNorm(c, lang), noLocalName: true })));
   },
   // Carte pas encore traduite dans cette langue : on garde la version anglaise (nom anglais), avec la langue demandée
-  ygoCard(id, lang){ return cached(`yc14:${lang}:${id}`, async () => (await this._ygoCard(id, lang))
+  ygoCard(id, lang){ return cached(`yc15:${lang}:${id}`, async () => (await this._ygoCard(id, lang))
     || (lang !== 'en' ? await this._ygoCard(id, 'en').then(c => c && { ...c, lang }) : null)); },
   async _ygoCard(id, lang){
     const r = await this.getJSON(this.ygoUrl(`id=${encodeURIComponent(id)}`, lang));
@@ -2393,8 +2414,8 @@ async function printArt(code){
 let ygoDates = null;
 async function getYgoDates(){
   if (ygoDates) return ygoDates;
-  const list = await cached('ysets3', () => API.getJSON('https://db.ygoprodeck.com/api/v7/cardsets.php')
-    .then(r => Array.isArray(r) ? r.flatMap(s => { const n = ysn(s.set_name), d = s.tcg_date || ''; return BYCODE.has(n) ? [[s.set_name, d], [n, d]] : [[n, d]]; }).sort((a, b) => a[1].localeCompare(b[1])) : null)).catch(() => null);
+  const list = await cached('ysets4', () => API.getJSON('https://db.ygoprodeck.com/api/v7/cardsets.php')
+    .then(r => Array.isArray(r) ? r.flatMap(s => { const n = ysn(s.set_name), d = s.tcg_date || ''; return BYCODE.has(n) ? [[yDec(s.set_name).toLowerCase(), d], [n, d]] : [[n, d]]; }).sort((a, b) => a[1].localeCompare(b[1])) : null)).catch(() => null);
   ygoDates = Object.fromEntries(list || []);
   return ygoDates;
 }
@@ -2548,8 +2569,8 @@ async function migrateYgoSets(){
   if (!old.length) return;
   const d = await API.getJSON(API.ygoUrl(`id=${[...new Set(old.map(([, m]) => m[2]))].join(',')}`)).catch(() => null); if (!d || !Array.isArray(d.data)) return;
   for (const [k, m] of old){ const set = ysn(m[1]), l = ((d.data.find(c => String(c.id) === m[2]) || {}).card_sets || []).filter(q => ysn(q.set_name) === set);
-    const q = l.find(z => z.set_name === m[1]) || l[0]; if (!q) continue;
-    const nk = ownKey('ygo', set, m[2], q.set_code) + '#' + m[4]; owned()[nk] = Math.max(+owned()[nk] || 0, +owned()[k] || 1); delete owned()[k]; noteOwnSet(nk); }
+    const q = l.find(z => yDec(z.set_name) === m[1]) || l[0]; if (!q) continue;
+    const nk = ownKey('ygo', set, m[2], slotOf(markNo(l.map(z => ({ code: z.set_code, set }))).find(z => z.code === q.set_code))) + '#' + m[4]; owned()[nk] = Math.max(+owned()[nk] || 0, +owned()[k] || 1); delete owned()[k]; noteOwnSet(nk); }
   for (const k in state.ownSets || {}){ const x = state.ownSets[k]; if (x.g === 'ygo' && x.x && ysn(x.x.name) !== x.x.name) delete state.ownSets[k]; }
   save(); }
 const ringHTML = (pc, cls) => { const r = 27, L = 2 * Math.PI * r;
@@ -3398,7 +3419,11 @@ const SORTS = { set: [['num', 'Numéro'], ['down', 'Prix décroissant'], ['up', 
   q: [['rel', 'Pertinence'], ['down', 'Prix décroissant'], ['up', 'Prix croissant'], ['rar', 'Rareté'], ['new', 'Plus récentes'], ['name', 'Nom']] };
 const sortOf = set => { const l = SORTS[set ? 'set' : 'q'], v = (state.sort || {})[set ? 'set' : 'q']; return l.some(x => x[0] === v) ? v : l[0][0]; };
 // Numéro d'une carte Yu-Gi-Oh! dans son extension : « RA04-EN055 », « LOB-E003 », « L5DD-ENY07 » (deck Y)…
-const codeSort = (a, b, byCd) => { if (byCd) return codeRank(ygCode(a)) - codeRank(ygCode(b));
+// Promos regroupées : par date de sortie du produit d'origine, puis par numéro
+const serKey = c => { const d = c.yg.prints.map(p => yDate(YDATES, p)).filter(Boolean).sort()[0] || '9999', m = String(ygCode(c) || '').toUpperCase().match(/^([A-Z0-9]+)-([A-Z]*)(\d+)(\?*)/);
+  return m ? [d, m[1], m[2], m[4] ? 999 : +m[3]] : [d, '~', '', 0]; };
+const codeSort = (a, b, byCd) => { if (byCd && a.yg && b.yg && YSER.has(a.yg.set)){ const x = serKey(a), y = serKey(b); return x[0].localeCompare(y[0]) || x[1].localeCompare(y[1]) || x[2].localeCompare(y[2]) || x[3] - y[3]; }
+  if (byCd) return codeRank(ygCode(a)) - codeRank(ygCode(b));
   const k = c => { const m = String(((c.yg && c.yg.prints[0]) || {}).code || '').toUpperCase().match(/^([A-Z0-9]+)-(?:EN|AE|NA|E(?=\d))?([A-Z]*)(\d+)/); return m ? [m[1], m[2], +m[3]] : ['~', '', 0]; }, x = k(a), y = k(b);
   return x[0].localeCompare(y[0]) || x[1].localeCompare(y[1]) || x[2] - y[2]; };
 // Raretés Pokémon, de la plus courante à la plus rare (internationales et japonaises)
@@ -3860,7 +3885,7 @@ function expandYgo(cards, mk, onlySet){
     if (c.game !== 'ygo'){ out.push(c); continue; }
     const groups = new Map();
     const add = (pr, ocg) => { if (!pr.set || (onlySet && pr.set !== onlySet)) return;
-      const code = BYCODE.has(pr.set) ? pr.code : '', k = (ocg ? 'J|' : 'T|') + pr.set + '|' + code; if (!groups.has(k)) groups.set(k, { set: pr.set, ocg, prints: [], ...(code ? { code } : {}) });
+      const code = BYCODE.has(pr.set) ? slotOf(pr) : '', k = (ocg ? 'J|' : 'T|') + pr.set + '|' + code; if (!groups.has(k)) groups.set(k, { set: pr.set, ocg, prints: [], ...(code ? { code } : {}) });
       const g = groups.get(k); if (!g.prints.some(x => x.code === pr.code && (yRarKey(x) === yRarKey(pr) || (pr.ea && x.eaOnly && sameRarity(x.rarity, pr.rarity))))) g.prints.push(pr); };
     if (mk !== 'asia') (c.prints || []).forEach(pr => add(pr, false));
     if (c.eaPick && !c.eaPick.ocg && mk !== 'asia') add(c.eaPick, false);
@@ -3989,9 +4014,12 @@ function resultTiles(cards, mk, sset, vers){
 const YCATS = [['main', 'Classiques'], ['deck', 'Decks'], ['box', 'Coffrets et tins'], ['tour', 'Tournois'], ['dt', 'Duel Terminal'], ['spec', 'Éditions spéciales'], ['promo', 'Promos']];
 function ygoCat(x){
   const t = x.name;
+  if (BYCODE.has(t)) return 'promo';
+  if (/\bdemo (?:deck|pack)\b/i.test(t)) return 'deck';   // decks de démonstration (26/12, demande d'Ivan)
+  if (/\(25th Anniversary Edition\)$/.test(t)) return 'main';   // rééditions des anciennes extensions, même si la base n'y connaît qu'une carte
   if (/: (?:super|advance|deluxe|special) edition|\bspecial edition$|special set$|^structure deck: deluxe/i.test(t) && x.n < 16 && !/movie pack/i.test(t)) return 'spec';
   if (/\bots\b|tournament pack|astral pack|turbo pack|champion pack|star pack|battle pack|winner'?s pack|thank you pack|duelist league|hobby league|prize card|championship|national|regional|\bycs\b|\bwcs\b|\bwcq\b|grand tournament|limited pack|event pack|war of the giants/i.test(t)) return 'tour';
-  if (/sneak peek|participation|promo|collaboration|subscription|demo (deck|pack)|sweepstakes|theater|movie pack|premiere|launch event|advent calendar|exclusive|mcdonald|sample|duel disk|power of chaos|\bplus$/i.test(t)) return 'promo';
+  if (/sneak peek|participation|promo|collaboration|subscription|sweepstakes|theater|movie pack|premiere|launch event|advent calendar|exclusive|mcdonald|sample|duel disk|power of chaos|\bplus$/i.test(t)) return 'promo';
   if (/duel terminal|hidden arsenal/i.test(t)) return 'dt';
   if (/\bdecks?\b|starter set|super starter|speed duel.*box|speed duel gx/i.test(t)) return 'deck';
   if (/\btins?\b|legendary collection|collector box|master collection|box set|kaiba set|hero collection|pot collection|duel overload|duel devastator|duel power$/i.test(t)) return 'box';
@@ -4016,11 +4044,11 @@ async function getHomeSets(){
   const today = new Date().toISOString().slice(0, 10);
   const [ps, ys, series] = await Promise.all([
     cached('home2:psets', () => API.getJSON('https://api.tcgdex.net/v2/fr/sets')).catch(() => []),
-    cached('home8:ysets', () => API.getJSON('https://db.ygoprodeck.com/api/v7/cardsets.php').then(r => Array.isArray(r)
+    cached('home9:ysets', () => API.getJSON('https://db.ygoprodeck.com/api/v7/cardsets.php').then(r => Array.isArray(r)
       ? [...r].sort((a, b) => (b.tcg_date || '').localeCompare(a.tcg_date || ''))
           .map(x => ({ name: ysn(x.set_name), code: x.set_code, n: x.num_of_cards, date: x.tcg_date || '', img: x.set_image || null }))
           // Extension regroupée : dates de la première et de la dernière sortie
-          .filter((x, i, l) => { const j = l.findIndex(y => y.name === x.name); if (j === i){ if (x.name === SJ) Object.assign(x, { code: 'JUMP', img: null }); return true; } if (BYCODE.has(x.name) && x.date) l[j].date0 = x.date; return false; }) : [])).catch(() => []),
+          .filter((x, i, l) => { const j = l.findIndex(y => y.name === x.name); if (j === i){ if (x.name === SJ) Object.assign(x, { code: 'JUMP', img: null }); if (YSER.has(x.name)) Object.assign(x, { code: YSER.get(x.name), img: null }); return true; } if (BYCODE.has(x.name) && x.date) l[j].date0 = x.date; return false; }) : [])).catch(() => []),
     cached('home4:pseries', async () => { const l = await API.getJSON('https://api.tcgdex.net/v2/fr/series');
       return (await Promise.all((l || []).filter(s => s.id !== 'tcgp').map(s => API.getJSON(`https://api.tcgdex.net/v2/fr/series/${encodeURIComponent(s.id)}`).catch(() => null)))).filter(Boolean)
         .map(s => ({ id: s.id, name: s.name, logo: s.logo ? s.logo + '.png' : '', date: s.releaseDate || '', sets: (s.sets || []).map(x => ({ id: x.id, name: x.name, n: x.cardCount && (x.cardCount.total || x.cardCount.official), img: x.logo ? x.logo + '.png' : '' })) })); }).catch(() => [])
@@ -4226,7 +4254,7 @@ function blocLogos(s){
 // Série étalée sur plusieurs années : « 2002 – 2020 » au lieu d'une date
 const yearsOf = x => x.date0 && x.date && x.date0.slice(0, 4) !== x.date.slice(0, 4) ? `${x.date0.slice(0, 4)} – ${x.date.slice(0, 4)}` : '';
 function setTileHTML(g, x, k){
-  const solo = g === 'ygo' && x.n === 1 && !!x.cover;   // une seule carte (promos) : son visuel plutôt que celui du produit
+  const solo = g === 'ygo' && (x.n === 1 || YSER.has(x.name)) && !!x.cover;   // une seule carte (promos) : son visuel plutôt que celui du produit
   const yimg = g === 'ygo' && !solo ? ygoSetImg(x) : null, alt = g === 'ygo' ? ygImg(x.img || `https://images.ygoprodeck.com/images/sets/${x.code}.jpg`) : null;
   const src = g === 'pkm' ? pkmSetLogo(x) : solo ? x.cover : yimg || alt;
   const cut = g === 'ygo' ? YCUT[src] : null;
@@ -4406,7 +4434,8 @@ async function openSet(g, x){
     if (tok !== s.token) return;
     const get = l => API.getJSON(API.ygoUrl(ids ? `id=${ids.join(',')}` : `cardset=${encodeURIComponent(x.name)}`, l)).then(r => r && Array.isArray(r.data) ? r.data : []).catch(() => []);
     // Cartes de l'extension (nom français si traduit, sinon anglais)
-    const cards = await cached(`yset13:${x.name}`, async () => { const [fr, en] = await Promise.all([get('fr'), get('en')]);
+    if (BYCODE.has(x.name) && !YDATES) YDATES = await getYgoDates().catch(() => null) || {};   // rangement par date
+    const cards = await cached(`yset14:${x.name}`, async () => { const [fr, en] = await Promise.all([get('fr'), get('en')]);
       const seen = new Set(fr.map(c => String(c.id)));
       return fr.map(c => API.ygoNorm(c, 'fr')).concat(en.filter(c => !seen.has(String(c.id))).map(c => ({ ...API.ygoNorm(c, 'fr'), noLocalName: true }))); }).catch(() => []);
     if (tok !== s.token) return;
@@ -4460,8 +4489,8 @@ function renderResults(msg){
   const moreMk = xf.game === 'ygo' ? null : xf.market !== 'all' ? (s.groups[xf.market].shown < s.groups[xf.market].briefs.length ? xf.market : null)
     : ['intl','asia'].find(m => s.groups[m].shown < s.groups[m].briefs.length) || null;
   const busy = [s.pkmBusy && 'Pokémon', !s.isSet && s.groups.asia.loading && 'cartes japonaises', s.ygoLoading && 'Yu-Gi-Oh!', s.ocgLoading && 'éditions OCG', s.eaLoading && 'illustrations étendues'].filter(Boolean);
-  const sset = s.isSet && s.set, inSet = c => (c.prints || []).filter(pr => pr.set === sset.x.name), vk = pr => (byCd ? pr.code + '|' : '') + yVerKey(pr),
-    stotal = sset ? Math.max(sset.x.n || 0, byCd ? list.reduce((t, c) => t + new Set(inSet(c).map(p => p.code)).size, 0) : list.length) : 0;
+  const sset = s.isSet && s.set, inSet = c => (c.prints || []).filter(pr => pr.set === sset.x.name), vk = pr => (byCd ? slotOf(pr) + '|' : '') + yVerKey(pr),
+    stotal = sset ? Math.max(sset.x.n || 0, byCd ? list.reduce((t, c) => t + new Set(inSet(c).map(slotOf)).size, 0) : list.length) : 0;
   if (sset && sset.g === 'ygo' && !s.ygoLoading && list.length){   // Yu-Gi-Oh! : toutes les raretés de l'extension, connues tout de suite
     const tot = list.reduce((t, c) => t + Math.max(1, new Set(inSet(c).map(vk)).size), 0);
     if (tot && (state.master || {})['ygo:' + sset.x.name] !== tot){ (state.master ||= {})['ygo:' + sset.x.name] = tot; save(); } }
@@ -4470,7 +4499,7 @@ function renderResults(msg){
     if (sset.g === 'pkm') return (SETVAL['pkm:' + sset.x.id] || {}).rar || null;
     if (s.ygoLoading || !list.length) return null;
     const m = {}; list.forEach(c => new Map(inSet(c).map(pr => [vk(pr), pr])).forEach(pr => { const k = yRarKey(pr);
-      (m[k] ||= { name: rarTxt(pr.rarity) + (pr.ea || pr.eaRow ? yEaTxt(pr) : ''), icon: yChipH([pr], { ...pr, eaOnly: !!pr.eaRow }), tx: !YRIC[norm(pr.rarity)], rank: rarityRank(pr.rarity), k, keys: [] }).keys.push(ownKey('ygo', sset.x.name, c.id, pr.code) + '#' + yVerKey(pr)); }));
+      (m[k] ||= { name: rarTxt(pr.rarity) + (pr.ea || pr.eaRow ? yEaTxt(pr) : ''), icon: yChipH([pr], { ...pr, eaOnly: !!pr.eaRow }), tx: !YRIC[norm(pr.rarity)], rank: rarityRank(pr.rarity), k, keys: [] }).keys.push(ownKey('ygo', sset.x.name, c.id, slotOf(pr)) + '#' + yVerKey(pr)); }));
     return Object.values(m).sort((a, b) => a.rank - b.rank || (a.k === b.k + 'ea' ? 1 : b.k === a.k + 'ea' ? -1 : 0)); };
   const setProgHTML = () => { const own = ownCount(sset.g, sset.x), pc = stotal ? Math.min(100, own / stotal * 100) : 0, mt = masterTot(sset.g, sset.x), vc = verCount(sset.g, sset.x);
     const two = mt && mt > stotal, rr = setRar();   // master set = set complet : un seul bloc
@@ -4813,6 +4842,7 @@ function bindPrintPicker(prints, onPick, nameEn, getLang, owner){
     // Infos de l'impression choisie dans la liste du haut (extension, numéro, rareté)
     const p = findPrint(list, $('#cprint').value);
     if ($('#ygSet')) $('#ygSet').innerHTML = p ? (p.code ? ygoAbbr(p.code, p.set) : '') + esc(p.set || '') : '—';
+    if ($('#ygOrig')){ const t = yOrig(p), el = $('#ygOrig'); el.textContent = t; el.style.display = el.previousElementSibling.style.display = t ? '' : 'none'; }
     if ($('#ygCode')) $('#ygCode').textContent = p ? (p.link ? 'Lien Cardmarket' : p.code || '—') : '—';
     if ($('#cDate') && $('#ygSet')){ const el = $('#cDate'), fill = () => { el.textContent = frDate(p && p.set ? yDate(ygoDates, p) : null); };
       fill(); if (!ygoDates && p && p.set) getYgoDates().then(fill).catch(() => {}); }
@@ -4970,7 +5000,7 @@ async function openEditions(prints, selKey, onPick, nameEn, lang, owner, box){
     // Onglet Réimpressions de la fiche (comme Pokémon) : visuels seuls, sigle de l'extension en bas à gauche (nom, code et raretés au survol)
     if (box){ $('#edgrid').innerHTML = rows.filter(p => !groups[p._g].some(x => x.key === selKey)).map(p => {
         const ab = (String(p.code || '').match(/^([A-Z0-9]{2,6})-/i) || [])[1];
-        return `<button class="ed mini" data-k="${esc(p.key)}" data-g="${p._g}" data-code="${esc(p.code)}" title="${esc(setTitle(p.set))}">
+        return `<button class="ed mini" data-k="${esc(p.key)}" data-g="${p._g}" data-code="${esc(p.code)}" title="${esc(setTitle(p.set) + (yOrig(p) ? ' : ' + yOrig(p) : ''))}">
           ${imgBox({ name: p.set, set: p.code, img: p.img || (arts[p.code] && arts[p.code].img), holo: p.holo, holoR: p.rarity }, false, (p.ocg ? '<span class="bdg">OCG</span>' : '') + (p.user ? '<span class="bdg grade">Ta photo</span>' : ''))}
           <span class="edsym"><span class="edsab">${esc(ab ? ab.toUpperCase() : setTitle(p.set).slice(0, 18))}</span></span></button>`; }).join('')
         || '<div class="status" style="grid-column:1/-1">Aucune édition ne correspond.</div>';
@@ -5750,7 +5780,7 @@ document.addEventListener('pointerdown', e => { if (!e.target.closest('#want .wr
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !(e.target.matches && e.target.matches('#lpick input')) && wantClose()){ e.stopPropagation(); e.preventDefault(); } }, true);
 function cardTabsHTML(card, market, pre){
   const ico = k => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TABI[k]}</svg>`;
-  const ygN = card.game === 'ygo' ? withExtra(card).length : 0;
+  const ygN = card.game === 'ygo' ? withExtra(card).length : 0, ygS = ygN && withExtra(card).some(yOrig);
   const tabs = [['det', 'Détails', ''], ['rep', 'Réimpressions', card.game === 'pkm' || ygN ? '…' : '0'], ['want', 'Want', '']];
   const g = !!pre.graded;
   return `<div class="ctabs" id="cardTabs" data-on="${cardTab}" role="tablist">
@@ -5764,7 +5794,7 @@ function cardTabsHTML(card, market, pre){
         ${card.game === 'pkm' && card.types ? `${dt('type', card.types.length > 1 ? 'Types' : 'Type')}<dd class="icn types">${card.types.map(typeChip).join('')}</dd>` : ''}
         ${card.rarity ? `${dt('rar', 'Rareté')}<dd class="icn">${rarFull(card)}</dd>` : ''}
         ${card.game === 'pkm' && card.illustrator ? `${dt('art', 'Illustrateur')}<dd>${esc(card.illustrator)}</dd>` : ''}
-        ${card.game === 'ygo' && ygN ? `${dt('set', 'Extension')}<dd id="ygSet">—</dd>${dt('date', 'Sortie')}<dd id="cDate">—</dd>${dt('num', 'Numéro')}<dd id="ygCode">—</dd>${ygTypeRows(card)}${dt('rar', 'Rareté')}<dd id="ygRar">—</dd>` : ''}
+        ${card.game === 'ygo' && ygN ? `${dt('set', 'Extension')}<dd id="ygSet">—</dd>${ygS ? `${dt('set', 'Origine')}<dd id="ygOrig">—</dd>` : ''}${dt('date', 'Sortie')}<dd id="cDate">—</dd>${dt('num', 'Numéro')}<dd id="ygCode">—</dd>${ygTypeRows(card)}${dt('rar', 'Rareté')}<dd id="ygRar">—</dd>` : ''}
       </dl></div>
       <div class="cpane" data-p="rep" ${cardTab === 'rep' ? '' : 'hidden'}>${card.game === 'pkm' || ygN ? '<div id="repPanel" class="reppanel"></div>'
         : '<div class="status">Aucune autre édition connue.</div>'}</div>
@@ -5878,7 +5908,7 @@ function renderConfigure(card, pre){
         special: x.pid ? x : null, graded: keep.graded, grader: keep.grader, grade: keep.grade, priceGraded: keep.priceGraded, note: keep.note, cmLink: keep.cmLinkInput, langs: keep.langs, lists: keep.lists,
         qty: keep.qty, cond: keep.cond, wantPrice: keep.wantPrice }); }); }
   bindQty(chip => { if (card.game === 'pkm'){ if (/^tcgpj-/.test(card.id)) return null; const b = chip || $('#cvars .var.on'); return `pkm:${card.id}#${verKey(orig, b ? b.dataset.var : null)}`; }
-    const p = findPrint(withExtra(card), chip ? chip.dataset.k : $('#cprint') ? $('#cprint').value : ''); return p && p.set && !p.link ? `${ownKey('ygo', p.set, card.id, p.code)}#${yVerKey(p)}` : null; });
+    const p = findPrint(withExtra(card), chip ? chip.dataset.k : $('#cprint') ? $('#cprint').value : ''); return p && p.set && !p.link ? `${ownKey('ygo', p.set, card.id, slotOf(p))}#${yVerKey(p)}` : null; });
   // Pokémon : version de la carte (extension, numéro) et accès aux autres versions
   if (card.game === 'pkm' && $('#repPanel')){
     pkmReprints(card).then(vs => { const n = $('#cardTabs [data-t="rep"] .n'); if (n) n.textContent = new Set(vs.filter(v => v.id !== card.id).map(v => `${v.ocg ? 'J' : 'T'}|${v.set}|${String(v.localId || v.id).replace(/^0+(?=\d)/, '')}`)).size; }).catch(() => {});
