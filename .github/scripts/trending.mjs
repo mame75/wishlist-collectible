@@ -374,6 +374,8 @@ try {
     e.ids.add(c.id); e.nums.add(c.id + '|' + slot(n, s.set_code)); if (s.set_code === COVER[n]) e.cov = c.id; if (String(s.set_code) < e.code){ e.code = String(s.set_code); e.id = c.id; } }
   // Cartes absentes de YGOPRODeck, ajoutées par la page (YADD) : Obélisque JMP-EN004, Magicien Sombre Adidas ADC1-EN001
   if (sets[SJ]) sets[SJ].nums.add('10000000|JMP-EN004');
+  // Mattel, série 3 : Black Luster Soldier (MF03-EN010), pas Kuriboh Ailé LV10 (YNO_BAD et YADD dans index.html)
+  if (sets['Figurines Mattel']){ const m = sets['Figurines Mattel']; m.ids.delete(98585345); m.nums.delete('98585345|MF03-EN0??'); m.ids.add(5405694); m.nums.add('5405694|MF03-EN010'); }
   if (sets.Collaborations){ sets.Collaborations.ids.add(46986414); sets.Collaborations.nums.add('46986414|ADC1-EN001'); sets.Collaborations.nums.add('990000001|EFC1-ENTKN'); }   // NEYMAR JR : carte ajoutée par la page (YOWN)
   if (Object.keys(sets).length > 500) await writeFile('data/ygsets.json', JSON.stringify(Object.fromEntries(Object.entries(sets).map(([n, e]) => [n, e.ids_ ? [byNum.has(n) ? e.nums.size : e.ids.size, e.cov || e.id, [...e.ids]] : [e.ids.size, e.id]]))));
   if (Object.keys(count).length > 20){ await writeFile('data/yfix.json', JSON.stringify(fix)); console.log('raretés corrigées :', Object.keys(fix).length); }

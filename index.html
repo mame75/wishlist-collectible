@@ -1505,7 +1505,8 @@ const codeRank = code => { const m = String(code || '').toUpperCase().match(/^([
 // Impressions absentes de YGOPRODeck : Obélisque « original » du Shonen Jump (JMP-EN004, connu de TCGplayer et Yugipedia)
 // Même carte, même rareté, deux vrais numéros dans l'extension (MAMS-EN100 et EN125, decks réunis en coffret…) : chaque numéro est une version du Master set.
 // Codes régionaux du même numéro (MRD-098, MRD-E098, MRD-EN098) : une seule version. Le premier numéro garde la clé simple (collection déjà cochée).
-const YNO_BAD = new Set(['45236142|BLCR-EN016', '46358784|BLCR-EN013', '71620241|BLCR-EN015', '72843899|BLCR-EN012', '24508238|SGX3-ENE10', '94820406|SGX3-ENA11', '78060096|SGX3-ENI25']);   // numéro d'une autre carte (erreurs YGOPRODeck, vérifiées sur Yugipedia le 25/12/2026)
+const YNO_BAD = new Set(['45236142|BLCR-EN016', '46358784|BLCR-EN013', '71620241|BLCR-EN015', '72843899|BLCR-EN012', '24508238|SGX3-ENE10', '94820406|SGX3-ENA11', '78060096|SGX3-ENI25',
+  '98585345|MF03-EN0??']);   // Mattel série 3 : pas de Kuriboh Ailé LV10 (signalé par Ivan le 26/12)   // numéro d'une autre carte (erreurs YGOPRODeck, vérifiées sur Yugipedia le 25/12/2026)
 function markNo(prints){
   const sl = {}; prints.forEach(p => { if (p.set === YGAME) (sl[String(p.code).replace(/-(?:EN|E)(?=\d)/, '-')] ||= []).push(p); });
   Object.values(sl).forEach(l => { const c0 = l.map(p => p.code).sort()[0]; l.forEach(p => { if (p.code !== c0) p.slot = c0; }); });
@@ -1516,6 +1517,8 @@ function markNo(prints){
   return prints;
 }
 const YADD = { '10000000': [{ code: 'JMP-EN004', set: SJ, rarity: 'Secret Rare', from: 'Shonen Jump (JMP-EN004)' }],
+  // Mattel série 3 (Fandom, TCGplayer) : Fandom écrit EN009, mais ce numéro est imprimé sur Cyber Dragon ; EN010 est le seul libre
+  '5405694': [{ code: 'MF03-EN010', set: 'Figurines Mattel', rarity: 'Normal Parallel Rare', from: 'Mattel Action Figure promotional cards: Series 3' }],
   '46986414': [{ code: 'ADC1-EN001', set: 'Collaborations', rarity: 'Prismatic Secret Rare', from: 'Adidas collaboration card' }] };   // Magicien Sombre Adidas (Yugipedia)
 // Cartes absentes de YGOPRODeck, au même format (numéro à nous, hors des mots de passe à 8 chiffres) : jeton NEYMAR JR (Yugipedia, visuel fourni par Ivan le 26/12)
 const YOWN = [{ id: 990000001, name: 'NEYMAR JR', type: 'Token', race: '', card_images: [{ image_url: 'images/yugioh/EFC1-ENTKN.webp', image_url_small: 'images/yugioh/EFC1-ENTKN.webp' }],
@@ -1758,7 +1761,7 @@ const API = {
   },
   ygoUrl(params, lang){ return `https://db.ygoprodeck.com/api/v7/cardinfo.php?${params}${lang && lang !== 'en' ? '&language=' + lang : ''}`; },
   ygoSearch(q, lang){ const own = norm(q).length > 1 ? YOWN.filter(c => norm(c.name).includes(norm(q))).map(c => this.ygoNorm(c, lang)) : [];
-    return cached(`ys18:${lang}:${q.toLowerCase()}`, () => this._ygoSearch(q, lang)).then(l => own.length ? [...(l || []), ...own] : l).catch(e => { if (own.length) return own; throw e; }); },
+    return cached(`ys19:${lang}:${q.toLowerCase()}`, () => this._ygoSearch(q, lang)).then(l => own.length ? [...(l || []), ...own] : l).catch(e => { if (own.length) return own; throw e; }); },
   async _ygoSearch(q, lang){
     const get = (l, term = q) => this.getJSON(this.ygoUrl(`fname=${encodeURIComponent(term)}&num=60&offset=0`, l)).then(r => r && Array.isArray(r.data) ? r.data : []);
     if (lang === 'en') return (await get('en')).map(c => this.ygoNorm(c, lang));
@@ -1788,7 +1791,7 @@ const API = {
   },
   // Carte pas encore traduite dans cette langue : on garde la version anglaise (nom anglais), avec la langue demandée
   ygoCard(id, lang){ const own = YOWN.find(c => String(c.id) === String(id)); if (own) return Promise.resolve(this.ygoNorm(own, lang));
-    return cached(`yc16:${lang}:${id}`, async () => (await this._ygoCard(id, lang))
+    return cached(`yc17:${lang}:${id}`, async () => (await this._ygoCard(id, lang))
     || (lang !== 'en' ? await this._ygoCard(id, 'en').then(c => c && { ...c, lang }) : null)); },
   async _ygoCard(id, lang){
     const r = await this.getJSON(this.ygoUrl(`id=${encodeURIComponent(id)}`, lang));
@@ -4448,7 +4451,7 @@ async function openSet(g, x){
     const get = l => API.getJSON(API.ygoUrl(ids ? `id=${ids.join(',')}` : `cardset=${encodeURIComponent(x.name)}`, l)).then(r => r && Array.isArray(r.data) ? r.data : []).catch(() => []);
     // Cartes de l'extension (nom français si traduit, sinon anglais)
     if (BYCODE.has(x.name) && !YDATES) YDATES = await getYgoDates().catch(() => null) || {};   // rangement par date
-    const cards = await cached(`yset15:${x.name}`, async () => { const [fr, en] = await Promise.all([get('fr'), get('en')]);
+    const cards = await cached(`yset16:${x.name}`, async () => { const [fr, en] = await Promise.all([get('fr'), get('en')]);
       const seen = new Set(fr.map(c => String(c.id)));
       return fr.map(c => API.ygoNorm(c, 'fr')).concat(en.filter(c => !seen.has(String(c.id))).map(c => ({ ...API.ygoNorm(c, 'fr'), noLocalName: true }))); }).catch(() => []);
     if (tok !== s.token) return;
