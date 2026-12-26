@@ -1257,7 +1257,7 @@ html.vhome{scrollbar-gutter:stable}
 .nxp h2{margin:0;font-family:var(--disp);font-weight:700;letter-spacing:-.01em}.nxg{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:20px}.nxc{display:flex;flex-direction:column;gap:9px;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:left}button.nxc{cursor:pointer}
 .nxc .ci{display:block;aspect-ratio:63/88;border-radius:4.5%/3.2%;background:#262a33;overflow:hidden;transition:transform .15s}button.nxc:hover .ci{transform:translateY(-3px)}.nxc .ci img{width:100%;height:100%;object-fit:cover;display:block}.nxc b{font-size:15px;font-weight:700;line-height:1.3}.nxc small{font-size:13px;color:#a9afbd}
 .nxc .pi{display:grid;place-items:center;aspect-ratio:1;border-radius:16px;background:#fff}.nxc .pi img{width:82%;height:82%;object-fit:contain}
-.nxk{display:flex;flex-wrap:wrap;gap:10px}.nxk span{padding:12px 18px;border-radius:14px;background:#252933;font-weight:700}.nxp .hint{margin:0;max-width:62ch}
+.nxk{display:flex;flex-wrap:wrap;gap:10px}.nxk span{padding:12px 18px;border-radius:14px;background:#252933;font-weight:700}.nxp .hint{margin:0;max-width:62ch;font-size:15px}
 @media(max-width:700px){.nxp .hhm{padding:18px 20px 24px}.nxbox{right:50%;top:26px;transform:translateX(50%);width:190px}.nxp .hslides{min-height:440px}.nxg{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}}
 /* Points du défilement : le point actif s'allonge et se remplit pendant la durée d'affichage */
 .cdots{display:flex;justify-content:center}.cdots button{padding:12px 4px;border:0;border-radius:8px;background:none;cursor:pointer}.cdots i{display:block;width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.32);overflow:hidden;transition:width .35s,background-color .15s}.cdots button:hover i{background:rgba(255,255,255,.55)}
@@ -1265,7 +1265,7 @@ html.vhome{scrollbar-gutter:stable}
 .cdots .on i::after{animation:cfill var(--cd,7s) linear forwards}@keyframes cfill{to{transform:none}}
 :is(.chold,.coff,.cstop) .cdots .on i::after,body:has(.scrim.open) .cdots .on i::after{animation-play-state:paused}
 .hht{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
-.hht p{margin:0;font-size:15.5px;font-weight:600}.hht h2.hname{font-size:clamp(34px,3.5vw,58px);font-weight:800;line-height:1.05;letter-spacing:-.03em;text-wrap:balance}
+.hht p{margin:0;font-size:15.5px;font-weight:600}.hht .hname{font-size:clamp(34px,3.5vw,58px);font-weight:800;line-height:1.05;letter-spacing:-.03em;text-wrap:balance}
 .hht .btn{height:50px;margin-top:10px;padding:0 24px;border-radius:14px;font-size:15.5px}
 /* Grande carte de travers, coupée par les bords du bloc, qui glisse très lentement (Pokémon : cadrée plus haut, là où est l'illustration) */
 .hbig{position:absolute;z-index:0;right:9%;top:50%;width:clamp(330px,31vw,520px);aspect-ratio:63/88;padding:0;border:0;border-radius:4.5%/3.2%;background:#262a33;box-shadow:0 40px 80px -20px rgba(0,0,0,.85);cursor:pointer;transform:translateY(-42%) rotate(13deg);animation:hdrift 16s ease-in-out infinite alternate}
@@ -1310,8 +1310,8 @@ html.vhome{scrollbar-gutter:stable}
 @media(max-width:1240px){.hgrid .hblk,.hgrid[data-n] .hblk{grid-column:span 3}.hgrid[data-n="3"] .hblk:last-child,.hgrid[data-n="5"] .hblk:last-child,.hgrid[data-n="1"] .hblk{grid-column:1/-1}}
 @media(max-width:900px){#hm{gap:32px;padding-bottom:30px}.hhm{padding:30px 76px 58px}.hhero .cdots{left:72px}}
 @media(hover:none){.hscr .harr{display:none!important}}
-@media(max-width:700px){.hslides{min-height:480px}.hhm{align-items:flex-end;padding:18px 20px 72px}.hht{max-width:none}.hht h2.hname{font-size:34px}.hbig,.hbig[data-g=pkm]{right:-6%;top:-34px;width:255px;transform:rotate(12deg)}.hhero .cdots{left:0;right:0}
-  .hslide::after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(transparent 38%,rgba(12,13,18,.82) 64%)}.harr{top:auto;bottom:10px;width:44px;height:44px;margin:0}.harr.l{left:12px}.harr.r{right:12px}.hscr.mr .hrow{--r:60px}.hscr.ml .hrow{--l:40px}.hht{flex:none}.hht h2.hname{font-size:34px}.hfan{flex:none;width:86%;margin:0 auto;padding:18px 0 14px}
+@media(max-width:700px){.hslides{min-height:480px}.hhm{align-items:flex-end;padding:18px 20px 72px}.hht{max-width:none}.hht .hname{font-size:34px}.hbig,.hbig[data-g=pkm]{right:-6%;top:-34px;width:255px;transform:rotate(12deg)}.hhero .cdots{left:0;right:0}
+  .hslide::after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(transparent 38%,rgba(12,13,18,.82) 64%)}.harr{top:auto;bottom:10px;width:44px;height:44px;margin:0}.harr.l{left:12px}.harr.r{right:12px}.hscr.mr .hrow{--r:60px}.hscr.ml .hrow{--l:40px}.hht{flex:none}.hht .hname{font-size:34px}.hfan{flex:none;width:86%;margin:0 auto;padding:18px 0 14px}
   .hgrid,.hgrid[data-n]{display:flex;flex-direction:column}.hblk{padding:18px}#sres .results.clean.float.hrow{grid-auto-columns:126px;gap:10px}
   #sres .results.clean.float.hrow .tprice b{font-size:14px}#sres .results.clean.float.hrow .tile>.tprice{padding:calc(7% + 8px) 8px 9px;gap:4px}#sres .hrow .pic .sabbr{min-width:0;padding:2px 4px;font-size:9px}#sres .hrow .pic .sicon{max-width:27px}.hideas{grid-template-columns:repeat(2,minmax(0,1fr))}.hideas button{padding:10px 14px}}
 @media(prefers-reduced-motion:reduce){.hcard .ci,.cslide,.cdots i{transition:none!important}.hbig{animation:none}.cdots .on i::after{animation:none;transform:none}}
