@@ -1814,6 +1814,9 @@ const ICON_PEN = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" st
 const cmTrend = t => t != null && Math.abs(Math.round(t * 100)) >= 2 ? `<span class="pxt" title="Ventes Cardmarket : moyenne 7 jours comparée à 30 jours">${trendHTML(t)}</span>` : '';
 const cmPriceHTML = (v, t) => v === undefined ? '<b id="cpx"></b><span id="cpxt"></span>'
   : v == null ? '<b id="cpx"></b><span id="cpxt"><span class="pxt pxna">(pas assez de ventes)</span></span>' : `<b id="cpx">${eur(v)}</b><span id="cpxt">${cmTrend(t)}</span>`;
+// Carte inconnue de Cardmarket : prix TCGplayer converti, signalé par « ≈ »
+const APX_T = 'Carte non cotée sur Cardmarket : prix TCGplayer converti en euros';
+const setApprox = v => { const b = $('#cpx'); if (b) b.parentElement.innerHTML = `<b id="cpx" title="${APX_T}">≈ ${eur(v)}</b><span id="cpxt"><span class="pxt pxna">(prix TCGplayer)</span></span>`; };
 const setCmPrice = (v, t) => { const b = $('#cpx'); if (!b) return; b.parentElement.innerHTML = cmPriceHTML(v ?? null, t); };
 const cmLinkHTML = (href, has, ro) => `<a class="pxlink" id="cfgCm" href="${esc(href)}" target="_blank" rel="noopener" aria-label="Voir sur Cardmarket"></a>${ro ? '' : `<button type="button" class="pxpen ${has ? 'has' : ''}" id="cmPen" title="Lien exact de la fiche Cardmarket" aria-label="Modifier le lien Cardmarket">${ICON_PEN}</button>`}`;
 const cmButtonHTML = (href, has, primary) => `<span class="splitbtn"><a class="btn ${primary ? 'primary' : ''}" id="cfgCm" href="${esc(href)}" target="_blank" rel="noopener">Voir sur Cardmarket</a><button type="button" class="btn pen ${has ? 'has' : ''}" id="cmPen" title="Lien exact de la fiche Cardmarket" aria-label="Modifier le lien Cardmarket">${ICON_PEN}</button></span>`;
@@ -4536,10 +4539,10 @@ function renderResults(msg){
       // Toutes les impressions connues : celles cotées par TCGplayer, et celles que seul Cardmarket cote (Grand Master Rare…)
       await mapLimit([...new Set([...Object.keys(m || {}), ...Object.keys(tp || {})])].map(k => [k, (m || {})[k]]), 8, async ([k, v]) => { const code = k.split('|')[0], c = byCode[code]; if (!c) return;
         let cm = tp && tp[k] ? await ctOf('ygo', tp[k]).catch(() => null) : null, g = cm ? await cmpgOf('ygo', cm).catch(() => null) : null;
-        if (!cm){ const [, rk, ea] = k.split('|'), pr = (c.prints || []).find(p => String(p.code).toUpperCase() === code && norm(p.rarity) === rk && !!p.ea === !!ea); g = pr ? await cmyOf(pr).catch(() => null) : null; if (g) cm = g[4] || true; }   // produit relié par son code, comme sur la fiche
+        if (!cm){ const [, rk, ea] = k.split('|'), here = (c.prints || []).filter(p => String(p.code).toUpperCase() === code), pr = here.find(p => norm(p.rarity) === rk && !!p.ea === !!ea) || (here.length === 1 && !ea ? here[0] : null); g = pr ? await cmyOf(pr).catch(() => null) : null; if (g) cm = g[4] || true; }   // produit relié par son code, comme sur la fiche
         const pc = g ? (g[0] ?? g[1] ?? g[3]) : null, p = pc > 0 ? pc : !cm && v && v[0] > 0 ? v[0] * FX : null; if (!p) return;   // produit Cardmarket connu mais sans vente récente : pas de prix, comme sur la fiche
         const a = agg[aid(c, code)] ||= {   /* une fois par carte : LOB-001 et LOB-EN001 sont la même */ id: String(c.id), name: c.name, img: c.img, low: Infinity, price: 0, tpN: 0 };
-        a.low = Math.min(a.low, p);   /* total : secours TCGplayer compris ; liste des plus chères : prix Cardmarket seulement, comme la fiche */ if (pc > 0 && p > a.price){ a.price = p; a.key = k; } if (!(pc > 0)) a.tpN++; });
+        a.low = Math.min(a.low, p);   /* total : secours TCGplayer compris ; liste des plus chères : prix Cardmarket seulement, comme la fiche */ if (pc > 0 && p > a.price){ a.price = p; a.key = k; } if (!(pc > 0)){ a.tpN++; if (p > (a.est || 0)){ a.est = p; a.ekey = k; } } });
       // Carte inconnue de TCGplayer (Legendary 5D's Decks…) : prix Cardmarket de son code, comme sur la fiche
       const known = new Set([...Object.keys(m || {}), ...Object.keys(tp || {})].map(k => k.split('|')[0]));
       await mapLimit(list.flatMap(c => (c.prints || []).filter(p => p.set === sset.x.name && p.code && !known.has(String(p.code).toUpperCase())).map(p => [c, p])), 8, async ([c, p]) => {
@@ -4547,17 +4550,22 @@ function renderResults(msg){
         const a = agg[aid(c, String(p.code).toUpperCase())] ||= { id: String(c.id), name: c.name, img: c.img, low: Infinity, price: 0, tpN: 0 };
         a.low = Math.min(a.low, pr); if (pr > a.price){ a.price = pr; a.key = `${String(p.code).toUpperCase()}|${norm(p.rarity)}${p.ea ? '|EA' : ''}`; } });
       const vals = Object.values(agg);
+      // Les 10 plus chères chez Cardmarket ; s'il y en a moins, les cartes que Cardmarket ne cote pas complètent la liste, prix TCGplayer converti précédé de « ≈ »
+      // (26/12, signalé par Ivan : elles comptaient dans le total sans apparaître)
+      const top = vals.filter(v => v.key).sort((a, b) => b.price - a.price).slice(0, 10);
+      if (top.length < 10) top.push(...vals.filter(v => !v.key && v.est > 0).sort((a, b) => b.est - a.est).slice(0, 10 - top.length).map(v => ({ ...v, price: v.est, key: v.ekey, approx: true })));
+      top.sort((a, b) => b.price - a.price);
       // Vignettes : la version dont le prix est affiché (une carte peut avoir plusieurs illustrations), comme sur la fiche
-      await mapLimit(vals.filter(v => v.key).sort((a, b) => b.price - a.price).slice(0, 10), 5, async t => { const c0 = list.find(c => String(c.id) === t.id), pr = c0 && topPrint(t, c0).p; if (!pr) return;
+      await mapLimit(top, 5, async t => { const c0 = list.find(c => String(c.id) === t.id), pr = c0 && topPrint(t, c0).p; if (!pr) return;
         const art = await tcgpImg(pr).catch(() => null) || await editionArt(c0, pr, c0.lang).catch(() => null); if (art && art.img) t.img = art.img; });
-      SETVAL[key] = { tot: vals.reduce((t, v) => t + v.low, 0), n: vals.length, tp: vals.filter(v => v.tpN).length, top: vals.filter(v => v.key).sort((a, b) => b.price - a.price).slice(0, 10) };
+      SETVAL[key] = { tot: vals.reduce((t, v) => t + v.low, 0), n: vals.length, tp: vals.filter(v => v.tpN).length, top };
       if (tk === search.token && $('#setval')) $('#setval').innerHTML = setValHTML(); });
   }
   const setValHTML = () => { const v = SETVAL[sset.g === 'pkm' ? 'pkm:' + sset.x.id : 'ygo:' + sset.x.name];
     if (!v || v.busy) return `<div class="ov">Prix du marché</div><div class="snum"><b class="hint">…</b></div><div class="hint">Calcul de la valeur du set…</div>`;
     if (!v.n) return `<div class="ov">Prix du marché</div><div class="snum"><b class="hint">—</b></div><div class="hint">Pas encore de prix pour cette extension.</div>`;
     return `<div class="ov">Prix du marché</div><div class="svtop"><div class="snum"><b>${eur(v.tot)}</b><span>set complet<small>${v.n} carte${v.n > 1 ? 's' : ''} cotée${v.n > 1 ? 's' : ''}</small></span></div></div>
-      <div class="stop3 fadeb">${v.top.map(c => `<button type="button" class="topc" data-id="${esc(c.id)}"><span class="ti">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer"${sset.g === 'pkm' ? ` data-cid="${esc(c.id)}" data-clang="${esc(c.lang || 'fr')}"` : ''} onerror="wlcImgFail(this)">` : ''}</span><span class="tn">${esc(c.name)}</span><b>${eur(c.price)}</b></button>`).join('')}</div>`; };
+      <div class="stop3 fadeb">${v.top.map(c => `<button type="button" class="topc" data-id="${esc(c.id)}"><span class="ti">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer"${sset.g === 'pkm' ? ` data-cid="${esc(c.id)}" data-clang="${esc(c.lang || 'fr')}"` : ''} onerror="wlcImgFail(this)">` : ''}</span><span class="tn">${esc(c.name)}</span><b${c.approx ? ` title="${APX_T}"` : ''}>${c.approx ? '≈ ' : ''}${eur(c.price)}</b></button>`).join('')}</div>`; };
   // Total master set : toutes les versions de toutes les cartes (calculé une fois par ouverture, en arrière-plan)
   if (sset && sset.g === 'pkm' && s.masterFor !== sset.x.id && (s.groups.intl.briefs.length || s.groups.asia.briefs.length)){
     s.masterFor = sset.x.id;
@@ -5995,7 +6003,8 @@ function renderConfigure(card, pre){
   let curKey0 = o.printKey || '';
   const syncYgCm = async (p, key) => { if (card.game !== 'ygo') return; card.cmY = null;
     const r = await ygCmOf(p).catch(() => null); if (!$('#cfgCm') || ($('#cprint') ? $('#cprint').value : '') !== key) return;
-    if (!r){ if (p){ card.prices = { ...card.prices, normal: null }; setCmPrice(null); } return; }   // produit inconnu : pas de prix, plutôt que celui de la rareté précédente
+    if (!r){ if (p){ card.prices = { ...card.prices, normal: null }; setCmPrice(null);
+      const t = p.ocg ? null : await tpTrend(p).catch(() => null); if (t && t.usd > 0 && ($('#cprint') ? $('#cprint').value : '') === key) setApprox(t.usd * FX); } return; }   // produit inconnu : pas de prix, plutôt que celui de la rareté précédente
     card.cmY = { k: key, pid: r.pid };
     $('#cfgCm').href = cmUrl({ ...card, printCode: p.code, printKey: key, cmLink: pre.cmLink });
     card.prices = { ...card.prices, normal: r.price ?? null }; setCmPrice(r.price, r.trend); };

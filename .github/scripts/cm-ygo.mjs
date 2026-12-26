@@ -89,7 +89,7 @@ for (const [id, list] of Object.entries(byExp)){
       const x = tpKeys.length === 1 ? tpKeys[0] : prints[0]; put(x.code, x.key || `${x.code}|${norm(x.rarity)}`, ps[0]); stats.exact++; continue; }
     if (ps.length === 1 && prints.length && new Set(prints.map(x => reg(x.code) + '|' + norm(x.rarity))).size === 1){ prints.forEach(x => put(x.code, `${x.code}|${norm(x.rarity)}`, ps[0])); stats.exact++; continue; }
     const all = [...new Map(prints.map(x => [`${x.code}|${norm(x.rarity)}`, x])).entries()].map(([key, x]) => ({ ...x, key }));
-    const cands = tpKeys.length === ps.length ? tpKeys : (expPre[id] || expSer[id]) && all.length === ps.length && new Set(all.map(x => reg(x.code) + norm(x.rarity))).size === all.length ? all : null;
+    const cands = tpKeys.length === ps.length ? tpKeys : (expPre[id] || expSer[id] || ser(expName[id])) && all.length === ps.length && new Set(all.map(x => reg(x.code) + norm(x.rarity))).size === all.length ? all : null;
     if (!cands){ stats.skipped += ps.length; continue; }
     const byCm = [...ps].sort((a, b) => cmVal(b.idProduct) - cmVal(a.idProduct) || a.idProduct - b.idProduct);
     // Prix TCGplayer connus pour toutes les impressions : on apparie par prix ; sinon par rang de rareté
