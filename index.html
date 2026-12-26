@@ -1519,6 +1519,10 @@ const YADD = { '10000000': [{ code: 'JMP-EN004', set: SJ, rarity: 'Secret Rare',
   '46986414': [{ code: 'ADC1-EN001', set: 'Collaborations', rarity: 'Prismatic Secret Rare', from: 'Adidas collaboration card' }] };   // Magicien Sombre Adidas (Yugipedia)
 // Date d'une impression : celle de son numéro de magazine d'origine, pas celle de la série regroupée
 const yDate = (dates, p) => p ? (dates || {})[p.from ? yDec(p.from).toLowerCase() : p.set] || '' : '';
+// Dates que YGOPRODeck n'a pas ou donne fausses, d'après Yugipedia (data/ydates.json, refait chaque semaine) ; « 2004-12 » ou « 2004 » quand le jour n'est pas connu
+let yFixP = null;
+const yFixDates = () => yFixP ||= fetch('data/ydates.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+const dFr = (d, month = 'long') => d ? new Date(d).toLocaleDateString('fr-FR', { timeZone: 'UTC', year: 'numeric', ...(d.length > 4 ? { month } : {}), ...(d.length > 7 ? { day: 'numeric' } : {}) }) : '';
 // data/ygsets.json (refait chaque jour) : nom → [nombre de cartes différentes, carte de couverture, cartes si extension regroupée]
 let ygInfoP = null;
 const ygInfo = () => ygInfoP ||= fetch('data/ygsets.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : {}).catch(() => ({}));
@@ -1750,7 +1754,7 @@ const API = {
     };
   },
   ygoUrl(params, lang){ return `https://db.ygoprodeck.com/api/v7/cardinfo.php?${params}${lang && lang !== 'en' ? '&language=' + lang : ''}`; },
-  ygoSearch(q, lang){ return cached(`ys17:${lang}:${q.toLowerCase()}`, () => this._ygoSearch(q, lang)); },
+  ygoSearch(q, lang){ return cached(`ys18:${lang}:${q.toLowerCase()}`, () => this._ygoSearch(q, lang)); },
   async _ygoSearch(q, lang){
     const get = (l, term = q) => this.getJSON(this.ygoUrl(`fname=${encodeURIComponent(term)}&num=60&offset=0`, l)).then(r => r && Array.isArray(r.data) ? r.data : []);
     if (lang === 'en') return (await get('en')).map(c => this.ygoNorm(c, lang));
@@ -1779,7 +1783,7 @@ const API = {
     return loc.map(c => this.ygoNorm(c, lang)).concat(more.map(c => ({ ...this.ygoNorm(c, lang), noLocalName: true })));
   },
   // Carte pas encore traduite dans cette langue : on garde la version anglaise (nom anglais), avec la langue demandée
-  ygoCard(id, lang){ return cached(`yc15:${lang}:${id}`, async () => (await this._ygoCard(id, lang))
+  ygoCard(id, lang){ return cached(`yc16:${lang}:${id}`, async () => (await this._ygoCard(id, lang))
     || (lang !== 'en' ? await this._ygoCard(id, 'en').then(c => c && { ...c, lang }) : null)); },
   async _ygoCard(id, lang){
     const r = await this.getJSON(this.ygoUrl(`id=${encodeURIComponent(id)}`, lang));
@@ -2069,7 +2073,7 @@ async function matchYgo(L, lang){
 /* Une impression = code + rareté (un même code peut exister en plusieurs raretés) */
 // Édition reprise d'un lien Cardmarket (absente de la base, ex. produit japonais OCG) : clé « @extension|rareté », sans code
 // Raretés erronées de YGOPRODeck, corrigées d'après TCGplayer : data/yfix.json (« code|rareté » → vraies raretés), refait chaque jour
-let YFIX = { 'RA05-EN136|force-SMW': ['Ultra Rare', 'Starlight Rare'], 'RA04-EN055|Cr': ["Collector's Rare"] };
+let YFIX = { 'NKC1-EN001|Secret Rare': ['Prismatic Secret Rare'], 'RA05-EN136|force-SMW': ['Ultra Rare', 'Starlight Rare'], 'RA04-EN055|Cr': ["Collector's Rare"] };
 const YBAD = /^(\d+|new|reprint|new artwork|.*\bdebut)$/i;
 const YFIX_READY = fetch('data/yfix.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : {}).then(j => { YFIX = { ...YFIX, ...j }; }).catch(() => {});
 const printKey = p => !p ? '' : p.link ? `@${p.set}|${p.rarity}` : `${p.code}|${p.rarity}${p.ea ? '|EA' : ''}`;
@@ -2415,8 +2419,8 @@ async function printArt(code){
 let ygoDates = null;
 async function getYgoDates(){
   if (ygoDates) return ygoDates;
-  const list = await cached('ysets4', () => API.getJSON('https://db.ygoprodeck.com/api/v7/cardsets.php')
-    .then(r => Array.isArray(r) ? r.flatMap(s => { const n = ysn(s.set_name), d = s.tcg_date || ''; return BYCODE.has(n) ? [[yDec(s.set_name).toLowerCase(), d], [n, d]] : [[n, d]]; }).sort((a, b) => a[1].localeCompare(b[1])) : null)).catch(() => null);
+  const list = await cached('ysets5', () => Promise.all([API.getJSON('https://db.ygoprodeck.com/api/v7/cardsets.php'), yFixDates()])
+    .then(([r, fx]) => Array.isArray(r) ? r.flatMap(s => { const n = ysn(s.set_name), d = fx[yDec(s.set_name).toLowerCase()] || s.tcg_date || ''; return BYCODE.has(n) ? [[yDec(s.set_name).toLowerCase(), d], [n, d]] : [[n, d]]; }).sort((a, b) => a[1].localeCompare(b[1])) : null)).catch(() => null);
   ygoDates = Object.fromEntries(list || []);
   return ygoDates;
 }
@@ -3421,7 +3425,7 @@ const SORTS = { set: [['num', 'Numéro'], ['down', 'Prix décroissant'], ['up', 
 const sortOf = set => { const l = SORTS[set ? 'set' : 'q'], v = (state.sort || {})[set ? 'set' : 'q']; return l.some(x => x[0] === v) ? v : l[0][0]; };
 // Numéro d'une carte Yu-Gi-Oh! dans son extension : « RA04-EN055 », « LOB-E003 », « L5DD-ENY07 » (deck Y)…
 // Promos regroupées : par date de sortie du produit d'origine, puis par numéro
-const serKey = c => { const d = c.yg.prints.map(p => yDate(YDATES, p)).filter(Boolean).sort()[0] || '9999', m = String(ygCode(c) || '').toUpperCase().match(/^([A-Z0-9]+)-([A-Z]*)(\d+)(\?*)/);
+const serKey = c => { const d0 = c.yg.prints.map(p => yDate(YDATES, p)).filter(Boolean).sort()[0] || '9999', d = d0 + '-99-99'.slice(d0.length - 4 || 0), m = String(ygCode(c) || '').toUpperCase().match(/^([A-Z0-9]+)-([A-Z]*)(\d+)(\?*)/);
   return m ? [d, m[1], m[2], m[4] ? 999 : +m[3]] : [d, '~', '', 0]; };
 const codeSort = (a, b, byCd) => { if (byCd && a.yg && b.yg && YSER.has(a.yg.set)){ const x = serKey(a), y = serKey(b); return x[0].localeCompare(y[0]) || x[1].localeCompare(y[1]) || x[2].localeCompare(y[2]) || x[3] - y[3]; }
   if (byCd) return codeRank(ygCode(a)) - codeRank(ygCode(b));
@@ -4045,8 +4049,8 @@ async function getHomeSets(){
   const today = new Date().toISOString().slice(0, 10);
   const [ps, ys, series] = await Promise.all([
     cached('home2:psets', () => API.getJSON('https://api.tcgdex.net/v2/fr/sets')).catch(() => []),
-    cached('home9:ysets', () => API.getJSON('https://db.ygoprodeck.com/api/v7/cardsets.php').then(r => Array.isArray(r)
-      ? [...r].sort((a, b) => (b.tcg_date || '').localeCompare(a.tcg_date || ''))
+    cached('home10:ysets', () => Promise.all([API.getJSON('https://db.ygoprodeck.com/api/v7/cardsets.php'), yFixDates()]).then(([r, fx]) => Array.isArray(r)
+      ? r.map(x => ({ ...x, tcg_date: fx[yDec(x.set_name).toLowerCase()] || x.tcg_date })).sort((a, b) => (b.tcg_date || '').localeCompare(a.tcg_date || ''))
           .map(x => ({ name: ysn(x.set_name), code: x.set_code, n: x.num_of_cards, date: x.tcg_date || '', img: x.set_image || null }))
           // Extension regroupée : dates de la première et de la dernière sortie
           .filter((x, i, l) => { const j = l.findIndex(y => y.name === x.name); if (j === i){ if (x.name === SJ) Object.assign(x, { code: 'JUMP', img: null }); if (YSER.has(x.name)) Object.assign(x, { code: YSER.get(x.name), img: null }); return true; } if (BYCODE.has(x.name) && x.date) l[j].date0 = x.date; return false; }) : [])).catch(() => []),
@@ -4267,7 +4271,7 @@ function setTileHTML(g, x, k){
       <div class="lg">${src ? `${g === 'pkm' ? `<img class="lgbg" src="${esc(src)}" alt="" aria-hidden="true" loading="lazy"${fb ? ` data-fb="${esc(fb)}"` : ''} onerror="if(this.dataset.fb){this.src=this.dataset.fb;delete this.dataset.fb}else this.remove()">` : ''}${g === 'ygo' ? `<img class="lgbg" alt="" aria-hidden="true"${cut ? ` src="${esc(cut.u)}"` : ''}>` : ''}<img class="lgi${g !== 'ygo' ? '' : cut ? cut.dk ? ' dk' : '' : ' wait' + (yimg ? '' : ' ph')}" src="${esc(cut ? cut.u : src)}" alt="" loading="lazy" referrerpolicy="no-referrer"${yimg && !cut ? ' crossorigin="anonymous"' : ''}${g === 'ygo' && !cut ? ' onload="wlcCut(this)"' : ''}${fb ? ` data-fb="${esc(fb)}"` : ''}${yimg && cov ? ` data-fb2="${esc(cov)}"` : ''} onerror="if(this.dataset.fb){this.removeAttribute('crossorigin');this.classList.add('ph');this.src=this.dataset.fb;delete this.dataset.fb}else if(this.dataset.fb2){this.src=this.dataset.fb2;delete this.dataset.fb2}else{const b=this.previousElementSibling;if(b&&b.classList.contains('lgbg'))b.remove();this.remove()}">` : g === 'pkm' ? sym : ''}</div>
       <div class="sinfo">
         <div class="tname" title="${esc(x.name)}">${esc(x.name)}</div>
-        <div class="tsub">${yearsOf(x) || (x.date ? new Date(x.date).toLocaleDateString('fr-FR', { day:'numeric', month:'short', year:'numeric' }) : '')}</div>
+        <div class="tsub">${yearsOf(x) || dFr(x.date, 'short')}</div>
         <div class="sfoot"><div class="sbar"><div class="prog ${x.n && own >= x.n ? 'full' : ''}"><i style="width:${pc}%"></i></div>
           <span class="scount">${x.empty ? 'Liste des cartes pas encore disponible' : own ? `<b>${own}</b> sur ${x.n || '?'}` : `${x.n || '?'} carte${x.n > 1 ? 's' : ''}`}${mt && mt > (x.n || 0) ? ` · <i title="Master set : toutes les versions">${verCount(g, x)} / ${mt} versions</i>` : ''}</span></div>${sym ? `<span class="ssym">${sym}</span>` : ''}</div>
       </div>
@@ -4436,7 +4440,7 @@ async function openSet(g, x){
     const get = l => API.getJSON(API.ygoUrl(ids ? `id=${ids.join(',')}` : `cardset=${encodeURIComponent(x.name)}`, l)).then(r => r && Array.isArray(r.data) ? r.data : []).catch(() => []);
     // Cartes de l'extension (nom français si traduit, sinon anglais)
     if (BYCODE.has(x.name) && !YDATES) YDATES = await getYgoDates().catch(() => null) || {};   // rangement par date
-    const cards = await cached(`yset14:${x.name}`, async () => { const [fr, en] = await Promise.all([get('fr'), get('en')]);
+    const cards = await cached(`yset15:${x.name}`, async () => { const [fr, en] = await Promise.all([get('fr'), get('en')]);
       const seen = new Set(fr.map(c => String(c.id)));
       return fr.map(c => API.ygoNorm(c, 'fr')).concat(en.filter(c => !seen.has(String(c.id))).map(c => ({ ...API.ygoNorm(c, 'fr'), noLocalName: true }))); }).catch(() => []);
     if (tok !== s.token) return;
@@ -4558,7 +4562,7 @@ function renderResults(msg){
     if (todo.length && TCGPV) Promise.all(todo.map(c => loadSpecials(c).catch(() => []))).then(r => { if (tk === s.token && viewOf(fset) === 'all' && r.some(x => x.length)) renderResults(); }); }
   const head = sset ? `<div class="shead"><div class="gridhead">
         <div class="stitle"><button class="btn ghost backsq" id="setBack" aria-label="Retour aux extensions" title="Retour aux extensions"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="cover">Extensions · ${GAMES[sset.g].label}</div><h3 class="xh">${esc(s.label)}</h3></div>
-        ${yearsOf(sset.x) ? `<span class="count">Sorties de ${yearsOf(sset.x).replace(' – ', ' à ')}</span>` : sset.x.date ? `<span class="count">Sortie le ${new Date(sset.x.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span>` : ''}
+        ${yearsOf(sset.x) ? `<span class="count">Sorties de ${yearsOf(sset.x).replace(' – ', ' à ')}</span>` : sset.x.date ? `<span class="count">Sortie ${sset.x.date.length > 7 ? 'le' : 'en'} ${dFr(sset.x.date)}</span>` : ''}
         ${busy.length ? `<span class="hint">Recherche : ${busy.join(', ')}…</span>` : ''}</div>
       <div class="sstats"><div class="sgroup" id="setprog">${setProgHTML()}</div>
         <div class="scard sval" id="setval">${setValHTML()}</div></div></div>`
@@ -5820,7 +5824,7 @@ async function openCardSet(card, ygSet){
   openSet('pkm', x || { id: sid, name: setTitle(card.set), lang: card.lang === 'ja' ? 'ja' : card.imgLang === 'en' && card.lang === 'en' ? 'en' : 'fr' });
 }
 // Date de sortie d'une carte = date de sortie de son extension (TCGdex ; cartes japonaises : liste de Dex)
-const frDate = d => d ? new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
+const frDate = d => dFr(d) || '—';
 async function pkmSetDate(card){
   const dx = String(card.id || '').match(/^dx:(.+)-[^-]+$/), sid = pkSid(card);
   if (dx || card.lang === 'ja'){ const S = await dexJpSets();

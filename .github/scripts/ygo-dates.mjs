@@ -1,0 +1,30 @@
+// Dates de sortie Yu-Gi-Oh! corrigées avec Yugipedia → data/ydates.json (nom en minuscules → « 2012-08-07 », « 2004-12 » ou « 2004 » selon la précision connue).
+// Seulement les extensions que YGOPRODeck date mal ou pas du tout. 50 pages par demande, une demande toutes les 2 s ; refus (403 / 429) : on s'arrête sans rien changer.
+import { writeFile } from 'node:fs/promises';
+const UA = 'WishlistCollectible/1.0 (https://github.com/mame75/wishlist-collectible)', wait = ms => new Promise(r => setTimeout(r, ms));
+const dec = n => String(n).replace(/&apos;|&#0?39;/g, "'").replace(/&amp;/g, '&');
+const SKIP = new Set(['yu-gi-oh! advent calendar']);   // page d'un autre calendrier (2011)
+const sets = await (await fetch('https://db.ygoprodeck.com/api/v7/cardsets.php', { headers: { 'User-Agent': UA } })).json();
+const names = [...new Map(sets.map(s => [dec(s.set_name), s.tcg_date || ''])).entries()].filter(([n]) => !/[[\]{}|#<>]/.test(n) && !SKIP.has(n.toLowerCase()));
+const MON = 'january february march april may june july august september october november december'.split(' ');
+const iso = t => { t = t.replace(/<.*/, '').replace(/[[\]{}]/g, '').trim().toLowerCase(); const p = n => String(n).padStart(2, '0'); let m;
+  if ((m = t.match(/^([a-z]+) (\d{1,2}),? (\d{4})$/)) && MON.includes(m[1])) return `${m[3]}-${p(MON.indexOf(m[1]) + 1)}-${p(m[2])}`;
+  if ((m = t.match(/^(\d{1,2}) ([a-z]+),? (\d{4})$/)) && MON.includes(m[2])) return `${m[3]}-${p(MON.indexOf(m[2]) + 1)}-${p(m[1])}`;
+  if ((m = t.match(/^([a-z]+),? (\d{4})$/)) && MON.includes(m[1])) return `${m[2]}-${p(MON.indexOf(m[1]) + 1)}`;
+  return /^\d{4}$/.test(t) ? t : ''; };
+const out = {}; let seen = 0;
+for (let i = 0; i < names.length; i += 50){ const l = names.slice(i, i + 50); if (i) await wait(2000);
+  const r = await fetch('https://yugipedia.com/api.php', { method: 'POST', headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', prop: 'revisions', rvprop: 'content', rvslots: 'main', redirects: '1', titles: l.map(x => x[0]).join('|') }) });
+  if (!r.ok){ console.log('refus', r.status); process.exit(0); }
+  const j = await r.json(), to = {}, pg = {}; [...(j.query?.normalized || []), ...(j.query?.redirects || [])].forEach(x => { to[x.from] = x.to; });
+  (j.query?.pages || []).forEach(p => { pg[p.title] = p.revisions?.[0].slots.main.content || ''; });
+  for (const [n, base] of l){ let t = n; for (let k = 0; k < 4 && to[t]; k++) t = to[t]; if (!pg[t]) continue; seen++;
+    const d = Object.fromEntries([...pg[t].matchAll(/^\s*\|\s*(en|na|eu|oc|fr|de|it|sp|pt)_release_date\s*=\s*(.+)$/gim)].map(m => [m[1].toLowerCase(), iso(m[2])]).filter(x => x[1]));
+    const y = [d.en, d.na, d.eu, d.oc].filter(Boolean).sort((a, b) => b.length - a.length)[0]; if (!y) continue;   // la plus précise, dans cet ordre
+    const same = new Set(Object.values(d)).size === 1, days = Math.abs(Date.parse(y) - Date.parse(base)) / 864e5;
+    const near = Object.values(d).some(x => x.length === 10 && Math.abs(Date.parse(x) - Date.parse(base)) < 3 * 864e5);
+    const fix = !base || (y.length === 10 ? !near && (days > 31 || same || base.endsWith('-01-01')) : y.length === 7 ? base.slice(0, 7) !== y || base.endsWith('-01') : base.slice(0, 4) !== y || base.endsWith('-01-01'));
+    if (fix) out[n.toLowerCase()] = y; } }
+console.log('pages lues', seen, '/', names.length, '· dates corrigées', Object.keys(out).length);
+if (seen > 700) await writeFile('data/ydates.json', JSON.stringify(out, null, 0).replace(/","/g, '",\n"'));
