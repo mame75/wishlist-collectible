@@ -106,6 +106,10 @@ for (const p of prods.products) if (MAN[p.idProduct]) put(MAN[p.idProduct].split
 // Contrôle : promos encore sans produit
 { const miss = Object.values(printsOf).flat().filter(x => ser(x.set) && !Object.keys(out[x.code.split('-')[0]] || {}).some(k => k.startsWith(x.code + '|'))).map(x => x.code);
   stats.promoMiss = [...new Set(miss)].sort().join(' '); stats.expPre = Object.entries(expPre).map(x => x.join(':')).join(' '); }
+// Série Mattel 3 : produits de l'extension Cardmarket (contrôle du 26/12/2026 : Black Luster Soldier ou Kuriboh Ailé LV10 ?)
+{ const e = (prods.products.find(p => p.idProduct === 102468) || {}).idExpansion; stats.mattel3 = (byExp[e] || []).map(p => `${p.idProduct} ${p.name}`).join(' ; ');
+  const g = (await get('https://tcgcsv.com/tcgplayer/2/groups').catch(() => ({ results: [] }))).results.filter(x => /mattel|action figure/i.test(x.name));
+  for (const x of g){ const l = (await get(`https://tcgcsv.com/tcgplayer/2/${x.groupId}/products`).catch(() => ({ results: [] }))).results; stats['tcg ' + x.name] = l.map(q => `${q.productId} ${q.name} ${((q.extendedData || []).find(d => d.name === 'Number') || {}).value || ''}`).join(' ; '); } }
 await rm('data/probe/cmy-small.json', { force: true });
 await rm('data/cmy', { recursive: true, force: true });
 await mkdir('data/cmy', { recursive: true });
