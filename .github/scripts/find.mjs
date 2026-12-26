@@ -1,5 +1,6 @@
 // Page « Recherche » (26/12/2026, demande d'Ivan) : liste de toutes les cartes internationales des deux jeux → data/find.
 //   pkm.json  : cartes Pokémon (TCGdex) · pkm-p.json : leurs prix · ygo.json : cartes Yu-Gi-Oh! (YGOPRODeck) · ygo-p.json : prix de chaque impression
+//   pkm-v.json : versions de chaque carte Pokémon (vue « Toutes ») : normale, holo, reverse, 1re édition, Master Ball, tampons… et leurs prix
 //   pkm-src.json : détails TCGdex déjà lus (rareté, type, illustrateur, produits), pour ne demander chaque jour que les nouvelles cartes
 // Prix : moyenne Cardmarket 7 jours (data/cmpg, refait chaque jour), même calcul que la fiche. Listes et prix sont séparés : seuls les prix changent chaque jour.
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
@@ -14,6 +15,26 @@ const r2 = v => v >= 10 ? Math.round(v * 10) / 10 : Math.round(v * 100) / 100, h
 await mkdir('data/find', { recursive: true });
 const G = await dir('data/cmpg'), guide = (g, pid) => pid ? (G[`${g}-${Math.floor(pid / 20000)}`] || {})[pid] || null : null;
 
+/* ---- Versions spéciales des cartes Pokémon : mêmes sources et mêmes règles que loadSpecials, cmFamilySpecs et specialCmPid dans index.html ----
+   Résultat : { s: [[type, libellé, produit TCGplayer, photo ?, prix, produit Cardmarket]], f: [[produit Cardmarket, nom, n°, code, photo, note, prix], …] (métacarte : la 1re ligne est la carte elle-même), p: versions Pokécardex } */
+async function versions(CT){
+  const TV = await dir('data/tcgpv'), ADD = await dir('data/cmadd'), META = await dir('data/ct/meta'), MC = await dir('data/ct/mc'), PX = await dir('data/pcxvar');
+  const ct = tp => ((CT[Math.floor(tp / 20000)] || {})[tp] || [])[0] || null, key = n => n.split('/')[0].trim().toLowerCase().replace(/^([a-z]*)0+(\d)/, '$1$2');
+  const num = x => { const m = String(x || '').split('/')[0].match(/(\d+)\s*$/); return m ? +m[1] : null; }, RANK = { pokeball: 0, ball: 1, energy: 2, masterball: 3 }, val = (g, ...k) => { for (const i of k) if (g && g[i] > 0) return r2(g[i]); return 0; };
+  return (set, lid, pid) => {
+    const k = key(lid), seen = new Set(), sp = ((TV[set] || {})[k] || []).slice().sort((a, b) => b[3] - a[3]).filter(x => !seen.has(x[0] + x[1]) && seen.add(x[0] + x[1]));
+    const mid = pid && (META[Math.floor(pid / 20000)] || {})[pid], rows = (mid && (MC[Math.floor(mid / 5000)] || {})[mid]) || [], me = rows.find(r => r[0] === Number(pid));
+    const fam = !me || !me[1] ? [] : rows.filter(r => r !== me && r[1] && !/\s(JP|Japanese|Korean|KR|Chinese|Simplified Chinese|Traditional Chinese|CN)$/i.test(r[1])
+      && ((r[1].startsWith(me[1] + ' ') && num(r[3]) != null && num(r[3]) === num(me[3]) && /^[a-z]/i.test(r[1].slice(me[1].length + 1))) || (/metal/i.test(`${r[7]}`) && me[2])));
+    const px = (PX[set] || {})[k] || null; if (!sp.length && !fam.length && !px && set !== 'base1') return null;
+    // Produit Cardmarket de chaque version : CardTrader, sinon l'ordre V1, V2… quand le nombre de versions correspond
+    const adds = pid && (ADD[Math.floor(pid / 20000)] || {})[pid], cm = sp.map(x => ct(x[2])), known = new Set(cm.filter(Boolean)), rest = sp.map((x, i) => i).filter(i => !cm[i]).sort((a, b) => (RANK[sp[a][0]] ?? 4) - (RANK[sp[b][0]] ?? 4));
+    if (adds){ const free = adds.filter(i => !known.has(i)); if (free.length === rest.length) rest.forEach((i, z) => { cm[i] = free[z]; }); }
+    const o = {}; if (sp.length) o.s = sp.map(([a, l, p, ph], i) => [a, l, p, ph ? 1 : 0, val(guide('pkm', cm[i]), 0, 4, 3), cm[i] || 0]);
+    if (me && (fam.length || set === 'base1')) o.f = [me, ...fam].map(r => [r[0], r[1], r[2], r[3], r[4], r[7], val(guide('pkm', r[0]), 0, 1, 3)]);
+    if (px) o.p = px; return Object.keys(o).length ? o : null; };
+}
+
 /* ---- Pokémon ---- */
 try {
   const T = 'https://api.tcgdex.net/v2', [fr, en, sFr, sEn] = await Promise.all([get(`${T}/fr/cards`), get(`${T}/en/cards`), get(`${T}/fr/sets`), get(`${T}/en/sets`)]);
@@ -23,13 +44,16 @@ try {
   const list = [...fr.map(c => ({ ...c, lang: 'fr' })), ...en.filter(c => !frSets.has(sid(c.id))).map(c => ({ ...c, lang: 'en' }))].filter(c => !POCKET.test(sid(c.id)));
   const src = await load('data/find/pkm-src.json', {}), day = Math.floor(Date.now() / 864e5), h = s => { let x = 0; for (const c of s) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x; };
   // Nouvelles cartes, cartes incomplètes (sans rareté ou sans produit : une fois par semaine), et un trentième des autres
-  const todo = list.filter(c => { const s = src[c.id]; return !s || ((!s[0] || !s[4]) ? (h(c.id) + day) % 7 === 0 : (h(c.id) + day) % 30 === 0); });
+  const todo = list.filter(c => { const s = src[c.id]; return !s || s.length < 8 || ((!s[0] || !s[4]) ? (h(c.id) + day) % 7 === 0 : (h(c.id) + day) % 30 === 0); });
   console.log('Pokémon :', list.length, 'cartes, à lire', todo.length); let bad = 0;
   await pool(todo, 14, async c => { const d = await get(`${T}/${c.lang}/cards/${encodeURIComponent(c.id)}`); if (!d){ bad++; return; }
     const v = d.variants || {}, tp = Object.values((d.pricing && d.pricing.tcgplayer) || {}).map(x => x && x.productId).find(Boolean) || null;
-    src[c.id] = [/^(none|sans raret[ée])$/i.test(d.rarity || '') ? '' : d.rarity || '', (d.types || []).join('/'), d.category || '', d.illustrator || '', (d.pricing && d.pricing.cardmarket && d.pricing.cardmarket.idProduct) || 0, tp || 0, v.holo && !v.normal && !v.reverse ? 1 : 0]; });
+    src[c.id] = [/^(none|sans raret[ée])$/i.test(d.rarity || '') ? '' : d.rarity || '', (d.types || []).join('/'), d.category || '', d.illustrator || '', (d.pricing && d.pricing.cardmarket && d.pricing.cardmarket.idProduct) || 0, tp || 0, v.holo && !v.normal && !v.reverse ? 1 : 0,
+      // versions : 1 normale, 2 holo, 4 reverse, 8 1re édition
+      (v.normal ? 1 : 0) + (v.holo ? 2 : 0) + (v.reverse ? 4 : 0) + (v.firstEdition || Object.keys((d.pricing && d.pricing.tcgplayer) || {}).some(k => /^1st/i.test(k)) ? 8 : 0)]; });
   if (bad) console.log('non lues', bad);
-  const CT = await dir('data/ct/pkm'), sets = dict(), rar = dict(), illus = dict(), typ = dict(), cat = dict(), path = {}, cards = [], prices = [], pids = {};
+  const CT = await dir('data/ct/pkm'), sets = dict(), rar = dict(), illus = dict(), typ = dict(), cat = dict(), path = {}, cards = [], prices = [], pids = {}, vers = [], spec = {};
+  const V = await versions(CT);
   const pathOf = (img, lang) => { const m = String(img || '').match(/\/(?:fr|en)\/([^/]+\/[^/]+)\/[^/]+$/); return m ? m[1] : ''; };
   for (const c of list){ const s = src[c.id]; if (!s) continue; const S = sid(c.id), e = enOf.get(c.id), fi = c.lang === 'fr' && c.image, ei = (c.lang === 'en' && c.image) || (e && e.image);
     path[S] ||= pathOf(fi || ei); const im = (fi ? 1 : 0) + (ei ? 2 : 0);
@@ -37,10 +61,13 @@ try {
     const ct = s[5] ? ((CT[Math.floor(s[5] / 20000)] || {})[s[5]] || [])[0] : 0; let pid = ct || s[4]; if (!ct && pid){ if (pids[S + pid]) pid = 0; else pids[S + pid] = 1; }
     const g = guide('pkm', pid), p = g ? g[0] ?? g[1] ?? g[3] : null;
     cards.push([sets(S), c.localId ?? c.id.slice(S.length + 1), c.name, rar(s[0]), typ(s[1]), cat(s[2]), illus(s[3]), im + (s[6] ? 4 : 0) + (c.lang === 'en' ? 8 : 0), ...(im ? [] : [s[5] || 0])]);
-    prices.push(p > 0 ? r2(p) : 0); }
+    prices.push(p > 0 ? r2(p) : 0);
+    const bits = /^ecard[23]-H\d+$/.test(c.id) ? 2 : s[7] || 0, rev = bits & 4 && g ? g[4] ?? g[5] : null; vers.push(rev > 0 ? [bits, r2(rev)] : bits);
+    const x = V(S, String(c.localId ?? ''), pid); if (x) spec[cards.length - 1] = x; }
   const body = { sets: sets.list(), path: sets.list().map(s => path[s] || ''), rar: rar.list(), typ: typ.list(), cat: cat.list(), illus: illus.list(), c: cards }, v = hash(JSON.stringify(body));
-  await writeFile('data/find/pkm.json', JSON.stringify({ v, ...body })); await writeFile('data/find/pkm-p.json', JSON.stringify({ v, p: prices })); await writeFile('data/find/pkm-src.json', JSON.stringify(src));
-  console.log('Pokémon :', cards.length, 'cartes ·', prices.filter(Boolean).length, 'prix');
+  await writeFile('data/find/pkm.json', JSON.stringify({ v, ...body })); await writeFile('data/find/pkm-p.json', JSON.stringify({ v, p: prices })); await writeFile('data/find/pkm-v.json', JSON.stringify({ v, c: vers, s: spec }));
+  await writeFile('data/find/pkm-src.json', JSON.stringify(src));
+  console.log('Pokémon :', cards.length, 'cartes ·', prices.filter(Boolean).length, 'prix ·', Object.keys(spec).length, 'avec versions spéciales');
 } catch (e){ console.log('Pokémon :', e); }
 
 /* ---- Yu-Gi-Oh! ---- */
