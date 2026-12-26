@@ -27,6 +27,22 @@ for (const [id, list] of Object.entries(byExp)){
   const best = Object.entries(tally).sort((a, b) => b[1] - a[1])[0];
   if (best && best[1] >= Math.max(2, list.length * 0.5)) expName[id] = best[0];
 }
+// Promos : une extension Cardmarket réunit plusieurs produits YGOPRODeck (tomes de manga, jeux vidéo…) ; mêmes séries que YSERIES dans index.html
+const dec = n => String(n || '').replace(/&apos;|&#0?39;/g, "'").replace(/&amp;/g, '&');
+const SER = [['mangas', /^Yu-Gi-Oh! .*\bvolume \d+ promotional card/i], ['jeux', /^Yu-Gi-Oh! (?!GX Card Almanac).*(?:promotional cards|Limited Collector's Edition)$/i], ['mattel', /^Mattel Action Figure/i],
+  ['collab', /collaboration cards?$| Sweepstakes$/i], ['tour', /^Pharaoh Tour \d/i], ['trials', /^Trials of the Pharaoh - /i], ['sneak', /sneak peek participation|premiere! promotional/i], ['sj', /^(?:Swedish |Weekly )?Shonen Jump (?!Championship)/i]];
+const ser = n => (SER.find(x => x[1].test(dec(n))) || [])[0];
+const expSer = {};
+for (const [id, list] of Object.entries(byExp)) if (!expName[id]){ const t = {};
+  for (const p of list) new Set((printsOf[norm(p.name)] || []).map(x => ser(x.set)).filter(Boolean)).forEach(k => { t[k] = (t[k] || 0) + 1; });
+  const b = Object.entries(t).sort((a, c) => c[1] - a[1])[0]; if (b && b[1] >= Math.max(2, list.length * 0.6)) expSer[id] = b[0]; }
+// Avant-premières : chez Cardmarket, la carte est dans l'extension elle-même
+const inExp = (id, x) => expName[id] ? x.set === expName[id] || x.set === expName[id] + ' Sneak Peek Participation Card' || x.set === expName[id] + ' Premiere! promotional card' : ser(x.set) === expSer[id];
+// Reliés à la main (extension « fourre-tout » 1365 de Cardmarket : collaborations, cartes à gagner), vérifiés le 26/12/2026
+const MAN = { 690827: 'ADC1-EN001|prismaticsecretrare', 848906: 'NKC1-EN001|prismaticsecretrare', 845882: 'NKC1-EN002|prismaticsecretrare', 909790: 'CRC1-EN001|normalparallelrare', 851658: 'EFC1-EN001|normalparallelrare',
+  851659: 'EFC1-ENTKN|normalparallelrare', 567443: 'SBPR-EN001|secretrare', 567444: 'SBPR-EN002|secretrare', 580609: 'SBPR-EN003|secretrare', 607662: 'SBPR-EN004|secretrare' };
+// Même numéro, codes régionaux différents (PCK-001, PCK-E001)
+const reg = c => c.replace(/-(?:EN|E)(?=\d)/, '-');
 // Versions connues de chaque impression (catalogue TCGplayer : normale, illustration étendue…) — data/tcgp
 const tp = {};
 for (const f of await readdir('data/tcgp').catch(() => [])){
@@ -48,16 +64,17 @@ const tpx = {};
 for (const f of await readdir('data/tcgpx').catch(() => [])){ const m = JSON.parse(await readFile('data/tcgpx/' + f, 'utf8').catch(() => '{}')); for (const [k, v] of Object.entries(m)) tpx[k] = v && v[0]; }
 const cmVal = pid => { const g = price[pid] || {}; return g.trend || g.avg30 || g.avg7 || 0; };
 for (const [id, list] of Object.entries(byExp)){
-  const set = expName[id]; if (!set) { stats.skipped += list.length; continue; }
+  if (!expName[id] && !expSer[id]) { stats.skipped += list.length; continue; }
   const groups = {};
   for (const p of list) (groups[norm(p.name)] ||= []).push(p);
   for (const [n, ps] of Object.entries(groups)){
-    const prints = (printsOf[n] || []).filter(x => x.set === set);
+    const prints = (printsOf[n] || []).filter(x => inExp(id, x));
     // Un même code peut exister en version normale et illustration étendue chez TCGplayer : on en tient compte
     const tpKeys = prints.flatMap(x => (tpBy[x.code] || []).filter(k => k.split('|')[1] === norm(x.rarity)).map(k => ({ ...x, key: k })));
     // Une seule version chez Cardmarket et une seule impression connue : correspondance exacte
     if (ps.length === 1 && (prints.length === 1 || tpKeys.length === 1)){
       const x = tpKeys.length === 1 ? tpKeys[0] : prints[0]; put(x.code, x.key || `${x.code}|${norm(x.rarity)}`, ps[0]); stats.exact++; continue; }
+    if (ps.length === 1 && prints.length && new Set(prints.map(x => reg(x.code) + '|' + norm(x.rarity))).size === 1){ prints.forEach(x => put(x.code, `${x.code}|${norm(x.rarity)}`, ps[0])); stats.exact++; continue; }
     const cands = tpKeys.length === ps.length ? tpKeys : null;
     if (!cands){ stats.skipped += ps.length; continue; }
     const byCm = [...ps].sort((a, b) => cmVal(b.idProduct) - cmVal(a.idProduct) || a.idProduct - b.idProduct);
@@ -71,9 +88,12 @@ for (const [id, list] of Object.entries(byExp)){
     byCm.forEach((p, i) => put(byTp[i].code, byTp[i].key, p)); stats.paired += ps.length;
   }
 }
-// Contrôle : extensions Cardmarket non reliées et leurs produits
-await mkdir('data/probe', { recursive: true });
-await writeFile('data/probe/cmy-small.json', JSON.stringify(Object.fromEntries(Object.entries(byExp).filter(([id]) => !expName[id]).map(([id, l]) => [id, l.map(p => { const g = price[p.idProduct] || {}; return [p.idProduct, p.name, g.avg7 ?? null, g.trend ?? null]; })]))));
+for (const p of prods.products) if (MAN[p.idProduct]) put(MAN[p.idProduct].split('|')[0], MAN[p.idProduct], p);
+// Contrôle : promos encore sans produit, avec les produits du même nom non reliés
+{ const used = new Set(Object.values(out).flatMap(m => Object.values(m).map(v => v[4]))), free = {}, miss = {};
+  for (const p of prods.products) if (!used.has(p.idProduct)) (free[norm(p.name)] ||= []).push([p.idProduct, p.idExpansion, expName[p.idExpansion] || expSer[p.idExpansion] || '', byExp[p.idExpansion].length]);
+  for (const [n, l] of Object.entries(printsOf)) for (const x of l) if (ser(x.set) && !Object.keys(out[x.code.split('-')[0]] || {}).some(k => k.startsWith(x.code + '|'))) miss[`${x.code}|${norm(x.rarity)}`] = [n, dec(x.set), ...(free[n] || []).filter(f => f[2] || f[3] < 60).slice(0, 8)];
+  await mkdir('data/probe', { recursive: true }); await writeFile('data/probe/cmy-small.json', JSON.stringify({ expSer, miss }, null, 0)); }
 await rm('data/cmy', { recursive: true, force: true });
 await mkdir('data/cmy', { recursive: true });
 for (const [pre, m] of Object.entries(out)) await writeFile(`data/cmy/${pre}.json`, JSON.stringify(m));
