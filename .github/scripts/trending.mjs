@@ -351,11 +351,30 @@ try {
   // Extensions : nombre de cartes différentes et carte de couverture (la première de la liste) → data/ygsets.json
   // Mêmes regroupements que ysn() dans index.html ; dans ces séries, une carte compte une fois par numéro
   const LART = 'The Lost Art Promotion', SJ = 'Shonen Jump Magazine Promos', SJ_RE = /^(?:(?:Swedish |Weekly )?Shonen Jump (?!Championship|Magazine Promos)|W?SJ Jump Pack |Limited Edition 1$|Ultimate Edition$)/;
-  const grp = n => n.startsWith(LART) ? LART : SJ_RE.test(n) ? SJ : n;
+  const YGRP = [
+    ['Avant-premières (Sneak Peek)', /sneak peek participation|premiere! promotional/i, 'SNEAK'],
+    ['Promos des mangas', /^Yu-Gi-Oh! .*\bvolume \d+ promotional card/i, 'MANGA'],
+    ['Promos des jeux vidéo', /^Yu-Gi-Oh! (?!GX Card Almanac).*(?:promotional cards|Limited Collector's Edition)$/i, 'JEUX'],
+    ['Figurines Mattel', /^Mattel Action Figure/i, 'MF'],
+    ["McDonald's", /^McDonald's Promotional/i, 'MDP'],
+    ['Collaborations', /collaboration cards?$/i, 'COLLAB'],
+    ['Pharaoh Tour', /^Pharaoh Tour \d/i, 'PT'],
+    ['Sweepstakes', / Sweepstakes$/i, 'SBPR'],
+    ['Trials of the Pharaoh', /^Trials of the Pharaoh - /i, 'OPTP']];
+  // Carte montrée sur la tuile d'une série
+  const COVER = { 'Avant-premières (Sneak Peek)': 'SP2-EN002', 'Promos des mangas': 'YG01-EN001', 'Promos des jeux vidéo': 'DDS-001', 'Figurines Mattel': 'MF02-EN003', "McDonald's": 'MP1-002',
+    Collaborations: 'NKC1-EN002', 'Pharaoh Tour': 'PT03-EN002', Sweepstakes: 'SBPR-EN003', 'Trials of the Pharaoh': 'OPTP-EN002' };
+  const grp = n => n.startsWith(LART) ? LART : SJ_RE.test(n) ? SJ : n === 'Yu-Gi-Oh! Advent Calendar' ? n + ' (2019)' : (YGRP.find(g => g[1].test(n)) || [n])[0];
+  const byNum = new Set([LART, SJ, ...YGRP.map(g => g[0])]);
+  // Jeux vidéo : PCK-001 et PCK-E001 sont le même numéro (codes régionaux)
+  const slot = (n, code) => n === 'Promos des jeux vidéo' ? String(code).replace(/-(?:EN|E)(?=\d)/, '-') : code;
   const sets = {};
   for (const c of (all && all.data) || []) for (const s of c.card_sets || []){ const n0 = String(s.set_name).replace(/&apos;|&#0?39;/g, "'").replace(/&amp;/g, '&'), n = grp(n0), e = sets[n] ||= { ids: new Set(), nums: new Set(), code: '~', id: 0 };
     if (n !== String(s.set_name)) e.ids_ = true;   // nom différent dans l'API (regroupé, ou apostrophe encodée qu'elle refuse) : la page demande les cartes par numéro
-    e.ids.add(c.id); e.nums.add(c.id + '|' + s.set_code); if (String(s.set_code) < e.code){ e.code = String(s.set_code); e.id = c.id; } }
-  if (Object.keys(sets).length > 500) await writeFile('data/ygsets.json', JSON.stringify(Object.fromEntries(Object.entries(sets).map(([n, e]) => [n, e.ids_ ? [n === LART ? e.nums.size : n === SJ ? e.nums.size + 1 : e.ids.size, e.id, [...e.ids]] : [e.ids.size, e.id]]))));
+    e.ids.add(c.id); e.nums.add(c.id + '|' + slot(n, s.set_code)); if (s.set_code === COVER[n]) e.cov = c.id; if (String(s.set_code) < e.code){ e.code = String(s.set_code); e.id = c.id; } }
+  // Cartes absentes de YGOPRODeck, ajoutées par la page (YADD) : Obélisque JMP-EN004, Magicien Sombre Adidas ADC1-EN001
+  if (sets[SJ]) sets[SJ].nums.add('10000000|JMP-EN004');
+  if (sets.Collaborations){ sets.Collaborations.ids.add(46986414); sets.Collaborations.nums.add('46986414|ADC1-EN001'); }
+  if (Object.keys(sets).length > 500) await writeFile('data/ygsets.json', JSON.stringify(Object.fromEntries(Object.entries(sets).map(([n, e]) => [n, e.ids_ ? [byNum.has(n) ? e.nums.size : e.ids.size, e.cov || e.id, [...e.ids]] : [e.ids.size, e.id]]))));
   if (Object.keys(count).length > 20){ await writeFile('data/yfix.json', JSON.stringify(fix)); console.log('raretés corrigées :', Object.keys(fix).length); }
 } catch (e) { console.log('Raretés Yu-Gi-Oh! :', e); }
