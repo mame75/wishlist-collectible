@@ -1199,7 +1199,7 @@ button.wsum:hover .wch{stroke:var(--ink)}.wrow.open .wch{transform:rotate(180deg
 .dside .qty button{width:40px;font-size:20px}
 .lpk,.lpick{gap:9px}
 /* ===== Page Recherche (26/12, maquette « piste A » validée par Ivan) : filtres à gauche, cartes en direct ===== */
-html.vfind .topbar{display:none}html.vfind .panel>.wrap{padding-top:30px}
+html.vfind{scrollbar-gutter:stable}html.vfind .topbar{display:none}html.vfind .panel>.wrap{padding-top:30px}
 .fdh{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-bottom:24px}.fdh .ptitle{margin:0}
 .fdseg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--btn);box-shadow:var(--btn-sh)}
 .fdseg button{height:42px;padding:0 18px;border:0;border-radius:11px;background:none;color:var(--ink);font:700 15px/1 Manrope,system-ui,sans-serif;cursor:pointer}.fdseg button.on{background:#f3f4f6;color:#0a0b0e}
@@ -6456,14 +6456,14 @@ function fdIndex(g, tiles, prints){
   const rk = x => (FL['rar|' + x] || {}).o ?? 900, nm = x => (FL[`set|${x}`] || { t: x }).t, last = {}; if (opts.set) tiles.forEach(t => (t._v.set || []).forEach(x => { if (!(x in last)) last[x] = t._i; }));
   const ord = { rar: (a, b) => rk(a) - rk(b), set: (a, b) => last[a] - last[b], illus: (a, b) => opts.illus.get(b) - opts.illus.get(a) || a.localeCompare(b, 'fr') };
   for (const k in opts) opts[k] = ord[k] ? [...opts[k].keys()].sort(ord[k]) : fSortOpts(k, opts[k]);
-  return { g, tiles, opts, cards: new Set(tiles.map(t => t.id)).size };
+  return { g, tiles, opts };
 }
 // Cartes qui passent les filtres (avec la version à montrer) et choix qui donnent encore des cartes
 function fdRun(D, st = fd, count = true){
-  const q = norm(st.q), min = num(st.min), max = num(st.max), sel = {}, keys = []; for (const [k, l] of Object.entries(st.f)) if (l.length){ sel[k] = new Set(l); if (k !== 'rar' && k !== 'ea') keys.push(k); }
-  const R = sel.rar, EA = sel.ea, how = fdSort(), hit = {}; for (const k in D.opts) hit[k] = new Set(); const rng = FD_RNG.map(() => false), rg = FD_RNG.map(([a, b]) => [num(a), num(b)]);
+  const q0 = norm(st.q), ws = st.q.split(/\s+/).map(norm).filter(Boolean), exact = !q0 || D.tiles.some(t => t._n.includes(q0)), min = num(st.min), max = num(st.max), sel = {}, keys = []; for (const [k, l] of Object.entries(st.f)) if (l.length){ sel[k] = new Set(l); if (k !== 'rar' && k !== 'ea') keys.push(k); }
+  const R = sel.rar, EA = sel.ea, how = st.how || fdSort(), hit = {}; for (const k in D.opts) hit[k] = new Set(); const rng = FD_RNG.map(() => false), rg = FD_RNG.map(([a, b]) => [num(a), num(b)]);
   const inP = (p, a, b) => (a == null && b == null) || (p != null && (a == null || p >= a) && (b == null || p <= b)), out = [];
-  for (const t of D.tiles){ if (q && !t._n.includes(q)) continue; const v = t._v; let fail = 0, fk = '';
+  for (const t of D.tiles){ if (q0 && !(exact ? t._n.includes(q0) : ws.every(x => t._n.includes(x)))) continue; const v = t._v; let fail = 0, fk = '';
     for (const k of keys){ let ok = false; for (const x of v[k] || []) if (sel[k].has(x)){ ok = true; break; } if (!ok){ fk = k; if (++fail > 1) break; } } if (fail > 1) continue;
     const ok = []; t._p.forEach((p, i) => { const r = !R || R.has(p.r), e = !EA || p.ea, m = inP(p.p, min, max); if (r && e && m) ok.push(i);
       if (!fail && count){ if (e && m && p.r) hit.rar && hit.rar.add(p.r); if (r && m && p.ea && hit.ea) hit.ea.add('ea'); if (r && e) rg.forEach(([a, b], z) => { if (!rng[z] && p.p != null && inP(p.p, a, b)) rng[z] = true; }); } });
@@ -6481,9 +6481,9 @@ function fdRun(D, st = fd, count = true){
 }
 // Carte prête à afficher : version choisie, prix connu tout de suite
 const fdTile = ([t, j]) => t.yg ? { ...t, ygSel: j, prices: { normal: t._p[j].p, reverse: null } } : t;
-const FD_IDEAS = { pkm: () => [['Illustrations rares', 'Les plus belles, tous prix', { f: { rar: ['Illustration rare', 'Illustration spéciale rare'] } }], ['Petits prix', 'Moins de 5 €', { max: '5' }], ['Sorties cette année', String(new Date().getFullYear()), { f: { year: [String(new Date().getFullYear())] } }],
+const FD_IDEAS = { pkm: () => [['Illustrations rares', 'Tous les prix', { f: { rar: ['Illustration rare', 'Illustration spéciale rare'] } }], ['Petits prix', 'Moins de 5 €', { max: '5' }], ['Sorties cette année', String(new Date().getFullYear()), { f: { year: [String(new Date().getFullYear())] } }],
     ['Type Feu', 'Toutes les raretés', { f: { ptype: ['fire'] } }], ['Idée cadeau', '5 à 20 €', { min: '5', max: '20' }], ['Pièces de collection', 'Plus de 100 €', { min: '100' }]],
-  ygo: () => [['Starlight Rare', 'Les plus recherchées', { f: { rar: ['starlightrare'] } }], ['Petits prix', 'Moins de 5 €', { max: '5' }], ['Sorties cette année', String(new Date().getFullYear()), { f: { year: [String(new Date().getFullYear())] } }],
+  ygo: () => [['Starlight Rare', 'Tous les prix', { f: { rar: ['starlightrare'] } }], ['Petits prix', 'Moins de 5 €', { max: '5' }], ['Sorties cette année', String(new Date().getFullYear()), { f: { year: [String(new Date().getFullYear())] } }],
     ['Attribut Ténèbres', 'Toutes les raretés', { f: { attr: ['dark'] } }], ['Idée cadeau', '5 à 20 €', { min: '5', max: '20' }], ['Pièces de collection', 'Plus de 100 €', { min: '100' }]] };
 const fdReset = () => { Object.assign(fd, { q: '', f: {}, min: '', max: '', sc: 0, y: 0 }); };
 const fdToggle = (k, v) => { const l = fd.f[k] || []; fd.f[k] = l.includes(v) ? l.filter(x => x !== v) : [...l, v]; };
@@ -6536,9 +6536,10 @@ function fdShow(D, keep){
   if (!keep){ const y = $('.fdg').getBoundingClientRect().top + scrollY - 16; if (scrollY > y) window.scrollTo(0, y); }   // nouveau choix : retour en haut des cartes, sans bouger la colonne
   const fb = `<button type="button" class="tb fdf" id="fdF">${ICO_F}<span>Filtres</span></button>`;
   if (!fdOn()){
-    box.innerHTML = `<div class="tbar" style="align-items:flex-start"><div><h2 class="fdt">Par où commencer ?</h2><p>${D.cards.toLocaleString('fr-FR')} cartes ${GAMES[D.g].label} internationales. Choisis un filtre, ou pars d'une idée.</p></div><div class="tr">${fb}</div></div>
-      <div class="fdi">${FD_IDEAS[D.g]().map(([t, s, o], i) => { const l = fdRun(D, { q: '', f: {}, min: '', max: '', ...o }, false).out, seen = new Set(), im = [];
-        for (const x of l){ if (!x[0].img || seen.has(x[0].id)) continue; seen.add(x[0].id); im.push(x[0].img); if (im.length === 3) break; }
+    const used = new Set();
+    box.innerHTML = `<div class="tbar" style="align-items:flex-start"><div><h2 class="fdt">Par où commencer ?</h2><p>${D.tiles.length.toLocaleString('fr-FR')} cartes ${GAMES[D.g].label} internationales. Choisis un filtre, ou pars d'une idée.</p></div><div class="tr">${fb}</div></div>
+      <div class="fdi">${FD_IDEAS[D.g]().map(([t, s, o], i) => { const l = fdRun(D, { q: '', f: {}, min: '', max: '', how: o.min === '100' ? 'down' : 'new', ...o }, false).out, sets = new Set(), im = [];
+        for (const [x] of l){ const e = x.yg ? x.yg.set : x.set; if (!x.img || sets.has(e) || used.has(x._n)) continue; sets.add(e); used.add(x._n); im.push(x.img); if (im.length === 3) break; }
         return l.length ? `<button type="button" data-i="${i}"><span class="fan" aria-hidden="true">${im.map(u => `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`).join('')}</span><b>${esc(t)}</b><small>${esc(s)}</small></button>` : ''; }).join('')}</div>`;
     box.querySelector('.fdi').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; fdReset(); const o = FD_IDEAS[D.g]()[+b.dataset.i][2]; Object.assign(fd, JSON.parse(JSON.stringify({ f: {}, min: '', max: '', ...o }))); $('#fdmin').value = fd.min; $('#fdmax').value = fd.max; fdShow(D); };
     $('#fdF').onclick = () => fdPan(true); return; }
