@@ -6664,7 +6664,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && document.documentEl
 /* ========= Home (26/12, demande d'Ivan) : hub =========
    Grand bloc des dernières extensions, cartes vues récemment, puis des blocs qui n'apparaissent que s'ils ont quelque chose à montrer.
    Les deux jeux sont mélangés pour l'instant (choix du jeu pour tout le site : à travailler avec Ivan). */
-let HOME = null, homeAsk = null, hSel = 0, hLuck = -1, hTrendAll = false, hSetsAsk = null;
+let HOME = null, homeAsk = null, hSel = 0, hLuck = -1, hTrendAll = false, hSetsAsk = null, hPre = false;
 const hDrop = new Map(), hCost = {};   // évolution des cartes voulues, coût pour finir une extension
 const setH = (el, h) => { if (!el || el._h === h) return false; el._h = h; el.innerHTML = h; return true; };   // rien ne clignote si rien n'a changé
 const hOn = () => view === 'explore' && search.mode === 'home' && !!$('#hm');
@@ -6711,7 +6711,7 @@ function hRec(){
       const t = G.children[i]; if (!t) return; t.querySelector('.tprice b').textContent = eur(v.p ?? null); const im = t.querySelector('.img img'); if (v.img && im && im.getAttribute('src') !== v.img) im.src = v.img; });
   }
 }
-addEventListener('resize', () => { const G = document.querySelector('#hrec .hrow'); if (G && G._more) G._more(); });
+addEventListener('resize', () => { const G = document.querySelector('#hrec .hrow'); if (G && G._more) G._more(); if (hOn()) hBar(); });
 
 /* ---- Grand bloc : les dernières extensions des deux jeux ---- */
 function hSets(){
@@ -6729,6 +6729,7 @@ function hHero(){
       <div class="hfan">${f.map((c, i) => `<button type="button" data-c="${i}" title="${esc(s.g === 'pkm' ? pcxName(c.name) : c.name)}, ${eur(c.price)}" aria-label="${esc(c.name)}, ${eur(c.price)}">${hImg(c.img, true)}</button>`).join('')}</div></div>
     <div class="hsets" role="group" aria-label="Dernières extensions">${l.map((y, i) => `<button type="button" data-s="${i}" class="${y === s ? 'on' : ''}" aria-pressed="${y === s}"><b>${esc(y.x.name)}</b><small>${GAMES[y.g].label}, ${hShort(y.x.date)}</small></button>`).join('')}</div>`)) return;
   $('#hgo').onclick = () => openSet(s.g, x);
+  if (!hPre){ hPre = true; setTimeout(() => l.forEach(y => y.top.forEach(c => { const i = new Image(); i.referrerPolicy = 'no-referrer'; i.src = c.img; })), 1500); }   // visuels des autres extensions prêts avant le clic
   el.querySelector('.hfan').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; setNav(3, +b.dataset.c, j => openTrending(f[j])); openTrending(f[+b.dataset.c]); };
   el.querySelector('.hsets').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; const sc = el.querySelector('.hsets').scrollLeft; hSel = +b.dataset.s; hHero(); const S = el.querySelector('.hsets'); S.scrollLeft = sc; S.children[hSel].focus({ preventScroll: true }); };
 }
@@ -6792,7 +6793,7 @@ function hIdeas(){
 }
 function renderHome(box){
   if (!$('#hm')) box.innerHTML = `<div id="hm"><h1 class="sr">Home</h1><section class="hhero" id="hhero" aria-label="Dernières extensions"></section><section class="hsec" id="hrec" aria-label="Vues récemment" hidden></section><div class="hgrid" id="hblk"></div><section class="hsec" id="htrend" aria-label="Cartes tendance" hidden></section><section class="hsec" id="hideas" aria-label="Idées"></section><section class="hfirst" id="hfirst" aria-label="Première liste" hidden></section></div>`;
-  document.documentElement.style.setProperty('--tbh', ($('.topbar').offsetHeight || 88) + 'px'); hTop();
+  hBar(); hTop();
   const all = () => { if (!hOn()) return; hHero(); hRec(); hBlocks(); hTrendFull(); hIdeas(); }; all();
   const h = Math.floor(Date.now() / 36e5);
   if (!HOME) homeAsk ||= fetch('data/home.json?h=' + h).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => { HOME = j; all(); });
@@ -6807,6 +6808,7 @@ function renderHome(box){
     setTimeout(() => P.forEach(o => fdGame(o.g).then(D => { const low = new Map(); D.tiles.forEach(t => { const sid = t.yg ? t.yg.set : (s => MERGED_INTO[s] || s)(pkSid(t)); if (sid !== (o.g === 'pkm' ? o.x.id : o.x.name)) return; const k = ownKey(o.g, o.x.name, t.id, ygCode(t)); if (hasCard(k)) return; const ps = t._p.map(p => p.p).filter(p => p > 0); if (ps.length) low.set(k, Math.min(...ps, low.get(k) ?? 1e9)); });
       hCost[o.g + ':' + (o.x.id || o.x.name) + ':' + o.own] = [...low.values()].reduce((a, b) => a + b, 0); if (hOn()) hBlocks(); }).catch(() => {})), 1500); }
 }
+const hBar = () => document.documentElement.style.setProperty('--tbh', ($('.topbar').offsetHeight || 88) + 'px');   // la barre de recherche passe par-dessus le grand bloc
 const hTop = () => document.documentElement.classList.toggle('vtop', scrollY < 24);
 addEventListener('scroll', () => { if (hOn()) hTop(); }, { passive: true });
 
