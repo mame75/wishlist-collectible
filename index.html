@@ -1210,12 +1210,13 @@ html.vfind{scrollbar-gutter:stable}html.vfind .topbar{display:none}html.vfind .p
 #fdc .fopt{min-height:44px;padding:6px 13px;font-size:14.5px;gap:9px}#fdc .fi img,#fdc .fi svg{width:21px;height:21px}
 #fdc .fpr{margin-top:10px}#fdc .fpr .field{height:46px}#fdc .field.fq,#fdq{width:100%;height:46px;margin:0 0 10px;padding:0 16px;font-size:15px;font-weight:600;border-radius:13px}
 #fdc .fmore{margin-top:10px}
+#fdc .fdn{position:relative;padding-top:14px}.fdn svg{position:absolute;left:16px;top:28px;color:#a9afbd;pointer-events:none}#fdc .fdn #fdq{margin:0;padding-left:46px}#fdq::placeholder{color:#a9afbd;opacity:.5}
 .fdcount{font-family:var(--disp);font-size:22px;font-weight:700;letter-spacing:-.01em}
 #fdr .fdf{display:none}#fdr .tbar{min-height:46px}
-/* Nombre de cartes et choix des versions ; dessous, sur une même ligne : filtres à retirer à gauche, tri à droite */
-.fdbar{display:grid;grid-template:"n v . ." auto "c c c t" auto/auto auto minmax(0,1fr) auto;gap:14px 16px;align-items:start;margin:0 0 20px}
+/* Nombre de cartes ; dessous, sur une même ligne : filtres à retirer à gauche, versions et tri à droite */
+.fdbar{display:grid;grid-template:"n n" auto "c t" auto/minmax(0,1fr) auto;gap:14px 16px;align-items:start;margin:0 0 20px}
 .fdbar .fdcount{grid-area:n;line-height:42px}.fdbar .fact{grid-area:c;margin:0;min-height:42px;align-items:center}.fdbar .tr{grid-area:t;display:flex;gap:10px}
-.fdbar .vmode{grid-area:v;height:42px;padding:4px;border-radius:12px;background:var(--btn);box-shadow:var(--btn-sh);flex-wrap:nowrap}.fdbar .vmode button{height:34px;padding:0 12px;border-radius:9px;font-size:13.5px;white-space:nowrap}
+.fdbar .vmode{height:42px;padding:4px;border-radius:12px;background:var(--btn);box-shadow:var(--btn-sh);flex-wrap:nowrap}.fdbar .vmode button{height:34px;padding:0 12px;border-radius:9px;font-size:13.5px;white-space:nowrap}
 #fdr .pic{margin-left:auto}
 #fdr.wgrid .results.clean.float{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
 #fdr .tile[aria-busy=true]{opacity:.6;cursor:progress}
@@ -1233,7 +1234,7 @@ html.vfind{scrollbar-gutter:stable}html.vfind .topbar{display:none}html.vfind .p
   #fdc .field.fq,#fdq,#fdc .fpr .field{font-size:16px}
 }
 @media(max-width:900px){nav{grid-template-columns:repeat(5,1fr)}html.vfind .panel>.wrap{padding-top:20px}nav button{font-size:11px}}
-@media(max-width:640px){.fdbar{grid-template:"n v t" auto "c c c" auto/minmax(0,1fr) auto auto;gap:10px 7px;align-items:center;margin-bottom:16px}.fdbar .fdcount{font-size:18px;line-height:42px;white-space:nowrap}.fdbar .fact{min-height:0}.fdbar .tr{gap:7px}.fdbar .tb{padding:0 11px;gap:0}.fdbar .tb span,.fdbar .vmode span{display:none}.fdbar .vmode button{padding:0 8px}}
+@media(max-width:640px){.fdbar{grid-template:"n t" auto "c c" auto/minmax(0,1fr) auto;gap:10px 7px;align-items:center;margin-bottom:16px}.fdbar .fdcount{font-size:18px;line-height:42px;white-space:nowrap}.fdbar .fact{min-height:0}.fdbar .tr{gap:7px}.fdbar .tb{padding:0 11px;gap:0}.fdbar .tb span,.fdbar .vmode span{display:none}.fdbar .vmode button{padding:0 8px}}
 @media(max-width:640px){#fdr.wgrid .results.clean.float{grid-template-columns:repeat(2,minmax(0,1fr))}.fdi{grid-template-columns:1fr}.fdi button{min-height:132px}.fdi .fan img{width:54px;margin-left:-24px}.fdh{margin-bottom:18px}}
 @media(prefers-reduced-motion:reduce){#fdc,html.fdopen #fdc{transition:none}}
 </style>
@@ -6532,7 +6533,7 @@ function fdLong(D, k, q, all){ const l = D.opts[k], s = norm(q), on = fd.f[k] ||
   return m.length ? m.slice(0, n).map(x => fdOpt(k, x)).join('') + (m.length > n ? `<button type="button" class="btn sm ghost fmore" data-more="${k}">Voir les ${m.length - n} autres</button>` : '') : '<span class="hint">Aucun résultat</span>'; }
 function fdColumn(D){
   const C = $('#fdc'), B = C.querySelector('.fbody'), T = Object.fromEntries(FCATS.map(x => [x.k, x.t]));
-  B.innerHTML = `<div class="fsec"><h4><label for="fdq">Nom, si tu l'as</label></h4><input id="fdq" class="field" type="search" autocomplete="off" placeholder="Laisse vide pour tout voir" value="${esc(fd.q)}"></div>`
+  B.innerHTML = `<div class="fsec fdn"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.8"/><path d="M16.2 16.2L20.5 20.5"/></svg><input id="fdq" class="field" type="search" autocomplete="off" aria-label="Nom de la carte (facultatif)" placeholder="${D.g === 'ygo' ? 'Magicienne des ténèbres...' : 'Dracaufeu...'}" value="${esc(fd.q)}"></div>`
     + FD_CATS[D.g].map(k => { const h = `<h4>${fIcon(k)}${T[k]}</h4>`;
       if (k === 'price') return `<div class="fsec">${h}<div class="fopts">${FD_RNG.map(([a, b, t], i) => `<button type="button" class="fopt" data-r="${i}">${t}</button>`).join('')}</div><div class="fpr"><input class="field num" id="fdmin" inputmode="decimal" placeholder="Min" value="${esc(fd.min)}" aria-label="Prix minimum"><span>à</span><input class="field num" id="fdmax" inputmode="decimal" placeholder="Max" value="${esc(fd.max)}" aria-label="Prix maximum"></div></div>`;
       if (!D.opts[k].length) return ''; const long = !!FD_LONG[k], open = fd.open[k] ?? true;
@@ -6573,7 +6574,7 @@ function fdShow(D, keep){
   const all = fdAll(), un = all ? 'version' : 'carte';
   box.innerHTML = `<div class="fdbar"><b class="fdcount" aria-live="polite">${n ? `${n.toLocaleString('fr-FR')} ${un}${n > 1 ? 's' : ''}` : 'Aucune carte'}</b>
     <div class="fact">${chips.map(([k, v, t]) => `<button type="button" class="fchip" data-k="${k}" data-v="${esc(v)}" aria-label="Retirer le filtre ${esc(t)}">${esc(t)}${ICO_X}</button>`).join('')}<button type="button" class="fclr" data-a="clear">Tout effacer</button></div>
-    ${vmodeHTML(all ? 'all' : 'stack')}<div class="tr"><div class="srt"><button type="button" class="tb" id="srtB" aria-haspopup="menu" aria-expanded="false" aria-label="Trier : ${FD_SORT.find(x => x[0] === how)[1]}" title="Trier les cartes">${ICO_S}<span>${FD_SORT.find(x => x[0] === how)[1]}</span></button><div class="srtm" role="menu" hidden>${FD_SORT.map(([v, t]) => `<button type="button" role="menuitemradio" aria-checked="${v === how}" data-s="${v}">${t}</button>`).join('')}</div></div>${fb}</div></div>
+    <div class="tr">${vmodeHTML(all ? 'all' : 'stack')}<div class="srt"><button type="button" class="tb" id="srtB" aria-haspopup="menu" aria-expanded="false" aria-label="Trier : ${FD_SORT.find(x => x[0] === how)[1]}" title="Trier les cartes">${ICO_S}<span>${FD_SORT.find(x => x[0] === how)[1]}</span></button><div class="srtm" role="menu" hidden>${FD_SORT.map(([v, t]) => `<button type="button" role="menuitemradio" aria-checked="${v === how}" data-s="${v}">${t}</button>`).join('')}</div></div>${fb}</div></div>
     ${n ? `${resultTiles([], 'intl', null)}<div id="fdEnd" style="height:1px"></div>` : '<div class="status">Aucune carte avec ces filtres. Retire-en un pour élargir.</div>'}`;
   $('#fdF').onclick = () => fdPan(true);
   box.querySelector('.fact').onclick = e => { if (e.target.closest('[data-a]')){ fdClear(D); return; } const b = e.target.closest('.fchip'); if (!b) return;
