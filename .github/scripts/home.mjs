@@ -52,7 +52,7 @@ for (const [g, cat] of [['pkm', 3], ['ygo', 2]]) for (const x of ((await get(`ht
 /* ---- Extensions annoncées au Japon (26/12, demande d'Ivan) ----
    Yu-Gi-Oh! OCG : Yugipedia (dates par une requête, pages et listes de cartes : 4 demandes par jour, on s'arrête au premier refus et on garde la veille). Boosters d'au moins 40 cartes, sans Rush Duel.
    Pokémon : catalogue japonais de TCGplayer, et HAND_JP pour ce que la presse a annoncé avant lui. */
-const HAND_JP = [{ g: 'pkm', k: 'M7A', name: 'MEGA × MEGA Parade', date: '2027-02-19', rep: true, poke: ['Méga-Raichu X ex', 'Méga-Raichu Y ex'] }];   // PokéBeach et calendriers spécialisés ; date à confirmer
+const HAND_JP = [{ g: 'pkm', jp: true, k: 'M7A', name: 'MEGA × MEGA Parade', date: '2027-02-19', rep: true, poke: ['Méga-Raichu X ex', 'Méga-Raichu Y ex'] }];   // PokéBeach et calendriers spécialisés ; date à confirmer
 const HAND = { FLO: { n: 110, more: true, from: 'm7', fromName: 'Aura Seeker' } };   // Flowing Fists : plus de 110 cartes, reprend l'extension japonaise Aura Seeker (Bulbapedia)
 for (const e of next) if (HAND[e.k]) Object.assign(e, HAND[e.k]);
 const jp = [];

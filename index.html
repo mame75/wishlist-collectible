@@ -6735,7 +6735,7 @@ async function recOpen(r){
 }
 // Yu-Gi-Oh! : visuel de l'édition ouverte (rareté, illustration étendue), comme sur la fiche
 async function recInfo(r){
-  if (r.game !== 'ygo') return {};
+  if (r.game !== 'ygo'){ const a = r.img ? null : await altImg(r.id, r.lang || 'fr').catch(() => null); return { img: a && a.lo }; }   // Pokémon sans visuel chez TCGdex : même secours que la fiche
   const e = { game: 'ygo', id: r.id, name: r.name, lang: 'fr', prints: [r.print] }, x = await ygPrintInfo(e, r.print).catch(() => ({})), a = x.img || await editionArt(e, r.print, 'fr').catch(() => null); return { img: a && a.img };
 }
 const recVal = new Map();
@@ -6748,7 +6748,7 @@ function hRec(){
     G.onscroll = more; G._more = more; more(); W.querySelectorAll('.harr').forEach(b => b.onclick = () => G.scrollBy({ left: (b.classList.contains('l') ? -1 : 1) * Math.max(160, G.clientWidth - 200), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
     G.onclick = e => { const t = e.target.closest('.tile'); if (!t) return; const i = +t.dataset.i; setNav(l.length, i, j => recOpen(l[j])); recOpen(l[i]); };
     mapLimit(l.map((r, i) => [r, i]), 4, async ([r, i]) => { const k = rk(r); if (recVal.has(k) || !G.isConnected) return; const v = await recInfo(r); recVal.set(k, { img: v.img || null });
-      const t = G.children[i]; if (!t) return; const im = t.querySelector('.img img'); if (v.img && im && im.getAttribute('src') !== v.img) im.src = v.img; });
+      const t = G.children[i]; if (!t || !v.img) return; const im = t.querySelector('.img img'); if (!im) t.querySelector('.img').outerHTML = imgBox({ game: r.game, id: r.id, name: r.name, set: r.set, img: v.img }, false, ''); else if (im.getAttribute('src') !== v.img) im.src = v.img; });
   }
 }
 addEventListener('resize', () => { const G = document.querySelector('#hrec .hrow'); if (G && G._more) G._more(); });
