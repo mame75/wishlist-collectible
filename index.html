@@ -4534,7 +4534,8 @@ function renderResults(msg){
     list.forEach(c => (c.prints || []).filter(p => p.set === sset.x.name && p.code).forEach(p => { byCode[String(p.code).toUpperCase()] = c; }));
     const pre = String(sset.x.code || (Object.keys(byCode)[0] || '').split('-')[0]).toUpperCase();
     const pres = byCd ? [...new Set(Object.keys(byCode).map(k => k.split('-')[0]))] : [pre], all = f => Promise.all(pres.map(x => f(x).catch(() => ({})))).then(l => Object.assign({}, ...l));   // série regroupée : plusieurs codes (JMP, JUMP, JMPS)
-    const aid = (c, code) => byCd ? c.id + '@' + code : c.id;
+    const slotBy = {}; if (byCd) list.forEach(c => (c.prints || []).forEach(p => { if (p.slot && p.set === sset.x.name) slotBy[String(p.code).toUpperCase()] = p.slot; }));
+    const aid = (c, code) => byCd ? c.id + '@' + (slotBy[code] || code) : c.id;
     Promise.all([all(tcgpxSet), all(tcgpSet)]).then(async ([m, tp]) => { const agg = {};
       // Toutes les impressions connues : celles cotées par TCGplayer, et celles que seul Cardmarket cote (Grand Master Rare…)
       await mapLimit([...new Set([...Object.keys(m || {}), ...Object.keys(tp || {})])].map(k => [k, (m || {})[k]]), 8, async ([k, v]) => { const code = k.split('|')[0], c = byCode[code]; if (!c) return;
