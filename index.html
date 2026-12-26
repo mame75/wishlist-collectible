@@ -6668,7 +6668,8 @@ let HOME = null, homeAsk = null, hSel = 0, hLuck = -1, hTrendAll = false, hSetsA
 const hDrop = new Map(), hCost = {};   // évolution des cartes voulues, coût pour finir une extension
 const setH = (el, h) => { if (!el || el._h === h) return false; el._h = h; el.innerHTML = h; return true; };   // rien ne clignote si rien n'a changé
 const hOn = () => view === 'explore' && search.mode === 'home' && !!$('#hm');
-const hImg = (u, eager) => u ? `<img src="${esc(u)}" alt="" referrerpolicy="no-referrer"${eager ? '' : ' loading="lazy"'} onerror="this.remove()">` : '';
+// Visuel annoncé par TCGdex mais absent (Mew R/G/B du 30ᵉ) : même secours que la fiche
+const hImg = (u, eager, c) => u ? `<img src="${esc(u)}" alt="" referrerpolicy="no-referrer"${eager ? '' : ' loading="lazy"'}${c && c.game === 'pkm' && c.id && !c.manual ? ` data-cid="${esc(c.id)}" data-clang="${esc(c.lang || 'fr')}" data-hi="1"` : ''} onerror="wlcImgFail(this)">` : '';
 const hTr = c => c == null || Math.abs(c) < .01 ? '' : `<span class="tr ${c > 0 ? 'pricier' : 'cheaper'}">${c > 0 ? '+' : '−'}${Math.abs(Math.round(c * 100))} %</span>`;
 const hHead = (t, sub, more) => `<div class="hsh"><div><h2>${t}</h2>${sub ? `<p>${sub}</p>` : ''}</div>${more ? `<button type="button" class="hmore" data-more="${more}">Tout voir</button>` : ''}</div>`;
 
@@ -6724,9 +6725,9 @@ const hShort = d => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', mo
 function hHero(){
   const el = $('#hhero'), l = hSets(); if (!el) return; if (!l.length){ if (HOME && homeSets) el.hidden = true; return; } el.hidden = false;
   const s = l[hSel] || l[0], x = s.x, own = ownCount(s.g, x), f = [s.top[1], s.top[0], s.top[2]];
-  if (!setH(el, `<div class="hbg" aria-hidden="true">${hImg(s.top[0].img, true)}</div>
+  if (!setH(el, `<div class="hbg" aria-hidden="true">${hImg(s.top[0].img, true, s.top[0])}</div>
     <div class="hhm"><div class="hht"><p>${GAMES[s.g].label}, sortie le ${dFr(x.date)}</p><h2 class="hname">${esc(x.name)}</h2><p>${own ? `${own} sur ${nCards(x.n)} dans ta collection` : nCards(x.n)}</p><button type="button" class="btn primary" id="hgo">Voir l'extension</button></div>
-      <div class="hfan">${f.map((c, i) => `<button type="button" data-c="${i}" title="${esc(s.g === 'pkm' ? pcxName(c.name) : c.name)}, ${eur(c.price)}" aria-label="${esc(c.name)}, ${eur(c.price)}">${hImg(c.img, true)}</button>`).join('')}</div></div>
+      <div class="hfan">${f.map((c, i) => `<button type="button" data-c="${i}" title="${esc(s.g === 'pkm' ? pcxName(c.name) : c.name)}, ${eur(c.price)}" aria-label="${esc(c.name)}, ${eur(c.price)}">${hImg(c.img, true, c)}</button>`).join('')}</div></div>
     <div class="hsets" role="group" aria-label="Dernières extensions">${l.map((y, i) => `<button type="button" data-s="${i}" class="${y === s ? 'on' : ''}" aria-pressed="${y === s}"><b>${esc(y.x.name)}</b><small>${GAMES[y.g].label}, ${hShort(y.x.date)}</small></button>`).join('')}</div>`)) return;
   $('#hgo').onclick = () => openSet(s.g, x);
   if (!hPre){ hPre = true; setTimeout(() => l.forEach(y => y.top.forEach(c => { const i = new Image(); i.referrerPolicy = 'no-referrer'; i.src = c.img; })), 1500); }   // visuels des autres extensions prêts avant le clic
@@ -6738,7 +6739,7 @@ function hHero(){
 const hListName = it => { const l = lists().find(y => (it.lists || []).includes(y.id)); return l ? l.name : 'Ma wishlist'; };
 function hDrops(){
   const l = state.items.filter(it => !it.graded && it.priceRaw >= .5).map(it => [it, hDrop.has(it.uid) ? hDrop.get(it.uid) : it.trend]).filter(([, t]) => t != null && t <= -.02).sort((a, b) => a[1] - b[1]).slice(0, 4);
-  return l.length ? { k: 'drops', l, h: hHead('Baisses de prix', 'Dans ta wishlist, moyenne 7 jours face à 30 jours') + `<div class="hlist">${l.map(([it, t], i) => `<button type="button" class="hline" data-i="${i}"><span class="hsm">${hImg(it.img)}</span><span class="hn"><b>${esc(it.name)}</b><small>${esc(hListName(it))}</small></span><span class="hp">${eur(it.priceRaw)}${hTr(t)}</span></button>`).join('')}</div>` } : null;
+  return l.length ? { k: 'drops', l, h: hHead('Baisses de prix', 'Dans ta wishlist, moyenne 7 jours face à 30 jours') + `<div class="hlist">${l.map(([it, t], i) => `<button type="button" class="hline" data-i="${i}"><span class="hsm">${hImg(it.img, false, it)}</span><span class="hn"><b>${esc(it.name)}</b><small>${esc(hListName(it))}</small></span><span class="hp">${eur(it.priceRaw)}${hTr(t)}</span></button>`).join('')}</div>` } : null;
 }
 function hLists(){
   const a = [...(listItems('main').length ? [{ id: 'main', name: 'Ma wishlist' }] : []), ...lists()].map(l => { const it = listItems(l.id); return { ...l, n: it.length, tot: it.reduce((t, x) => t + (shownPrice(x) || 0), 0), at: Math.max(0, ...it.map(x => x.addedAt || 0)) }; }).sort((x, y) => y.at - x.at);
@@ -6752,7 +6753,7 @@ function hProg(){
 }
 function hTrend(){
   const l = trending && trending.cards || []; if (!l.length) return null;
-  return { k: 'trend', h: hHead('Ça monte', 'Cartes tendance, 7 derniers jours', 'trend') + `<div class="htr">${l.slice(0, 3).map((c, i) => `<button type="button" class="hcard" data-t="${i}" aria-label="${esc(c.name)}"><span class="ci">${hImg(c.game === 'pkm' && c.fb ? c.fb : c.img)}</span><span class="cp"><b>${eur(c.cm7 ?? c.price)}</b>${hTr(c.change)}</span></button>`).join('')}</div>` };
+  return { k: 'trend', h: hHead('Ça monte', 'Cartes tendance, 7 derniers jours', 'trend') + `<div class="htr">${l.slice(0, 3).map((c, i) => `<button type="button" class="hcard" data-t="${i}" aria-label="${esc(c.name)}"><span class="ci">${hImg(c.game === 'pkm' && c.fb ? c.fb : c.img, false, c)}</span><span class="cp"><b>${eur(c.cm7 ?? c.price)}</b>${hTr(c.change)}</span></button>`).join('')}</div>` };
 }
 function hNext(){
   const td = new Date().toISOString().slice(0, 10), l = ((HOME || {}).next || []).filter(x => x.date > td).slice(0, 3); if (!l.length) return null;
@@ -6760,7 +6761,7 @@ function hNext(){
 }
 function hLucky(){
   const l = (HOME || {}).luck || []; if (!l.length) return null; if (hLuck < 0 || !l[hLuck]) hLuck = Math.floor(Math.random() * l.length); const c = l[hLuck], n = c.game === 'pkm' ? pcxName(c.name) : c.name;
-  return { k: 'luck', cls: ' hlk', c, h: `<div class="hlt">${hHead('Au hasard', 'Une belle carte à découvrir')}<div class="hli"><b>${esc(n)}</b><small>${esc(c.game === 'pkm' ? rarName(c.rarity, rarCtx(c)) : c.rarity)}</small><strong>${eur(c.price)}</strong></div><button type="button" class="btn" id="hagain">Une autre</button></div><button type="button" class="hcard" data-luck aria-label="${esc(n)}"><span class="ci">${hImg(c.img)}</span></button>` };
+  return { k: 'luck', cls: ' hlk', c, h: `<div class="hlt">${hHead('Au hasard', 'Une belle carte à découvrir')}<div class="hli"><b>${esc(n)}</b><small>${esc(c.game === 'pkm' ? rarName(c.rarity, rarCtx(c)) : c.rarity)}</small><strong>${eur(c.price)}</strong></div><button type="button" class="btn" id="hagain">Une autre</button></div><button type="button" class="hcard" data-luck aria-label="${esc(n)}"><span class="ci">${hImg(c.img, false, c)}</span></button>` };
 }
 function hBlocks(){
   const el = $('#hblk'); if (!el) return; const L = [hDrops(), hLists(), hProg(), hTrend(), hNext(), hLucky()].filter(Boolean); el.hidden = !L.length; el.dataset.n = L.length;
