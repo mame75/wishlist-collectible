@@ -1212,10 +1212,10 @@ html.vfind{scrollbar-gutter:stable}html.vfind .topbar{display:none}html.vfind .p
 #fdc .fmore{margin-top:10px}
 .fdcount{font-family:var(--disp);font-size:22px;font-weight:700;letter-spacing:-.01em}
 #fdr .fdf{display:none}#fdr .tbar{min-height:46px}
-/* Nombre de cartes, puis sur une même ligne : filtres à retirer à gauche, versions et tri à droite */
-.fdbar{display:grid;grid-template:"n n" auto "c t" auto/minmax(0,1fr) auto;gap:14px 16px;align-items:start;margin:0 0 20px}
-.fdbar .fdcount{grid-area:n;line-height:46px}.fdbar .fact{grid-area:c;margin:0;min-height:42px;align-items:center}.fdbar .tr{grid-area:t;display:flex;gap:10px}
-.fdbar .vmode{height:42px;padding:4px;border-radius:12px;background:var(--btn);box-shadow:var(--btn-sh);flex-wrap:nowrap}.fdbar .vmode button{height:34px;padding:0 12px;border-radius:9px;font-size:13.5px;white-space:nowrap}
+/* Nombre de cartes et choix des versions ; dessous, sur une même ligne : filtres à retirer à gauche, tri à droite */
+.fdbar{display:grid;grid-template:"n v . ." auto "c c c t" auto/auto auto minmax(0,1fr) auto;gap:14px 16px;align-items:start;margin:0 0 20px}
+.fdbar .fdcount{grid-area:n;line-height:42px}.fdbar .fact{grid-area:c;margin:0;min-height:42px;align-items:center}.fdbar .tr{grid-area:t;display:flex;gap:10px}
+.fdbar .vmode{grid-area:v;height:42px;padding:4px;border-radius:12px;background:var(--btn);box-shadow:var(--btn-sh);flex-wrap:nowrap}.fdbar .vmode button{height:34px;padding:0 12px;border-radius:9px;font-size:13.5px;white-space:nowrap}
 #fdr .pic{margin-left:auto}
 #fdr.wgrid .results.clean.float{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
 #fdr .tile[aria-busy=true]{opacity:.6;cursor:progress}
@@ -1233,8 +1233,7 @@ html.vfind{scrollbar-gutter:stable}html.vfind .topbar{display:none}html.vfind .p
   #fdc .field.fq,#fdq,#fdc .fpr .field{font-size:16px}
 }
 @media(max-width:900px){nav{grid-template-columns:repeat(5,1fr)}html.vfind .panel>.wrap{padding-top:20px}nav button{font-size:11px}}
-@media(max-width:1400px) and (min-width:1001px),(max-width:760px){.fdbar .vmode span{display:none}}
-@media(max-width:640px){.fdbar{grid-template:"n t" auto "c c" auto/minmax(0,1fr) auto;gap:10px 8px;align-items:center;margin-bottom:16px}.fdbar .fdcount{font-size:18px;line-height:42px;white-space:nowrap}.fdbar .fact{min-height:0}.fdbar .tr{gap:7px}.fdbar .tb{padding:0 11px;gap:0}.fdbar .tb span{display:none}.fdbar .vmode button{padding:0 8px}}
+@media(max-width:640px){.fdbar{grid-template:"n v t" auto "c c c" auto/minmax(0,1fr) auto auto;gap:10px 7px;align-items:center;margin-bottom:16px}.fdbar .fdcount{font-size:18px;line-height:42px;white-space:nowrap}.fdbar .fact{min-height:0}.fdbar .tr{gap:7px}.fdbar .tb{padding:0 11px;gap:0}.fdbar .tb span,.fdbar .vmode span{display:none}.fdbar .vmode button{padding:0 8px}}
 @media(max-width:640px){#fdr.wgrid .results.clean.float{grid-template-columns:repeat(2,minmax(0,1fr))}.fdi{grid-template-columns:1fr}.fdi button{min-height:132px}.fdi .fan img{width:54px;margin-left:-24px}.fdh{margin-bottom:18px}}
 @media(prefers-reduced-motion:reduce){#fdc,html.fdopen #fdc{transition:none}}
 </style>
@@ -4054,7 +4053,7 @@ const cardIcon = c => { const h = c.yg ? ygoAbbr((c.yg.prints[0] || {}).code, c.
 document.addEventListener('load', e => { const i = e.target; if (i.tagName !== 'IMG' || !i.closest('.results.float .img')) return;
   i.classList.toggle('fit', i.naturalHeight > 0 && Math.abs(i.naturalWidth / i.naturalHeight / (63 / 88) - 1) < .06); }, true);
 // Recherche, « Toutes » : rareté (Yu-Gi-Oh!) ou finition (Pokémon) en haut du visuel, pour distinguer les versions d'une même carte
-const verBdg = c => { const x = c._vk && pkVars(c).find(y => y.k === c._vk), p = c.yg && c.yg.prints[c.ygSel], t = p ? yRarAb(p) : x && x.k !== pkVars(c)[0].k ? x.label || VLABEL[x.k] : '';
+const verBdg = c => { const x = c._vk && pkVars(c).find(y => y.k === c._vk), p = c.yg && c.yg.prints[c.ygSel], t = p ? yRarAb(p) : x && (x.k !== pkVars(c)[0].k || x.k === '1st') ? x.label || VLABEL[x.k] : '';
   return t ? `<span class="bdg show ver" title="${esc(p ? rarTxt(p.rarity) + yEaTxt(p) : x.label || VLABEL[x.k])}">${esc(t)}</span>` : ''; };
 function resultTiles(cards, mk, sset, vers){
   return `<div class="results clean float${sset ? ' setg' : ''}" id="rgrid">${cards.map((c, i) => { const any = sset && hasCard(ownKey(sset.g, sset.x.name, c.id, ygCode(c)));
@@ -6574,7 +6573,7 @@ function fdShow(D, keep){
   const all = fdAll(), un = all ? 'version' : 'carte';
   box.innerHTML = `<div class="fdbar"><b class="fdcount" aria-live="polite">${n ? `${n.toLocaleString('fr-FR')} ${un}${n > 1 ? 's' : ''}` : 'Aucune carte'}</b>
     <div class="fact">${chips.map(([k, v, t]) => `<button type="button" class="fchip" data-k="${k}" data-v="${esc(v)}" aria-label="Retirer le filtre ${esc(t)}">${esc(t)}${ICO_X}</button>`).join('')}<button type="button" class="fclr" data-a="clear">Tout effacer</button></div>
-    <div class="tr">${vmodeHTML(all ? 'all' : 'stack')}<div class="srt"><button type="button" class="tb" id="srtB" aria-haspopup="menu" aria-expanded="false" aria-label="Trier : ${FD_SORT.find(x => x[0] === how)[1]}" title="Trier les cartes">${ICO_S}<span>${FD_SORT.find(x => x[0] === how)[1]}</span></button><div class="srtm" role="menu" hidden>${FD_SORT.map(([v, t]) => `<button type="button" role="menuitemradio" aria-checked="${v === how}" data-s="${v}">${t}</button>`).join('')}</div></div>${fb}</div></div>
+    ${vmodeHTML(all ? 'all' : 'stack')}<div class="tr"><div class="srt"><button type="button" class="tb" id="srtB" aria-haspopup="menu" aria-expanded="false" aria-label="Trier : ${FD_SORT.find(x => x[0] === how)[1]}" title="Trier les cartes">${ICO_S}<span>${FD_SORT.find(x => x[0] === how)[1]}</span></button><div class="srtm" role="menu" hidden>${FD_SORT.map(([v, t]) => `<button type="button" role="menuitemradio" aria-checked="${v === how}" data-s="${v}">${t}</button>`).join('')}</div></div>${fb}</div></div>
     ${n ? `${resultTiles([], 'intl', null)}<div id="fdEnd" style="height:1px"></div>` : '<div class="status">Aucune carte avec ces filtres. Retire-en un pour élargir.</div>'}`;
   $('#fdF').onclick = () => fdPan(true);
   box.querySelector('.fact').onclick = e => { if (e.target.closest('[data-a]')){ fdClear(D); return; } const b = e.target.closest('.fchip'); if (!b) return;

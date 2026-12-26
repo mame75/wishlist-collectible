@@ -11,7 +11,7 @@ const load = async (f, d) => JSON.parse(await readFile(f, 'utf8').catch(() => JS
 const pool = async (l, n, f) => { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < l.length) await f(l[i++]); })); };
 const dir = async d => Object.fromEntries(await Promise.all((await readdir(d).catch(() => [])).filter(f => f.endsWith('.json')).map(async f => [f.slice(0, -5), await load(`${d}/${f}`, {})])));
 const dict = () => { const m = new Map(), f = v => { v = v || ''; if (!m.has(v)) m.set(v, m.size); return m.get(v); }; f.list = () => [...m.keys()]; f(''); return f; };
-const r2 = v => v >= 10 ? Math.round(v * 10) / 10 : Math.round(v * 100) / 100, hash = s => createHash('md5').update(s).digest('hex').slice(0, 10);
+const r2 = v => Math.round(v * 100) / 100, hash = s => createHash('md5').update(s).digest('hex').slice(0, 10);
 await mkdir('data/find', { recursive: true });
 const G = await dir('data/cmpg'), guide = (g, pid) => pid ? (G[`${g}-${Math.floor(pid / 20000)}`] || {})[pid] || null : null;
 
