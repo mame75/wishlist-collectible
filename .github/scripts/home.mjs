@@ -49,5 +49,33 @@ for (const [g, cat] of [['pkm', 3], ['ygo', 2]]) for (const x of ((await get(`ht
     if (!p.imageCount || /\bcase\b|display|art bundle/i.test(p.name)) continue; const t = PROD.find(([r]) => r.test(p.name)); let l = t ? t[1] : p.name; const b = p.name.match(/\[([^\]]+?)( Line)?\]/); if (b && g === 'pkm') l += ` (${await sp(b[1])})`; e.prod.push([p.productId, l]); }
   if (g === 'pkm'){ e.poke = []; for (const m of new Set(txt.match(/(?:Mega )?[A-Z][a-zé’'-]+(?: [XYZ])? ex\b/g) || [])){ const [, mg, n, z] = m.match(/^(Mega )?(\S+)( [XYZ])? ex$/); e.poke.push(`${mg ? 'Méga-' : ''}${await sp(n)}${z || ''} ex`); } }
   console.log(e.g, e.k, e.name, e.date, '· cartes', e.n, '· dévoilées', e.cards.length, '· produits', e.prod.map(p => p[1]).join(', '), '·', (e.poke || []).join(', ')); }
+/* ---- Extensions annoncées au Japon (26/12, demande d'Ivan) ----
+   Yu-Gi-Oh! OCG : Yugipedia (dates par une requête, pages et listes de cartes : 4 demandes par jour, on s'arrête au premier refus et on garde la veille). Boosters d'au moins 40 cartes, sans Rush Duel.
+   Pokémon : catalogue japonais de TCGplayer, et HAND_JP pour ce que la presse a annoncé avant lui. */
+const HAND_JP = [{ g: 'pkm', k: 'M7A', name: 'MEGA × MEGA Parade', date: '2027-02-19', rep: true, poke: ['Méga-Raichu X ex', 'Méga-Raichu Y ex'] }];   // PokéBeach et calendriers spécialisés ; date à confirmer
+const HAND = { FLO: { n: 110, more: true, from: 'm7', fromName: 'Aura Seeker' } };   // Flowing Fists : plus de 110 cartes, reprend l'extension japonaise Aura Seeker (Bulbapedia)
+for (const e of next) if (HAND[e.k]) Object.assign(e, HAND[e.k]);
+const jp = [];
+try {
+  const yp = async p => { await wait(2500); const r = await fetch('https://yugipedia.com/api.php', { method: 'POST', headers: { ...UA, 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ format: 'json', formatversion: '2', ...p }) }); if (!r.ok) throw new Error('Yugipedia ' + r.status); return r.json(); };
+  const EN = 'January February March April May June July August September October November December'.split(' '), [Y, M, D] = today.split('-').map(Number), p2 = n => String(n).padStart(2, '0');
+  const ask = Object.entries((await yp({ action: 'ask', query: `[[Japanese release date::>${D} ${EN[M - 1]} ${Y}]]|?Japanese release date|limit=60` })).query.results).map(([t, v]) => { const [, y, m, d] = String((v.printouts['Japanese release date'][0] || {}).raw).split('/'); return { t, date: d ? `${y}-${p2(m)}-${p2(d)}` : '' }; })
+    .filter(x => x.date > today && !/promotional|prize|\bvol\.|\+1 expansion/i.test(x.t)).slice(0, 45);
+  const read = async l => Object.fromEntries(((await yp({ action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main', titles: l.join('|') })).query.pages || []).map(p => [p.title, p.missing ? '' : p.revisions[0].slots.main.content]));
+  const pg = ask.length ? await read(ask.map(x => x.t)) : {}, f = (t, k) => ((pg[t] || '').match(new RegExp(`^\\|\\s*${k}\\s*=[ \\t]*(.*)$`, 'm')) || [])[1] || '';
+  const size = t => { const m = (pg[t] || '').match(/^\|\s*size\s*=\s*(?:\*\s*)?(\d+)/m); return m ? +m[1] : 0; };
+  const L = ask.filter(x => /booster pack/i.test(f(x.t, 'type')) && !/rush duel/i.test(f(x.t, 'medium') + f(x.t, 'prefix')) && size(x.t) >= 40).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 6);
+  if (L.length){ const cl = await read(L.map(x => `Set Card Lists:${x.t} (OCG-JP)`)), img = L.map(x => f(x.t, 'image').trim()).filter(Boolean), iu = {};
+    if (img.length) for (const p of (await yp({ action: 'query', prop: 'imageinfo', iiprop: 'url', iiurlwidth: '500', titles: img.map(i => 'File:' + i).join('|') })).query.pages || []) iu[p.title.replace(/^File:/, '')] = p.imageinfo && (p.imageinfo[0].thumburl || p.imageinfo[0].url);
+    const all = (await get('https://db.ygoprodeck.com/api/v7/cardinfo.php') || {}).data || [], by = new Map(all.map(c => [norm(c.name), c.id])), { existsSync } = await import('node:fs');
+    for (const x of L){ const pre = f(x.t, 'prefix').trim(), seen = new Set(), cards = [];
+      for (const l of (cl[`Set Card Lists:${x.t} (OCG-JP)`] || '').split('\n')){ const m = l.match(/^([A-Z0-9/]+-JP\w+)\s*;\s*([^;]+?)\s*(?:;\s*([^;/]*))?(?:;|\/\/|$)/); if (!m || !m[2].trim() || seen.has(m[1])) continue; seen.add(m[1]);
+        const n = m[2].replace(/\s*\((?:card|original)\)$/i, '').trim(), id = by.get(norm(n)); cards.push({ game: 'ygo', id: id && existsSync(`images/ygo/${String(id).slice(-2).padStart(2, '0')}/${id}.webp`) ? id : null, name: n, set: x.t, number: m[1], rarity: ((m[3] || '').split(',').pop() || '').trim(), ocg: true }); }
+      jp.push({ g: 'ygo', jp: true, k: 'JP-' + (pre || x.t), name: x.t, date: x.date, n: size(x.t), cards: [...cards.filter(c => c.id), ...cards.filter(c => !c.id)], pic: iu[f(x.t, 'image').trim().replace(/_/g, ' ')] || iu[f(x.t, 'image').trim()] || null }); } }
+} catch (e){ console.log('sorties OCG :', String(e)); jp.push(...(old.next || []).filter(x => x.jp && x.g === 'ygo' && x.date > today)); }
+{ const l = ((await get('https://tcgcsv.com/tcgplayer/85/groups') || {}).results || []).filter(x => String(x.publishedOn).slice(0, 10) > today).map(x => ({ g: 'pkm', jp: true, k: 'JP-' + (x.abbreviation || x.groupId), name: x.name.replace(/^[A-Za-z0-9.-]+:\s+/, ''), date: String(x.publishedOn).slice(0, 10) }));
+  jp.push(...l, ...HAND_JP.filter(h => h.date > today && !l.some(x => norm(x.name).replace(/x/g, '') === norm(h.name).replace(/x/g, '')))); }
+for (const e of jp) console.log('JP', e.g, e.k, e.name, e.date, '· cartes', e.n, '· listées', (e.cards || []).length, 'dont', (e.cards || []).filter(c => c.id).length, 'avec visuel ·', e.pic || '');
+next.push(...jp);
 console.log(Object.keys(tops).length, 'extensions ·', luck.length, 'cartes au hasard ·', next.length, 'annoncées');
 await writeFile('data/home.json', JSON.stringify({ updated: today, tops: Object.keys(tops).length ? tops : old.tops || {}, luck: luck.length ? luck : old.luck || [], next: next.sort((a, b) => a.date.localeCompare(b.date)) }));
