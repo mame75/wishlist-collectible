@@ -65,6 +65,7 @@ if (jp){
   const cleanName = s => String(s || '').replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s*\[.*?\]\s*/g, ' ').trim().replace(/\s+-\s+\S*\d\S*$/, '').trim();
   const key = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
   const jgroups = (await get(`https://tcgcsv.com/tcgplayer/${jp.categoryId}/groups`)).results || [];
+  const jname = {};   // nom normalisé → nom anglais écrit normalement (data/jpnames.json, pour find-jp.mjs)
   const idx = {}, jg = {};   // jg : extension japonaise TCGplayer → cartes (pour le lien avec Cardmarket)
   // Par sigle d'extension et numéro (« sv-p » → { 216: n° produit }) : photo d'une carte japonaise de TCGdex sans visuel
   const byNum = {}, gcode = n => ((String(n).match(/^([A-Za-z0-9+-]+)(?::|\s+Promotional)/i) || [])[1] || '').replace(/\+$/, 'p').toLowerCase();
@@ -80,7 +81,7 @@ if (jp){
       for (const p of res){
         const ex = Object.fromEntries((p.extendedData || []).map(e => [e.name, e.value]));
         if (!ex.Number) continue;
-        const k = key(cleanName(p.name)); if (!k) continue;
+        const k = key(cleanName(p.name)); if (!k) continue; jname[k] ||= cleanName(p.name);
         const f = /[a-z]/.test(k[0]) ? k[0] : '0';
         // Numéro du nom (« Mew ex - 002/043 ») différent du champ Number (151/165) : réimpression d'un deck/coffret rangée dans l'extension du moment
         const nn = (p.name.match(/ - ([A-Z]*\d+\/[A-Z]*\d+)\s*$/) || [])[1], tot = s => parseInt(String(s).split('/')[1], 10), odd = nn && tot(nn) !== tot(ex.Number);   // total différent seulement (sinon simple faute de frappe)
@@ -95,7 +96,7 @@ if (jp){
       }
     }
   }));
-  await mkdir('data/tcgpj', { recursive: true });
+  await mkdir('data/tcgpj', { recursive: true }); await writeFile('data/jpnames.json', JSON.stringify(jname));
   for (const [f, m] of Object.entries(idx)) await writeFile(`data/tcgpj/${f}.json`, JSON.stringify(m));
   await rm('data/tcgpjn', { recursive: true, force: true }); await mkdir('data/tcgpjn', { recursive: true });
   for (const [c, m] of Object.entries(byNum)) await writeFile(`data/tcgpjn/${encodeURIComponent(c)}.json`, JSON.stringify(m));

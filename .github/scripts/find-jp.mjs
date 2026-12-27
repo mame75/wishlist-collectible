@@ -22,9 +22,20 @@ const CJK = /[\u3040-\u30ff\u3400-\u9fff]/, G = await dir('data/cmpg'), guide = 
   // Nom anglais → nom français le plus courant, d'après les cartes internationales ; n° TCGplayer → nom anglais
   const I = await load('data/find/pkm.json', {}), E = await load('data/find/pkm-en.json', {}), cnt = {}, enName = {}, key = {};
   I.c.forEach((c, i) => { const e = (E.v === I.v && E.n[i]) || c[2], k = norm(e); if (!k) return; enName[k] ||= e; if (c[7] & 8 || (E.v === I.v && !E.n[i] && !/^[\w' .-]+$/.test(c[2]))) return; const o = cnt[k] ||= {}; o[c[2]] = (o[c[2]] || 0) + 1; });
-  const frOf = k => cnt[k] ? X.pcxName(Object.entries(cnt[k]).sort((a, b) => b[1] - a[1])[0][0]) : '';
+  // TCGdex écrit parfois « Énergie Grass Croissante »
+  const TY = { Grass: 'Plante', Fire: 'Feu', Water: 'Eau', Lightning: 'Électrique', Psychic: 'Psy', Fighting: 'Combat', Darkness: 'Obscurité', Metal: 'Métal', Fairy: 'Fée' };
+  const frOf = k => cnt[k] ? X.pcxName(Object.entries(cnt[k]).sort((a, b) => b[1] - a[1])[0][0]).replace(/^(Énergie) (Grass|Fire|Water|Lightning|Psychic|Fighting|Darkness|Metal|Fairy)\b/, (m, a, t) => `${a} ${TY[t]}`) : '';
   for (const o of Object.values(await dir('data/tcgpj'))) for (const [k, l] of Object.entries(o)) for (const e of l) key[e[0]] = k;
   const ROWS = {}; for (const s of all) if (s[7]){ ROWS[s[0]] = await load(`data/dexjp/c/${encodeURIComponent(s[0])}.json`, []); ROWS[s[0]].forEach(r => { enName[norm(r[1])] ||= r[1]; }); }
+  Object.assign(enName, await load('data/jpnames.json', {}));   // noms TCGplayer (tâche « Photos TCGplayer »)
+  // Noms anglais bien écrits : cartes Cardmarket (métacartes), puis adresses des visuels CardTrader (« show_delicious-onigiri-063-… »)
+  for (const o of Object.values(await dir('data/ct/mc'))) for (const l of Object.values(o)) for (const m of l){ const n = String(m[1] || '').replace(/ [\[(].*$/, '').trim(); if (n && !CJK.test(n)) enName[norm(n)] ||= n; }
+  for (const o of [...Object.values(CI), ...Object.values(CT2)]) for (const u of Object.values(o)){ const w = (u.match(/_([a-z0-9-]+?)-\d+-/) || [, ''])[1]; if (w) enName[w.replace(/-/g, '')] ||= w.split('-').map(z => z ? z[0].toUpperCase() + z.slice(1) : '').join(' ').replace(/(\w) S\b(?= )/g, "$1's"); }
+  // « Falkner's Pidgeot » → « Roucarnage d'Albert », « Light Arcanine » → « Arcanin Lumineux » (anciennes extensions seulement japonaises)
+  const spEn = {}; for (const l of Object.values(ROWS)) for (const r of l) for (const [d, en] of r[6] || []) if (d && en && S.sp[d]) spEn[norm(en)] ||= S.sp[d][0]; for (const k of Object.keys(cnt)) if (!spEn[k]){ const f = frOf(k); if (SP.some(x => x[1][0] === f)) spEn[k] = f; }
+  const OWN = { falkners: 'Albert', bugsys: 'Hector', whitneys: 'Blanche', mortys: 'Mortimer', chucks: 'Chuck', jasmines: 'Jasmine', pryces: 'Frédo', clairs: 'Sandra', wills: 'Clément', kogas: 'Koga', brunos: 'Aldo', karens: 'Marion', lances: 'Peter', janines: 'Jeannine', brocks: 'Pierre', mistys: 'Ondine', ltsurges: 'Major Bob', erikas: 'Erika', sabrinas: 'Morgane', blaines: 'Auguste', giovannis: 'Giovanni', rockets: 'la Team Rocket', teamrockets: 'la Team Rocket' };
+  const compose = k => { for (const [o, f] of Object.entries(OWN)) if (k.startsWith(o) && spEn[k.slice(o.length)]) return `${spEn[k.slice(o.length)]} ${f === 'Major Bob' ? 'du ' : /^[AEIOUH]/.test(f) ? "d'" : 'de '}${f}`;
+    for (const [o, f] of [['light', 'Lumineux'], ['dark', 'Obscur'], ['shining', 'Brillant']]) if (k.startsWith(o) && spEn[k.slice(o.length)]) return `${spEn[k.slice(o.length)]} ${f}`; return ''; };
   const by = {}; for (const id of Object.keys(S.c)) (by[id.slice(0, id.lastIndexOf('-'))] ||= []).push(id);
   const sets = [], rar = dict(), typ = dict(), cat = dict(), illus = dict(), c = [], p = [], names = {}, ja = {}, late = [], st = { fr: 0, en: 0, ja: 0, px: 0, img: 0 };
   const push = (si, lid, name, rr, ty, ca, il, bits, img, en, price, rev) => { c.push([si, lid, name, rar(rr), typ(ty), cat(ca), illus(il), bits, img || 0, en && norm(en) !== norm(name) ? en : 0]); p.push(rev > 0 ? [price > 0 ? r2(price) : 0, r2(rev)] : price > 0 ? r2(price) : 0); if (price > 0) st.px++; if (img) st.img++; };
@@ -40,9 +51,7 @@ const CJK = /[\u3040-\u30ff\u3400-\u9fff]/, G = await dir('data/cmpg'), guide = 
         const nrj = /^基本(.+)エネルギー$/.exec(o[0]), JN = { 草: 'Plante', 炎: 'Feu', 水: 'Eau', 雷: 'Électrique', 超: 'Psy', 闘: 'Combat', 悪: 'Obscur', 鋼: 'Métal', フェアリー: 'Fée', ドラゴン: 'Dragon' };
         const nk = parseInt(lid, 10) ? String(parseInt(lid, 10)) : lid.toUpperCase(); let name = (NM[tid] || {})[nk] || (nrj && JN[nrj[1]] ? `Énergie ${JN[nrj[1]]} de base` : await X.translateJa(o[0], o[6].length || o[3] !== 'Pokemon' ? o[6] : dexOf(o[0]))); const own = !!name; name = name ? X.pcxName(name) : '';
         const e = key[tp] || '';
-        // Nom anglais bien écrit d'après l'adresse du visuel CardTrader (« show_delicious-onigiri-063-… »)
-        if (e && !enName[e] && ct){ const w = (ct.match(/_([a-z0-9-]+)\.\w+$/) || [, ''])[1].split('-'); for (let i = 1; i <= w.length; i++) if (w.slice(0, i).join('') === e){ enName[e] = w.slice(0, i).map(z => z[0].toUpperCase() + z.slice(1)).join(' '); break; } }
-        if (!name && e){ name = frOf(e); if (name && /ex$/i.test(o[0]) && /[ -]ex$/i.test(name)) name = name.replace(/[ -]ex$/i, /EX$/.test(o[0]) ? '-EX' : ' ex'); if (name) ja[o[0]] ||= name; }
+        if (!name && e){ name = frOf(e) || compose(e); if (name && /ex$/i.test(o[0]) && /[ -]ex$/i.test(name)) name = name.replace(/[ -]ex$/i, /EX$/.test(o[0]) ? '-EX' : ' ex'); if (name) ja[o[0]] ||= name; }
         const rr = /^none$/i.test(o[1]) ? '' : o[1], [pr, rv] = priceOf(cm, tp), row = c.length;
         push(si, lid, name || o[0], rr, o[2], o[3], o[4], o[5], img, enName[e] || e, pr, o[5] & 4 ? rv : 0);
         if (!own) late.push([row, tid, nk, o[0], enName[e] || '']); } }
