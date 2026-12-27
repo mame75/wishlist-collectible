@@ -1103,40 +1103,22 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 @media(max-width:640px){.lacts{margin-left:0;width:100%;flex-wrap:nowrap;gap:8px}.lacts>*{flex:1 1 0;min-width:0;padding-left:10px;padding-right:10px}.lacts select{flex-grow:1.5}}
 .ptitle{font:800 40px/1.1 var(--disp);letter-spacing:-.03em;margin:26px 0 0}
 @media(max-width:640px){.ptitle{font-size:32px;margin-top:20px}}
-/* Cartes d'une liste : drapeau de la langue en haut à gauche ; prix, puis extension et rareté à droite */
+/* Cartes d'une liste */
 .xhead + .wgrid{margin-top:22px;padding-bottom:60px}
 .flag{display:block;width:28px;height:21px;border-radius:4px;background:center/cover no-repeat;box-shadow:0 2px 7px rgba(0,0,0,.5);flex:none}
 .wgrid .badges{left:7px;top:7px;right:7px;gap:5px;align-items:center}
 :is(#sres,.wgrid) .results.clean.float .badges .bdg.show{display:block}
 :is(#sres,.wgrid) .results.clean.float .badges:has(.ver){left:7px;top:7px}
 .bdg.ver{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 7px;height:21px;line-height:21px;border-radius:6px;background:#f2f2f4;color:#0a0b0e;font:800 11px/21px Manrope,system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.5)}
-/* Cadre gris tout autour : la carte au milieu, le prix et les infos dessous */
-:is(#sres,.wgrid) .results.clean.float#grid{gap:20px;grid-template-columns:repeat(auto-fill,minmax(max(184px,(100% - 101px)/6),1fr))}   /* 6 par ligne, moins si les cartes deviennent trop étroites pour les infos */
-:is(#sres,.wgrid) .results.clean.float#grid .tile{padding:10px;border-radius:18px;background:#262a33;box-shadow:0 16px 24px -14px rgba(0,0,0,.9);transition:background-color .15s}
-:is(#sres,.wgrid) .results.clean.float#grid .tile:hover{background:#2e333e}
-:is(#sres,.wgrid) .results.clean.float#grid .tile .img{box-shadow:0 6px 14px -6px rgba(0,0,0,.6)}
-:is(#sres,.wgrid) .results.clean.float#grid .tile>.tprice{margin:0;padding:12px 1px 3px;gap:9px;background:none;box-shadow:none;border-radius:0}
-:is(#sres,.wgrid) .results.clean.float#grid .tprice b{margin-right:auto;font-size:17px}
-:is(#sres,.wgrid) .results.clean.float#grid .tprice b.lg{font-size:14px}
-.prar svg rect:first-child{stroke:#f2f2f4;stroke-width:1.5}
+:is(#sres,.wgrid) .results.clean.float#grid{grid-template-columns:repeat(auto-fill,minmax(max(168px,(100% - 101px)/6),1fr))}   /* 6 par ligne, moins si les cartes deviennent trop étroites */
 .wgrid .pic{margin-left:0;position:relative}
 .wgrid .pic::before{inset:-10px -3px;width:auto;height:auto}
-.prar{display:flex;align-items:center;justify-content:center;flex:none;height:26px;font-style:normal}
 .wgrid .pic .sicon{height:21px;max-width:42px}
-.prar .ricon{width:auto;height:20px;max-width:28px;object-fit:contain;margin:0}
-.prar .vimg,.prar svg{width:20px;height:20px;object-fit:contain;display:block}
-.prar .vimg.mono{filter:invert(1)}
-/* Yu-Gi-Oh! : extension et rareté dans deux étiquettes blanches de même taille */
-.wgrid .pic .sabbr,.prar.txt{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:40px;height:21px;padding:0 2px;border-radius:5px;background:#f2f2f4;color:#0a0b0e;font:800 11px/1 Manrope,system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap}
-.prar.txt{width:40px}.prar.txt small{font-size:8.5px;letter-spacing:-.02em}
-.prar.txt .yric{width:auto;height:19px;margin:0}
+.wgrid .pic .sabbr{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:40px;height:21px;padding:0 2px;border-radius:5px;background:#f2f2f4;color:#0a0b0e;font:800 11px/1 Manrope,system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap}
 @media(max-width:640px){.flag{width:24px;height:18px}.wgrid .badges{left:6px;top:6px}
-  :is(#sres,.wgrid) .results.clean.float#grid{gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
-  :is(#sres,.wgrid) .results.clean.float#grid .tile{padding:8px;border-radius:15px}
-  :is(#sres,.wgrid) .results.clean.float#grid .tile>.tprice{padding:10px 1px 2px;gap:7px}
-  :is(#sres,.wgrid) .results.clean.float#grid .tprice b{font-size:15.5px}:is(#sres,.wgrid) .results.clean.float#grid .tprice b.lg{font-size:13.5px}
-  .wgrid .pic .sicon{height:18px;max-width:34px}.prar{height:21px}.prar .ricon{height:17px;max-width:23px}.prar .vimg,.prar svg{width:17px;height:17px}
-  .wgrid .pic .sabbr,.prar.txt{min-width:35px;height:19px;font-size:9.7px;padding:0 1px}.prar.txt{width:35px}.prar.txt small{font-size:7.8px}.prar.txt .yric{height:17px}}
+  :is(#sres,.wgrid) .results.clean.float#grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wgrid .pic .sicon{height:18px;max-width:34px}
+  .wgrid .pic .sabbr{min-width:35px;height:19px;font-size:9.7px;padding:0 1px}}
 .lpc span .flag{width:20px;height:15px;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .fltxt{display:inline-flex;align-items:center;gap:7px;margin-right:12px}.fltxt .flag{width:20px;height:15px;border-radius:3px}
 /* Onglet Want : lignes en texte, menus au clic */
@@ -1321,16 +1303,18 @@ html.vhome{scrollbar-gutter:stable}
   .hrw.hrw{display:flex;flex-direction:column}.hside{flex-direction:column}.hblk{padding:18px}.hblk[data-k=up],.hblk[data-k=down]{min-height:0;padding:18px 6px 0 18px}.hscrl{flex:none;max-height:340px}.hnc{grid-template-columns:1fr}#sres .results.clean.float.hrow{grid-auto-columns:126px;gap:10px}
   .hideas{grid-template-columns:repeat(2,minmax(0,1fr))}.hideas button{padding:10px 14px}}
 @media(prefers-reduced-motion:reduce){.hcard .ci,.cslide,.cdots i{transition:none!important}.hbig{animation:none}.cdots .on i::after{animation:none;transform:none}}
-/* Recherche : nom, extension et prix sous la carte (27/12, même format que les extensions annoncées) */
-#rgrid.results.clean .tile>div.tcap{position:static;pointer-events:auto}
-#rgrid .tcap{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:11px;min-width:0;text-align:left}
-#rgrid .tcap .cn{font-size:15px;font-weight:700;line-height:1.3;color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
-#rgrid .tcap .cs{display:block;height:auto;max-width:100%;margin:0;font-size:13.5px;font-weight:500;line-height:1.35;color:#a9afbd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rgrid .tcap .cs:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-#rgrid.results.clean .tcap .tprice{display:flex;align-items:center;gap:8px;max-width:100%;margin:3px 0 0;padding:0}#rgrid.results.clean .tcap .tprice b{font-size:17px;line-height:1.2}
-#rgrid.results.clean .tcap .bdg{display:block;position:static;min-width:0;padding:4px 7px;border-radius:6px;background:#2c313c;color:#d5d9e2;font-size:11.5px;font-weight:700;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:none}
-#rgrid:not(.setg) .tile .img{transition:transform .15s}#rgrid:not(.setg) .tile:hover .img{transform:translateY(-3px)}
-@media(max-width:640px){#rgrid .tcap{margin-top:9px;gap:3px}#rgrid .tcap .cn{font-size:14px}#rgrid .tcap .cs{font-size:12.5px}#rgrid.results.clean .tcap .tprice b{font-size:16px}}
-@media(prefers-reduced-motion:reduce){#rgrid:not(.setg) .tile .img{transition:none}}
+/* Recherche et listes de la wishlist : nom, extension et prix sous la carte (27/12, même format que les extensions annoncées) */
+:is(#rgrid,#grid).results.clean .tile>div.tcap{position:static;pointer-events:auto}
+:is(#rgrid,#grid) .tcap{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:11px;min-width:0;text-align:left}
+:is(#rgrid,#grid) .tcap .cn{font-size:15px;font-weight:700;line-height:1.3;color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+:is(#rgrid,#grid) .tcap .cs{display:block;height:auto;max-width:100%;margin:0;font-size:13.5px;font-weight:500;line-height:1.35;color:#a9afbd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}:is(#rgrid,#grid) .tcap .cs:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+:is(#rgrid,#grid).results.clean .tcap .tprice{display:flex;align-items:center;gap:8px;max-width:100%;margin:3px 0 0;padding:0}:is(#rgrid,#grid).results.clean .tcap .tprice b{font-size:17px;line-height:1.2}
+:is(#rgrid,#grid).results.clean .tcap .bdg{display:block;position:static;min-width:0;padding:4px 7px;border-radius:6px;background:#2c313c;color:#d5d9e2;font-size:11.5px;font-weight:700;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:none}
+:is(#rgrid:not(.setg),#grid) .tile .img{transition:transform .15s}:is(#rgrid:not(.setg),#grid) .tile:hover .img{transform:translateY(-3px)}
+@media(max-width:640px){:is(#rgrid,#grid) .tcap{margin-top:9px;gap:3px}:is(#rgrid,#grid) .tcap .cn{font-size:14px}:is(#rgrid,#grid) .tcap .cs{font-size:12.5px}:is(#rgrid,#grid).results.clean .tcap .tprice b{font-size:16px}}
+@media(prefers-reduced-motion:reduce){:is(#rgrid:not(.setg),#grid) .tile .img{transition:none}}
+.tcap .tw{display:flex;align-items:center;gap:6px;max-width:100%;margin-top:4px}.tcap .tw:empty{display:none}.tcap .tw .flag{width:24px;height:18px;border-radius:3.5px;box-shadow:none}
+@media(max-width:640px){.tcap .tw .flag{width:22px;height:16.5px}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
 </head>
@@ -2923,20 +2907,18 @@ let sideOpen = false;
 let shared = null;   // { owner, items } quand on ouvre un lien partagé
 const ICON_SEARCH = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
 
-// Carte d'une liste : comme dans la recherche ; drapeau(x) sur le visuel, barre « prix … extension, rareté »
+// Carte d'une liste (27/12, demande d'Ivan : même format que la recherche) : la carte seule ; dessous nom, extension, prix et version,
+// puis une seule ligne pour ce qui est voulu : langue(s), et la note (PSA 10) ou, sans gradation, l'état
 function tileHTML(it, i){
-  const price = shownPrice(it);
-  const p = it.game === 'ygo' ? { code: it.printCode, rarity: it.rarity, ea: !!(it.extraPrint && it.extraPrint.ea) } : null;
-  // Version particulière (Reverse, Master Ball, 1re édition…) : son icône à la place de la rareté, sinon ses initiales ; tout est dit au survol
-  const v = it.game !== 'pkm' ? null : it.special ? { kind: it.special.k, label: it.special.label } : it.variant === 'reverse' ? { kind: 'reverse', label: 'Reverse' } : it.edition === '1st' ? { kind: '1st', label: VLABEL['1st'] } : null;
-  const box = (h, t, txt) => h ? `<i class="prar${txt ? ' txt' : ''}"${t ? ` title="${esc(t)}"` : ''}>${h}</i>` : '';
-  const vi = v && vIcon(v), yl = p ? yRarAb(p).length : 0;
-  const rar = v ? box(vi || esc(varShort(v.label)), v.label + (it.rarity ? ' · ' + rarLabel(it.rarity, rarCtx(it)) : ''), !vi)
-    : !it.rarity ? '' : p ? box(yl > 5 && !YRIC[norm(p.rarity)] ? `<small>${yChipH([p], p)}</small>` : yChipH([p], p), rarTxt(p.rarity) + yEaTxt(p), true) : box(rarIcon(it.rarity, rarCtx(it)));
+  const p = it.game === 'ygo' && it.rarity ? { code: it.printCode, rarity: it.rarity, ea: !!(it.extraPrint && it.extraPrint.ea) } : null;
+  const v = it.game !== 'pkm' ? '' : it.special ? it.special.label : it.variant === 'reverse' ? 'Reverse' : it.edition === '1st' ? VLABEL['1st'] : '';
+  const chip = (t, title) => t ? `<span class="bdg show"${title ? ` title="${esc(title)}"` : ''}>${esc(t)}</span>` : '';
+  const c = it.cond && CONDS.find(([k]) => k === it.cond), set = setTitle(it.set || '');
   return `<button class="tile" data-i="${i}" aria-label="${esc(it.name)}">
-    ${imgBox(it, false, langsOf(it).map(l => flagImg(l, langLabel(it.game, l))).join('')
-      + (it.graded ? `<span class="bdg show">${esc(it.grader)} ${esc(it.grade)}</span>` : ''))}
-    <div class="tprice"><b${price >= 100 ? ` class="lg" title="${eur(price)}"` : ''}>${price == null ? '—' : price >= 1000 ? Math.round(price).toLocaleString('fr-FR') + ' €' : eur(price)}</b>${cardIcon({ ...it, number: it.printCode })}${rar}</div>
+    ${imgBox(it, false, '')}
+    <div class="tcap"><span class="cn">${esc(it.name)}</span>${set ? `<span class="pic cs" role="button" title="Ouvrir l'extension ${esc(set)}">${esc(set)}</span>` : ''}
+      <span class="tprice"><b>${eur(shownPrice(it))}</b>${p ? chip(yRarAb(p), rarTxt(p.rarity) + yEaTxt(p)) : chip(v, v)}</span>
+      <span class="tw">${langsOf(it).map(l => flagImg(l, langLabel(it.game, l))).join('')}${it.graded ? chip(`${it.grader || ''} ${it.grade || ''}`.trim(), 'Carte gradée') : c ? chip(c[0], c[1]) : ''}</span></div>
   </button>`;
 }
 const gridHTML = rows => `<div class="wgrid"><div class="results clean float" id="grid">${rows.map(({ it, i }) => tileHTML(it, i)).join('')}</div></div>`;
@@ -6295,7 +6277,7 @@ function buildShareLink(){
   const cl = curList(), src = cl ? state.items.filter(it => inList(it, cl.id)) : state.items;
   const payload = { o: state.owner || '', ...(cl ? { l: cl.name } : {}), c: src.map(it => [it.game, it.id, it.lang, it.variant === 'reverse' ? 1 : 0, it.printKey || it.printCode || '',
     it.graded ? [it.grader, it.grade, it.priceGraded] : 0, it.note || '', it.cmLink || 0,
-    (it.cmImg || it.cmPrice || it.manual || it.special || (it.langs || []).length > 1) ? { i: it.cmImg || 0, p: it.cmPrice ? it.priceRaw : 0,
+    (it.cmImg || it.cmPrice || it.manual || it.special || it.cond || it.edition || (it.langs || []).length > 1) ? { ...(it.cond ? { e: it.cond } : {}), ...(it.edition ? { d: it.edition } : {}), i: it.cmImg || 0, p: it.cmPrice ? it.priceRaw : 0,
       m: it.manual ? { n: it.name, s: it.set, r: it.rarity, u: it.num } : 0, ...((it.langs || []).length > 1 ? { g: it.langs } : {}), ...(it.special ? { v: [it.special.k, it.special.label, it.special.pid, it.printArt ? it.img : 0] } : {}) } : 0]) };
   return location.href.split('#')[0] + '#share=' + b64e(JSON.stringify(payload));
 }
@@ -6342,7 +6324,7 @@ async function openShared(hash){
     }
     const art = game === 'ygo' && printCode && !card.cmImg && !(card.extraPrint && card.extraPrint.ocg) ? await editionArt(c, findPrint(withExtra(card), printCode), lang) : null;
     const it = makeItem(art ? { ...card, ...art, printArt: true } : card, { variant: rev ? 'reverse' : 'normal', printKey: printCode,
-      graded: !!gr, grader: gr ? gr[0] : 'PSA', grade: gr ? gr[1] : '10', priceGraded: gr ? gr[2] : null, note, cmLink: cmLink || null, langs: x.g || null });
+      graded: !!gr, grader: gr ? gr[0] : 'PSA', grade: gr ? gr[1] : '10', priceGraded: gr ? gr[2] : null, note, cmLink: cmLink || null, langs: x.g || null, cond: x.e || '', ...(x.d ? { edition: x.d } : {}) });
     if (!x.p && !x.m){ const p = await itemPrice(it, c); if (p !== undefined) it.priceRaw = p; }
     return it;
   });
