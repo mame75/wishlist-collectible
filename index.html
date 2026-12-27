@@ -3307,7 +3307,7 @@ async function pkmLocal(q0){
   // « Mew étoile », « Mew delta » : symboles difficiles à taper
   const q = q0.replace(/(^|[^\p{L}])(gold\s*star|star|[ée]toile)(?!\p{L})/giu, '$1 ☆').replace(/(^|[^\p{L}])delta(?!\p{L})/giu, '$1 δ'), sy = q.match(/[☆δ]/), nq = norm(q); if (!nq) return [];
   const ok = t => !sy || t.name.includes(sy[0]) || t._en.includes(sy[0]), T = D.tiles, fr = T.filter(t => t._n.includes(nq) && ok(t)), en = T.filter(t => t._e.includes(nq) && ok(t));
-  const m = new Map(fr.map(t => [t, nRank(t._n, nq)])); en.forEach(t => { if (!m.has(t)) m.set(t, nRank(t._e, nq)); });
+  const m = new Map(fr.map(t => [t, nRank(t._n, nq)])); en.forEach(t => { if (!m.has(t)) m.set(t, nRank(t._e, nq) + .5); });
   // Nom français cherché : aussi les extensions qui n'existent qu'en anglais (Dracaufeu → Charizard)
   if (fr.length && !en.length){ const ref = fr.find(t => t._n === nq) || [...fr].sort((a, b) => a.name.length - b.name.length)[0], e = norm(ref._en.replace(/\s*(ex|EX|GX|V|VMAX|VSTAR)$/, '')); if (e.length > 2) T.forEach(t => { if (!m.has(t) && t._e.includes(e) && ok(t)) m.set(t, nRank(t._e, e)); }); }
   if (!m.size){ const w = q.split(/\s+/).map(norm).filter(Boolean); if (w.length > 1) T.forEach(t => { if (w.every(x => t._n.includes(x)) || w.every(x => t._e.includes(x))) m.set(t, 2); }); }
@@ -3323,7 +3323,7 @@ async function ygoLocal(q){
   // Recherche en français : une carte dont le nom français ne contient pas le texte est une autre carte, avec sa famille (« Magicienne des Ténèbres »)
   if (loc.length){ const fam = more.filter(c => c._f).map(c => c._e); more = more.filter(c => !c._f && !fam.some(f => c._e.startsWith(f))); }
   if (!loc.length && !more.length){ const w = q.split(/\s+/).map(norm).filter(Boolean); if (w.length > 1) more = C.filter(c => w.every(x => c._f.includes(x)) || w.every(x => c._e.includes(x))); }
-  const rk = c => c._f.includes(nq) ? nRank(c._f, nq) : c._e.includes(nq) ? nRank(c._e, nq) : 2, all = [...loc, ...more].map((c, i) => [c, rk(c), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]);
+  const rk = c => c._f.includes(nq) ? nRank(c._f, nq) : c._e.includes(nq) ? nRank(c._e, nq) + .5 : 2, all = [...loc, ...more].map((c, i) => [c, rk(c), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]);
   return { l: all.slice(0, SQ_MAX).map(([c]) => ({ ...c, prints: c.prints.map(p => ({ ...p })) })), n: all.length, ids: D.ids };
 }
 $('#sq').addEventListener('focus', () => ['pkm', 'ygo'].forEach(g => { if (gOn(g)) fdGame(g).catch(() => {}); }));   // listes préparées dès qu'on clique dans la barre
@@ -3379,7 +3379,8 @@ async function searchYgo(tok){
   if (loc){
     s.ygoAll = loc.l; s.ygoTot = loc.n; if (loc.l.length){ s.ygoLoading = false; renderResults(); next(loc.l); }
     // Complément : cartes absentes de la liste (Japon seulement, toutes nouvelles) ; tant pis si la base est lente
-    const x = await Promise.race([API.ygoSearch(s.q, 'fr').catch(() => []), new Promise(r => setTimeout(r, loc.l.length ? 60000 : 9000, []))]); if (tok !== s.token) return;
+    const x = await Promise.race([API.ygoSearch(s.q, 'fr').catch(() => null), new Promise(r => setTimeout(r, loc.l.length ? 60000 : 9000, null))]); if (tok !== s.token) return;
+    if (!x && !loc.l.length) s.fail = 'ygo';
     const add = (x || []).filter(c => !loc.ids.has(String(c.id))); s.ygoLoading = false; if (add.length) s.ygoAll = [...s.ygoAll, ...add]; if (add.length || !loc.l.length) renderResults(); if (add.length) next(add);
     return; }
   try { s.ygoAll = await API.ygoSearch(s.q, 'fr'); } catch(e){ s.ygoAll = []; if (tok === s.token) s.fail = 'ygo'; }
