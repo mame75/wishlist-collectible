@@ -1,6 +1,7 @@
 // Page « Recherche » (26/12/2026, demande d'Ivan) : liste de toutes les cartes internationales des deux jeux → data/find.
 //   pkm.json  : cartes Pokémon (TCGdex) · pkm-p.json : leurs prix · ygo.json : cartes Yu-Gi-Oh! (YGOPRODeck) · ygo-p.json : prix de chaque impression
 //   pkm-v.json : versions de chaque carte Pokémon (vue « Toutes ») : normale, holo, reverse, 1re édition, Master Ball, tampons… et leurs prix
+//   pkm-t.json, ygo-t.json : évolution de chaque prix en % (moyenne 7 jours face à 30 jours), pour la page Collection
 //   pkm-src.json : détails TCGdex déjà lus (rareté, type, illustrateur, produits), pour ne demander chaque jour que les nouvelles cartes
 // Prix : moyenne Cardmarket 7 jours (data/cmpg, refait chaque jour), même calcul que la fiche. Listes et prix sont séparés : seuls les prix changent chaque jour.
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
@@ -13,6 +14,7 @@ const dir = async d => Object.fromEntries(await Promise.all((await readdir(d).ca
 const dict = () => { const m = new Map(), f = v => { v = v || ''; if (!m.has(v)) m.set(v, m.size); return m.get(v); }; f.list = () => [...m.keys()]; f(''); return f; };
 const r2 = v => Math.round(v * 100) / 100, hash = s => createHash('md5').update(s).digest('hex').slice(0, 10);
 await mkdir('data/find', { recursive: true });
+const evo = (a, b) => a > 0 && b > 0 ? Math.round((a / b - 1) * 100) : 0;
 const G = await dir('data/cmpg'), guide = (g, pid) => pid ? (G[`${g}-${Math.floor(pid / 20000)}`] || {})[pid] || null : null;
 
 /* ---- Versions spéciales des cartes Pokémon : mêmes sources et mêmes règles que loadSpecials, cmFamilySpecs et specialCmPid dans index.html ----
@@ -52,7 +54,7 @@ try {
       // versions : 1 normale, 2 holo, 4 reverse, 8 1re édition
       (v.normal ? 1 : 0) + (v.holo ? 2 : 0) + (v.reverse ? 4 : 0) + (v.firstEdition || Object.keys((d.pricing && d.pricing.tcgplayer) || {}).some(k => /^1st/i.test(k)) ? 8 : 0)]; });
   if (bad) console.log('non lues', bad);
-  const CT = await dir('data/ct/pkm'), sets = dict(), rar = dict(), illus = dict(), typ = dict(), cat = dict(), path = {}, cards = [], prices = [], pids = {}, vers = [], spec = {};
+  const CT = await dir('data/ct/pkm'), sets = dict(), rar = dict(), illus = dict(), typ = dict(), cat = dict(), path = {}, cards = [], prices = [], pids = {}, vers = [], spec = {}, evol = {};
   const V = await versions(CT);
   const pathOf = (img, lang) => { const m = String(img || '').match(/\/(?:fr|en)\/([^/]+\/[^/]+)\/[^/]+$/); return m ? m[1] : ''; };
   for (const c of list){ const s = src[c.id]; if (!s) continue; const S = sid(c.id), e = enOf.get(c.id), fi = c.lang === 'fr' && c.image, ei = (c.lang === 'en' && c.image) || (e && e.image);
@@ -63,9 +65,11 @@ try {
     cards.push([sets(S), c.localId ?? c.id.slice(S.length + 1), c.name, rar(s[0]), typ(s[1]), cat(s[2]), illus(s[3]), im + (s[6] ? 4 : 0) + (c.lang === 'en' ? 8 : 0), ...(im ? [] : [s[5] || 0])]);
     prices.push(p > 0 ? r2(p) : 0);
     const bits = /^ecard[23]-H\d+$/.test(c.id) ? 2 : s[7] || 0, rev = bits & 4 && g ? g[4] ?? g[5] : null; vers.push(rev > 0 ? [bits, r2(rev)] : bits);
+    const e1 = g ? evo(g[0], g[1]) : 0, e2 = rev > 0 ? evo(g[4], g[5]) : 0; if (e1 || e2) (evol[S] ||= {})[c.localId ?? c.id.slice(S.length + 1)] = e2 ? [e1, e2] : e1;
     const x = V(S, String(c.localId ?? ''), pid); if (x) spec[cards.length - 1] = x; }
   const body = { sets: sets.list(), path: sets.list().map(s => path[s] || ''), rar: rar.list(), typ: typ.list(), cat: cat.list(), illus: illus.list(), c: cards }, v = hash(JSON.stringify(body));
   await writeFile('data/find/pkm.json', JSON.stringify({ v, ...body })); await writeFile('data/find/pkm-p.json', JSON.stringify({ v, p: prices })); await writeFile('data/find/pkm-v.json', JSON.stringify({ v, c: vers, s: spec }));
+  await writeFile('data/find/pkm-t.json', JSON.stringify(evol));
   await writeFile('data/find/pkm-src.json', JSON.stringify(src));
   console.log('Pokémon :', cards.length, 'cartes ·', prices.filter(Boolean).length, 'prix ·', Object.keys(spec).length, 'avec versions spéciales');
 } catch (e){ console.log('Pokémon :', e); }
@@ -87,14 +91,14 @@ try {
   const TP = await dir('data/tcgp'), TX = await dir('data/tcgpx'), CY = await dir('data/cmy'), CT = await dir('data/ct/ygo'), fx = await load('data/fx.json', {}), FX = Number(fx.usdEur) || 0.92;
   const REN = { prismaticcollectorsrare: 'collectorsrare', prismaticultimaterare: 'ultimaterare', ultrapharaohsrare: 'ultrararepharaohsrare', secretpharaohsrare: 'secretrarepharaohsrare' };
   const ren = m => Object.fromEntries(Object.entries(m || {}).map(([k, x]) => { const a = k.split('|'); if (REN[a[1]]) a[1] = REN[a[1]]; return [a.join('|'), x]; }));
-  const pr = dict(), out = {}; let n = 0; const best = g => g ? g[0] ?? g[1] ?? g[3] : null;
+  const pr = dict(), out = {}, evol = {}; let n = 0; const best = g => g ? g[0] ?? g[1] ?? g[3] : null;
   for (const pre of new Set([...Object.keys(TP), ...Object.keys(TX), ...Object.keys(CY)])){ const tp = ren(TP[pre]), tx = ren(TX[pre]), cy = CY[pre] || {}, by = {};
     for (const k of Object.keys(cy)) (by[k.split('|')[0]] ||= []).push(k);
-    for (const k of new Set([...Object.keys(tp), ...Object.keys(tx), ...Object.keys(cy)])){ const [code, r, ea] = k.split('|'), t = tp[k], cm = t ? ((CT[Math.floor(t / 20000)] || {})[t] || [])[0] : 0; let p = null, key = r + (ea ? '|EA' : '');
-      if (cm) p = best(guide('ygo', cm)); else { const ks = by[code] || [];
-        if (ks.length === 1){ p = best(cy[ks[0]]); if (/\|(new|reprint|\d+)$/.test(ks[0])) key = '*'; else if (ks[0] !== k) p = null; }
-        if (!(p > 0) && !(ks.length === 1 && ks[0] === k) && tx[k] && tx[k][0] > 0) p = tx[k][0] * FX; }
-      if (!(p > 0)) continue; const o = (out[pre] ||= {}), c = code.slice(pre.length + 1); (o[c] ||= []).push(pr(key), r2(p)); n++; } }
-  await writeFile('data/find/ygo-p.json', JSON.stringify({ rar: pr.list(), p: out }));
+    for (const k of new Set([...Object.keys(tp), ...Object.keys(tx), ...Object.keys(cy)])){ const [code, r, ea] = k.split('|'), t = tp[k], cm = t ? ((CT[Math.floor(t / 20000)] || {})[t] || [])[0] : 0; let p = null, ev = 0, key = r + (ea ? '|EA' : '');
+      if (cm){ const g = guide('ygo', cm); p = best(g); if (g) ev = evo(g[0], g[1]); } else { const ks = by[code] || [];
+        if (ks.length === 1){ const g = cy[ks[0]]; p = best(g); ev = evo(g[0], g[1]); if (/\|(new|reprint|\d+)$/.test(ks[0])) key = '*'; else if (ks[0] !== k) p = null; }
+        if (!(p > 0) && !(ks.length === 1 && ks[0] === k) && tx[k] && tx[k][0] > 0) { p = tx[k][0] * FX; ev = 0; } }
+      if (!(p > 0)) continue; const o = (out[pre] ||= {}), c = code.slice(pre.length + 1); (o[c] ||= []).push(pr(key), r2(p)); n++; if (ev) ((evol[pre] ||= {})[c] ||= []).push(pr(key), ev); } }
+  await writeFile('data/find/ygo-p.json', JSON.stringify({ rar: pr.list(), p: out })); await writeFile('data/find/ygo-t.json', JSON.stringify({ rar: pr.list(), p: evol }));
   console.log('Yu-Gi-Oh! :', cards.length, 'cartes ·', n, 'prix · français', frName.size, '· FX', FX);
 } catch (e){ console.log('Yu-Gi-Oh! :', e); }
