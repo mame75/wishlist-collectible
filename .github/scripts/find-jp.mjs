@@ -49,7 +49,7 @@ const CJK = /[\u3040-\u30ff\u3400-\u9fff]/, G = await dir('data/cmpg'), guide = 
         // Un même produit donné à deux cartes de l'extension n'est juste que pour la première : alors celui de TCGplayer → CardTrader
         let cm = o[8]; if (cm && seen.has(cm)) cm = 0; if (!cm && tp && CM[tp] && !seen.has(CM[tp])) cm = CM[tp]; if (cm) seen.add(cm);
         const nrj = /^基本(.+)エネルギー$/.exec(o[0]), JN = { 草: 'Plante', 炎: 'Feu', 水: 'Eau', 雷: 'Électrique', 超: 'Psy', 闘: 'Combat', 悪: 'Obscur', 鋼: 'Métal', フェアリー: 'Fée', ドラゴン: 'Dragon' };
-        const nk = parseInt(lid, 10) ? String(parseInt(lid, 10)) : lid.toUpperCase(); let name = (NM[tid] || {})[nk] || (nrj && JN[nrj[1]] ? `Énergie ${JN[nrj[1]]} de base` : await X.translateJa(o[0], o[6].length || o[3] !== 'Pokemon' ? o[6] : dexOf(o[0]))); const own = !!name; name = name ? X.pcxName(name) : '';
+        const nk = parseInt(lid, 10) ? String(parseInt(lid, 10)) : lid.toUpperCase(); let name = (NM[tid] || {})[nk] || (nrj && JN[nrj[1]] ? `Énergie ${JN[nrj[1]]} de base` : await X.translateJa(o[0], o[6].length || o[3] !== 'Pokemon' ? o[6] : dexOf(o[0]))); const own = !!name && (o[6].length > 0 || o[3] !== 'Pokemon'); name = name ? X.pcxName(name) : '';
         const e = key[tp] || '';
         if (!name && e){ name = frOf(e) || compose(e); if (name && /ex$/i.test(o[0]) && /[ -]ex$/i.test(name)) name = name.replace(/[ -]ex$/i, /EX$/.test(o[0]) ? '-EX' : ' ex'); if (name) ja[o[0]] ||= name; }
         if (!name && o[3] === 'Pokemon' && !CJK.test(o[0])) name = o[6][0] === 201 && /^[a-z!?]$/i.test(o[0]) ? `Zarbi ${o[0].toUpperCase()}` : spEn[norm(o[0])] || compose(norm(o[0])) || '';   // « slugma », « Dark Haunter »

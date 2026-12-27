@@ -6720,7 +6720,7 @@ const FD_IDEAS = { pkm: () => [['Illustrations rares', 'Tous les prix', { f: { r
   ygo: () => [['Starlight Rare', 'Tous les prix', { f: { rar: ['starlightrare'] } }], ['Petits prix', 'Moins de 5 €', { max: '5' }], ['Sorties cette année', String(new Date().getFullYear()), { f: { year: [String(new Date().getFullYear())] } }],
     ['Attribut Ténèbres', 'Toutes les raretés', { f: { attr: ['dark'] } }], ['Idée cadeau', '5 à 20 €', { min: '5', max: '20' }], ['Pièces de collection', 'Plus de 100 €', { min: '100' }]] };
 const fdIdeas = D => { const Y = String(new Date().getFullYear()), I = FD_IDEAS[D.g](); return !D.jp ? I : D.g === 'pkm' ? [['Art Rare', 'Tous les prix', { f: { rar: D.opts.rar.filter(x => /illustration/i.test(x)) } }], ...I.slice(1)]
-  : [['Seulement au Japon', 'Jamais sorties en international', { f: { only: ['only'] } }], ['Sorties cette année', Y, { f: { year: [Y] } }], ['Quarter Century Secret Rare', 'Toutes les années', { f: { rar: ['quartercenturysecretrare'] } }], ['Illustration étendue', 'Toutes les raretés', { f: { ea: ['ea'] } }], ['Grand Master Rare', 'Toutes les années', { f: { rar: ['grandmasterrare'] } }], ['Attribut Ténèbres', 'Toutes les raretés', { f: { attr: ['dark'] } }]]; };
+  : [['Seulement au Japon', 'Pas encore sorties en international', { f: { only: ['only'] } }], ['Sorties cette année', Y, { f: { year: [Y] } }], ['Quarter Century Secret Rare', 'Toutes les années', { f: { rar: ['quartercenturysecretrare'] } }], ['Illustration étendue', 'Toutes les raretés', { f: { ea: ['ea'] } }], ['Grand Master Rare', 'Toutes les années', { f: { rar: ['grandmasterrare'] } }], ['Attribut Ténèbres', 'Toutes les raretés', { f: { attr: ['dark'] } }]]; };
 const fdReset = () => { Object.assign(fd, { q: '', f: {}, min: '', max: '', sc: 0, y: 0 }); };
 const fdToggle = (k, v) => { const l = fd.f[k] || []; fd.f[k] = l.includes(v) ? l.filter(x => x !== v) : [...l, v]; };
 
@@ -6740,7 +6740,7 @@ function renderFind(){
 // Colonne de filtres : construite une fois par jeu, ensuite seuls les états changent
 const fdOpt = (k, x) => { const d = FL[k + '|' + x] || { t: x, i: '' }, on = (fd.f[k] || []).includes(x); return `<button type="button" class="fopt${on ? ' on' : ''}" data-k="${k}" data-v="${esc(x)}" aria-pressed="${on}">${d.i ? `<span class="fi">${d.i}</span>` : ''}<span class="ft">${esc(d.t)}</span></button>`; };
 const FD_LONG = { set: 24, illus: 24 };
-function fdLong(D, k, q, all){ const l = D.opts[k], s = norm(q), on = fd.f[k] || [], m = s ? l.filter(x => norm((FL[k + '|' + x] || { t: x }).t).includes(s)) : [...on, ...l.filter(x => !on.includes(x))], n = all ? m.length : FD_LONG[k];
+function fdLong(D, k, q, all){ const l = D.opts[k], s = norm(q), on = fd.f[k] || [], m = s ? l.filter(x => norm((FL[k + '|' + x] || { t: x }).t).includes(s)).map(x => [x, nRank(norm((FL[k + '|' + x] || { t: x }).t), s)]).sort((a, b) => a[1] - b[1]).map(x => x[0]) : [...on, ...l.filter(x => !on.includes(x))], n = all ? m.length : FD_LONG[k];
   return m.length ? m.slice(0, n).map(x => fdOpt(k, x)).join('') + (m.length > n ? `<button type="button" class="btn sm ghost fmore" data-more="${k}">Voir les ${m.length - n} autres</button>` : '') : '<span class="hint">Aucun résultat</span>'; }
 function fdColumn(D){
   const C = $('#fdc'), B = C.querySelector('.fbody'), T = Object.fromEntries(FCATS.map(x => [x.k, x.t]));
@@ -6778,7 +6778,7 @@ function fdShow(D, keep){
       <div class="fdi">${fdIdeas(D).map(([t, s, o], i) => { const l = fdRun(D, { q: '', f: {}, min: '', max: '', how: o.min === '100' ? 'down' : 'new', ...o }, false, false).out, sets = new Set(), im = [];
         for (const [x] of l){ const e = x.yg ? x.yg.set : x.set; if (!x.img || sets.has(e) || used.has(x._n)) continue; sets.add(e); used.add(x._n); im.push(x.img); if (im.length === 3) break; }
         return l.length ? `<button type="button" data-i="${i}"><span class="fan" aria-hidden="true">${im.map(u => `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`).join('')}</span><b>${esc(t)}</b><small>${esc(s)}</small></button>` : ''; }).join('')}</div>`;
-    box.querySelector('.fdi').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; fdReset(); const o = fdIdeas(D)[+b.dataset.i][2]; Object.assign(fd, JSON.parse(JSON.stringify({ f: {}, min: '', max: '', ...o }))); $('#fdmin').value = fd.min; $('#fdmax').value = fd.max; fdShow(D); };
+    box.querySelector('.fdi').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; fdReset(); const o = fdIdeas(D)[+b.dataset.i][2]; Object.assign(fd, JSON.parse(JSON.stringify({ f: {}, min: '', max: '', ...o }))); if ($('#fdmin')){ $('#fdmin').value = fd.min; $('#fdmax').value = fd.max; } fdShow(D); };
     $('#fdF').onclick = () => fdPan(true); return; }
   const n = r.out.length, chips = [...(fd.q.trim() ? [['q', '', `« ${fd.q.trim()} »`]] : []), ...Object.entries(fd.f).flatMap(([k, l]) => l.map(x => [k, x, (FL[k + '|' + x] || { t: x }).t])),
     ...(num(fd.min) != null || num(fd.max) != null ? [['price', '', num(fd.min) == null ? `Jusqu'à ${fd.max} €` : num(fd.max) == null ? `À partir de ${fd.min} €` : `${fd.min} à ${fd.max} €`]] : [])];
