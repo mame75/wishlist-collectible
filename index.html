@@ -1308,7 +1308,7 @@ html.vshare header,html.vshare .topbar{display:none}html.vshare .panel{margin:va
 .gift .form,.gift .sec,.gift .pxg,.gift .ctabs,.gift .cpanel,.gift #artNote,.gift .coverset svg,.gift .cpanel~*{display:none!important}.gift .coverset{pointer-events:none}.gift .dside{display:flex;flex-direction:column}
 .gft{margin-top:22px;padding:20px 22px 14px;border-radius:18px;background:#20242d}.gft h4{margin:0 0 6px;font-size:16.5px;font-weight:800}.gft dl{margin:0}.gft dl div{display:flex;justify-content:space-between;gap:20px;padding:9px 0;font-size:15.5px}.gft dt{color:#a9afbd}.gft dd{margin:0;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px 12px;font-weight:700;text-align:right}.gft dd small{font-size:14px;font-weight:600;color:#a9afbd}
 .gfl{display:inline-flex;align-items:center;gap:8px}.gfl .flag{width:24px;height:18px;border-radius:3.5px;box-shadow:none}.gfn{margin:8px 0 8px;padding:12px 15px;border-radius:12px;background:#2c313c;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
-.gfb{margin-top:auto;padding-top:24px}.gfb p{margin:0;font-size:14.5px;font-weight:600;color:#a9afbd}.gfb strong{display:block;margin:2px 0 4px;font:700 34px/1.2 var(--disp);letter-spacing:-.02em}.gfb .btn{display:flex;align-items:center;justify-content:center;width:100%;height:54px;margin:14px 0 11px;border-radius:15px;font-size:16px;font-weight:800;text-decoration:none}.gfb .gfs{font-weight:500;text-align:center}
+.gfb{margin-top:auto;padding-top:24px}.gfb p{margin:0;font-size:14.5px;font-weight:600;color:#a9afbd}.gfb strong{display:block;margin:2px 0 4px;font:700 34px/1.2 var(--disp);letter-spacing:-.02em}.gfb .nop{font-size:24px}.gift .coverset{font-size:15px}.gfb .btn{display:flex;align-items:center;justify-content:center;width:100%;height:54px;margin:14px 0 11px;border-radius:15px;font-size:16px;font-weight:800;text-decoration:none}.gfb .gfs{font-weight:500;text-align:center}
 @media(max-width:900px){html.vshare .panel{margin:0;border-radius:0;min-height:100vh}.shb{gap:24px;padding:30px 32px}.shfan{width:270px}}
 @media(max-width:640px){#shp{gap:20px;padding:14px 0 50px}.shl{font-size:15px}.shl svg{width:26px}.shh .btn{padding:0 13px;font-size:14px}.shb{min-height:0;padding:24px 20px;border-radius:20px}.shfan{display:none}.sht h1{font-size:34px;margin:4px 0 8px}.shi{font-size:16px}.shb .shx{margin-top:10px;font-size:15px}.shbd{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px;padding:3px 14px;scrollbar-width:none;max-width:100vw}.shbd::-webkit-scrollbar{display:none}.shbd button{flex:none;height:44px;padding:0 14px}.gft{padding:16px 16px 10px}}
 /* Page Collection : tableau de bord (27/12) */
@@ -3059,7 +3059,7 @@ function giftHTML(card, it){
       ${row(L.length > 1 ? 'Langues' : 'Langue', L.map(l => `<span class="gfl">${flagImg(l)}${esc(LANG_NAME[l] || langLabel(it.game, l))}</span>`).join(''))}
       ${it.graded ? row('Note', esc(`${it.grader} ${it.grade}`)) : row('État', cd ? `${esc(cd[1])}<small>${COND_FR[cd[0]] || ''}</small>` : 'Peu importe')}
       ${row('Version', esc(ver))}${row('Rareté', rar)}${row('Numéro', esc(num || ''))}</dl>${it.note ? `<p class="gfn">« ${esc(it.note)} »</p>` : ''}</div>
-    <div class="gfb"><p>${it.graded ? `Prix indiqué pour la carte notée` : 'Prix moyen, 7 derniers jours'}</p><strong>${p > 0 ? eur(p) : 'Prix inconnu'}</strong>${it.graded && !(p > 0) && it.priceRaw > 0 ? `<p>Sans note, elle vaut environ ${eur(it.priceRaw)}.</p>` : ''}
+    <div class="gfb">${p > 0 ? `<p>${it.graded ? 'Prix indiqué pour la carte notée' : 'Prix moyen, 7 derniers jours'}</p><strong>${eur(p)}</strong>` : `<strong class="nop">Prix à vérifier</strong><p>Nous n’avons pas de prix fiable pour cette version.</p>`}${it.graded && !(p > 0) && it.priceRaw > 0 ? `<p>Sans note, elle vaut environ ${eur(it.priceRaw)}.</p>` : ''}
       <a class="btn primary" id="gBuy" target="_blank" rel="noopener">Voir les offres sur Cardmarket</a><p class="gfs">Le prix change selon le vendeur, la langue et l’état.</p></div>`;
 }
 
@@ -6045,7 +6045,7 @@ function renderConfigure(card, pre){
       ${pre.ro ? giftHTML(card, pre.ro) : ''}${cardTabsHTML(card, market, pre)}
       ${hintHTML(pre.ambiguous ? "Cette rareté existe aussi en illustration étendue et le lien Cardmarket ne dit pas laquelle. Si l'image ne correspond pas, choisis la bonne dans « Voir les éditions » : le site s'en souviendra pour ce lien." : cmHint(card, o.printKey || o.printCode, pre.cmLink))}
     </div></div>`;
-  if (pre.ro){ const a = $('#cfgCm'), z = $('#gBuy'), cp = () => { z.href = a.href; }; cp(); new MutationObserver(cp).observe(a, { attributes: true, attributeFilter: ['href'] }); }   // lien exact, dès qu'il est connu
+  if (pre.ro){ const a = $('#cfgCm'), z = $('#gBuy'), many = langsOf(pre.ro).length > 1, cp = () => { z.href = many ? a.href.replace(/([?&])language=\d+&?/, '$1').replace(/[?&]$/, '') : a.href; }; cp(); /* plusieurs langues acceptées : toutes les offres */ new MutationObserver(cp).observe(a, { attributes: true, attributeFilter: ['href'] }); }   // lien exact, dès qu'il est connu
   bindVersionFields();
   if (card.game === 'pkm' && pre.special)
     specialCmPid(card.cmId, orig, pre.special).then(async pid => { if (!$('#cfgCm')) return;
