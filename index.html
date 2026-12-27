@@ -1308,7 +1308,7 @@ html.vshare header,html.vshare .topbar{display:none}html.vshare .panel{margin:va
 .gift .form,.gift .sec,.gift .pxg,.gift .ctabs,.gift .cpanel,.gift #artNote,.gift .coverset svg,.gift .cpanel~*{display:none!important}.gift .coverset{pointer-events:none}.gift .dside{display:flex;flex-direction:column}
 .gft{margin-top:22px;padding:20px 22px 14px;border-radius:18px;background:#20242d}.gft h4{margin:0 0 6px;font-size:16.5px;font-weight:800}.gft dl{margin:0}.gft dl div{display:flex;justify-content:space-between;gap:20px;padding:9px 0;font-size:15.5px}.gft dt{color:#a9afbd}.gft dd{margin:0;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px 12px;font-weight:700;text-align:right}.gft dd small{font-size:14px;font-weight:600;color:#a9afbd}
 .gfl{display:inline-flex;align-items:center;gap:8px}.gfl .flag{width:24px;height:18px;border-radius:3.5px;box-shadow:none}.gfn{margin:8px 0 8px;padding:12px 15px;border-radius:12px;background:#2c313c;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
-.gfb{margin-top:auto;padding-top:24px}.gfb p{margin:0;font-size:14.5px;font-weight:600;color:#a9afbd}.gfb strong{display:block;margin:2px 0 4px;font:700 34px/1.2 var(--disp);letter-spacing:-.02em}.gfb .nop{font-size:24px}.gift .coverset{font-size:15px}.gfb .btn{display:flex;align-items:center;justify-content:center;width:100%;height:54px;margin:14px 0 11px;border-radius:15px;font-size:16px;font-weight:800;text-decoration:none}.gfb .gfs{font-weight:500;text-align:center}
+.gfb{margin-top:auto;padding-top:24px}.gfb p{margin:0;font-size:14.5px;font-weight:600;color:#a9afbd}.gfb strong{display:block;margin:2px 0 4px;font:700 34px/1.2 var(--disp);letter-spacing:-.02em}.gf2{display:flex;flex-wrap:wrap;gap:12px 40px}.tcap .tid{margin-left:-3px;font-size:13px;font-weight:600;color:#a9afbd}.gfb .nop{font-size:24px}.gift .coverset{font-size:15px}.gfb .btn{display:flex;align-items:center;justify-content:center;width:100%;height:54px;margin:14px 0 11px;border-radius:15px;font-size:16px;font-weight:800;text-decoration:none}.gfb .gfs{font-weight:500;text-align:center}
 @media(max-width:900px){html.vshare .panel{margin:0;border-radius:0;min-height:100vh}.shb{gap:24px;padding:30px 32px}.shfan{width:270px}}
 @media(max-width:640px){#shp{gap:20px;padding:14px 0 50px}.shl{font-size:15px}.shl svg{width:26px}.shh .btn{padding:0 13px;font-size:14px}.shb{min-height:0;padding:24px 20px;border-radius:20px}.shfan{display:none}.sht h1{font-size:34px;margin:4px 0 8px}.shi{font-size:16px}.shb .shx{margin-top:10px;font-size:15px}.shbd{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px;padding:3px 14px;scrollbar-width:none;max-width:100vw}.shbd::-webkit-scrollbar{display:none}.shbd button{flex:none;height:44px;padding:0 14px}.gft{padding:16px 16px 10px}}
 /* Page Collection : tableau de bord (27/12) */
@@ -2592,7 +2592,7 @@ function makeItem(card, opts){
     baseImg: card.cmImg || /^tcgpj-/.test(card.id || '') ? (card.baseImg || null) : null, baseImgHi: card.cmImg || /^tcgpj-/.test(card.id || '') ? (card.baseImgHi || null) : null
   };
 }
-const shownPrice = it => it.graded ? it.priceGraded : it.priceRaw;
+const shownPrice = it => it.graded ? it.wantPrice ?? it.priceGraded ?? null : it.priceRaw;   // gradée : le prix idéal, faute de prix par note
 function trendHTML(t){
   if (t == null || !isFinite(t)) return '';
   const p = Math.round(t * 100);
@@ -2979,8 +2979,8 @@ function tileHTML(it, i){
   return `<button class="tile" data-i="${i}" aria-label="${esc(it.name)}">
     ${imgBox(it, false, '')}
     <div class="tcap"><span class="cn">${esc(it.name)}</span>${set ? `<span class="pic cs" role="button" title="Ouvrir l'extension ${esc(set)}">${esc(set)}</span>` : ''}
-      <span class="tprice"><b>${eur(shownPrice(it))}</b>${p ? chip(yRarAb(p), rarTxt(p.rarity) + yEaTxt(p)) : chip(v, v)}</span>
-      <span class="tw">${langsOf(it).map(l => flagImg(l, langLabel(it.game, l))).join('')}${it.graded ? chip(`${it.grader || ''} ${it.grade || ''}`.trim(), 'Carte gradée') : c ? chip(c[0], c[1]) : ''}</span></div>
+      <span class="tprice"><b>${eur(shownPrice(it))}</b>${it.graded && shownPrice(it) > 0 ? '<small class="tid">idéal</small>' : ''}${p ? chip(yRarAb(p), rarTxt(p.rarity) + yEaTxt(p)) : chip(v, v)}</span>
+      <span class="tw">${langsOf(it).map(l => flagImg(l, langLabel(it.game, l))).join('')}${it.graded ? chip(`${it.grader || ''} ${it.grade || ''}`.trim(), 'Carte gradée') : c ? chip(c[0], c[1]) : ''}${it.qty > 1 ? chip(`× ${it.qty}`, `${it.qty} exemplaires`) : ''}</span></div>
   </button>`;
 }
 const gridHTML = rows => `<div class="wgrid"><div class="results clean float" id="grid">${rows.map(({ it, i }) => tileHTML(it, i)).join('')}</div></div>`;
@@ -3053,14 +3053,18 @@ function renderShared(){
 const COND_FR = { MT: 'neuve', NM: 'presque neuve', EX: 'très bon état', GD: 'bon état', LP: 'légèrement jouée', PL: 'jouée', PO: 'abîmée' };
 function giftHTML(card, it){
   const L = langsOf(it), cd = it.cond && CONDS.find(([v]) => v === it.cond), ver = it.special ? it.special.label : it.variant === 'reverse' ? 'Reverse' : it.edition ? VLABEL[it.edition] || '' : '', pp = it.game === 'ygo' ? findPrint(withExtra(card), itemKey(it)) : null;
-  const rar = pp ? esc(rarTxt(pp.rarity) + yEaTxt(pp)) : it.game === 'pkm' && card.rarity ? rarFull(card) : esc(it.rarity || ''), num = it.printCode || card.num || it.num, p = shownPrice(it);
+  const rar = pp ? esc(rarTxt(pp.rarity) + yEaTxt(pp)) : it.game === 'pkm' && card.rarity ? rarFull(card) : esc(it.rarity || ''), num = it.printCode || card.num || it.num, p = shownPrice(it), one = it.qty > 1 ? ' d’une carte' : '';
+  const bl = (t, v) => `<div><p>${t}</p><strong>${v}</strong></div>`, none = t => `<div><strong class="nop">Prix à vérifier</strong><p>${t}</p></div>`, ideal = it.wantPrice > 0 ? eur(it.wantPrice) : '', who = shared && shared.owner ? ` pour ${esc(shared.owner)}` : '';
+  // Gradée : le prix idéal d'abord, puis le prix de la carte sans note ; sinon le prix moyen, et le prix idéal à côté
+  const pay = it.graded ? (p > 0 ? bl(`Prix idéal${who}, notée ${esc(`${it.grader} ${it.grade}`)}`, eur(p)) : none('Aucun prix connu pour cette note.')) + (it.priceRaw > 0 ? `<p>Sans note, la carte vaut environ ${eur(it.priceRaw)}.</p>` : '')
+    : `<div class="gf2">${p > 0 ? bl(`Prix moyen${one}, 7 derniers jours`, eur(p)) : none('Nous n’avons pas de prix fiable pour cette version.')}${ideal ? bl(`Prix idéal${who}`, ideal) : ''}</div>`;
   const row = (t, v) => v ? `<div><dt>${t}</dt><dd>${v}</dd></div>` : '';
   return `<div class="gft"><h4>${shared && shared.owner ? `Ce ${esc(queN(shared.owner))} cherche` : 'La carte recherchée'}</h4><dl>
       ${row(L.length > 1 ? 'Langues' : 'Langue', L.map(l => `<span class="gfl">${flagImg(l)}${esc(LANG_NAME[l] || langLabel(it.game, l))}</span>`).join(''))}
       ${it.graded ? row('Note', esc(`${it.grader} ${it.grade}`)) : row('État', cd ? `${esc(cd[1])}<small>${COND_FR[cd[0]] || ''}</small>` : 'Peu importe')}
-      ${row('Version', esc(ver))}${row('Rareté', rar)}${row('Numéro', esc(num || ''))}</dl>${it.note ? `<p class="gfn">« ${esc(it.note)} »</p>` : ''}</div>
-    <div class="gfb">${p > 0 ? `<p>${it.graded ? 'Prix indiqué pour la carte notée' : 'Prix moyen, 7 derniers jours'}</p><strong>${eur(p)}</strong>` : `<strong class="nop">Prix à vérifier</strong><p>Nous n’avons pas de prix fiable pour cette version.</p>`}${it.graded && !(p > 0) && it.priceRaw > 0 ? `<p>Sans note, elle vaut environ ${eur(it.priceRaw)}.</p>` : ''}
-      <a class="btn primary" id="gBuy" target="_blank" rel="noopener">Voir les offres sur Cardmarket</a><p class="gfs">Le prix change selon le vendeur, la langue et l’état.</p></div>`;
+      ${row('Quantité', it.qty > 1 ? `${it.qty} exemplaires` : '')}${row('Version', esc(ver))}${row('Rareté', rar)}${row('Numéro', esc(num || ''))}</dl>${it.note ? `<p class="gfn">« ${esc(it.note)} »</p>` : ''}</div>
+    <div class="gfb">${pay}
+      <a class="btn primary" id="gBuy" target="_blank" rel="noopener">Voir les offres sur Cardmarket</a><p class="gfs">${it.graded ? 'Cardmarket ne trie pas les cartes notées : vérifie la note sur la photo ou dans le commentaire du vendeur.' : 'Le prix change selon le vendeur, la langue et l’état.'}</p></div>`;
 }
 
 /* ---- Page Wishlist : un bloc par liste et « Créer une liste » ; un clic sur un bloc ouvre la liste ---- */
@@ -4892,6 +4896,7 @@ function readVersionFields(o){
   if ($('#wqtyn')) o.qty = Math.max(1, +$('#wqtyn').textContent || 1);
   if ($('#ccond')) o.cond = $('#ccond').value;
   if ($('#cwant')) o.wantPrice = num($('#cwant').value);
+  if (o.graded) o.cond = '';   // carte gradée : la note remplace l'état
   if ($('#cnote')) o.note = $('#cnote').value.trim();
   if ($('#langpick')){ const ls = readLangs(); if (ls.length) o.langs = ls; }
   if ($('#ccm')) o.cmLinkInput = $('#ccm').value.trim();
@@ -5865,8 +5870,9 @@ let cardTab = 'det', cardTabRep = null;
 const CONDS = [['', 'Peu importe'], ['MT', 'Mint'], ['NM', 'Near Mint'], ['EX', 'Excellent'], ['GD', 'Good'], ['LP', 'Light Played'], ['PL', 'Played'], ['PO', 'Poor']];
 const TABI = { det: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>', rep: DI_RAW.rep, want: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>' };
 /* Onglet Want : chaque ligne montre sa valeur en texte, un clic ouvre un petit menu. Trois lignes au départ (liste, quantité, langues) ;
-   les précisions (état, gradation, prix souhaité, note) n'apparaissent que remplies ou ajoutées par « Ajouter une précision » */
-const WPREC = [['cond', 'État'], ['grad', 'Gradation'], ['eur', 'Prix souhaité'], ['note', 'Note']];
+   les précisions (état, gradation, prix idéal, note) n'apparaissent que remplies ou ajoutées par « Ajouter une précision ».
+   Carte gradée (27/12, Ivan) : la note prime, la ligne État disparaît, et le prix idéal est proposé (Cardmarket ne donne pas de prix par note) */
+const WPREC = [['cond', 'État'], ['grad', 'Gradation'], ['eur', 'Prix idéal'], ['note', 'Note']];
 function wantHTML(card, pre){
   const g = !!pre.graded, px = card.prices && card.prices.normal;
   const lab = (k, t) => `<span class="wl">${DI[k] || ''}${t}</span>`, chev = '<svg class="wch" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>';
@@ -5879,7 +5885,7 @@ function wantHTML(card, pre){
     ${row('cond', 'État', `<input type="hidden" id="ccond" value="${esc(pre.cond || '')}">` + CONDS.map(([v, l]) => item('ccond', v, l)).join(''), !pre.cond)}
     ${row('grad', 'Gradation', `<input type="hidden" id="cgrader" value="${g ? esc(pre.grader || 'PSA') : ''}"><input type="hidden" id="cgrade" value="${g ? esc(pre.grade || '10') : ''}">
       <div class="wcols"><div>${['', ...GRADERS].map(x => item('cgrader', x, x || 'Aucune')).join('')}</div><div class="wgr">${GRADES.map(x => item('cgrade', x, x)).join('')}</div></div>`, !g)}
-    <div class="wrow" data-k="eur"${pre.wantPrice == null || pre.wantPrice === '' ? ' hidden' : ''}><label class="wsum">${lab('eur', 'Prix souhaité')}<span class="weur"><input id="cwant" type="number" min="0" step="0.01" inputmode="decimal" placeholder="${px != null ? px : '0'}" value="${pre.wantPrice ?? ''}"> €</span></label></div>
+    <div class="wrow" data-k="eur"${pre.wantPrice == null || pre.wantPrice === '' ? ' hidden' : ''}><label class="wsum">${lab('eur', 'Prix idéal')}<span class="weur"><input id="cwant" type="number" min="0" step="0.01" inputmode="decimal" placeholder="${px != null ? px : '0'}" value="${pre.wantPrice ?? ''}"> €</span></label></div>
     <div class="wrow" data-k="note"${pre.note ? '' : ' hidden'}><label class="wsum wnt">${lab('note', 'Note')}<textarea id="cnote" rows="1" placeholder="Ex. : seulement bien centrée…">${esc(pre.note || '')}</textarea></label></div>
     <div class="wrow wmore" data-k="add"><button type="button" class="wsum" aria-expanded="false"><span class="wl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter une précision</span></button>
       <div class="wmenu" hidden>${WPREC.map(([k, t]) => `<button type="button" class="wi" data-add="${k}">${DI[k] || ''}${t}</button>`).join('')}</div></div>
@@ -5896,9 +5902,10 @@ function wantPaint(){
   set('grad', $('#cgrader').value ? `${$('#cgrader').value} ${$('#cgrade').value}` : 'Aucune');
   document.querySelectorAll('#want .wi[data-f]').forEach(b => b.classList.toggle('on', $('#' + b.dataset.f).value === b.dataset.v));
   document.querySelector('#want .wgr').classList.toggle('off', !$('#cgrader').value);
+  const gr = !!$('#cgrader').value; if (gr){ wRowOf('cond').hidden = true; wRowOf('eur').hidden = false; } else if ($('#ccond').value) wRowOf('cond').hidden = false;
   // Précisions encore disponibles
-  WPREC.forEach(([k]) => { document.querySelector(`#want [data-add="${k}"]`).hidden = !wRowOf(k).hidden; });
-  wRowOf('add').hidden = WPREC.every(([k]) => !wRowOf(k).hidden);
+  WPREC.forEach(([k]) => { document.querySelector(`#want [data-add="${k}"]`).hidden = !wRowOf(k).hidden || (gr && k === 'cond'); });
+  wRowOf('add').hidden = WPREC.every(([k]) => !wRowOf(k).hidden || (gr && k === 'cond'));
 }
 // Ferme le menu ouvert ; une précision laissée vide disparaît
 function wantClose(){
@@ -5923,11 +5930,11 @@ function bindWant(){
     if (a){ wantClose(); const o = wRowOf(a.dataset.add); o.hidden = false; const f = o.querySelector('input:not([type=hidden]),textarea'); if (f){ wantPaint(); f.focus(); } else wantOpen(o); return; }
     const i = e.target.closest('.wi[data-f]');
     if (i){ const f = i.dataset.f, gr = $('#cgrade'); if (f === 'cgrade' && !$('#cgrader').value) $('#cgrader').value = 'PSA';
-      $('#' + f).value = i.dataset.v; if (f === 'cgrader') gr.value = i.dataset.v ? gr.value || '10' : '';
+      $('#' + f).value = i.dataset.v; if (f === 'cgrader'){ gr.value = i.dataset.v ? gr.value || '10' : ''; if (!i.dataset.v && !$('#cwant').value) wRowOf('eur').hidden = true; }
       if (f === 'cgrader' && i.dataset.v) wantPaint(); else wantClose(); return; }   // société choisie : le menu reste ouvert pour la note
     const sm = e.target.closest('button.wsum');
     if (sm){ const o = sm.closest('.wrow'); if (o.classList.contains('open')) wantClose(); else wantOpen(o); } });
-  box.addEventListener('focusout', e => { const o = e.target.closest('.wrow'); if (o && /^(eur|note)$/.test(o.dataset.k) && !e.target.value.trim()){ o.hidden = true; wantPaint(); } });
+  box.addEventListener('focusout', e => { const o = e.target.closest('.wrow'); if (o && /^(eur|note)$/.test(o.dataset.k) && !e.target.value.trim() && !(o.dataset.k === 'eur' && $('#cgrader').value)){ o.hidden = true; wantPaint(); } });
   wantPaint();
 }
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#want .wrow.open')) wantClose(); }, true);
@@ -6298,7 +6305,7 @@ function buildShareLink(){
   const cl = curList(), src = cl ? state.items.filter(it => inList(it, cl.id)) : state.items;
   const payload = { o: state.owner || '', ...(cl ? { l: cl.name } : {}), c: src.map(it => [it.game, it.id, it.lang, it.variant === 'reverse' ? 1 : 0, it.printKey || it.printCode || '',
     it.graded ? [it.grader, it.grade, it.priceGraded] : 0, it.note || '', it.cmLink || 0,
-    (it.cmImg || it.cmPrice || it.manual || it.special || it.cond || it.edition || (it.langs || []).length > 1) ? { ...(it.cond ? { e: it.cond } : {}), ...(it.edition ? { d: it.edition } : {}), i: it.cmImg || 0, p: it.cmPrice ? it.priceRaw : 0,
+    (it.cmImg || it.cmPrice || it.manual || it.special || it.cond || it.edition || it.qty > 1 || it.wantPrice > 0 || (it.langs || []).length > 1) ? { ...(it.cond && !it.graded ? { e: it.cond } : {}), ...(it.qty > 1 ? { q: it.qty } : {}), ...(it.wantPrice > 0 ? { w: it.wantPrice } : {}), ...(it.edition ? { d: it.edition } : {}), i: it.cmImg || 0, p: it.cmPrice ? it.priceRaw : 0,
       m: it.manual ? { n: it.name, s: it.set, r: it.rarity, u: it.num } : 0, ...((it.langs || []).length > 1 ? { g: it.langs } : {}), ...(it.special ? { v: [it.special.k, it.special.label, it.special.pid, it.printArt ? it.img : 0] } : {}) } : 0]) };
   return location.href.split('#')[0] + '#share=' + b64e(JSON.stringify(payload));
 }
@@ -6345,7 +6352,7 @@ async function openShared(hash){
     }
     const art = game === 'ygo' && printCode && !card.cmImg && !(card.extraPrint && card.extraPrint.ocg) ? await editionArt(c, findPrint(withExtra(card), printCode), lang) : null;
     const it = makeItem(art ? { ...card, ...art, printArt: true } : card, { variant: rev ? 'reverse' : 'normal', printKey: printCode,
-      graded: !!gr, grader: gr ? gr[0] : 'PSA', grade: gr ? gr[1] : '10', priceGraded: gr ? gr[2] : null, note, cmLink: cmLink || null, langs: x.g || null, cond: x.e || '', ...(x.d ? { edition: x.d } : {}) });
+      graded: !!gr, grader: gr ? gr[0] : 'PSA', grade: gr ? gr[1] : '10', priceGraded: gr ? gr[2] : null, note, cmLink: cmLink || null, langs: x.g || null, cond: gr ? '' : x.e || '', qty: Math.min(99, Math.max(1, parseInt(x.q, 10) || 1)), wantPrice: +x.w > 0 ? +x.w : null, ...(x.d ? { edition: x.d } : {}) });
     if (!x.p && !x.m){ const p = await itemPrice(it, c); if (p !== undefined) it.priceRaw = p; }
     return it;
   });
