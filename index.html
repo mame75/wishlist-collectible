@@ -6941,7 +6941,7 @@ const colRO = new ResizeObserver(l => l.forEach(x => { const el = x.target; if (
 function colChart(el, pts){
   const W = el._w = el.clientWidth, Ht = el._h2 = Math.max(200, el.clientHeight), L = 66, R = 12, T = 12, Bt = 30, t = x => +new Date(x.d); el._pts = pts; if (!W) { colRO.observe(el); return; }
   let lo = Math.min(...pts.map(x => x.v)), hi = Math.max(...pts.map(x => x.v)); const pad = (hi - lo) * .12 || Math.max(1, hi * .05); lo = Math.max(0, lo - pad); hi += pad;
-  const raw = (hi - lo) / 3, m = 10 ** Math.floor(Math.log10(raw)), st = [1, 2, 2.5, 5, 10].map(k => k * m).find(k => k >= raw), tk = []; for (let v = Math.ceil(lo / st) * st; v <= hi + 1e-9; v += st) tk.push(v);
+  const raw = (hi - lo) / (Ht > 240 ? 4 : 3), m = 10 ** Math.floor(Math.log10(raw)), st = [1, 2, 2.5, 5, 10].map(k => k * m).find(k => k >= raw), tk = []; for (let v = Math.ceil(lo / st) * st; v <= hi + 1e-9; v += st) tk.push(v);
   const t0 = t(pts[0]), t1 = t(pts[pts.length - 1]), X = x => L + (t(x) - t0) / (t1 - t0) * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (Ht - T - Bt), fd2 = d => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC', ...(t1 - t0 > 300 * 864e5 ? { year: '2-digit' } : {}) });
   const nl = Math.max(2, Math.min(5, Math.floor((W - L) / 130), Math.round((t1 - t0) / 864e5) + 1)), xl = Array.from({ length: nl }, (_, i) => t0 + (t1 - t0) * i / (nl - 1)), ey = v => v.toLocaleString('fr-FR', { maximumFractionDigits: st < 1 ? 2 : 0, minimumFractionDigits: st < 1 ? 2 : 0 }) + ' €';
   const z = pts[pts.length - 1];
