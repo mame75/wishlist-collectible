@@ -1311,6 +1311,17 @@ html.vshare header,html.vshare .topbar{display:none}html.vshare .panel{margin:va
 .gfb{margin-top:auto;padding-top:24px}.gfb p{margin:0;font-size:14.5px;font-weight:600;color:#a9afbd}.gfb strong{display:block;margin:2px 0 4px;font:700 34px/1.2 var(--disp);letter-spacing:-.02em}.gfr{display:flex;align-items:center;gap:8px}.gfr .ricon{flex:none;margin:0}.gf2{display:flex;flex-wrap:wrap;gap:12px 40px}.tcap .tid{margin-left:-3px;font-size:13px;font-weight:600;color:#a9afbd}.gfb .nop{font-size:24px}.gift .coverset{font-size:15px}.gfb .btn{display:flex;align-items:center;justify-content:center;width:100%;height:54px;margin:14px 0 11px;border-radius:15px;font-size:16px;font-weight:800;text-decoration:none}.gfb .gfs{font-weight:500;text-align:center}
 @media(max-width:900px){html.vshare .panel{margin:0;border-radius:0;min-height:100vh}.shb{gap:24px;padding:30px 32px}.shfan{width:270px}}
 @media(max-width:640px){#shp{gap:20px;padding:14px 0 50px}.shl{font-size:15px}.shl svg{width:26px}.shh .btn{padding:0 13px;font-size:14px}.shb{min-height:0;padding:24px 20px;border-radius:20px}.shfan{display:none}.sht h1{font-size:34px;margin:4px 0 8px}.shi{font-size:16px}.shb .shx{margin-top:10px;font-size:15px}.shbd{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px;padding:3px 14px;scrollbar-width:none;max-width:100vw}.shbd::-webkit-scrollbar{display:none}.shbd button{flex:none;height:44px;padding:0 14px}.gft{padding:16px 16px 10px}}
+/* Jeu affiché : bouton sous le logo, menu, question de la première visite */
+.gsw{display:flex;align-items:center;gap:10px;width:100%;height:54px;margin:0 0 4px;padding:0 14px;border:0;border-radius:16px;background:#1d2028;color:var(--ink);font:700 15px/1 Manrope,system-ui,sans-serif;text-align:left;cursor:pointer;transition:background-color .15s}.gsw:hover,.gsw[aria-expanded=true]{background:#262a33}
+.gsw .gi{flex:none;display:flex}.gsw .gi img{height:30px;width:auto;max-width:96px;object-fit:contain;display:block}.gsw .gch{margin-left:auto;color:#a9afbd}.gsw .sr,.gswm .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.gswm{position:fixed;z-index:40;width:230px;padding:7px;border-radius:18px;background:#262a33;box-shadow:0 22px 50px -12px rgba(0,0,0,.85)}.gswm[hidden]{display:none}.gswm button{display:flex;align-items:center;gap:14px;width:100%;height:52px;padding:0 14px 0 10px;border:0;border-radius:12px;background:none;color:var(--ink);font:700 15px/1 Manrope,system-ui,sans-serif;text-align:left;cursor:pointer}.gswm button:hover{background:rgba(255,255,255,.07)}.gswm .gi{flex:none;width:66px;display:flex;justify-content:center}.gswm .gi img{height:24px;max-width:66px;object-fit:contain}.gswm [aria-checked=true]::after{content:'✓';margin-left:auto;font-weight:800}
+:is(.gsw,.gswm button,.gmg button):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.modal.gmodal{width:min(620px,100%);padding:30px}.gmodal .ltxt{margin-top:2px;font-size:15.5px;color:#c5cad6}.gmg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}.gmg button{display:grid;place-items:center;height:150px;border:0;border-radius:20px;background:#252933;color:var(--ink);cursor:pointer;transition:background-color .15s}.gmg button:hover{background:#303542}.gmg img{width:74%;max-height:86px;object-fit:contain}.gmg .all{grid-column:1/-1;height:62px}.gmg b{font-size:16px;font-weight:700}
+.oth{margin:28px 0 8px;text-align:center}.hideas.h3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hcg.o1 .hblk[data-k=prog]{grid-row:auto}
+@media(min-width:901px) and (max-width:1240px){.gsw{justify-content:center;height:46px;padding:0;margin:0}.gsw .gi img{height:auto;max-width:50px}.gsw .gt,.gsw .gch{display:none}}
+@media(max-width:900px){.gsw{width:auto;height:44px;margin:0 0 0 auto;padding:0 10px 0 13px;border-radius:13px;font-size:14px}.gsw .gi img{height:24px}.hideas.h3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.gmodal{padding:22px}.gmg button{height:118px}}
 /* Page Collection : tableau de bord (27/12) */
 #colp{display:flex;flex-direction:column;gap:16px;padding:14px 0 80px}#colp .fdh{margin-bottom:8px}#colp>div:empty,#colp>section:empty{display:none}#colp.busy .cval strong{opacity:.55}
 .cga{display:grid;gap:16px;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}.cgb{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}.cgb[data-n="2"],.cgc{grid-template-columns:repeat(2,minmax(0,1fr))}.cgb[data-n="1"],.cgc.one{grid-template-columns:minmax(0,1fr)}.cgc{display:grid;gap:16px;align-items:start}
@@ -1381,8 +1392,9 @@ html.vshare header,html.vshare .topbar{display:none}html.vshare .panel{margin:va
   <div class="wrap top">
     <div class="logo">
       <svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><rect x="9" y="2" width="19" height="27" rx="4" fill="#2e323c" transform="rotate(10 18 15)"/><rect x="2" y="4" width="19" height="27" rx="4" fill="#ffcf3a" transform="rotate(-6 11 17)"/><path d="M11.5 12.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#1a1400" transform="rotate(-6 11 17)"/></svg>
-      <div>Wishlist Collectible<small>Pokémon · Yu-Gi-Oh!</small></div>
+      <div>Wishlist Collectible</div>
     </div>
+    <button type="button" class="gsw" id="gsw" aria-haspopup="menu" aria-expanded="false" title="Choisir le jeu affiché"></button>
     <nav id="nav" aria-label="Menu principal">
       <span class="navlab">Parcourir</span>
       <button data-view="explore" title="Home"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.8L12 3.6l8.5 7.2v7.7a2 2 0 01-2 2h-13a2 2 0 01-2-2z"/><path d="M9.5 20.5v-6h5v6"/></svg><span>Home</span></button>
@@ -1431,6 +1443,16 @@ html.vshare header,html.vshare .topbar{display:none}html.vshare .panel{margin:va
   <div class="modal sm lmodal" role="dialog" aria-modal="true" aria-labelledby="listTitle">
     <div class="mhead"><h2 id="listTitle">Nouvelle liste</h2><button class="x" data-close aria-label="Fermer">×</button></div>
     <div id="listBody"></div>
+  </div>
+</div>
+
+<!-- Choix du jeu : menu et question de la première visite -->
+<div class="gswm" id="gswm" role="menu" aria-label="Jeu affiché" hidden></div>
+<div class="scrim" id="gmScrim">
+  <div class="modal sm gmodal" role="dialog" aria-modal="true" aria-labelledby="gmTitle">
+    <div class="mhead"><h2 id="gmTitle">Quel jeu t’intéresse ?</h2><button class="x" data-close aria-label="Fermer">×</button></div>
+    <p class="ltxt">Le site n’affichera que ce jeu. Tu pourras changer quand tu veux avec le bouton sous le logo.</p>
+    <div class="gmg" id="gmg"></div>
   </div>
 </div>
 
@@ -2965,6 +2987,7 @@ const rarFull = c => c && c.game !== 'ygo' && c.rarity ? `${rarIcon(c.rarity, ra
 /* ========= Vues ========= */
 let view = 'wishlist';
 let filters = { q:'', game:'all', market:'all', cond:'all', sort:'added', min:'', max:'', list:'all' };
+const siteG = () => state.game === 'pkm' || state.game === 'ygo' ? state.game : 'all', gOn = g => siteG() === 'all' || siteG() === g;   // jeu affiché (voir setGame)
 const SITE_TITLE = document.title;
 let shared = null;   // { owner, items } quand on ouvre un lien partagé
 const ICON_SEARCH = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
@@ -3046,7 +3069,7 @@ function renderShared(){
   setH($('#shG'), shared.loading ? `<div class="wgrid"><div class="results clean float" id="grid">${Array.from({ length: Math.min(n || 6, 24) }, () => '<div class="shsk"><i></i><u></u><u></u></div>').join('')}</div></div>` : gridHTML(rows));
   if (!shared.loading) bindGrid(rows, true);
   $('#shp').onclick = e => { const t = e.target.closest('button'); if (!t) return;
-    if (t.id === 'leaveShared'){ shared = null; document.title = SITE_TITLE; history.replaceState(null, '', location.pathname); goView(own ? 'wishlist' : 'explore'); }
+    if (t.id === 'leaveShared'){ shared = null; document.title = SITE_TITLE; history.replaceState(null, '', location.pathname); goView(own ? 'wishlist' : 'explore'); gameAsk(); }
     else if (t.dataset.b){ shared.b = +t.dataset.b; renderShared(); $(`#shF [data-b="${shared.b}"]`).focus({ preventScroll: true }); } else if (t.id === 'shS'){ shared.down = !down; renderShared(); $('#shS').focus({ preventScroll: true }); } };
 }
 // Fiche vue par un ami : ce qui est cherché, le prix et un seul bouton
@@ -3163,6 +3186,7 @@ function render(){
 function openModal(id){ $(id).classList.add('open'); document.body.classList.add('noscroll'); }
 // Fermer une fenêtre vide aussi son contenu (évite que deux formulaires partagent les mêmes champs)
 function closeModal(id){ const s = typeof id === 'string' ? $(id) : id; s.classList.remove('open');
+  if (s.id === 'gmScrim' && !state.game) setGame('all');
   if (s.id === 'cardScrim'){ pasteHandler = null; cardNav = null; itemTok++; setTimeout(() => { if (hOn()){ hRec(); hCol(); hBlocks(); colGo(); } }); }   // Home : la carte qu'on vient de voir passe en premier
   const b = s.querySelector('#cardBody, #edBody'); if (b) b.innerHTML = ''; if (s.id === 'edScrim') edToken++;
   if (!document.querySelector('.scrim.open')) document.body.classList.remove('noscroll'); }
@@ -3274,14 +3298,16 @@ function mergeIntl(fr, en){
 }
 
 
-async function runSearch(){
+async function runSearch(both){
   const s = search, tok = ++s.token;
-  resetResults(s); s.mode = 'query'; s.label = `Résultats pour « ${s.q} »`; s.isSet = false;
+  resetResults(s); s.mode = 'query'; s.label = `Résultats pour « ${s.q} »`; s.isSet = false; s.both = both === true;
   xfClear(); xPan = false;
   if (xf.autoGame){ xf.game = 'all'; xf.autoGame = false; }   // jeu choisi en ouvrant une extension : on revient aux deux jeux
   if ($('#lurl')){ $('#lurl').value = ''; $('.xlink').open = false; }
   if (view !== 'explore') goView('explore'); else renderResults();
-  await Promise.all([searchPkm(tok), searchYgo(tok)]);
+  const on = g => s.both || gOn(g);
+  if (!on('pkm')) s.groups.intl.loaded = s.groups.asia.loaded = true; if (!on('ygo')) s.ygoAll = [];
+  await Promise.all([on('pkm') && searchPkm(tok), on('ygo') && searchYgo(tok)]);
 }
 async function searchPkm(tok){
   const s = search;
@@ -4499,10 +4525,11 @@ function gamePickHTML(){
   return `<div class="gamepick">${tile('pkm', 'Pokémon', `${pk.length} extensions · ${(homeSets && homeSets.blocs || []).length} blocs`)}${tile('ygo', 'Yu-Gi-Oh!', `${yg.length} extensions`)}</div>`;
 }
 function renderSets(){
+  const one = siteG() !== 'all'; if (one) setsGame = siteG();
   if (!homeSets) getHomeSets().then(d => { homeSets = d; if (view === 'sets') renderSets(); });
-  const title = setsGame === 'pkm' ? 'Pokémon' : setsGame === 'ygo' ? 'Yu-Gi-Oh!' : 'Extensions';
+  const title = one ? 'Extensions' : setsGame === 'pkm' ? 'Pokémon' : setsGame === 'ygo' ? 'Yu-Gi-Oh!' : 'Extensions';
   $('#main').innerHTML = `<section class="xhead"><div class="gridhead" style="margin:0">
-      ${setsGame ? '<button class="btn ghost backsq" id="setsBackG" aria-label="Retour aux jeux" title="Retour aux jeux"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' : ''}<h2 style="margin:0;font-size:22px">${title}</h2>
+      ${setsGame && !one ? '<button class="btn ghost backsq" id="setsBackG" aria-label="Retour aux jeux" title="Retour aux jeux"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' : ''}<h2 style="margin:0;font-size:22px">${title}</h2>
       ${setsGame ? '' : '<span class="hint">Choisis un jeu pour voir ses extensions</span>'}
       ${setsGame === 'pkm' ? `<div class="chips mktsw">${[['intl', 'International'], ['jp', 'Japon']].map(([m, l]) => `<button class="chip ${setsMkt === m ? 'on' : ''}" data-mkt="${m}">${l}</button>`).join('')}</div>` : ''}</div>
       ${setCatsHTML()}</section>
@@ -4739,11 +4766,13 @@ function renderResults(msg){
     body = resultTiles(shown, xf.market, sset || null, allQ) + (loadSt || (moreMk ? `<div style="text-align:center;margin-top:16px"><button class="btn" id="moreBtn">Voir plus de cartes Pokémon (${left} restantes${xf.market === 'all' ? ' en ' + MARKET_LABEL[moreMk] : ''})</button></div>` : ''))
       + ((s.ygoAll || []).length >= 60 && s.q ? '<div class="hint" style="margin-top:10px">Yu-Gi-Oh! : 60 premiers résultats, précise ta recherche.</div>' : '');
   }
+  const other = !fset && !s.both && siteG() !== 'all' && !busy.length && s.q ? siteG() === 'pkm' ? 'ygo' : 'pkm' : '';   // un seul jeu affiché : l'autre reste à un clic
+  if (other) body += `<div class="oth"><button type="button" class="btn" id="othB">Chercher aussi dans ${GAMES[other].label}</button></div>`;
   // Volet de raretés ouvert : rouvert après l'arrivée de nouvelles cartes
   const popAt = sset && document.querySelector('#rgrid .tile:has(.vpop)'), popId = popAt && popAt.dataset.id;
   box.innerHTML = head + toolbarHTML(fset, shown.length, tiles.length < stotal && !allv ? stotal : tiles.length) + body;
   if (xPan) drawPanel(side, panelHTML(FT.opts, FT.wait ? -1 : shown.length, fset, fset && (need || s.eaLoading || busy.some(x => x !== 'illustrations étendues')) ? 'Chargement des cartes…' : '', !fset && (need || busy.some(x => x !== 'illustrations étendues'))));
-  bindFilters(box, side); if ($('#fNone')) $('#fNone').onclick = () => { xfClear(); renderResults(); };
+  bindFilters(box, side); if ($('#othB')) $('#othB').onclick = () => { runSearch(true); window.scrollTo(0, 0); }; if ($('#fNone')) $('#fNone').onclick = () => { xfClear(); renderResults(); };
   if ((allv || allQ) && $('#rgrid')){ $('#rgrid').classList.add('allv'); shown.forEach((c, i) => { if (c._vk){ const t = document.querySelector(`#rgrid .tile[data-r="${i}"]`); if (t) pickVar(t, c, c._vk); } }); fillYgo(shown); }
   else if (shown.length){ fillSpecials(shown, '#rgrid'); fillYgo(shown); }
   if (sset) document.querySelectorAll('#rgrid .tile').forEach(t => markOwned(t, shown[+t.dataset.r], sset));
@@ -6604,11 +6633,11 @@ const fdReset = () => { Object.assign(fd, { q: '', f: {}, min: '', max: '', sc: 
 const fdToggle = (k, v) => { const l = fd.f[k] || []; fd.f[k] = l.includes(v) ? l.filter(x => x !== v) : [...l, v]; };
 
 function renderFind(){
-  fd.g ||= state.findG === 'ygo' ? 'ygo' : 'pkm';
-  $('#main').innerHTML = `<div class="fdh"><h1 class="ptitle">Recherche</h1><div class="fdseg" role="group" aria-label="Jeu">${['pkm', 'ygo'].map(g => `<button type="button" data-g="${g}" class="${fd.g === g ? 'on' : ''}" aria-pressed="${fd.g === g}">${GAMES[g].label}</button>`).join('')}</div></div>
+  const one = siteG() !== 'all'; if (one && fd.g !== siteG()){ if (fd.g) fdReset(); fd.g = siteG(); } fd.g ||= state.findG === 'ygo' ? 'ygo' : 'pkm';
+  $('#main').innerHTML = `<div class="fdh"><h1 class="ptitle">Recherche</h1>${one ? '' : `<div class="fdseg" role="group" aria-label="Jeu">${['pkm', 'ygo'].map(g => `<button type="button" data-g="${g}" class="${fd.g === g ? 'on' : ''}" aria-pressed="${fd.g === g}">${GAMES[g].label}</button>`).join('')}</div>`}</div>
     <div class="fdg"><aside id="fdc" aria-label="Filtres"><div class="fhead"><h3>Filtres</h3><button type="button" class="fclr" data-a="clear">Tout effacer</button><button type="button" class="fx" data-a="close" aria-label="Fermer les filtres"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <div class="fbody"></div><div class="ffoot"><button type="button" class="btn primary" data-a="close"></button></div></aside><section id="fdr" class="wgrid" aria-label="Cartes"></section></div>`;
-  $('#main .fdseg').onclick = e => { const b = e.target.closest('[data-g]'); if (!b || b.dataset.g === fd.g) return; fd.g = state.findG = b.dataset.g; save(); fdReset(); fd.open = {}; renderFind(); $(`#main .fdseg [data-g="${fd.g}"]`).focus(); };
+  if (!one) $('#main .fdseg').onclick = e => { const b = e.target.closest('[data-g]'); if (!b || b.dataset.g === fd.g) return; fd.g = state.findG = b.dataset.g; save(); fdReset(); fd.open = {}; renderFind(); $(`#main .fdseg [data-g="${fd.g}"]`).focus(); };
   const g = fd.g, D = FD[g] && FD[g].d;
   if (D){ fdColumn(D); fdShow(D, fd.n); if (fd.y) window.scrollTo(0, fd.y); return; }
   $('#fdc .fbody').innerHTML = '<div class="fwait" style="padding-top:18px">Chargement des filtres…</div>'; $('#fdr').innerHTML = '<div class="status">Chargement de toutes les cartes…</div>';
@@ -6763,7 +6792,7 @@ async function recInfo(r){
 }
 const recVal = new Map();
 function hRec(){
-  const el = $('#hrec'), l = recList(); if (!el) return; el.hidden = !l.length; if (!l.length) return;
+  const el = $('#hrec'), l = recList().filter(x => gOn(x.game)); if (!el) return; el.hidden = !l.length; if (!l.length) return;
   const rk = r => `${r.game}:${r.id}:${r.number || ''}:${r.vk || ''}:${r.print ? printKey(r.print) : ''}`;
   if (setH(el, `<div class="hsh"><h2>Vues récemment</h2></div>
     <div class="hscr"><button type="button" class="harr l" aria-label="Cartes précédentes">${ARR(-1)}</button><div class="results clean float hrow">${l.map((r, i) => { const v = recVal.get(rk(r)) || {}; return `<button class="tile" data-i="${i}" aria-label="${esc(r.name)}">${imgBox({ game: r.game, id: r.id, lang: r.lang, name: r.name, set: r.set, img: v.img || r.img }, false, '')}</button>`; }).join('')}</div><button type="button" class="harr r" aria-label="Cartes suivantes">${ARR(1)}</button></div>`)){
@@ -6780,8 +6809,8 @@ addEventListener('resize', () => { const G = document.querySelector('#hrec .hrow
 function hSets(){
   if (!homeSets || !HOME) return []; const td = new Date().toISOString().slice(0, 10), T = HOME.tops || {};
   const pk = homeSets.pkm.filter(x => !PROMO_SET(x) && T['pkm:' + x.id]).map(x => ({ g: 'pkm', x, top: T['pkm:' + x.id] })), yg = homeSets.ygo.filter(x => T['ygo:' + x.name] && ygoCat(x) === 'main').map(x => ({ g: 'ygo', x, top: T['ygo:' + x.name] }));
-  const by = (a, b) => (b.x.date || '').localeCompare(a.x.date || ''), last = l => l.filter(s => s.x.date && s.x.date <= td).sort(by).slice(0, 3);
-  return [...last(pk), ...last(yg)].sort(by);
+  const by = (a, b) => (b.x.date || '').localeCompare(a.x.date || ''), last = l => l.filter(s => s.x.date && s.x.date <= td).sort(by).slice(0, siteG() === 'all' ? 3 : 5);
+  return [...(gOn('pkm') ? last(pk) : []), ...(gOn('ygo') ? last(yg) : [])].sort(by);
 }
 // Mouvement de la grande carte : [angle, départ, arrivée] en % de sa hauteur ; départ > arrivée = elle avance, sinon elle recule
 const H_MOVE = [[13, 8, -7], [-11, -8, 7], [17, -7, 8], [-15, 8, -8], [9, 7, -8], [-13, -7, 7]];
@@ -6803,7 +6832,7 @@ function hHero(){
 /* ---- Blocs ---- */
 const hListName = it => { const l = lists().find(y => (it.lists || []).includes(y.id)); return l ? l.name : 'Ma wishlist'; };
 function hDrops(){
-  const l = state.items.filter(it => !it.graded && it.priceRaw >= .5).map(it => [it, hDrop.has(it.uid) ? hDrop.get(it.uid) : it.trend]).filter(([, t]) => t != null && t <= -.02).sort((a, b) => a[1] - b[1]).slice(0, 4);
+  const l = state.items.filter(it => gOn(it.game) && !it.graded && it.priceRaw >= .5).map(it => [it, hDrop.has(it.uid) ? hDrop.get(it.uid) : it.trend]).filter(([, t]) => t != null && t <= -.02).sort((a, b) => a[1] - b[1]).slice(0, 4);
   return l.length ? { k: 'drops', l, h: hHead('Baisses de prix', 'Dans ta wishlist, moyenne 7 jours face à 30 jours') + `<div class="hlist">${l.map(([it, t], i) => `<button type="button" class="hline" data-i="${i}"><span class="hsm">${hImg(it.img, false, it)}</span><span class="hn"><b>${esc(it.name)}</b><small>${esc(hListName(it))}</small></span><span class="hp">${eur(it.priceRaw)}${hTr(t)}</span></button>`).join('')}</div>` } : null;
 }
 function hLists(){
@@ -6873,14 +6902,15 @@ function hCol(){
   const el = $('#hcol'); if (!el) return;
   const N = Object.fromEntries(['pkm', 'ygo'].map(g => { const k = colKeys(g); return [g, { n: k.reduce((t, x) => t + colQty(x), 0), d: new Set(k.map(cardOf)).size, s: Object.values(state.ownSets || {}).filter(o => o.g === g && ownCount(g, o.x)).length }]; }));
   const nf = n => n.toLocaleString('fr-FR'), logo = g => `<img class="cg" src="data/game/${g}.png" alt="${esc(GAMES[g].label)}">`;
-  if (!N.pkm.n && !N.ygo.n){
-    if (setH(el, `<h2>Ta collection</h2><div class="hblk cno"><div><h2>Coche les cartes que tu possèdes</h2><p>Tu verras ici combien tu en as, ce qu'elles valent, ta carte la plus chère et les extensions que tu es près de finir.</p></div><div class="cgo">${['pkm', 'ygo'].map(g => `<button type="button" class="btn" data-go="${g}">Extensions ${GAMES[g].label}</button>`).join('')}</div></div>`)) el.onclick = click;
+  const GG = ['pkm', 'ygo'].filter(gOn), one1 = GG.length < 2;
+  if (!GG.some(g => N[g].n)){
+    if (setH(el, `<h2>Ta collection</h2><div class="hblk cno"><div><h2>Coche les cartes que tu possèdes</h2><p>Tu verras ici combien tu en as, ce qu'elles valent, ta carte la plus chère et les extensions que tu es près de finir.</p></div><div class="cgo">${GG.map(g => `<button type="button" class="btn" data-go="${g}">${one1 ? 'Voir les extensions' : `Extensions ${GAMES[g].label}`}</button>`).join('')}</div></div>`)) el.onclick = click;
     return; }
-  const pr = hProgAll().slice(0, 5), one = g => { const n = N[g], c = COL[g] && COL[g].sig === colSig(g) ? COL[g] : null, t = c && c.top && c.top[0], sub = [n.d !== n.n ? `${nf(n.d)} différente${n.d > 1 ? 's' : ''}` : '', c && c.miss ? `${nf(c.miss)} sans prix connu` : ''].filter(Boolean).join(', ');
+  const pr = hProgAll().filter(o => gOn(o.g)).slice(0, one1 ? 3 : 5), one = g => { const n = N[g], c = COL[g] && COL[g].sig === colSig(g) ? COL[g] : null, t = c && c.top && c.top[0], sub = [n.d !== n.n ? `${nf(n.d)} différente${n.d > 1 ? 's' : ''}` : '', c && c.miss ? `${nf(c.miss)} sans prix connu` : ''].filter(Boolean).join(', ');
     if (!n.n) return `<div class="hblk cst wide" data-k="${g}">${logo(g)}<p>Aucune carte cochée pour l'instant.</p><button type="button" class="btn" data-go="${g}">Voir les extensions</button></div>`;
     return `<button type="button" class="hblk cst${c && !t ? ' wide' : ''}" data-k="${g}" data-col="${g}">${logo(g)}<span class="cnum"><span><b>${nf(n.n)}</b><small>carte${n.n > 1 ? 's' : ''}</small></span><span><b${c ? '' : ' class="wt"'}>${!c ? '…' : c.err ? '—' : eur(c.val)}</b><small>valeur estimée</small></span>${sub ? `<small class="cs2">${sub}</small>` : ''}</span></button>`
       + (c && !t ? '' : `<button type="button" class="hblk ctop" data-k="t${g}" data-top="${g}"${t ? '' : ' disabled'}>${t ? `<span class="cbg" aria-hidden="true">${hImg(t.img, true, t)}</span><span class="ctx"><small>Ta plus chère</small><b>${esc(t.name)}</b><small>${esc(setTitle(t.set))}${t.lab ? `<br>${esc(t.lab)}` : ''}</small><strong>${eur(t.price)}</strong></span><span class="cim">${hImg(t.img, true, t)}</span>` : '<span class="ctx"><small>Ta plus chère</small><b class="wt">…</b></span>'}</button>`); };
-  const html = `<div class="hsh"><h2>Ta collection</h2><button type="button" class="hmore" data-col="all">Tout voir</button></div><div class="hcg${pr.length ? '' : ' np'}">${one('pkm')}${one('ygo')}${pr.length ? `<div class="hblk" data-k="prog">${hHead('Extensions les plus avancées', "Ce qu'il te manque pour les finir")}<div class="hlist">${pr.map((o, i) => { const pc = Math.floor(o.own / o.x.n * 100), m = o.x.n - o.own, c = ((COL[o.g] || {}).cost || {})[progSid(o)];
+  const html = `<div class="hsh"><h2>Ta collection</h2><button type="button" class="hmore" data-col="${siteG()}">Tout voir</button></div><div class="hcg${pr.length ? '' : ' np'}${one1 ? ' o1' : ''}">${GG.map(one).join('')}${pr.length ? `<div class="hblk" data-k="prog">${hHead('Extensions les plus avancées', "Ce qu'il te manque pour les finir")}<div class="hlist">${pr.map((o, i) => { const pc = Math.floor(o.own / o.x.n * 100), m = o.x.n - o.own, c = ((COL[o.g] || {}).cost || {})[progSid(o)];
     return `<button type="button" class="hpr" data-pr="${i}"><span><b>${esc(o.x.name)}</b><b>${pc} %</b></span><i style="--p:${Math.max(1, pc)}%"></i><small>${m} carte${m > 1 ? 's' : ''} manquante${m > 1 ? 's' : ''}${c ? `, environ ${eur(c)}` : ''}</small></button>`; }).join('')}</div></div>` : ''}</div>`;
   if (setH(el, html)) el.onclick = click;
   el._p = pr;
@@ -6889,7 +6919,7 @@ function hCol(){
     else if (d.top){ cardNav = null; recOpen(COL[d.top].top[0]); } }
 }
 /* ---- Sauvegarde dans un fichier (27/12, accord d'Ivan) : wishlist, listes, collection et historique de la valeur ---- */
-const BK_APP = 'wishlist-collectible', BK_KEYS = ['owner', 'items', 'lists', 'lastList', 'owned', 'ownSets', 'master', 'arts', 'linkMap', 'printLinks', 'sort', 'view', 'findG', 'colSort'];
+const BK_APP = 'wishlist-collectible', BK_KEYS = ['owner', 'items', 'lists', 'lastList', 'owned', 'ownSets', 'master', 'arts', 'linkMap', 'printLinks', 'sort', 'view', 'findG', 'colSort', 'game'];
 const bkBtn = '<button type="button" class="btn bkb" data-bk>Sauvegarde</button>';
 const bkSum = (d, h) => [['Cartes en wishlist', (d.items || []).length], ['Listes', (d.lists || []).length], ['Cartes possédées', Object.values(d.owned || {}).reduce((t, q) => t + Math.max(1, +q || 1), 0)], ['Jours d\'historique', new Set(Object.values(h || {}).flat().map(e => e[0])).size]];
 function bkSave(){
@@ -7006,7 +7036,7 @@ function colChart(el, pts){
   colRO.observe(el);
 }
 // Les 25 plus fortes hausses et les 25 plus fortes baisses, les deux jeux réunis (26/12, demande d'Ivan)
-const hTop = dir => (trending && trending.cards || []).filter(c => dir === 'up' ? c.change > 0 && c.dir !== 'down' : c.change < 0 && c.dir === 'down').sort((a, b) => dir === 'up' ? b.change - a.change : a.change - b.change).slice(0, 25);
+const hTop = dir => (trending && trending.cards || []).filter(c => gOn(c.game) && (dir === 'up' ? c.change > 0 && c.dir !== 'down' : c.change < 0 && c.dir === 'down')).sort((a, b) => dir === 'up' ? b.change - a.change : a.change - b.change).slice(0, 25);
 function hRank(dir){
   const l = hTop(dir); if (!l.length) return null;
   return { k: dir, h: hHead(dir === 'up' ? 'Ça monte' : 'Ça baisse', `Plus fortes ${dir === 'up' ? 'hausses' : 'baisses'}, 7 derniers jours`) + `<div class="hscrl" tabindex="-1">${l.map((c, i) => `<button type="button" class="hline" data-t="${i}"><span class="hrk">${i + 1}</span><span class="hsm">${hImg(c.game === 'pkm' && c.fb ? c.fb : c.img, false, c)}</span><span class="hn"><b>${esc(c.game === 'pkm' ? pcxName(c.name) : c.name)}</b><small>${esc(String(c.set || '').replace(/^[A-Z0-9.]+:\s+/, ''))}</small></span><span class="hp"><b>${eur(c.cm7 ?? c.price)}</b>${hTr(c.change)}</span></button>`).join('')}</div>` };
@@ -7014,7 +7044,7 @@ function hRank(dir){
 const nextList = () => { const td = new Date().toISOString().slice(0, 10); return ((HOME || {}).next || []).filter(x => x.date > td); };
 const nextIn = d => { const n = Math.round((new Date(d) - new Date(new Date().toISOString().slice(0, 10))) / 864e5); return n === 1 ? 'demain' : `dans ${n} jours`; };
 function hNext(){
-  const all = nextList().sort((a, b) => a.date.localeCompare(b.date)), row = x => { const d = new Date(x.date); return `<button type="button" class="hnx" data-nx="${esc(x.k)}"><span class="d"><b>${d.getUTCDate()}</b><small>${d.toLocaleDateString('fr-FR', { month: 'short', timeZone: 'UTC' })}</small></span><span class="t"><b>${esc(x.name)}</b><small>${GAMES[x.g].label}, ${nextIn(x.date)}</small></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`; };
+  const all = nextList().filter(x => gOn(x.g)).sort((a, b) => a.date.localeCompare(b.date)), row = x => { const d = new Date(x.date); return `<button type="button" class="hnx" data-nx="${esc(x.k)}"><span class="d"><b>${d.getUTCDate()}</b><small>${d.toLocaleDateString('fr-FR', { month: 'short', timeZone: 'UTC' })}</small></span><span class="t"><b>${esc(x.name)}</b><small>${GAMES[x.g].label}, ${nextIn(x.date)}</small></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`; };
   const G = [['International', all.filter(x => !x.jp).slice(0, 4)], ['Japon (OCG)', all.filter(x => x.jp).slice(0, 4)]].filter(g => g[1].length); if (!G.length) return null;
   return { k: 'next', h: hHead('Prochaines sorties', 'Les extensions annoncées') + `<div class="hnc">${G.map(([t, l]) => `<div><h3>${t}</h3>${l.map(row).join('')}</div>`).join('')}</div>` };
 }
@@ -7037,8 +7067,9 @@ function renderNext(){
   // Yu-Gi-Oh! : fiche complète (déjà ajoutable à la wishlist) ; Pokémon : la carte s'ouvrira quand elle sera dans TCGdex
   const open = C.filter(c => c.id); $('#main .nxp').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; const c = C[+b.dataset.c]; if (!c.id){ toast('Pas encore de fiche pour cette carte'); return; } setNav(open.length, open.indexOf(c), j => openTrending(open[j])); openTrending(c); };
 }
+const luckList = () => ((HOME || {}).luck || []).filter(c => gOn(c.game));
 function hLucky(){
-  const l = (HOME || {}).luck || []; if (!l.length) return null; if (hLuck < 0 || !l[hLuck]) hLuck = Math.floor(Math.random() * l.length); const c = l[hLuck], n = c.game === 'pkm' ? pcxName(c.name) : c.name;
+  const l = luckList(); if (!l.length) return null; if (hLuck < 0 || !l[hLuck]) hLuck = Math.floor(Math.random() * l.length); const c = l[hLuck], n = c.game === 'pkm' ? pcxName(c.name) : c.name;
   return { k: 'luck', cls: ' hlk', c, h: `<span class="cbg" aria-hidden="true">${hImg(c.img, false, c)}</span><div class="hsh"><h2>Au hasard</h2><button type="button" class="btn" id="hagain"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3c2 0 3.200 1 4.200 2.700l2.600 4.600C13.800 16 15 17 17 17h4M3 17h3c1.300 0 2.300-.5 3-1.300M21 7h-4c-1.300 0-2.300.5-3 1.300M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>Une autre</button></div><button type="button" class="hcard" data-luck aria-label="${esc(n)}"><span class="ci">${hImg(c.img, false, c)}</span></button><div class="hli"><span><b>${esc(n)}</b><small>${esc(c.game === 'pkm' ? rarName(c.rarity, rarCtx(c)) : c.rarity)}</small></span><strong>${eur(c.price)}</strong></div>` };
 }
 function hBlocks(){
@@ -7056,13 +7087,13 @@ function hBlocks(){
     else if (k === 'drops'){ const l = X.l.map(x => x[0]); setNav(l.length, +d.i, j => openItem(l[j])); openItem(l[+d.i]); }
     else if (k === 'first') listModal(null);
     else if (d.t){ const T = hTop(k), l = T.filter(x => x.id), c = T[+d.t]; if (c.id) setNav(l.length, l.indexOf(c), j => openTrending(l[j])); else cardNav = null; openTrending(c); }
-    else if (b.id === 'hagain'){ const n = HOME.luck.length; if (n > 1) hLuck = (hLuck + 1 + Math.floor(Math.random() * (n - 1))) % n; hBlocks(); $('#hagain').focus({ preventScroll: true }); } else if ('luck' in d){ cardNav = null; openTrending(X.c); } };
+    else if (b.id === 'hagain'){ const n = luckList().length; if (n > 1) hLuck = (hLuck + 1 + Math.floor(Math.random() * (n - 1))) % n; hBlocks(); $('#hagain').focus({ preventScroll: true }); } else if ('luck' in d){ cardNav = null; openTrending(X.c); } };
 }
 // Raccourcis vers la page Recherche, filtre déjà choisi
 const H_IDEAS = [['pkm', 0], ['ygo', 0], ['pkm', 2], ['ygo', 2], ['pkm', 4], ['ygo', 4], ['pkm', 5], ['ygo', 5]];
 function hIdeas(){
-  const el = $('#hideas'); if (!el || !setH(el, `<h2>Pas d'idée précise ?</h2><div class="hideas">${H_IDEAS.map(([g, i], k) => { const [t, s] = FD_IDEAS[g]()[i]; return `<button type="button" data-k="${k}"><b>${esc(t)}</b><small>${GAMES[g].label}${/€/.test(s) ? ', ' + esc(s.toLowerCase()) : ''}</small></button>`; }).join('')}</div>`)) return;
-  el.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const [g, i] = H_IDEAS[+b.dataset.k]; fd.g = state.findG = g; save(); fdReset(); fd.open = {}; fd.n = 0; Object.assign(fd, JSON.parse(JSON.stringify({ f: {}, min: '', max: '', ...FD_IDEAS[g]()[i][2] }))); goView('find'); };
+  const el = $('#hideas'), one = siteG() !== 'all', ID = one ? [0, 1, 2, 3, 4, 5].map(i => [siteG(), i]) : H_IDEAS; if (!el || !setH(el, `<h2>Pas d'idée précise ?</h2><div class="hideas${one ? ' h3' : ''}">${ID.map(([g, i], k) => { const [t, s] = FD_IDEAS[g]()[i]; return `<button type="button" data-k="${k}"><b>${esc(t)}</b><small>${one ? esc(s) : GAMES[g].label + (/€/.test(s) ? ', ' + esc(s.toLowerCase()) : '')}</small></button>`; }).join('')}</div>`)) return;
+  el.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const [g, i] = ID[+b.dataset.k]; fd.g = state.findG = g; save(); fdReset(); fd.open = {}; fd.n = 0; Object.assign(fd, JSON.parse(JSON.stringify({ f: {}, min: '', max: '', ...FD_IDEAS[g]()[i][2] }))); goView('find'); };
 }
 // Valeur de la collection : liste de la page Recherche, chargée seulement s'il y a des cartes à compter
 const colGo = () => setTimeout(() => ['pkm', 'ygo'].forEach(g => colCalc(g)), 700);
@@ -7078,20 +7109,62 @@ function renderHome(box){
   migrateOwned(); colGo();
 }
 
+/* ========= Jeu affiché (27/12, demande d'Ivan, comme Cardmarket) =========
+   state.game : 'pkm', 'ygo' ou 'all' (les deux) ; absent = pas encore demandé. S'applique à ce qu'on parcourt (Home, Recherche, Extensions, barre de recherche) ;
+   la Collection s'ouvre sur ce jeu. Les listes de la Wishlist gardent toujours toutes leurs cartes */
+const GAME_OPT = [['all', 'Tous les jeux'], ['pkm', 'Pokémon'], ['ygo', 'Yu-Gi-Oh!']];
+const GAME_ALL = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="9.5" height="13.5" rx="2" transform="rotate(-8 7.7 11.7)"/><rect x="11.5" y="5" width="9.5" height="13.5" rx="2" transform="rotate(8 16.2 11.7)"/></svg>';
+const gameIco = g => g === 'all' ? GAME_ALL : `<img src="data/game/${g}.png" alt="">`;
+function gamePaint(){
+  const g = siteG(), t = GAME_OPT.find(x => x[0] === g)[1];
+  setH($('#gsw'), `<span class="gi">${gameIco(g)}</span><span class="gt${g === 'all' ? '' : ' sr'}">${t}</span><svg class="gch" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>`);
+  $('#gsw').setAttribute('aria-label', `Jeu affiché : ${t}. Changer`);
+  $('#sq').placeholder = `Rechercher une carte ${g === 'all' ? 'Pokémon ou Yu-Gi-Oh!' : t}`;
+}
+function setGame(g){
+  const old = siteG(); state.game = g; save(); gamePaint(); if (g === old) return;
+  if (g !== 'all'){ if (fd.g !== g) fdReset(); fd.g = state.findG = g; fd.open = {}; }
+  setsGame = g === 'all' ? null : g; colG = g; colMore = {}; hSel = 0; hLuck = -1; if ($('#hm')) $('#hm').remove();
+  // Résultats ou extension de l'autre jeu : on relance la recherche, ou on passe aux extensions du jeu choisi
+  if (view === 'explore' && search.mode === 'query' && !search.isSet){ runSearch(); return; }
+  if (view === 'explore' && search.isSet && search.set){ if (g === 'all' || search.set.g === g) return; $('#setBack') ? $('#setBack').click() : goView('sets'); return; }
+  if (view === 'next'){ goView('explore'); return; }
+  if (view !== 'wishlist' && view !== 'card'){ render(); window.scrollTo(0, 0); }
+}
+function gameMenu(open){
+  const m = $('#gswm'), b = $('#gsw'); if (!open){ m.hidden = true; b.setAttribute('aria-expanded', 'false'); return; }
+  m.innerHTML = GAME_OPT.map(([g, t]) => `<button type="button" role="menuitemradio" aria-checked="${siteG() === g}" data-g="${g}"><span class="gi">${gameIco(g)}</span><span class="gt">${t}</span></button>`).join('');
+  m.hidden = false; b.setAttribute('aria-expanded', 'true'); const r = b.getBoundingClientRect(), w = m.offsetWidth;
+  m.style.top = r.bottom + 8 + 'px'; m.style.left = Math.max(12, Math.min(innerWidth - w - 12, innerWidth <= 900 ? r.right - w : r.left)) + 'px'; (m.querySelector('[aria-checked=true]') || m.firstChild).focus({ preventScroll: true });
+}
+$('#gsw').onclick = () => gameMenu($('#gswm').hidden);
+$('#gswm').onclick = e => { const b = e.target.closest('[data-g]'); if (!b) return; gameMenu(false); $('#gsw').focus({ preventScroll: true }); setGame(b.dataset.g); };
+$('#gswm').onkeydown = e => { const l = [...e.currentTarget.children], i = l.indexOf(document.activeElement); if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); l[(i + (e.key === 'ArrowDown' ? 1 : l.length - 1)) % l.length].focus(); } };
+document.addEventListener('pointerdown', e => { if (!$('#gswm').hidden && !e.target.closest('#gswm,#gsw')) gameMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#gswm').hidden){ gameMenu(false); $('#gsw').focus({ preventScroll: true }); } });
+addEventListener('resize', () => gameMenu(false));
+// Première visite : la question est posée une fois ; fermée sans réponse = les deux jeux
+function gameAsk(){
+  if (state.game || shared) return;
+  $('#gmg').innerHTML = [['pkm', 'Pokémon'], ['ygo', 'Yu-Gi-Oh!'], ['all', 'Les deux']].map(([g, t]) => `<button type="button" data-g="${g}" class="${g}">${g === 'all' ? `<b>${t}</b>` : `<img src="data/game/${g}.png" alt="${t}">`}</button>`).join('');
+  openModal('#gmScrim'); $('#gmg').onclick = e => { const b = e.target.closest('[data-g]'); if (!b) return; setGame(b.dataset.g); closeModal('#gmScrim'); };
+}
+
 /* ========= Navigation & démarrage ========= */
 $('#nav').onclick = e => { const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.view === 'explore' && view === 'explore' && search.mode !== 'home'){ search.mode = 'home'; search.q = ''; search.token++; resetResults(search); xfClear(); xPan = false; }
   if (b.dataset.view === 'find' && view === 'find') fdReset();   // re-clic sur « Recherche » : on repart de zéro
-  if (b.dataset.view === 'sets' && view === 'sets') setsGame = null;   // re-clic sur « Sets » : retour au choix du jeu
+  if (b.dataset.view === 'sets' && view === 'sets') setsGame = siteG() === 'all' ? null : siteG();   // re-clic sur « Sets » : retour au choix du jeu
+  if (b.dataset.view === 'collection') colG = siteG();
   if (b.dataset.view === 'wishlist') filters.list = 'all';   // menu : toujours la page des listes
   goView(b.dataset.view); };
-load(); migrateYgoSets().catch(() => {});
+load(); if (siteG() !== 'all') setsGame = colG = siteG(); gamePaint(); migrateYgoSets().catch(() => {});
 cachePrune(false);
 const m = location.hash.match(/^#share=(.+)$/);
 const cmh = location.hash.match(/^#cm=(.+)$/);
 if (m) openShared(m[1]); else {
   view = 'explore';   // toujours la Home : elle montre les listes (26/12 ; avant : la wishlist quand elle n'était pas vide)
-  render();
+  render(); if (!cmh) gameAsk();
   if (cmh){ history.replaceState(null, '', location.pathname); let d = null; try { d = JSON.parse(b64d(cmh[1])); } catch(e){} importFromCm(d); }
   // Prix relevés il y a plus de 24 h (ou ancien mode de prix) : actualisation automatique en arrière-plan
   const stale = state.items.filter(it => it.pv !== 3 || Date.now() - (it.priceAt || 0) > 24 * 3600e3);
