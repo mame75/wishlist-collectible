@@ -1294,6 +1294,23 @@ html.vhome{scrollbar-gutter:stable}
 .wlh{display:flex;align-items:flex-end;gap:16px}
 @media(max-width:640px){.bkb{order:0}}
 @media(max-width:480px){.bkr{grid-template-columns:1fr}}
+/* Wishlist partagée (27/12) : page d'un ami, sans le menu du site */
+html.vshare header,html.vshare .topbar{display:none}html.vshare .panel{margin:var(--gap);padding-bottom:0}html.vshare .panel>.wrap{max-width:1400px}
+#shp{display:flex;flex-direction:column;gap:26px;padding:16px 0 80px}.shh{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:-8px}.shl{display:flex;align-items:center;gap:11px;font:800 16px/1 var(--disp)}.shh .btn{height:44px}
+.shb{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;background:#1f232c;display:flex;align-items:center;justify-content:space-between;gap:40px;min-height:290px;padding:36px 52px}.shb p{margin:0}
+.sht{flex:1 1 0;min-width:0}.shn{font-size:16px;font-weight:700}.sht h1{margin:8px 0 12px;font:800 clamp(36px,4.6vw,66px)/1.04 var(--disp);letter-spacing:-.03em;text-wrap:balance;overflow-wrap:anywhere}.shi{font-size:17px;font-weight:600}.shb .shx{margin-top:16px;max-width:46ch;font-size:16px;line-height:1.5;color:#e3e5ea}
+.shfan{flex:none;width:clamp(300px,33vw,440px);display:flex;justify-content:center;padding:6px 0}.shfan span{flex:none;width:37%;margin:0 -4%;aspect-ratio:63/88;border-radius:4.5%/3.2%;overflow:hidden;background:#262a33;box-shadow:0 26px 40px -14px rgba(0,0,0,.8)}.shfan img{width:100%;height:100%;object-fit:cover;display:block}
+.shfan[data-n="3"] span:nth-child(1){transform:rotate(-9deg) translateY(4%)}.shfan[data-n="3"] span:nth-child(2){position:relative;z-index:1;transform:scale(1.1)}.shfan[data-n="3"] span:nth-child(3){transform:rotate(9deg) translateY(4%)}.shfan[data-n="2"] span:first-child{transform:rotate(-6deg)}.shfan[data-n="2"] span:last-child{transform:rotate(6deg)}
+#shF:empty{display:none}.shf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}.shf .tb{margin-left:auto}.shbd{display:flex;flex-wrap:wrap;gap:8px}.shbd button{display:flex;align-items:center;gap:9px;height:46px;padding:0 17px;border:0;border-radius:13px;background:var(--btn);color:var(--ink);font:700 15px/1 Manrope,system-ui,sans-serif;white-space:nowrap;cursor:pointer}.shbd button:hover{background:var(--btn-h)}.shbd button.on{background:#f3f4f6;color:#0a0b0e}.shbd i{font-style:normal;font-size:13.5px;color:#b4bac7}.shbd .on i{color:#50555f}
+#shp button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}html.vshare .tcap .cs{pointer-events:none}
+.shsk i{display:block;aspect-ratio:63/88;border-radius:4.5%/3.2%;background:#1f232c}.shsk u{display:block;height:13px;margin-top:12px;width:70%;border-radius:5px;background:#1f232c}.shsk u+u{width:45%;margin-top:8px}@media(prefers-reduced-motion:no-preference){.shsk{animation:shp 1.3s ease-in-out infinite alternate}@keyframes shp{to{opacity:.5}}}
+/* Fiche vue par un ami */
+.gift .form,.gift .sec,.gift .pxg,.gift .ctabs,.gift .cpanel,.gift #artNote,.gift .coverset svg,.gift .cpanel~*{display:none!important}.gift .coverset{pointer-events:none}.gift .dside{display:flex;flex-direction:column}
+.gft{margin-top:22px;padding:20px 22px 14px;border-radius:18px;background:#20242d}.gft h4{margin:0 0 6px;font-size:16.5px;font-weight:800}.gft dl{margin:0}.gft dl div{display:flex;justify-content:space-between;gap:20px;padding:9px 0;font-size:15.5px}.gft dt{color:#a9afbd}.gft dd{margin:0;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px 12px;font-weight:700;text-align:right}.gft dd small{font-size:14px;font-weight:600;color:#a9afbd}
+.gfl{display:inline-flex;align-items:center;gap:8px}.gfl .flag{width:24px;height:18px;border-radius:3.5px;box-shadow:none}.gfn{margin:8px 0 8px;padding:12px 15px;border-radius:12px;background:#2c313c;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.gfb{margin-top:auto;padding-top:24px}.gfb p{margin:0;font-size:14.5px;font-weight:600;color:#a9afbd}.gfb strong{display:block;margin:2px 0 4px;font:700 34px/1.2 var(--disp);letter-spacing:-.02em}.gfb .btn{display:flex;align-items:center;justify-content:center;width:100%;height:54px;margin:14px 0 11px;border-radius:15px;font-size:16px;font-weight:800;text-decoration:none}.gfb .gfs{font-weight:500;text-align:center}
+@media(max-width:900px){html.vshare .panel{margin:0;border-radius:0;min-height:100vh}.shb{gap:24px;padding:30px 32px}.shfan{width:270px}}
+@media(max-width:640px){#shp{gap:20px;padding:14px 0 50px}.shl{font-size:15px}.shl svg{width:26px}.shh .btn{padding:0 13px;font-size:14px}.shb{min-height:0;padding:24px 20px;border-radius:20px}.shfan{display:none}.sht h1{font-size:34px;margin:4px 0 8px}.shi{font-size:16px}.shb .shx{margin-top:10px;font-size:15px}.shbd{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px;padding:3px 14px;scrollbar-width:none;max-width:100vw}.shbd::-webkit-scrollbar{display:none}.shbd button{flex:none;height:44px;padding:0 14px}.gft{padding:16px 16px 10px}}
 /* Page Collection : tableau de bord (27/12) */
 #colp{display:flex;flex-direction:column;gap:16px;padding:14px 0 80px}#colp .fdh{margin-bottom:8px}#colp>div:empty,#colp>section:empty{display:none}#colp.busy .cval strong{opacity:.55}
 .cga{display:grid;gap:16px;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}.cgb{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}.cgb[data-n="2"],.cgc{grid-template-columns:repeat(2,minmax(0,1fr))}.cgb[data-n="1"],.cgc.one{grid-template-columns:minmax(0,1fr)}.cgc{display:grid;gap:16px;align-items:start}
@@ -2948,7 +2965,7 @@ const rarFull = c => c && c.game !== 'ygo' && c.rarity ? `${rarIcon(c.rarity, ra
 /* ========= Vues ========= */
 let view = 'wishlist';
 let filters = { q:'', game:'all', market:'all', cond:'all', sort:'added', min:'', max:'', list:'all' };
-let sideOpen = false;
+const SITE_TITLE = document.title;
 let shared = null;   // { owner, items } quand on ouvre un lien partagé
 const ICON_SEARCH = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
 
@@ -2971,7 +2988,7 @@ const gridHTML = rows => `<div class="wgrid"><div class="results clean float" id
 function bindGrid(rows, ro){
   const g = $('#grid'); if (!g) return;
   g.onclick = e => { const t = e.target.closest('.tile'); if (!t) return; const pos = rows.findIndex(x => x.i === +t.dataset.i), it = rows[pos].it;
-    if (e.target.closest('.pic')){ openCardSet(it, it.game === 'ygo' ? it.set : null); return; }
+    if (!ro && e.target.closest('.pic')){ openCardSet(it, it.game === 'ygo' ? it.set : null); return; }
     setNav(rows.length, pos, j => openItem(rows[j].it, ro)); openItem(it, ro); };
 }
 
@@ -3005,37 +3022,45 @@ function chipGroup(title, key, options, items){
   </div></div>`;
 }
 
-function sideHTML(items){
-  const active = filters.game !== 'all' || filters.market !== 'all' || filters.cond !== 'all' || filters.min || filters.max;
-  return `<aside class="side ${sideOpen ? 'open' : ''}" id="side">
-    ${chipGroup('Jeu', 'game', [['all','Tous'],['pkm','Pokémon'],['ygo','Yu-Gi-Oh!']], items)}
-    ${chipGroup('Marché', 'market', [['all','Tous'],['intl','TCG'],['asia','OCG']], items)}
-    ${chipGroup('État', 'cond', [['all','Tous'],['raw','Raw'],['graded','Gradées']], items)}
-    <div class="fgroup"><h4>Prix (€)</h4><div class="prices">
-      <input class="field num" id="fmin" inputmode="decimal" placeholder="Min" value="${esc(filters.min)}" aria-label="Prix minimum">
-      <input class="field num" id="fmax" inputmode="decimal" placeholder="Max" value="${esc(filters.max)}" aria-label="Prix maximum">
-    </div></div>
-    ${active ? '<button class="reset" id="resetF">Réinitialiser les filtres</button>' : ''}
-  </aside>`;
+/* ---- Wishlist partagée (27/12, piste A de la maquette choisie par Ivan) : la page que voit un ami. Pas de menu du site, pas de valeur totale ;
+   un choix de budget à la place des filtres, et la fiche dit ce qui est cherché ---- */
+const VOW = /^[aeiouyàâäéèêëîïôöùûüh]/i, deN = n => (VOW.test(n) ? 'd’' : 'de ') + n, queN = n => (VOW.test(n) ? 'qu’' : 'que ') + n;
+const BUD = [['Tous les prix', 0, Infinity], ['Moins de 10 €', 0, 10], ['10 à 30 €', 10, 30], ['30 à 100 €', 30, 100], ['Plus de 100 €', 100, Infinity]];
+const sharedTitle = () => shared.owner ? `La wishlist ${deN(shared.owner)}` : shared.list || 'Une wishlist à découvrir';
+function renderShared(){
+  const main = $('#main'), all = shared.items, P = it => shownPrice(it), pr = all.map(P).filter(x => x > 0).sort((a, b) => a - b), n = shared.loading ? shared.n : all.length;
+  const inB = (it, b) => b === 0 || (P(it) > 0 && P(it) >= BUD[b][1] && P(it) < BUD[b][2]), cnt = BUD.map((_, b) => all.filter(it => inB(it, b)).length);
+  if (!cnt[shared.b || 0]) shared.b = 0; const b = shared.b || 0, down = shared.down, own = state.items.length || lists().length;
+  const rows = all.map((it, i) => ({ it, i })).filter(x => inB(x.it, b)).sort((x, y) => { const p = P(x.it), q = P(y.it); return !(p > 0) - !(q > 0) || (down ? q - p : p - q) || x.i - y.i; });
+  const top = [...all].filter(it => it.img).sort((x, y) => (P(y) || 0) - (P(x) || 0)).slice(0, 3), fan = top.length > 2 ? [top[1], top[0], top[2]] : top;
+  document.title = sharedTitle();
+  if (!$('#shp')) main.innerHTML = `<div id="shp"><div class="shh"><div class="shl">${document.querySelector('header .logo svg').outerHTML}<b>Wishlist Collectible</b></div><button type="button" class="btn" id="leaveShared"></button></div><section class="shb" id="shB"></section><div id="shF"></div><div id="shG"></div></div>`;
+  $('#leaveShared').textContent = own ? 'Ouvrir ma wishlist' : 'Créer ma wishlist';
+  setH($('#shB'), `${top[0] ? `<span class="cbg" aria-hidden="true">${hImg(top[0].img, true, top[0])}</span>` : ''}<div class="sht">${shared.owner && shared.list ? `<p class="shn">${esc(shared.list)}</p>` : ''}<h1>${esc(sharedTitle())}</h1>
+      <p class="shi">${n ? nCards(n) : shared.loading ? 'Chargement…' : 'Cette wishlist est vide'}${pr.length > 1 && !shared.loading ? `, de ${eur(pr[0])} à ${eur(pr[pr.length - 1])}` : ''}</p>
+      ${n ? `<p class="shx">Ouvre une carte pour voir la langue et l’état recherchés, puis achète-la sur Cardmarket.</p>` : ''}</div>
+    ${fan.length > 1 ? `<div class="shfan" aria-hidden="true" data-n="${fan.length}">${fan.map(it => `<span>${hImg(it.img, true, it)}</span>`).join('')}</div>` : ''}`);
+  const nb = cnt.filter((c, i) => i && c).length;
+  setH($('#shF'), !shared.loading && all.length > 3 ? `<div class="shf">${nb > 1 ? `<div class="shbd" role="group" aria-label="Budget">${BUD.map(([t], i) => cnt[i] ? `<button type="button" data-b="${i}" class="${i === b ? 'on' : ''}" aria-pressed="${i === b}">${t}<i>${cnt[i]}</i></button>` : '').join('')}</div>` : ''}
+    <button type="button" class="tb" id="shS">${ICO_S}<span>${down ? 'Prix décroissant' : 'Prix croissant'}</span></button></div>` : '');
+  setH($('#shG'), shared.loading ? `<div class="wgrid"><div class="results clean float" id="grid">${Array.from({ length: Math.min(n || 6, 24) }, () => '<div class="shsk"><i></i><u></u><u></u></div>').join('')}</div></div>` : gridHTML(rows));
+  if (!shared.loading) bindGrid(rows, true);
+  $('#shp').onclick = e => { const t = e.target.closest('button'); if (!t) return;
+    if (t.id === 'leaveShared'){ shared = null; document.title = SITE_TITLE; history.replaceState(null, '', location.pathname); goView(own ? 'wishlist' : 'explore'); }
+    else if (t.dataset.b){ shared.b = +t.dataset.b; renderShared(); $(`#shF [data-b="${shared.b}"]`).focus({ preventScroll: true }); } else if (t.id === 'shS'){ shared.down = !down; renderShared(); $('#shS').focus({ preventScroll: true }); } };
 }
-
-function heroHTML(items){
-  const total = items.reduce((s, it) => s + (shownPrice(it) || 0), 0);
-  const byGame = g => items.filter(it => it.game === g);
-  const val = g => byGame(g).reduce((s, it) => s + (shownPrice(it) || 0), 0);
-  const pk = val('pkm'), yg = val('ygo');
-  const split = total > 0 ? `<div class="split" title="Répartition de la valeur"><i style="width:${pk/total*100}%;background:var(--pkm)"></i><i style="width:${yg/total*100}%;background:var(--ygo)"></i></div>` : '';
-  const meta = `<div class="meta">
-      <span><b>${items.length}</b> carte${items.length>1?'s':''}</span>
-      ${byGame('pkm').length ? `<span><i class="dot" style="background:var(--pkm)"></i>Pokémon <b>${eur(pk)}</b></span>` : ''}
-      ${byGame('ygo').length ? `<span><i class="dot" style="background:var(--ygo)"></i>Yu-Gi-Oh! <b>${eur(yg)}</b></span>` : ''}
-    </div>`;
-  return `<section class="hero shared">
-      <div><div class="lbl">Wishlist de ${esc(shared.owner || 'un ami')}${shared.list ? ` · ${esc(shared.list)}` : ''}</div>
-        <div class="val">${shared.loading ? '…' : eur(total)}</div>${meta}${split}
-        <div class="hint" style="margin-top:10px">${shared.loading ? 'Chargement des cartes et des prix…' : 'Lecture seule · prix Cardmarket mis à jour à l\'ouverture'}</div></div>
-      <div class="acts"><button class="btn" id="leaveShared">Ouvrir ma wishlist</button></div>
-    </section>`;
+// Fiche vue par un ami : ce qui est cherché, le prix et un seul bouton
+const COND_FR = { MT: 'neuve', NM: 'presque neuve', EX: 'très bon état', GD: 'bon état', LP: 'légèrement jouée', PL: 'jouée', PO: 'abîmée' };
+function giftHTML(card, it){
+  const L = langsOf(it), cd = it.cond && CONDS.find(([v]) => v === it.cond), ver = it.special ? it.special.label : it.variant === 'reverse' ? 'Reverse' : it.edition ? VLABEL[it.edition] || '' : '', pp = it.game === 'ygo' ? findPrint(withExtra(card), itemKey(it)) : null;
+  const rar = pp ? esc(rarTxt(pp.rarity) + yEaTxt(pp)) : it.game === 'pkm' && card.rarity ? rarFull(card) : esc(it.rarity || ''), num = it.printCode || card.num || it.num, p = shownPrice(it);
+  const row = (t, v) => v ? `<div><dt>${t}</dt><dd>${v}</dd></div>` : '';
+  return `<div class="gft"><h4>${shared && shared.owner ? `Ce ${esc(queN(shared.owner))} cherche` : 'La carte recherchée'}</h4><dl>
+      ${row(L.length > 1 ? 'Langues' : 'Langue', L.map(l => `<span class="gfl">${flagImg(l)}${esc(LANG_NAME[l] || langLabel(it.game, l))}</span>`).join(''))}
+      ${it.graded ? row('Note', esc(`${it.grader} ${it.grade}`)) : row('État', cd ? `${esc(cd[1])}<small>${COND_FR[cd[0]] || ''}</small>` : 'Peu importe')}
+      ${row('Version', esc(ver))}${row('Rareté', rar)}${row('Numéro', esc(num || ''))}</dl>${it.note ? `<p class="gfn">« ${esc(it.note)} »</p>` : ''}</div>
+    <div class="gfb"><p>${it.graded ? `Prix indiqué pour la carte notée` : 'Prix moyen, 7 derniers jours'}</p><strong>${p > 0 ? eur(p) : 'Prix inconnu'}</strong>${it.graded && !(p > 0) && it.priceRaw > 0 ? `<p>Sans note, elle vaut environ ${eur(it.priceRaw)}.</p>` : ''}
+      <a class="btn primary" id="gBuy" target="_blank" rel="noopener">Voir les offres sur Cardmarket</a><p class="gfs">Le prix change selon le vendeur, la langue et l’état.</p></div>`;
 }
 
 /* ---- Page Wishlist : un bloc par liste et « Créer une liste » ; un clic sur un bloc ouvre la liste ---- */
@@ -3103,12 +3128,11 @@ function markNav(){
   document.querySelectorAll('#nav button').forEach(b => { const x = b.dataset.view === on; b.classList.toggle('on', x); x ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
 }
 function render(){
-  // Garde le focus et le curseur dans le champ en cours de saisie
-  const ae = document.activeElement, focusId = ae && ae.id, caret = ae && ae.selectionStart;
   markNav();
   markCounts();
   $('#shareBtn').style.display = 'none';   // affiché seulement dans une liste (renderWishlist)
   const main = $('#main');
+  document.documentElement.classList.toggle('vshare', view === 'wishlist' && !!shared);
   document.documentElement.classList.toggle('vfind', view === 'find'); if (view !== 'explore') document.documentElement.classList.remove('vhome'); document.documentElement.classList.remove('fdopen');
   if (view === 'explore'){ renderExplore(); return; }
   if (view === 'find'){ renderFind(); return; }
@@ -3128,46 +3152,7 @@ function render(){
   }
 
   if (!shared){ renderWishlist(); return; }
-  // Wishlist d'un ami (lien de partage), en lecture seule
-  const all = shared.items, items = all;
-  const rows = applyFilters(items).map(r => ({ it: r.it, i: all.indexOf(r.it) }));
-  const emptyAll = !items.length;
-  main.innerHTML = heroHTML(items) + `
-    <div class="layout">
-      <section>
-        <div class="gridhead">
-          <div class="search">${ICON_SEARCH}<input class="field" id="fq" type="search" placeholder="Rechercher dans la wishlist…" value="${esc(filters.q)}"></div>
-          <button class="btn filtersToggle" id="filtersToggle">Filtres</button>
-          <select class="field" id="fsort" aria-label="Trier">
-            <option value="added">Ajout récent</option><option value="price-desc">Prix décroissant</option>
-            <option value="price-asc">Prix croissant</option><option value="name">Nom A→Z</option>
-          </select>
-          <span class="count">${rows.length} / ${items.length}</span>
-        </div>
-        ${sideHTML(items)}
-        ${rows.length ? gridHTML(rows) : `<div class="grid">${
-          (emptyAll ? `<div class="empty"><h3>${shared.loading ? 'Chargement…' : 'Cette wishlist est vide'}</h3></div>`
-          : `<div class="empty"><h3>Aucune carte ne correspond</h3>Modifie la recherche ou les filtres.</div>`)}</div>`}
-      </section>
-    </div>`;
-
-  $('#fsort').value = filters.sort;
-  $('#fq').oninput = e => { filters.q = e.target.value; render(); };
-  $('#fmin').oninput = e => { filters.min = e.target.value; render(); };
-  $('#fmax').oninput = e => { filters.max = e.target.value; render(); };
-  $('#fsort').onchange = e => { filters.sort = e.target.value; render(); };
-  $('#side').onclick = e => {
-    const c = e.target.closest('.chip');
-    if (c){ filters[c.parentElement.dataset.key] = c.dataset.v; render(); return; }
-    if (e.target.id === 'resetF'){ Object.assign(filters, { game:'all', market:'all', cond:'all', min:'', max:'' }); render(); }
-  };
-  $('#filtersToggle').onclick = () => { sideOpen = !sideOpen; render(); };
-  bindGrid(rows, true);
-  if ($('#leaveShared')) $('#leaveShared').onclick = () => { shared = null; history.replaceState(null, '', location.pathname); render(); };
-  if (focusId && $('#' + focusId) && /^(fq|fmin|fmax)$/.test(focusId)){
-    const el = $('#' + focusId); el.focus();
-    try { if (caret != null) el.setSelectionRange(caret, caret); } catch(e){}
-  }
+  renderShared();
 }
 
 /* ========= Modales ========= */
@@ -5967,7 +5952,7 @@ function cardTabsHTML(card, market, pre){
       </dl></div>
       <div class="cpane" data-p="rep" ${cardTab === 'rep' ? '' : 'hidden'}>${card.game === 'pkm' || ygN ? '<div id="repPanel" class="reppanel"></div>'
         : '<div class="status">Aucune autre édition connue.</div>'}</div>
-      <div class="cpane" data-p="want" ${cardTab === 'want' ? '' : 'hidden'}>${pre.ro ? roWantHTML(card, pre.ro) : `${wantHTML(card, pre)}
+      <div class="cpane" data-p="want" ${cardTab === 'want' ? '' : 'hidden'}>${pre.ro ? '' : `${wantHTML(card, pre)}
       ${pre.item ? '<div class="wbar"><button class="btn primary wadd" id="confirmAdd">Enregistrer</button><button type="button" class="wdel" id="delItem">Retirer de ma wishlist</button></div>'
         : '<div class="wbar"><button class="btn primary wadd" id="confirmAdd">Ajouter à ma wishlist</button></div>'}`}</div>
     </div>`;
@@ -6041,7 +6026,7 @@ function renderConfigure(card, pre){
   const market = marketOf(card.game, card.lang);
   const langs = langChoices(card.game, card.lang);
   const srcLab = card.game === 'ygo' ? 'Cardmarket' : card.priceSrc === 'tcgp' ? 'TCGplayer' : card.priceSrc === 'cm7' ? 'Cardmarket · moy. 7 j (édition)' : 'Cardmarket · moy. 7 j';
-  $('#cardBody').innerHTML = `<div class="detail"><div class="glow" aria-hidden="true"></div>
+  $('#cardBody').innerHTML = `<div class="detail${pre.ro ? ' gift' : ''}"><div class="glow" aria-hidden="true"></div>
     ${imgBox(card, true)}
     <div class="dside fadeb">
       <div class="cover">${card.set ? `<button type="button" class="coverset" id="coverSet" title="Voir l'extension">${esc(setTitle(card.set))}${ICON_GO}</button>` : `<span id="coverSet" class="coverset off"></span>`}</div>
@@ -6057,9 +6042,10 @@ function renderConfigure(card, pre){
         <div class="pxc main cm" title="Voir sur Cardmarket">${cmLinkHTML(cmUrl({ ...card, variant: o.variant, printCode: o.printCode, printKey: o.printKey, cmLink: pre.cmLink }), false, true)}<span class="pxrow">${cmPriceHTML(card.game === 'pkm' && pre.special ? undefined : o.variant === 'reverse' && card.prices.reverse != null ? card.prices.reverse : card.priceSrc === 'tcgp' ? null : card.prices.normal,
             card.trend ? (o.variant === 'reverse' ? card.trend.reverse : card.trend.normal) : null)}</span><img class="pxlogo" src="data/mk/cardmarket-white.png" alt="Cardmarket"></div>
       </div>
-      ${cardTabsHTML(card, market, pre)}
+      ${pre.ro ? giftHTML(card, pre.ro) : ''}${cardTabsHTML(card, market, pre)}
       ${hintHTML(pre.ambiguous ? "Cette rareté existe aussi en illustration étendue et le lien Cardmarket ne dit pas laquelle. Si l'image ne correspond pas, choisis la bonne dans « Voir les éditions » : le site s'en souviendra pour ce lien." : cmHint(card, o.printKey || o.printCode, pre.cmLink))}
     </div></div>`;
+  if (pre.ro){ const a = $('#cfgCm'), z = $('#gBuy'), cp = () => { z.href = a.href; }; cp(); new MutationObserver(cp).observe(a, { attributes: true, attributeFilter: ['href'] }); }   // lien exact, dès qu'il est connu
   bindVersionFields();
   if (card.game === 'pkm' && pre.special)
     specialCmPid(card.cmId, orig, pre.special).then(async pid => { if (!$('#cfgCm')) return;
@@ -6269,10 +6255,6 @@ async function openItem(it, ro){
   renderConfigure(card, { [ro ? 'ro' : 'item']: it, variant: it.variant, edition: it.edition, special, printKey: key, printCode: it.printCode, cmLink: it.cmLink || '', langs: langsOf(it), lists: it.lists || [],
     qty: it.qty, cond: it.cond, wantPrice: it.wantPrice, graded: it.graded, grader: it.grader, grade: it.grade, priceGraded: it.priceGraded, note: it.note });
 }
-// Onglet Want de la wishlist d'un ami : ce qu'il a précisé dans son lien
-const roWantHTML = (card, it) => `<dl class="kv wantkv">${dt('lang', 'Langues')}<dd>${langsOf(it).map(l => `<span class="fltxt">${flagImg(l)}${esc(langLabel(card.game, l))}</span>`).join('')}</dd>
-    ${it.cond && !it.graded ? `${dt('cond', 'État')}<dd>${esc((CONDS.find(([v]) => v === it.cond) || ['', it.cond])[1])}</dd>` : ''}${it.graded ? `${dt('grad', 'Gradation')}<dd>${esc(it.grader)} ${esc(it.grade)}</dd>` : ''}${it.note ? `${dt('note', 'Note')}<dd>${esc(it.note)}</dd>` : ''}</dl>`;
-
 /* ========= Actualisation des prix ========= */
 // Prix Cardmarket du produit exact (impression Yu-Gi-Oh!, version spéciale Pokémon), comme sur la fiche ; undefined : pas concerné ou inconnu
 async function itemPrice(it, c){
@@ -6344,7 +6326,7 @@ async function openShared(hash){
   let payload;
   try { payload = JSON.parse(b64d(hash)); } catch(e){ toast('Lien de partage invalide'); return; }
   const refs = (payload.c || []);
-  shared = { owner: payload.o, list: payload.l || '', items: [], loading: true };
+  shared = { owner: String(payload.o || '').trim(), list: payload.l || '', items: [], loading: true, n: refs.length };
   render();
   const items = await mapLimit(refs, 4, async ([game, id, lang, rev, printCode, gr, note, cmLink, x]) => {
     if (!GAMES[game]) return null;
