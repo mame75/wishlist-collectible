@@ -1451,7 +1451,7 @@ html.vshare header,html.vshare .topbar{display:none}html.vshare .panel{margin:va
 <div class="scrim" id="gmScrim">
   <div class="modal sm gmodal" role="dialog" aria-modal="true" aria-labelledby="gmTitle">
     <div class="mhead"><h2 id="gmTitle">Quel jeu t’intéresse ?</h2><button class="x" data-close aria-label="Fermer">×</button></div>
-    <p class="ltxt">Le site n’affichera que ce jeu. Tu pourras changer quand tu veux avec le bouton sous le logo.</p>
+    <p class="ltxt">Le site s’adapte à ton choix. Tu pourras en changer quand tu veux, tout en haut du site.</p>
     <div class="gmg" id="gmg"></div>
   </div>
 </div>
@@ -3300,7 +3300,7 @@ function mergeIntl(fr, en){
 
 async function runSearch(both){
   const s = search, tok = ++s.token;
-  resetResults(s); s.mode = 'query'; s.label = `Résultats pour « ${s.q} »`; s.isSet = false; s.both = both === true;
+  resetResults(s); s.mode = 'query'; s.label = `Résultats pour « ${s.q} »`; s.isSet = false; s.both = both === true; s.fail = '';
   xfClear(); xPan = false;
   if (xf.autoGame){ xf.game = 'all'; xf.autoGame = false; }   // jeu choisi en ouvrant une extension : on revient aux deux jeux
   if ($('#lurl')){ $('#lurl').value = ''; $('.xlink').open = false; }
@@ -3342,7 +3342,7 @@ async function searchYgo(tok){
   const s = search;
   if (hasCJK(s.q)){ s.ygoAll = []; return; }
   s.ygoLoading = true;
-  try { s.ygoAll = await API.ygoSearch(s.q, 'fr'); } catch(e){ s.ygoAll = []; }
+  try { s.ygoAll = await API.ygoSearch(s.q, 'fr'); } catch(e){ s.ygoAll = []; if (tok === s.token) s.fail = 'ygo'; }
   if (tok !== s.token) return;
   s.ygoLoading = false; renderResults();
   prepEa(s.ygoAll).then(ch => { if (ch && tok === s.token) renderResults(); }).catch(() => {});
@@ -4760,7 +4760,7 @@ function renderResults(msg){
   else if (!cards.length && moreMk && !s.autoMore){ s.autoMore = true; const tk = s.token;
     loadMore(moreMk, tk).finally(() => { s.autoMore = false; if (tk === s.token) renderResults(); }); }
   const loadSt = need ? `<div class="status" id="moreSt">Chargement des cartes… ${s.groups[moreMk].shown} sur ${lTot}</div>` : '';
-  if (!shown.length) body = FT.wait ? '<div class="status">Calcul des prix…</div>' : loadSt || `<div class="status">${busy.length || s.autoMore ? 'Recherche…' : fActive() ? 'Aucune carte ne correspond à ces filtres.<br><button type="button" class="btn" data-a="clear" id="fNone" style="margin-top:14px">Tout effacer</button>' : 'Aucune carte ne correspond. Modifie la recherche.'}</div>`;
+  if (!shown.length) body = FT.wait ? '<div class="status">Calcul des prix…</div>' : loadSt || `<div class="status">${busy.length || s.autoMore ? 'Recherche…' : fActive() ? 'Aucune carte ne correspond à ces filtres.<br><button type="button" class="btn" data-a="clear" id="fNone" style="margin-top:14px">Tout effacer</button>' : s.fail && !fset ? 'La base Yu-Gi-Oh! ne répond pas pour le moment.<br><button type="button" class="btn" id="reB" style="margin-top:14px">Réessayer</button>' : 'Aucune carte ne correspond. Modifie la recherche.'}</div>`;
   else {
     const left = moreMk ? s.groups[moreMk].briefs.length - s.groups[moreMk].shown : 0;
     body = resultTiles(shown, xf.market, sset || null, allQ) + (loadSt || (moreMk ? `<div style="text-align:center;margin-top:16px"><button class="btn" id="moreBtn">Voir plus de cartes Pokémon (${left} restantes${xf.market === 'all' ? ' en ' + MARKET_LABEL[moreMk] : ''})</button></div>` : ''))
@@ -4772,7 +4772,7 @@ function renderResults(msg){
   const popAt = sset && document.querySelector('#rgrid .tile:has(.vpop)'), popId = popAt && popAt.dataset.id;
   box.innerHTML = head + toolbarHTML(fset, shown.length, tiles.length < stotal && !allv ? stotal : tiles.length) + body;
   if (xPan) drawPanel(side, panelHTML(FT.opts, FT.wait ? -1 : shown.length, fset, fset && (need || s.eaLoading || busy.some(x => x !== 'illustrations étendues')) ? 'Chargement des cartes…' : '', !fset && (need || busy.some(x => x !== 'illustrations étendues'))));
-  bindFilters(box, side); if ($('#othB')) $('#othB').onclick = () => { runSearch(true); window.scrollTo(0, 0); }; if ($('#fNone')) $('#fNone').onclick = () => { xfClear(); renderResults(); };
+  bindFilters(box, side); if ($('#reB')) $('#reB').onclick = () => runSearch(s.both); if ($('#othB')) $('#othB').onclick = () => { runSearch(true); window.scrollTo(0, 0); }; if ($('#fNone')) $('#fNone').onclick = () => { xfClear(); renderResults(); };
   if ((allv || allQ) && $('#rgrid')){ $('#rgrid').classList.add('allv'); shown.forEach((c, i) => { if (c._vk){ const t = document.querySelector(`#rgrid .tile[data-r="${i}"]`); if (t) pickVar(t, c, c._vk); } }); fillYgo(shown); }
   else if (shown.length){ fillSpecials(shown, '#rgrid'); fillYgo(shown); }
   if (sset) document.querySelectorAll('#rgrid .tile').forEach(t => markOwned(t, shown[+t.dataset.r], sset));
