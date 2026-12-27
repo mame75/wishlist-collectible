@@ -6232,7 +6232,7 @@ async function openItem(it, ro){
 }
 // Onglet Want de la wishlist d'un ami : ce qu'il a précisé dans son lien
 const roWantHTML = (card, it) => `<dl class="kv wantkv">${dt('lang', 'Langues')}<dd>${langsOf(it).map(l => `<span class="fltxt">${flagImg(l)}${esc(langLabel(card.game, l))}</span>`).join('')}</dd>
-    ${it.graded ? `${dt('grad', 'Gradation')}<dd>${esc(it.grader)} ${esc(it.grade)}</dd>` : ''}${it.note ? `${dt('note', 'Note')}<dd>${esc(it.note)}</dd>` : ''}</dl>`;
+    ${it.cond && !it.graded ? `${dt('cond', 'État')}<dd>${esc((CONDS.find(([v]) => v === it.cond) || ['', it.cond])[1])}</dd>` : ''}${it.graded ? `${dt('grad', 'Gradation')}<dd>${esc(it.grader)} ${esc(it.grade)}</dd>` : ''}${it.note ? `${dt('note', 'Note')}<dd>${esc(it.note)}</dd>` : ''}</dl>`;
 
 /* ========= Actualisation des prix ========= */
 // Prix Cardmarket du produit exact (impression Yu-Gi-Oh!, version spéciale Pokémon), comme sur la fiche ; undefined : pas concerné ou inconnu
