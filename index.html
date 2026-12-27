@@ -1289,20 +1289,35 @@ html.vhome{scrollbar-gutter:stable}
 .hcard .cp{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:15.5px}.hcard .cp b{font-weight:800}.hcard .cp .tr{font-size:13.5px;font-weight:700}
 .hnx{display:flex;align-items:center;gap:14px;width:calc(100% + 16px);margin:0 -8px;padding:5px 8px;border:0;border-radius:14px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.hnx:hover{background:rgba(255,255,255,.05)}.hnc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px}.hnc h3{margin:0 0 6px;font:700 13.5px/1.3 Manrope,system-ui,sans-serif;color:#a9afbd}.hnx>svg{flex:none;margin-left:auto;color:#7d8494}.hnx .d{flex:none;width:52px;height:52px;border-radius:13px;background:#252933;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.hnx .d b{font:700 19px/1 var(--disp)}.hnx .d small{font-size:12.5px;font-weight:700;color:#a9afbd}
 .hnx .t{display:flex;flex-direction:column;gap:3px;min-width:0}.hnx .t b{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hnx .t small{font-size:13.5px;color:#a9afbd}
-.hlk{flex-direction:row;gap:16px}.hlk .hlt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:14px}.hlk .hli{margin-top:auto;display:flex;flex-direction:column;gap:3px}.hlk .hli b{font-size:15px;font-weight:700;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}.hlk .hli small{font-size:13.5px;color:#a9afbd}.hlk .hli strong{margin-top:4px;font-size:19px;font-weight:800}
-.hlk .hcard{flex:none;width:44%;max-width:140px;align-self:center}.hlk .btn{height:44px}
+/* Fond aux couleurs de la carte (Au hasard, carte la plus chère) */
+.cbg{position:absolute;inset:0;z-index:-1;overflow:hidden}.cbg img{position:absolute;left:-25%;top:-25%;width:150%;height:150%;object-fit:cover;filter:blur(44px) saturate(1.45)}.cbg::after{content:'';position:absolute;inset:0;background:rgba(12,13,18,.56)}
+/* Au hasard (27/12) : la carte en grand, au milieu du bloc */
+.hlk{position:relative;isolation:isolate;overflow:hidden;gap:18px}.hlk .hsh{align-items:center}.hlk .hsh .btn{height:40px;padding:0 14px;gap:8px;background:rgba(10,11,14,.5);box-shadow:none;font-size:14px}.hlk .hsh .btn:hover{background:rgba(10,11,14,.72)}
+.hlk .hcard{width:min(80%,250px);margin:auto;animation:hdeal .45s cubic-bezier(.2,.8,.25,1)}.hlk .hcard .ci{box-shadow:0 26px 44px -16px rgba(0,0,0,.85)}@keyframes hdeal{from{opacity:0;transform:translateY(16px) rotate(-5deg) scale(.95)}to{opacity:1;transform:none}}
+.hlk .hli{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}.hlk .hli span{min-width:0;display:flex;flex-direction:column;gap:2px}.hlk .hli b{font-size:16px;font-weight:700;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.hlk .hli small{font-size:13.5px;color:#d3d6de}.hlk .hli strong{font-size:20px;font-weight:800;line-height:1.2;white-space:nowrap}
+/* Ta collection (27/12) : un jeu par ligne (chiffres, carte la plus chère), extensions les plus avancées à droite */
+.hcg{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,1.15fr);grid-auto-rows:minmax(212px,auto)}.hcg.np{grid-template-columns:repeat(2,minmax(0,1fr))}.hcg .hblk[data-k=prog]{grid-column:3;grid-row:1/3}.hcg .hblk[data-k=pkm],.hcg .hblk[data-k=ygo]{grid-column:1}.hcg .hblk.wide{grid-column:1/3}
+.hcg button.hblk{border:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background-color .15s}.hcg button.cst:hover{background:#21252f}
+.cst{align-items:flex-start;justify-content:space-between}.cst .cg{height:42px;width:auto;max-width:60%;object-fit:contain;object-position:left}.cst p{margin:0;color:#a9afbd;font-size:15px}
+.cnum{display:flex;flex-wrap:wrap;gap:12px 30px;width:100%}.cnum>span{display:flex;flex-direction:column;gap:3px;min-width:0}.cnum b{font:700 clamp(25px,2vw,32px)/1.1 var(--disp);letter-spacing:-.02em;white-space:nowrap}.cnum small{font-size:13.5px;color:#a9afbd}.wt{color:#7d8494}
+.ctop{position:relative;isolation:isolate;overflow:hidden;justify-content:space-between}.ctop .ctx{display:flex;flex-direction:column;gap:3px;width:52%;height:100%}.ctop .ctx small{font-size:13.5px;line-height:1.35;color:#d3d6de}.ctop .ctx b{margin-top:auto;font-size:17px;font-weight:700;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere}.ctop .ctx strong{margin-top:6px;font:700 24px/1.1 var(--disp);letter-spacing:-.02em;white-space:nowrap}
+.ctop .cim{position:absolute;right:20px;top:22px;width:40%;max-width:188px;aspect-ratio:63/88;border-radius:4.5%/3.2%;overflow:hidden;background:#262a33;transform:rotate(7deg);box-shadow:0 24px 40px -14px rgba(0,0,0,.85);transition:transform .2s}.ctop:hover .cim{transform:rotate(5deg) translateY(-5px)}.cim img{width:100%;height:100%;object-fit:cover;display:block}
+.cno{flex-direction:row;align-items:center;justify-content:space-between;gap:24px;padding:28px}.cno h2{font-size:19px}.cno p{margin:5px 0 0;max-width:62ch;color:#a9afbd;font-size:15px;line-height:1.5}.cgo{display:flex;flex-wrap:wrap;gap:10px}.cgo .btn,.cst .btn{height:44px}
 .hideas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.hideas button{display:flex;flex-direction:column;gap:3px;min-height:62px;justify-content:center;padding:10px 18px;border:0;border-radius:14px;background:#252933;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background-color .15s}.hideas button:hover{background:#2f3440}.hideas b{font-size:15px;font-weight:700}.hideas small{font-size:13px;color:#a9afbd}
 .hblk[data-k=first] p{margin:4px 0 0;color:#a9afbd;font-size:14.5px}.hblk[data-k=first] .btn{align-self:flex-start;margin-top:auto}
 #hm button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #hm>[hidden]{display:none}
-@media(max-width:1240px){.hr1{grid-template-columns:repeat(2,minmax(0,1fr))}.hside{grid-column:1/-1;flex-direction:row}.hside .hblk{flex:1}.hr2[data-n]{grid-template-columns:repeat(2,minmax(0,1fr))}.hr2 .hblk[data-k=next]{grid-column:1/-1}.hr2[data-n="2"] .hblk:last-child{grid-column:1/-1}}
+@media(max-width:1240px){.hcg,.hcg.np{grid-template-columns:repeat(2,minmax(0,1fr))}.hcg .hblk[data-k=prog]{grid-column:1/-1;grid-row:auto}.hr1{grid-template-columns:repeat(2,minmax(0,1fr))}.hside{grid-column:1/-1}
+  .hlk.hlk{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr;gap:18px 32px}.hlk .hsh{justify-content:flex-start;gap:18px}.hlk .hcard{grid-column:2;grid-row:1/3;width:220px;margin:0}.hlk .hli{align-self:end}
+ .hr2[data-n]{grid-template-columns:repeat(2,minmax(0,1fr))}.hr2 .hblk[data-k=next]{grid-column:1/-1}.hr2[data-n="2"] .hblk:last-child{grid-column:1/-1}}
 @media(max-width:900px){#hm{gap:32px;padding-bottom:30px}.hhm{padding:30px 76px 58px}.hhero .cdots{left:72px}}
 @media(hover:none){.hscr .harr{display:none!important}}
 @media(max-width:700px){.hslides{min-height:480px}.hhm{align-items:flex-end;padding:18px 20px 72px}.hht{max-width:none}.hht .hname{font-size:34px}.hbig,.hbig[data-g=pkm]{right:-6%;top:-34px;width:255px;--y:0%}.hhero .cdots{left:0;right:0}
   .hslide::after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(transparent 38%,rgba(12,13,18,.82) 64%)}.harr{top:auto;bottom:10px;width:44px;height:44px;margin:0}.harr.l{left:12px}.harr.r{right:12px}.hscr.mr .hrow{--r:60px}.hscr.ml .hrow{--l:40px}.hht{flex:none}.hht .hname{font-size:34px}.hfan{flex:none;width:86%;margin:0 auto;padding:18px 0 14px}
+  .hlk.hlk{display:flex}.hlk .hsh{justify-content:space-between}.hlk .hcard{width:min(74%,250px);margin:auto}.hlk .hli{align-self:stretch}.hcg,.hcg.np{display:flex;flex-direction:column}.ctop,.cst{min-height:196px}.cst.wide{min-height:0}.cno{flex-direction:column;align-items:stretch;padding:20px}.cgo .btn{flex:1}
   .hrw.hrw{display:flex;flex-direction:column}.hside{flex-direction:column}.hblk{padding:18px}.hblk[data-k=up],.hblk[data-k=down]{min-height:0;padding:18px 6px 0 18px}.hscrl{flex:none;max-height:340px}.hnc{grid-template-columns:1fr}#sres .results.clean.float.hrow{grid-auto-columns:126px;gap:10px}
   .hideas{grid-template-columns:repeat(2,minmax(0,1fr))}.hideas button{padding:10px 14px}}
-@media(prefers-reduced-motion:reduce){.hcard .ci,.cslide,.cdots i{transition:none!important}.hbig{animation:none}.cdots .on i::after{animation:none;transform:none}}
+@media(prefers-reduced-motion:reduce){.hlk .hcard{animation:none}.ctop .cim{transition:none}.hcard .ci,.cslide,.cdots i{transition:none!important}.hbig{animation:none}.cdots .on i::after{animation:none;transform:none}}
 /* Recherche et listes de la wishlist : nom, extension et prix sous la carte (27/12, même format que les extensions annoncées) */
 :is(#rgrid,#grid).results.clean .tile>div.tcap{position:static;pointer-events:auto}
 :is(#rgrid,#grid) .tcap{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:11px;min-width:0;text-align:left}
@@ -3135,7 +3150,7 @@ function render(){
 function openModal(id){ $(id).classList.add('open'); document.body.classList.add('noscroll'); }
 // Fermer une fenêtre vide aussi son contenu (évite que deux formulaires partagent les mêmes champs)
 function closeModal(id){ const s = typeof id === 'string' ? $(id) : id; s.classList.remove('open');
-  if (s.id === 'cardScrim'){ pasteHandler = null; cardNav = null; itemTok++; setTimeout(() => { if (hOn()){ hRec(); hBlocks(); } }); }   // Home : la carte qu'on vient de voir passe en premier
+  if (s.id === 'cardScrim'){ pasteHandler = null; cardNav = null; itemTok++; setTimeout(() => { if (hOn()){ hRec(); hCol(); hBlocks(); colGo(); } }); }   // Home : la carte qu'on vient de voir passe en premier
   const b = s.querySelector('#cardBody, #edBody'); if (b) b.innerHTML = ''; if (s.id === 'edScrim') edToken++;
   if (!document.querySelector('.scrim.open')) document.body.classList.remove('noscroll'); }
 // Navigation carte précédente / suivante dans l'overlay (résultats, tendances, wishlist)
@@ -4850,7 +4865,7 @@ function bindQty(getKey){
 function noteOwnSet(k){
   const os = (state.ownSets ||= {});
   const add = () => { if (!homeSets) return;
-    if (k.startsWith('pkm:')){ const id = k.slice(4).split('#')[0], sid = id.slice(0, id.lastIndexOf('-')), pre = `pkm:${sid}-`;
+    if (k.startsWith('pkm:')){ const id = k.slice(4).split('#')[0], s0 = id.slice(0, id.lastIndexOf('-')), sid = MERGED_INTO[s0] || s0, pre = `pkm:${sid}-`;
       const x = os[pre] ? null : (homeSets.pkm || []).find(z => z.id === sid);
       if (x) os[pre] = { g: 'pkm', x: { id: x.id, name: x.name, n: x.n, img: x.img || '', card: x.card, date: x.date || '' } }; }
     else { const m = k.match(/^ygo:(.*)\|[^|]+#/); if (!m) return; const pre = `ygo:${m[1]}|`;
@@ -6675,7 +6690,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && document.documentEl
    Grand bloc des dernières extensions, cartes vues récemment, puis des blocs qui n'apparaissent que s'ils ont quelque chose à montrer.
    Les deux jeux sont mélangés pour l'instant (choix du jeu pour tout le site : à travailler avec Ivan). */
 let HOME = null, homeAsk = null, hSel = 0, hLuck = -1, hSetsAsk = null;
-const hDrop = new Map(), hCost = {};   // évolution des cartes voulues, coût pour finir une extension
+const hDrop = new Map();   // évolution des cartes voulues
 const setH = (el, h) => { if (!el || el._h === h) return false; el._h = h; el.innerHTML = h; return true; };   // rien ne clignote si rien n'a changé
 const hOn = () => view === 'explore' && search.mode === 'home' && !!$('#hm');
 // Visuel annoncé par TCGdex mais absent (Mew R/G/B du 30ᵉ) : même secours que la fiche
@@ -6782,11 +6797,58 @@ function hLists(){
   const a = [...(listItems('main').length ? [{ id: 'main', name: 'Ma wishlist' }] : []), ...lists()].map(l => { const it = listItems(l.id); return { ...l, n: it.length, tot: it.reduce((t, x) => t + (shownPrice(x) || 0), 0), at: Math.max(0, ...it.map(x => x.addedAt || 0)) }; }).sort((x, y) => y.at - x.at);
   return a.length ? { k: 'lists', h: hHead('Tes listes', 'À partager en un clic', a.length > 3 ? 'lists' : '') + `<div>${a.slice(0, 3).map(l => `<div class="hls"><button type="button" data-l="${esc(l.id)}"><b>${esc(l.name)}</b><small>${nCards(l.n)}${l.tot ? `, ${eur(l.tot)}` : ''}</small></button>${l.n ? `<button type="button" class="hshr" data-sh="${esc(l.id)}" aria-label="Partager la liste ${esc(l.name)}" title="Partager"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 7.5L12 3.5l4 4M5 12.5V18a2 2 0 002 2h10a2 2 0 002-2v-5.5"/></svg></button>` : ''}</div>`).join('')}</div>` } : null;
 }
-const hProgList = () => Object.values(state.ownSets || {}).map(o => ({ ...o, own: ownCount(o.g, o.x) })).filter(o => o.x && o.x.n > 1 && o.own && o.own < o.x.n).sort((a, b) => b.own / b.x.n - a.own / a.x.n).slice(0, 3);
-function hProg(){
-  const l = hProgList(); if (!l.length) return null;
-  return { k: 'prog', l, h: hHead(l[0].own / l[0].x.n >= .5 ? 'Presque complètes' : 'Extensions en cours', "Ce qu'il te manque pour les finir") + `<div class="hlist">${l.map((o, i) => { const pc = Math.floor(o.own / o.x.n * 100), m = o.x.n - o.own, c = hCost[o.g + ':' + (o.x.id || o.x.name) + ':' + o.own];
-    return `<button type="button" class="hpr" data-i="${i}"><span><b>${esc(o.x.name)}</b><b>${pc} %</b></span><i style="--p:${Math.max(1, pc)}%"></i><small>${m} carte${m > 1 ? 's' : ''} manquante${m > 1 ? 's' : ''}${c ? `, environ ${eur(c)}` : ''}</small></button>`; }).join('')}</div>` };
+/* ---- Ta collection (27/12, demande d'Ivan) : nombre de cartes et valeur, carte la plus chère, pour chaque jeu ; extensions les plus avancées ----
+   Prix : ceux de la page Recherche (moyenne Cardmarket 7 jours, version exacte). Le calcul est gardé (COL_KEY) et refait une fois par jour ou quand la collection change */
+const COL_KEY = 'wlc.col', colBusy = {}, COL = (() => { try { return JSON.parse(localStorage.getItem(COL_KEY)) || {}; } catch (e){ return {}; } })();
+const colKeys = g => Object.keys(owned()).filter(k => k.startsWith(g + ':'));
+const colQty = k => Math.max(1, +owned()[k] || 1), colDay = () => new Date().toISOString().slice(0, 10);
+const colSig = g => { let h = 5381; for (const k of colKeys(g).sort()) for (const c of k + '=' + colQty(k) + ';') h = (h * 33 ^ c.charCodeAt(0)) >>> 0; return h; };
+const progSid = o => o.g === 'pkm' ? o.x.id : o.x.name;
+const hProgAll = () => Object.values(state.ownSets || {}).map(o => ({ ...o, own: ownCount(o.g, o.x) })).filter(o => o.x && o.x.n > 1 && o.own && o.own < o.x.n).sort((a, b) => b.own / b.x.n - a.own / a.x.n);
+async function colCalc(g){
+  const sig = colSig(g), day = colDay(); if (colBusy[g] || !colKeys(g).length || (COL[g] && COL[g].sig === sig && COL[g].day === day)) return;
+  colBusy[g] = true;
+  try {
+    const D = await fdGame(g), ks = colKeys(g), mine = new Set(ks.map(cardOf)), P = new Map(), T = new Map(), want = new Map(hProgAll().filter(o => o.g === g).map(o => [progSid(o), new Map()]));
+    for (const t of D.tiles){
+      const ck = ownKey(g, t.yg ? t.yg.set : '', t.id, ygCode(t));
+      if (mine.has(ck)){ T.set(ck, t); t._p.forEach((q, i) => { const k = ck + '#' + (g === 'ygo' ? yVerKey(t.yg.prints[i]) : i ? q.vk : 'base'); if (!P.has(k) || P.get(k).p == null) P.set(k, { p: q.p, i }); }); continue; }
+      const low = want.get(g === 'pkm' ? (x => MERGED_INTO[x] || x)(pkSid(t)) : t.yg.set); if (!low) continue;
+      for (const q of t._p) if (q.p > 0 && !(low.get(ck) <= q.p)) low.set(ck, q.p); }
+    // Cartes absentes de cette liste (japonaises) : prix de leur fiche
+    const intl = new Set(((homeSets || {}).pkm || []).map(x => x.id)), out = g === 'pkm' ? [...mine].filter(k => !T.has(k)).slice(0, 150) : [];
+    await mapLimit(out, 4, async ck => { const id = ck.slice(4), c = await API.pkmCard(id, intl.has(pkSid({ id })) ? 'fr' : 'ja').catch(() => null); if (!c || !c.prices) return;
+      T.set(ck, c); P.set(ck + '#base', { p: (varFirst(c) || {}).price ?? c.prices.normal, i: 0 }); if (c.prices.reverse != null) P.set(ck + '#reverse', { p: c.prices.reverse, i: 0 }); });
+    let val = 0, miss = 0, top = null, best = 0;
+    for (const k of ks){ const q = P.get(k) || (g === 'ygo' ? P.get(k.replace(/@[^@#]*$/, '')) : null), p = q && q.p; if (!(p > 0)){ miss += colQty(k); continue; }
+      val += p * colQty(k); if (p > best){ best = p; top = [T.get(cardOf(k)), q.i, k.split('#').pop()]; } }
+    const R = top && (([t, i, v]) => { const o = { game: g, id: t.id, lang: t.lang || 'fr', name: t.name, set: t.yg ? t.yg.set : t.set || '', img: (g === 'pkm' && t.imgHi) || t.img || null, price: best };
+      if (g === 'ygo'){ const x = t.yg.prints[i]; o.print = { code: x.code, set: x.set, rarity: x.rarity, ...(x.ea ? { ea: true } : {}), ...(x.eaOnly ? { eaOnly: true } : {}), ...(x.from ? { from: x.from } : {}) }; o.number = x.code; o.lab = rarTxt(x.rarity); return o; }
+      const w = pkVars(t).find(x => x.k === v); o.vk = v === 'base' ? null : v; if (w && w.img) o.img = w.img; o.lab = w && v !== 'base' ? w.label || VLABEL[w.k] : ''; return o; })(top);
+    if (R && g === 'ygo'){ const a = await recInfo(R).catch(() => null); if (a && a.img) R.img = a.img; }   // visuel de la version possédée
+    COL[g] = { sig, day, val, miss, top: R, cost: Object.fromEntries([...want].map(([k, m]) => [k, [...m.values()].reduce((a, b) => a + b, 0)])) };
+    try { localStorage.setItem(COL_KEY, JSON.stringify(COL)); } catch (e){}
+  } catch (e){ COL[g] = { ...(COL[g] || {}), sig, err: true }; }
+  colBusy[g] = false; if (hOn()) hCol(); if (colSig(g) !== sig) colCalc(g);
+}
+function hCol(){
+  const el = $('#hcol'); if (!el) return;
+  const N = Object.fromEntries(['pkm', 'ygo'].map(g => { const k = colKeys(g); return [g, { n: k.reduce((t, x) => t + colQty(x), 0), d: new Set(k.map(cardOf)).size, s: Object.values(state.ownSets || {}).filter(o => o.g === g && ownCount(g, o.x)).length }]; }));
+  const nf = n => n.toLocaleString('fr-FR'), logo = g => `<img class="cg" src="data/game/${g}.png" alt="${esc(GAMES[g].label)}">`;
+  if (!N.pkm.n && !N.ygo.n){
+    if (setH(el, `<h2>Ta collection</h2><div class="hblk cno"><div><h2>Coche les cartes que tu possèdes</h2><p>Tu verras ici combien tu en as, ce qu'elles valent, ta carte la plus chère et les extensions que tu es près de finir.</p></div><div class="cgo">${['pkm', 'ygo'].map(g => `<button type="button" class="btn" data-go="${g}">Extensions ${GAMES[g].label}</button>`).join('')}</div></div>`)) el.onclick = click;
+    return; }
+  const pr = hProgAll().slice(0, 5), one = g => { const n = N[g], c = COL[g] && COL[g].sig === colSig(g) ? COL[g] : null, t = c && c.top, pct = n.d !== n.n ? `${nf(n.d)} différente${n.d > 1 ? 's' : ''}` : '';
+    if (!n.n) return `<div class="hblk cst wide" data-k="${g}">${logo(g)}<p>Aucune carte cochée pour l'instant.</p><button type="button" class="btn" data-go="${g}">Voir les extensions</button></div>`;
+    return `<button type="button" class="hblk cst${c && !t ? ' wide' : ''}" data-k="${g}" data-col="${g}">${logo(g)}<span class="cnum"><span><b>${nf(n.n)}</b><small>carte${n.n > 1 ? 's' : ''}${pct ? `, ${pct}` : ''}</small></span><span><b${c ? '' : ' class="wt"'}>${!c ? '…' : c.err ? '—' : eur(c.val)}</b><small>${c && c.miss ? `valeur, sans ${nf(c.miss)} carte${c.miss > 1 ? 's' : ''} non cotée${c.miss > 1 ? 's' : ''}` : 'valeur estimée'}</small></span></span></button>`
+      + (c && !t ? '' : `<button type="button" class="hblk ctop" data-k="t${g}" data-top="${g}"${t ? '' : ' disabled'}>${t ? `<span class="cbg" aria-hidden="true">${hImg(t.img, true, t)}</span><span class="ctx"><small>Ta plus chère</small><b>${esc(t.name)}</b><small>${esc(setTitle(t.set))}${t.lab ? `<br>${esc(t.lab)}` : ''}</small><strong>${eur(t.price)}</strong></span><span class="cim">${hImg(t.img, true, t)}</span>` : '<span class="ctx"><small>Ta plus chère</small><b class="wt">…</b></span>'}</button>`); };
+  const html = `<div class="hsh"><h2>Ta collection</h2><button type="button" class="hmore" data-col="all">Tout voir</button></div><div class="hcg${pr.length ? '' : ' np'}">${one('pkm')}${one('ygo')}${pr.length ? `<div class="hblk" data-k="prog">${hHead('Extensions les plus avancées', "Ce qu'il te manque pour les finir")}<div class="hlist">${pr.map((o, i) => { const pc = Math.floor(o.own / o.x.n * 100), m = o.x.n - o.own, c = ((COL[o.g] || {}).cost || {})[progSid(o)];
+    return `<button type="button" class="hpr" data-pr="${i}"><span><b>${esc(o.x.name)}</b><b>${pc} %</b></span><i style="--p:${Math.max(1, pc)}%"></i><small>${m} carte${m > 1 ? 's' : ''} manquante${m > 1 ? 's' : ''}${c ? `, environ ${eur(c)}` : ''}</small></button>`; }).join('')}</div></div>` : ''}</div>`;
+  if (setH(el, html)) el.onclick = click;
+  el._p = pr;
+  function click(e){ const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+    if (d.go){ setsGame = d.go; goView('sets'); } else if (d.col) goView('collection'); else if (d.pr) openSet(el._p[+d.pr].g, el._p[+d.pr].x);
+    else if (d.top){ cardNav = null; recOpen(COL[d.top].top); } }
 }
 // Les 25 plus fortes hausses et les 25 plus fortes baisses, les deux jeux réunis (26/12, demande d'Ivan)
 const hTop = dir => (trending && trending.cards || []).filter(c => dir === 'up' ? c.change > 0 && c.dir !== 'down' : c.change < 0 && c.dir === 'down').sort((a, b) => dir === 'up' ? b.change - a.change : a.change - b.change).slice(0, 25);
@@ -6822,7 +6884,7 @@ function renderNext(){
 }
 function hLucky(){
   const l = (HOME || {}).luck || []; if (!l.length) return null; if (hLuck < 0 || !l[hLuck]) hLuck = Math.floor(Math.random() * l.length); const c = l[hLuck], n = c.game === 'pkm' ? pcxName(c.name) : c.name;
-  return { k: 'luck', cls: ' hlk', c, h: `<div class="hlt">${hHead('Au hasard', 'Une belle carte à découvrir')}<div class="hli"><b>${esc(n)}</b><small>${esc(c.game === 'pkm' ? rarName(c.rarity, rarCtx(c)) : c.rarity)}</small><strong>${eur(c.price)}</strong></div><button type="button" class="btn" id="hagain">Une autre</button></div><button type="button" class="hcard" data-luck aria-label="${esc(n)}"><span class="ci">${hImg(c.img, false, c)}</span></button>` };
+  return { k: 'luck', cls: ' hlk', c, h: `<span class="cbg" aria-hidden="true">${hImg(c.img, false, c)}</span><div class="hsh"><h2>Au hasard</h2><button type="button" class="btn" id="hagain"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3c2 0 3.200 1 4.200 2.700l2.600 4.600C13.800 16 15 17 17 17h4M3 17h3c1.300 0 2.300-.5 3-1.300M21 7h-4c-1.300 0-2.300.5-3 1.300M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>Une autre</button></div><button type="button" class="hcard" data-luck aria-label="${esc(n)}"><span class="ci">${hImg(c.img, false, c)}</span></button><div class="hli"><span><b>${esc(n)}</b><small>${esc(c.game === 'pkm' ? rarName(c.rarity, rarCtx(c)) : c.rarity)}</small></span><strong>${eur(c.price)}</strong></div>` };
 }
 function hBlocks(){
   const el = $('#hblk'); if (!el) return; const first = state.items.length || lists().length ? null : { k: 'first', h: `<div><h2>Crée ta première liste</h2><p>Ajoute les cartes que tu veux avec le cœur, puis envoie le lien à tes amis pour leurs idées cadeaux.</p></div><button type="button" class="btn primary">Créer une liste</button>` };
@@ -6831,12 +6893,12 @@ function hBlocks(){
   // chaque bloc garde sa place et n'est redessiné que s'il change
   const put = (box, L, end) => { L = L.filter(Boolean); const old = Object.fromEntries([...box.children].filter(x => x.dataset.k).map(x => [x.dataset.k, x]));
     L.forEach((x, i) => { B[x.k] = x; let n = old[x.k]; if (!n){ n = document.createElement('section'); n.dataset.k = x.k; n.className = 'hblk' + (x.cls || ''); } if (box.children[i] !== n) box.insertBefore(n, box.children[i] || end || null); setH(n, x.h); }); for (const k in old) if (!L.some(x => x.k === k)) old[k].remove(); box.dataset.n = L.length; };
-  put(r1, [hRank('up'), hRank('down')], side); put(side, [hLucky(), first || hLists()]); put(r2, [hNext(), hDrops(), hProg()]);
+  put(r1, [hRank('up'), hRank('down')], side); put(side, [hLucky()]); put(r2, [hNext(), first || hLists(), hDrops()]);
   el.onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset, k = b.closest('.hblk').dataset.k, X = el._b[k];
     if (d.nx){ nextSel = d.nx; goView('next'); return; }
     if (d.more === 'lists'){ filters.list = 'all'; goView('wishlist'); }
     else if (d.sh){ filters.list = d.sh; $('#shareBtn').click(); } else if (d.l){ filters.list = d.l; goView('wishlist'); }
-    else if (k === 'drops'){ const l = X.l.map(x => x[0]); setNav(l.length, +d.i, j => openItem(l[j])); openItem(l[+d.i]); } else if (k === 'prog') openSet(X.l[+d.i].g, X.l[+d.i].x);
+    else if (k === 'drops'){ const l = X.l.map(x => x[0]); setNav(l.length, +d.i, j => openItem(l[j])); openItem(l[+d.i]); }
     else if (k === 'first') listModal(null);
     else if (d.t){ const T = hTop(k), l = T.filter(x => x.id), c = T[+d.t]; if (c.id) setNav(l.length, l.indexOf(c), j => openTrending(l[j])); else cardNav = null; openTrending(c); }
     else if (b.id === 'hagain'){ const n = HOME.luck.length; if (n > 1) hLuck = (hLuck + 1 + Math.floor(Math.random() * (n - 1))) % n; hBlocks(); $('#hagain').focus({ preventScroll: true }); } else if ('luck' in d){ cardNav = null; openTrending(X.c); } };
@@ -6847,20 +6909,18 @@ function hIdeas(){
   const el = $('#hideas'); if (!el || !setH(el, `<h2>Pas d'idée précise ?</h2><div class="hideas">${H_IDEAS.map(([g, i], k) => { const [t, s] = FD_IDEAS[g]()[i]; return `<button type="button" data-k="${k}"><b>${esc(t)}</b><small>${GAMES[g].label}${/€/.test(s) ? ', ' + esc(s.toLowerCase()) : ''}</small></button>`; }).join('')}</div>`)) return;
   el.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const [g, i] = H_IDEAS[+b.dataset.k]; fd.g = state.findG = g; save(); fdReset(); fd.open = {}; fd.n = 0; Object.assign(fd, JSON.parse(JSON.stringify({ f: {}, min: '', max: '', ...FD_IDEAS[g]()[i][2] }))); goView('find'); };
 }
+// Valeur de la collection : liste de la page Recherche, chargée seulement s'il y a des cartes à compter
+const colGo = () => setTimeout(() => ['pkm', 'ygo'].forEach(g => colCalc(g)), 700);
 function renderHome(box){
-  if (!$('#hm')) box.innerHTML = `<div id="hm"><h1 class="sr">Home</h1><section class="hhero" id="hhero" aria-label="Dernières extensions"></section><section class="hsec" id="hrec" aria-label="Vues récemment" hidden></section><div class="hgrid" id="hblk"></div><section class="hsec" id="hideas" aria-label="Idées"></section></div>`;
-  const all = () => { if (!hOn()) return; hHero(); hRec(); hBlocks(); hIdeas(); }; all();
+  if (!$('#hm')) box.innerHTML = `<div id="hm"><h1 class="sr">Home</h1><section class="hhero" id="hhero" aria-label="Dernières extensions"></section><section class="hsec" id="hrec" aria-label="Vues récemment" hidden></section><section class="hsec" id="hcol" aria-label="Ta collection"></section><div class="hgrid" id="hblk"></div><section class="hsec" id="hideas" aria-label="Idées"></section></div>`;
+  const all = () => { if (!hOn()) return; hHero(); hRec(); hCol(); hBlocks(); hIdeas(); }; all();
   if (!HOME) homeAsk ||= fetch('data/home.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => { HOME = j; all(); });
   if (!homeSets) hSetsAsk ||= getHomeSets().then(r => { homeSets = r; all(); }).catch(() => { hSetsAsk = null; });
   loadTrending();
   // Évolution des cartes voulues : produit Cardmarket exact, une fois par visite
   const todo = state.items.filter(it => it.cmPid && !hDrop.has(it.uid));
   if (todo.length){ todo.forEach(it => hDrop.set(it.uid, it.trend ?? null)); mapLimit(todo, 6, async it => { if (it.variant === 'reverse') return; const g = await cmpgOf(it.game, it.cmPid).catch(() => null); if (g && g[0] && g[1]) hDrop.set(it.uid, g[0] / g[1] - 1); }).then(() => { if (hOn()) hBlocks(); }); }
-  // Coût des cartes manquantes : liste de la page Recherche, chargée seulement s'il y a une extension commencée
-  const P = hProgList().filter(o => !((o.g + ':' + (o.x.id || o.x.name) + ':' + o.own) in hCost));
-  if (P.length){ P.forEach(o => { hCost[o.g + ':' + (o.x.id || o.x.name) + ':' + o.own] = 0; });
-    setTimeout(() => P.forEach(o => fdGame(o.g).then(D => { const low = new Map(); D.tiles.forEach(t => { const sid = t.yg ? t.yg.set : (s => MERGED_INTO[s] || s)(pkSid(t)); if (sid !== (o.g === 'pkm' ? o.x.id : o.x.name)) return; const k = ownKey(o.g, o.x.name, t.id, ygCode(t)); if (hasCard(k)) return; const ps = t._p.map(p => p.p).filter(p => p > 0); if (ps.length) low.set(k, Math.min(...ps, low.get(k) ?? 1e9)); });
-      hCost[o.g + ':' + (o.x.id || o.x.name) + ':' + o.own] = [...low.values()].reduce((a, b) => a + b, 0); if (hOn()) hBlocks(); }).catch(() => {})), 1500); }
+  migrateOwned(); colGo();
 }
 
 /* ========= Navigation & démarrage ========= */
