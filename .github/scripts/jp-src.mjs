@@ -1,5 +1,5 @@
 // Cartes japonaises de la page « Recherche » (28/12/2026, demande d'Ivan), étape 1 : ce qui vient d'ailleurs → data/find/jp-src.json
-//   s : extensions TCGdex japonaises { id: [nom, nombre officiel] } · c : cartes { id: [nom, rareté, types, catégorie, illustrateur, versions, n° de Pokédex, visuels (1 japonais, 2 anglais)] }
+//   s : extensions TCGdex japonaises { id: [nom, nombre officiel, dossier des visuels] } · c : cartes { id: [nom, rareté, types, catégorie, illustrateur, versions, n° de Pokédex, visuels (1 japonais, 2 anglais)] }
 //   sp : espèces { n°: [français, japonais] } (PokeAPI) · d : dates de sortie des extensions OCG { nom: date } (Yugipedia) · t : jour de la dernière lecture
 // Chaque jour : les nouvelles cartes, et un trentième des autres. Yugipedia : seulement les noms encore inconnus, 50 par demande, une demande toutes les 2 s, arrêt au premier refus.
 import { readFile, writeFile, readdir } from 'node:fs/promises';
@@ -12,7 +12,8 @@ const h = s => { let x = 0; for (const c of s) x = (x * 31 + c.charCodeAt(0)) >>
 const T = 'https://api.tcgdex.net/v2', POCKET = /^(A\d+[a-z]?|B\d+[a-z]?|P-[A-Z])$/, sid = id => id.slice(0, id.lastIndexOf('-'));
 const [ja, en, sets] = await Promise.all([get(`${T}/ja/cards`), get(`${T}/en/cards`), get(`${T}/ja/sets`)]);
 if (Array.isArray(ja) && ja.length > 9000 && Array.isArray(en) && Array.isArray(sets)){
-  sets.forEach(s => { S.s[s.id] = [s.name, (s.cardCount && s.cardCount.official) || 0]; });
+  sets.forEach(s => { S.s[s.id] = [s.name, (s.cardCount && s.cardCount.official) || 0, ''] ; });
+  ja.forEach(c => { const o = S.s[sid(c.id)], m = String(c.image || '').match(/\/ja\/([^/]+\/[^/]+)\/[^/]+$/); if (o && m) o[2] ||= m[1]; });
   const enI = new Set(en.filter(c => c.image).map(c => c.id)), list = ja.filter(c => !POCKET.test(sid(c.id))), ids = new Set(list.map(c => c.id));
   Object.keys(S.c).forEach(id => { if (!ids.has(id)) delete S.c[id]; });
   const todo = list.filter(c => { const o = S.c[c.id]; return !o || (h(c.id) + day) % 30 === 0; }); let bad = 0, ex = 0; console.log('cartes japonaises', list.length, 'à lire', todo.length);
@@ -40,6 +41,6 @@ for (let i = 0; i < ask.length; i += 50){ const l = ask.slice(i, i + 50); if (i)
   if (!r || !r.ok){ console.log('refus', r && r.status); break; }
   const j = await r.json(), to = {}, pg = {}; [...(j.query?.normalized || []), ...(j.query?.redirects || [])].forEach(x => { to[x.from] = x.to; });
   (j.query?.pages || []).forEach(p => { pg[p.title] = p.revisions?.[0].slots.main.content || ''; });
-  for (const n of l){ let t = n; for (let k = 0; k < 4 && to[t]; k++) t = to[t]; const x = pg[t] || '', D = [...x.matchAll(/^\s*\|\s*(ja|jp|jap|ocg|)_?release_date\s*=\s*(.+)$/gim)].map(m => iso(m[2])).filter(Boolean).sort((a, b) => b.length - a.length)[0];
+  for (const n of l){ let t = n; for (let k = 0; k < 4 && to[t]; k++) t = to[t]; const x = pg[t] || '', D = [...x.matchAll(/^\s*\|\s*(ja|jp|jap|ocg|)[_S]?release_date\s*=\s*(.+)$/gim)].map(m => iso(m[2])).filter(Boolean).sort((a, b) => b.length - a.length)[0];
     if (D) S.d[n] = D; else { S.dn[n] = day; if (shown++ < 15) console.log('sans date :', n, '→', t, x ? (x.match(/^.*release.*$/gim) || [x.slice(0, 120)]).slice(0, 4) : 'page absente'); } } }
 console.log('dates', Object.keys(S.d).length, '/', names.size); await save();

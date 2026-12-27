@@ -1,0 +1,78 @@
+// Cartes japonaises de la page « Recherche » (28/12/2026, demande d'Ivan), étape 2 : listes lues par le site → data/find
+//   pkj.json : cartes Pokémon japonaises (TCGdex + listes relevées sur Dex) · pkj-p.json : leurs prix · ygj.json : éditions OCG Yu-Gi-Oh! (Yugipedia, data/yp)
+//   data/jpn/<extension>.json : noms français des cartes que la traduction automatique laissait en japonais ou en anglais (Dresseurs, Énergies, « X de Y ») ; la fiche les lit aussi
+// Noms, visuels et raretés : mêmes règles que la fiche (_pkmCard, dexCard, ocgPrints) ; les fonctions de noms sont lues dans index.html pour rester identiques.
+import { readFile, writeFile, readdir, mkdir, rm } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+const load = async (f, d) => JSON.parse(await readFile(f, 'utf8').catch(() => JSON.stringify(d)));
+const dir = async d => Object.fromEntries(await Promise.all((await readdir(d).catch(() => [])).filter(f => f.endsWith('.json')).map(async f => [decodeURIComponent(f.slice(0, -5)), await load(`${d}/${f}`, {})])));
+const dict = () => { const m = new Map(), f = v => { v = v || ''; if (!m.has(v)) m.set(v, m.size); return m.get(v); }; f.list = () => [...m.keys()]; f(''); return f; };
+const r2 = v => Math.round(v * 100) / 100, hash = s => createHash('md5').update(s).digest('hex').slice(0, 10), norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+const H = await readFile('index.html', 'utf8'), cut = (a, b) => { const i = H.indexOf(a), j = H.indexOf(b, i); if (i < 0 || j < 0) throw new Error('index.html : repère absent ' + a); return H.slice(i, j); };
+const S = await load('data/find/jp-src.json', null); if (!S || Object.keys(S.c || {}).length < 9000) throw new Error('jp-src.json absent');
+const speciesNames = async d => S.sp[d] ? { fr: S.sp[d][0], ja: S.sp[d][1] } : null;
+const X = new Function('speciesNames', cut('const JA_PREFIX', '/* ========= Sources de données') + cut('const pcxName', '\n') + '\n' + cut('const DEX_RAR', 'const CMJP') + cut('const DEX_NRJ_BASE', 'async function dexCard') + cut('const YP_RARITY', '};') + '};\nreturn { translateJa, pcxName, DEX_RAR, DEX_CAT, dexFrName, YP_RARITY };')(speciesNames);
+// Carte sans n° de Pokédex : espèce reconnue dans le nom japonais (la plus longue)
+const SP = Object.entries(S.sp).filter(x => x[1][1]).sort((a, b) => b[1][1].length - a[1][1].length), dexOf = n => { const x = SP.find(x => n.includes(x[1][1])); return x ? [+x[0]] : []; };
+const CJK = /[\u3040-\u30ff\u3400-\u9fff]/, G = await dir('data/cmpg'), guide = pid => pid ? (G[`pkm-${Math.floor(pid / 20000)}`] || {})[pid] || null : null;
+
+/* ---- Pokémon ---- */
+{ const DX = await load('data/dexjp/sets.json', {}), all = Object.values(DX.series).flat(), TP = await dir('data/jpimg/tp'), DI = await dir('data/jpimg/dx'), CI = await dir('data/jpimg/ct'), TN = await dir('data/tcgpjn'), CM = Object.assign({}, ...Object.values(await dir('data/cmjp'))), PP = Object.assign({}, ...Object.values(await dir('data/tcgpp')));
+  const FIX = await load('data/jpimg/fix.json', {}), LOC = await load('data/jpimg/local.json', {}), NM = await load('data/jpimg/names.json', {}), CT2 = await load('data/dexjp/ctimg.json', {}), SC = await load('data/dexjp/scans.json', {}), FX = Number((await load('data/fx.json', {})).usdEur) || 0.92;
+  // Nom anglais → nom français le plus courant, d'après les cartes internationales ; n° TCGplayer → nom anglais
+  const I = await load('data/find/pkm.json', {}), E = await load('data/find/pkm-en.json', {}), cnt = {}, enName = {}, key = {};
+  I.c.forEach((c, i) => { const e = (E.v === I.v && E.n[i]) || c[2], k = norm(e); if (!k) return; enName[k] ||= e; if (c[7] & 8 || (E.v === I.v && !E.n[i] && !/^[\w' .-]+$/.test(c[2]))) return; const o = cnt[k] ||= {}; o[c[2]] = (o[c[2]] || 0) + 1; });
+  const frOf = k => cnt[k] ? X.pcxName(Object.entries(cnt[k]).sort((a, b) => b[1] - a[1])[0][0]) : '';
+  for (const o of Object.values(await dir('data/tcgpj'))) for (const [k, l] of Object.entries(o)) for (const e of l) key[e[0]] = k;
+  const ROWS = {}; for (const s of all) if (s[7]){ ROWS[s[0]] = await load(`data/dexjp/c/${encodeURIComponent(s[0])}.json`, []); ROWS[s[0]].forEach(r => { enName[norm(r[1])] ||= r[1]; }); }
+  const by = {}; for (const id of Object.keys(S.c)) (by[id.slice(0, id.lastIndexOf('-'))] ||= []).push(id);
+  const sets = [], rar = dict(), typ = dict(), cat = dict(), illus = dict(), c = [], p = [], names = {}, ja = {}, late = [], st = { fr: 0, en: 0, ja: 0, px: 0, img: 0 };
+  const push = (si, lid, name, rr, ty, ca, il, bits, img, en, price, rev) => { c.push([si, lid, name, rar(rr), typ(ty), cat(ca), illus(il), bits, img || 0, en && norm(en) !== norm(name) ? en : 0]); p.push(rev > 0 ? [price > 0 ? r2(price) : 0, r2(rev)] : price > 0 ? r2(price) : 0); if (price > 0) st.px++; if (img) st.img++; };
+  const priceOf = (cm, tp) => { const g = guide(cm); if (g && (g[0] ?? g[1]) != null) return [g[0] ?? g[1], g[4] ?? 0]; const t = tp && PP[tp]; return [t && t[0] > 0 ? t[0] * FX : g && g[3] || 0, 0]; };
+  for (const x of all){ const [k, , , , , , tid, hasC] = x, have = new Set();
+    if (tid){ const T = by[tid] || [], si = sets.push([tid, (S.s[tid] || [])[1] || 0, (S.s[tid] || [])[2] || '']) - 1, seen = new Set(); T.sort((a, b) => a < b ? -1 : 1);
+      for (const id of T){ const o = S.c[id], lid = id.slice(tid.length + 1), n = parseInt(lid, 10) || (/^[A-Za-z]+$/.test(lid) ? lid.toUpperCase() : 0); have.add(String(parseInt(lid, 10)));
+        const tpA = n ? (TP[tid] || {})[n] || (DI[tid] || {})[n] : 0, tp = tpA || (TN[tid.toLowerCase()] || {})[parseInt(lid, 10)] || 0;
+        const ct = n && ((FIX[tid] || {})[n] || (CI[tid] || {})[n]);
+        const img = o[7] & 1 ? 't' : ct ? ct.replace('/preview_', '/show_').replace('https://cardtrader.com/uploads/blueprints/image/', 'c') : tpA ? tpA : n && (LOC[tid] || []).includes(n) ? 'l' : o[7] & 2 ? 0 : tp || 0;
+        // Un même produit donné à deux cartes de l'extension n'est juste que pour la première : alors celui de TCGplayer → CardTrader
+        let cm = o[8]; if (cm && seen.has(cm)) cm = 0; if (!cm && tp && CM[tp] && !seen.has(CM[tp])) cm = CM[tp]; if (cm) seen.add(cm);
+        const nrj = /^基本(.+)エネルギー$/.exec(o[0]), JN = { 草: 'Plante', 炎: 'Feu', 水: 'Eau', 雷: 'Électrique', 超: 'Psy', 闘: 'Combat', 悪: 'Obscur', 鋼: 'Métal', フェアリー: 'Fée', ドラゴン: 'Dragon' };
+        const nk = parseInt(lid, 10) ? String(parseInt(lid, 10)) : lid.toUpperCase(); let name = (NM[tid] || {})[nk] || (nrj && JN[nrj[1]] ? `Énergie ${JN[nrj[1]]} de base` : await X.translateJa(o[0], o[6].length || o[3] !== 'Pokemon' ? o[6] : dexOf(o[0]))); const own = !!name; name = name ? X.pcxName(name) : '';
+        const e = key[tp] || '';
+        // Nom anglais bien écrit d'après l'adresse du visuel CardTrader (« show_delicious-onigiri-063-… »)
+        if (e && !enName[e] && ct){ const w = (ct.match(/_([a-z0-9-]+)\.\w+$/) || [, ''])[1].split('-'); for (let i = 1; i <= w.length; i++) if (w.slice(0, i).join('') === e){ enName[e] = w.slice(0, i).map(z => z[0].toUpperCase() + z.slice(1)).join(' '); break; } }
+        if (!name && e){ name = frOf(e); if (name && /ex$/i.test(o[0]) && /[ -]ex$/i.test(name)) name = name.replace(/[ -]ex$/i, /EX$/.test(o[0]) ? '-EX' : ' ex'); if (name) ja[o[0]] ||= name; }
+        const rr = /^none$/i.test(o[1]) ? '' : o[1], [pr, rv] = priceOf(cm, tp), row = c.length;
+        push(si, lid, name || o[0], rr, o[2], o[3], o[4], o[5], img, enName[e] || e, pr, o[5] & 4 ? rv : 0);
+        if (!own) late.push([row, tid, nk, o[0], enName[e] || '']); } }
+    if (hasC && ROWS[k]){ const si = sets.push(['dx:' + k, 0, '']) - 1; const n0 = c.length;
+      for (const [n, nameEn, rr, vars, tp, , poks, sup, nrj, artist] of ROWS[k]){ if (tid && by[tid] && have.has(String(parseInt(n, 10)))) continue;
+        let name = nameEn; for (const [d, en] of poks || []) if (d && S.sp[d] && S.sp[d][0] && en && name.includes(en)) name = name.replace(en, S.sp[d][0]);
+        const base = X.pcxName(X.dexFrName(name)); name = base; if (sup !== 'pokemon' && base === X.pcxName(nameEn)){ const f = frOf(norm(nameEn)); if (f && f !== base){ name = f; (names['dx-' + k] ||= {})[n] = f; } }
+        const v = new Set(vars || []), bits = (v.has('normal') || v.has('firstEdition') || !v.size ? 1 : 0) + (v.has('holo') || v.has('firstEditionHolo') ? 2 : 0) + (v.has('reverseHolo') || v.has('firstEditionReverseHolo') ? 4 : 0) + ([...v].some(z => /^firstEdition/.test(z)) ? ['normal', 'holo', 'reverseHolo'].some(z => v.has(z)) ? 24 : 8 : 0);
+        const ci = (CT2[k] || {})[n], img = tp || (ci ? ci.replace('https://cardtrader.com/uploads/blueprints/image/', 'c') : (SC[k] || []).includes(String(n)) ? 'd' : 0), [pr, rv] = tp ? priceOf(CM[tp], tp) : [0, 0];
+        push(si, String(n), name, rr in X.DEX_RAR ? X.DEX_RAR[rr] : rr || '', sup === 'pokemon' ? nrj : '', sup, artist, bits, img, nameEn, pr, bits & 4 ? rv : 0); }
+      if (c.length === n0) sets.pop(); } }
+  // Encore en japonais : même carte traduite dans une autre extension, sinon nom anglais
+  for (const [i, tid, n, j, e] of late){ if (CJK.test(c[i][2])){ const f = ja[j] || (e && X.pcxName(e)); if (f){ c[i][2] = f; if (c[i][9] && norm(c[i][9]) === norm(f)) c[i][9] = 0; } } if (!CJK.test(c[i][2])) (names[tid] ||= {})[n] = c[i][2]; }
+  c.forEach(x => { if (CJK.test(x[2])) st.ja++; else st.fr++; });
+  const body = { sets, rar: rar.list(), typ: typ.list(), cat: cat.list(), illus: illus.list(), c }, v = hash(JSON.stringify(body));
+  await writeFile('data/find/pkj.json', JSON.stringify({ v, ...body })); await writeFile('data/find/pkj-p.json', JSON.stringify({ v, p }));
+  await rm('data/jpn', { recursive: true, force: true }); await mkdir('data/jpn', { recursive: true }); for (const [k, o] of Object.entries(names)) await writeFile(`data/jpn/${encodeURIComponent(k)}.json`, JSON.stringify(o));
+  console.log('Pokémon japonais :', c.length, 'cartes ·', sets.length, 'extensions ·', st.px, 'prix ·', st.img, 'visuels · encore en japonais', st.ja, '· noms ajoutés', Object.values(names).reduce((n, o) => n + Object.keys(o).length, 0)); }
+
+/* ---- Yu-Gi-Oh! OCG : mêmes lignes et mêmes fichiers que ocgPrints ---- */
+{ const get = async u => { for (let i = 0; i < 4; i++){ try { const r = await fetch(u); if (r.ok) return await r.json(); } catch {} await new Promise(r => setTimeout(r, 2000 * (i + 1))); } return null; };
+  const Y = 'https://db.ygoprodeck.com/api/v7/cardinfo.php', A = await get(Y), F = await get(Y + '?language=fr'); if (!A || !A.data || A.data.length < 10000) throw new Error('liste YGOPRODeck incomplète');
+  const frName = new Map(((F && F.data) || []).map(x => [x.id, x.name])), C = Object.assign({}, ...Object.values(await dir('data/yp/c'))), sets = dict(), rar = dict(), type = dict(), race = dict(), attr = dict(), c = []; let np = 0, ni = 0, only = 0; const today = new Date().toISOString().slice(0, 10);
+  for (const x of A.data){ const g = C[x.name]; if (!g || !g.t) continue; const out = [], seen = new Set(), files = g.f || [];
+    g.t.split('{{Card gallery|region=').slice(1).forEach(b => { if (!/^JP\|\s*\n/.test(b)) return;
+      b.split('\n}}')[0].split('\n').slice(1).forEach(line => { const l0 = line.split('//')[0], q = l0.split(';').map(s => s.trim()); if (q.length < 3 || !/-JP/i.test(q[0]) || /^RD\//i.test(q[0]) || /::/.test(l0)) return;
+        const [code, set, ab] = q, ea = q.slice(3).includes('EA'), k = `${code}|${ab}|${ea}`; if (seen.has(k) || (S.d[set] || '') > today) return; seen.add(k);
+        const pre = code.split('-')[0], f = files.filter(z => z.includes(`-${pre}-JP-${ab}`) && !/artwork|-NC\b/i.test(z) && (ea ? /-EA\b/.test(z) : !/-EA\b/.test(z))).sort((a, b) => a.length - b.length)[0] || 0;
+        out.push([sets(set), code, rar(X.YP_RARITY[ab] || ab), f, ...(ea ? [1] : [])]); np++; if (f) ni++; }); });
+    if (!out.length) continue; const tcg = (x.card_sets || []).length > 0; if (!tcg) only++;
+    c.push([x.id, out.reverse(), ...(tcg ? [] : [x.name, frName.get(x.id) || 0, type(x.type), race(x.race), attr(x.attribute), x.linkval ? 'l' + x.linkval : x.level ?? 0])]); }
+  await writeFile('data/find/ygj.json', JSON.stringify({ sets: sets.list(), d: sets.list().map(n => S.d[n] || ''), rar: rar.list(), type: type.list(), race: race.list(), attr: attr.list(), c }));
+  console.log('Yu-Gi-Oh! OCG :', c.length, 'cartes ·', np, 'éditions ·', ni, 'scans · seulement au Japon', only); }
