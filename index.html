@@ -1667,6 +1667,8 @@ const b1Var = (n, v) => (B1VAR[v] || []).includes(parseInt(n, 10)) ? B1IMG(n, v)
 const EN_IMG_SET = /^(base\d|basep|wp|gym\d|neo\d|si1|lc|ecard\d|sp|bog|ex\d+(\.5)?|exu|np|pop\d|jumbo)$/;
 const isPocketCard = id => POCKET_SET.test(String(id || '').slice(0, String(id || '').lastIndexOf('-')) || String(id || ''));
 // Noms des cartes TCG écrits comme Pokécardex (13/12, choix d'Ivan) : « Pikachu ex » (TCGdex : « Pikachu-ex »), « Nidoran ♀ »
+// Fichiers rangés par extension japonaise (« SM1+ » s'appelle SM1%2B.json sur le site : adresse encodée deux fois)
+const jpFile = id => encodeURIComponent(encodeURIComponent(id));
 const pcxName = n => String(n || '').replace(/\u2011/g, '-').replace(/-ex\b/g, ' ex').replace(/(\S)([♀♂])/g, '$1 $2');
 // Images YGOPRODeck : copiées sur le site (images/ygo, tâche quotidienne « Images Yu-Gi-Oh! ») ; leur règle est de ne pas les afficher en lien direct (25/12)
 const ygImg = u => { const m = String(u || '').match(/images\.ygoprodeck\.com\/images\/(?:cards(?:_small|_cropped)?\/(\d+)|sets\/([\w-]+))\.\w+$/);
@@ -1777,7 +1779,7 @@ const API = {
     const has = x => x.image || CUSTOM_IMG[x.id] ? 1 : 0;
     return list.filter(b => !isPocketCard(b.id)).map(b => ({id:b.id, name:b.name, image:b.image})).sort((a, b) => has(b) - has(a));
   },
-  pkmCard(id, lang){ return cached(`${/^dx:/.test(id) ? 'pdx10' : 'pc66'}:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
+  pkmCard(id, lang){ return cached(`${/^dx:/.test(id) ? 'pdx11' : 'pc67'}:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
   async _pkmCard(id, lang){
     if (/^dx:/.test(id)) return dexCard(id);
     const c = await this.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`);
@@ -1872,12 +1874,18 @@ const API = {
       // Noms relevés sur Pokécardex (data/jpimg/names.json) : prioritaires sur la traduction automatique (Dresseurs, Niv.X, δ…)
       { const lid = String(c.localId || ''), k = parseInt(lid, 10) ? String(parseInt(lid, 10)) : lid.toUpperCase();
         const pn = ((await jsonOnce(JPIMG, 'names', 'data/jpimg/names.json'))[c.set && c.set.id] || {})[k];
-        if (pn){ card.nameJa = card.nameJa || card.name; card.name = pn; } }
+        if (pn){ card.nameJa = card.nameJa || card.name; card.name = pn; }
+        // Dresseurs, Énergies, « X de Y » : nom français retrouvé par le nom anglais TCGplayer (data/jpn, find-jp.mjs)
+        else if (/[\u3040-\u30ff\u3400-\u9fff]/.test(card.name) || !fr){ const an = c.set && c.set.id ? (await jsonOnce(JPIMG, 'jpn:' + c.set.id, `data/jpn/${jpFile(c.set.id)}.json`))[k] : null; if (an && an !== card.name){ card.nameJa = card.nameJa || card.name; card.name = an; } }
+        // Produit Cardmarket inconnu de TCGdex : TCGplayer (extension et numéro) → CardTrader (data/cmjp)
+        if (c.set && c.set.id && (!card.cmId || card.cmShared)){ const n = parseInt(lid, 10) || lid.toUpperCase(), f = jpFile(c.set.id);
+          const tp = (await jsonOnce(JPIMG, 'tp:' + c.set.id, `data/jpimg/tp/${f}.json`))[n] || (await jsonOnce(JPIMG, 'dx:' + c.set.id, `data/jpimg/dx/${f}.json`))[n], cm = tp && (await jsonOnce(CMJP, Math.floor(tp / 20000), `data/cmjp/${Math.floor(tp / 20000)}.json`))[tp];
+          if (cm){ const g = await cmpgOf('pkm', cm).catch(() => null); Object.assign(card, { cmId: cm, cmPid: cm, cmShared: false, prices: { normal: g ? g[0] ?? g[1] ?? g[3] ?? null : null, reverse: g ? g[4] ?? null : null }, trend: { normal: g && g[0] && g[1] ? g[0] / g[1] - 1 : null, reverse: null }, priceSrc: 'cm7' }); } } }
       // Pas de visuel chez TCGdex : scan CardTrader de la même extension et du même numéro (plus propre), sinon photo TCGplayer
       // (data/jpimg, construits par les GitHub Actions d'après data/jpsetlist.json)
       if (!card.img && c.set && c.set.id){
         // numéro, ou lettres pour les cartes à lettre (Mew R/G/B, énergies « DAR »…) : photo TCGplayer seulement
-        const n = parseInt(c.localId, 10) || (/^[A-Za-z]+$/.test(c.localId || '') ? String(c.localId).toUpperCase() : 0), f = encodeURIComponent(c.set.id);
+        const n = parseInt(c.localId, 10) || (/^[A-Za-z]+$/.test(c.localId || '') ? String(c.localId).toUpperCase() : 0), f = jpFile(c.set.id);
         if (n){
           // Visuel corrigé à la main (data/jpimg/fix.json), ex. M6a 152 : CardTrader montre Darkrai (moitié haute) au lieu de Cresselia
           const fix = ((await jsonOnce(JPIMG, 'fix', 'data/jpimg/fix.json'))[c.set.id] || {})[n];
@@ -1889,7 +1897,7 @@ const API = {
           const pid = (tp && tp[n]) || dx[n];
           if (ct[n]){ const big = ct[n].replace('/preview_', '/show_'); card.img = big; card.imgHi = big; card.imgSrc = fix ? 'pokecardex' : 'cardtrader'; }
           else if (pid){ card.img = `${TCGP}${pid}_400w.jpg`; card.imgHi = `${TCGP}${pid}_in_1000x1000.jpg`; card.tcgp = true; }
-          else if (lo && (lo[c.set.id] || []).includes(n)){ card.img = card.imgHi = `images/pokemon-ja/${f}/${n}.webp`; card.imgSrc = 'dex'; }
+          else if (lo && (lo[c.set.id] || []).includes(n)){ card.img = card.imgHi = `images/pokemon-ja/${encodeURIComponent(c.set.id)}/${n}.webp`; card.imgSrc = 'dex'; }
         }
       }
     }
@@ -2102,7 +2110,7 @@ function cmUrl(it){
   // Yu-Gi-Oh! : fiche exacte de l'impression (code + rareté) quand on connaît son produit Cardmarket
   if (it.cmY && it.cmY.pid && it.cmY.k === (it.printKey || '')){ const lg = CM_LANG[it.lang];
     return `${base}YuGiOh/Products?idProduct=${encodeURIComponent(it.cmY.pid)}${lg ? '&language=' + lg : ''}`; }
-  const q = (it.printCode && !/-JP/i.test(it.printCode) ? it.printCode : '') || it.nameEn || it.name;
+  const q = (it.printCode && it.lang !== 'ja' && !/-JP/i.test(it.printCode) ? it.printCode : '') || it.nameEn || it.name;
   return `${base}YuGiOh/Products/Search?searchString=${encodeURIComponent(q)}`;
 }
 // Quand le lien Cardmarket ne peut pas tomber pile sur l'édition, on dit quoi faire une fois sur place
@@ -2311,7 +2319,7 @@ const YP_RARITY = { DNPR:'Duel Terminal Normal Parallel Rare', DNRPR:'Duel Termi
   HGR:'Holographic Parallel Rare', GScR:'Gold Secret Rare', GUR:'Gold Rare', PGR:'Premium Gold Rare', PlR:'Platinum Rare',
   PlScR:'Platinum Secret Rare', MLR:'Millennium Rare', MLSR:'Millennium Super Rare', MLUR:'Millennium Ultra Rare',
   MLScR:'Millennium Secret Rare', MLGR:'Millennium Gold Rare', KCR:'Kaiba Corporation Rare', KCUR:'Kaiba Corporation Ultra Rare',
-  EScR:'Extra Secret Rare', GMR:'Grand Master Rare', '20ScR':'20th Secret Rare', '10000ScR':'10000 Secret Rare', SE:'Secret Rare', P:'Parallel Rare' };
+  EScR:'Extra Secret Rare', GMR:'Grand Master Rare', '20ScR':'20th Secret Rare', '10000ScR':'10000 Secret Rare', SE:'Secret Rare', P:'Parallel Rare', UScR:'Ultra Secret Rare' };
 // Rang de rareté (plus haut = plus rare) pour trier les éditions
 const RARITY_RANK = Object.fromEntries(Object.entries({
   '10000 Secret Rare':100, 'Grand Master Rare':95, 'Quarter Century Secret Rare':90, 'Starlight Rare':88, 'Ghost Rare':85,
@@ -2558,17 +2566,18 @@ const sameBase = (a, b) => !!a && !!b && a.code === b.code && sameRarity(a.rarit
 
 async function ocgPrints(nameEn){
   if (!nameEn) return [];
-  return cached(`yp8:${nameEn}`, async () => {
+  return cached(`yp9:${nameEn}`, async () => {
     const g = await ygoGallery(nameEn); if (!g) return null;
     const text = g.text, files = g.files;
     const out = [], seen = new Set();
     text.split('{{Card gallery|region=').slice(1).forEach(block => {
+      // Premières éditions (1999 – 2004) comprises : leurs codes n'ont pas « JP » (« LB-01 », « V5 » pour Vol.5, « DL2-001 ») (28/12)
       // Seulement les vraies cartes OCG : pas Rush Duel ni les cartes d'anime, de manga ou de jeux vidéo (sections « type=… »)
       if (!/^JP\|\s*\n/.test(block)) return;
       block.split('\n}}')[0].split('\n').slice(1).forEach(line => {
         const parts = line.split('//')[0].split(';').map(s => s.trim());
         // « ::OP » = cartes « Official Proxy » (démonstration), pas des cartes à collectionner
-        if (parts.length < 3 || !/-JP/i.test(parts[0]) || /^RD\//i.test(parts[0]) || /::/.test(line.split('//')[0])) return;
+        if (parts.length < 3 || !parts[0] || /^RD\//i.test(parts[0]) || /::/.test(line.split('//')[0])) return;
         const [code, set, abbr] = parts, rarity = YP_RARITY[abbr] || abbr, ea = parts.slice(3).includes('EA');
         const key = `${code}|${rarity}${ea ? '|EA' : ''}`;
         if (seen.has(key)) return; seen.add(key);
@@ -2630,6 +2639,8 @@ async function printArt(code){
   return id ? { img: ygImg(`https://images.ygoprodeck.com/images/cards/${id}.jpg`), imgHi: ygImg(`https://images.ygoprodeck.com/images/cards/${id}.jpg`) } : null;
 }
 let ygoDates = null;
+// Dates de sortie des extensions OCG (Yugipedia, data/find/ygj-d.json) : une extension TCG du même nom a une autre date
+let ocgDP = null; const ocgDates = () => ocgDP ||= fdJson('ygj-d').catch(() => { ocgDP = null; return {}; });
 async function getYgoDates(){
   if (ygoDates) return ygoDates;
   const list = await cached('ysets5', () => Promise.all([API.getJSON('https://db.ygoprodeck.com/api/v7/cardsets.php'), yFixDates()])
@@ -3599,14 +3610,14 @@ const FCATS = [
   { k: 'own', t: 'Ma collection', set: 1 }, { k: 'wish', t: 'Wishlist', set: 1, one: 1 },
   { k: 'game', t: 'Jeu', q: 1 }, { k: 'rar', t: 'Rareté' }, { k: 'price', t: 'Prix (€)' },
   { k: 'cat', t: 'Catégorie' }, { k: 'ptype', t: 'Type' }, { k: 'ykind', t: 'Type de carte' }, { k: 'attr', t: 'Attribut' }, { k: 'ea', t: 'Illustration', one: 1 },
-  { k: 'race', t: 'Type de monstre' }, { k: 'lvl', t: 'Niveau' }, { k: 'year', t: 'Année de sortie', q: 1 }, { k: 'set', t: 'Extension', q: 1 }, { k: 'illus', t: 'Illustrateur' }];
+  { k: 'only', t: 'Disponibilité', one: 1 }, { k: 'race', t: 'Type de monstre' }, { k: 'lvl', t: 'Niveau' }, { k: 'year', t: 'Année de sortie', q: 1 }, { k: 'set', t: 'Extension', q: 1 }, { k: 'illus', t: 'Illustrateur' }];
 const fOpen = {};   // catégories dépliées ou repliées à la main
 const catKey = t => /^pok|ポケモン/i.test(t || '') ? 'Pokémon' : /trainer|dresseur|トレーナー/i.test(t || '') ? 'Dresseur' : /nerg|エネルギー/i.test(t || '') ? 'Énergie' : '';
 let PKD = null;   // extension Pokémon → date de sortie
 const pkDates = () => { if (PKD && PKD.n === (homeSets ? 1 : 0) + (jpBlocs ? 1 : 0)) return PKD.m; const m = {};
   (jpBlocs || []).forEach(b => b.sets.forEach(x => { m[x.id] = x.date || ''; if (x.dx) m['dx:' + x.dx] = x.date || ''; })); ((homeSets && homeSets.pkm) || []).forEach(x => { m[x.id] = x.date || m[x.id] || ''; });
   PKD = { n: (homeSets ? 1 : 0) + (jpBlocs ? 1 : 0), m }; return m; };
-const tileDate = c => c.yg ? yDate(YDATES, c.yg.prints[0]) : c.game === 'pkm' ? pkDates()[pkSid(c)] || '' : '';
+const tileDate = c => c._d !== undefined ? c._d : c.yg ? yDate(YDATES, c.yg.prints[0]) : c.game === 'pkm' ? pkDates()[pkSid(c)] || '' : '';
 const inWish = c => state.items.some(it => it.game === c.game && String(it.id) === String(c.id) && (!c.yg || c.yg.prints.some(p => p.code === it.printCode)));
 // Valeurs d'une tuile dans chaque catégorie
 function tileVals(c, set, allv){
@@ -3621,6 +3632,7 @@ function tileVals(c, set, allv){
     put('cat', catKey(c.category)); (c.types || []).forEach(t => { const k = typeKey(t); if (k) put('ptype', k, PK_TYPES[k], `<img src="data/type/pkm/${k}.png" alt="">`); });
     put('illus', c.illustrator);
   } else {
+    if (c._only) put('only', 'only', 'Sorties seulement au Japon');
     [...new Map(ps.map(p => [set ? yRarKey(p) : norm(p.rarity), p])).entries()].forEach(([k, p]) => put('rar', k, rarTxt(p.rarity) + (set && (p.ea || p.eaRow) ? yEaTxt(p) : ''), '', rarityRank(p.rarity) + (set && (p.ea || p.eaRow) ? .5 : 0)));
     if (ps.some(p => p.ea || p.eaOnly) || (c.eaPick && c.yg && c.eaPick.set === c.yg.set)) put('ea', 'ea', 'Illustration étendue');
     const y = c.ytype || '', kind = /spell/i.test(y) ? 'Magie' : /trap/i.test(y) ? 'Piège' : /skill/i.test(y) ? 'Compétence' : y ? 'Monstre' : ''; put('ykind', kind);
@@ -3717,7 +3729,7 @@ const ICO_F = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" strok
   ICO_S = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14M3.5 15.5 7 19l3.5-3.5M17 19V5M13.5 8.5 17 5l3.5 3.5"/></svg>',
   ICO_X = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 // Icône de chaque catégorie : celles de la fiche quand elles existent
-const FICO = { own: '<path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="m8.8 12 2.3 2.3 4.2-4.4"/>', wish: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+const FICO = { only: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.4"/>', own: '<path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="m8.8 12 2.3 2.3 4.2-4.4"/>', wish: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
   cat: '<rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/>',
   ykind: '<rect x="4" y="3" width="12" height="16" rx="2"/><path d="M8 21h10a2 2 0 0 0 2-2V7"/>', race: '<path d="M5 20c0-7 1-11 7-16 6 5 7 9 7 16l-3.5-2.5L12 20l-3.5-2.5z"/><path d="M9.5 11.5v.01M14.5 11.5v.01"/>',
   lvl: '<circle cx="12" cy="12" r="9.2"/><path d="m12 6.6 1.6 3.5 3.8.4-2.8 2.6.8 3.8-3.4-1.9-3.4 1.9.8-3.8-2.8-2.6 3.8-.4z" fill="currentColor" stroke-width="1"/>',   // étoile de niveau Yu-Gi-Oh!
@@ -4152,6 +4164,7 @@ function ygVarsHTML(e){
 }
 // Photo et prix d'une impression : scan Yugipedia (OCG) / photo TCGplayer, prix TCGplayer du jour
 async function ygPrintInfo(e, pr){
+  if (pr.ocg && pr.img) return { img: { img: pr.img, imgHi: hiRes(pr.img) }, price: null, cm: false, change: null };
   const img = pr.img ? { img: pr.img, imgHi: hiRes(pr.img) } : isPick(e, pr) && e.eaImg && e.eaImg.img ? e.eaImg : pr.ocg ? await pcYgoImg(pr).catch(() => null) : await tcgpImg(pr).catch(() => null);
   const t = pr.ocg ? null : await tpTrend(pr).catch(() => null);
   // Prix : moyenne Cardmarket 7 j du produit exact, comme sur la fiche ; TCGplayer seulement si le produit est inconnu
@@ -4232,7 +4245,7 @@ const verBdg = c => { const x = c._vk && pkVars(c).find(y => y.k === c._vk), p =
   return t ? `<span class="bdg show ver" title="${esc(p ? rarTxt(p.rarity) + yEaTxt(p) : x.label || VLABEL[x.k])}">${esc(t)}</span>` : ''; };
 // Recherche (27/12, demande d'Ivan) : la carte seule, puis dessous son nom, son extension (cliquable) et son prix ; en vue « Toutes », la version à droite du prix
 const tileCap = (c, price, vers) => { const e = c.yg ? c.yg.set : c.set ? setTitle(c.set) : (c.prints || []).length === 1 ? c.prints[0].set || '' : '';
-  return `<div class="tcap"><span class="cn">${esc(c.name)}</span>${e ? `<span class="pic cs" role="button" title="Ouvrir l'extension ${esc(e)}">${esc(e)}</span>` : ''}<span class="tprice"><b>${eur(price)}</b>${vers ? verBdg(c) : ''}</span></div>`; };
+  return `<div class="tcap"><span class="cn">${esc(c.name)}</span>${e ? `<span class="pic cs" role="button" title="Ouvrir l'extension ${esc(e)}">${esc(e)}</span>` : ''}<span class="tprice">${c.yg && c.yg.ocg && price == null ? '' : `<b>${eur(price)}</b>`}${vers ? verBdg(c) : ''}</span></div>`; };
 function resultTiles(cards, mk, sset, vers){
   return `<div class="results clean float${sset ? ' setg' : ''}" id="rgrid">${cards.map((c, i) => { const any = sset && hasCard(ownKey(sset.g, sset.x.name, c.id, ygCode(c)));
       const f = c.game === 'pkm' ? (c._vk && pkVars(c).find(x => x.k === c._vk)) || varFirst(c) : null; return `
@@ -4379,6 +4392,7 @@ const DEX_SERIE = { M: ['Mega Evolution'], SV: ['Scarlet & Violet'], S: ['Sword 
   BW: ['Black & White Era'], L: ['LEGEND Era'], PT: ['Platinum Era'], DP: ['Diamond & Pearl Era'], PCG: ['PCG Era'], ADV: ['ADV Era'], e: ['e-Series Era'],
   web: ['Web Era'], VS: ['VS Era'], neo: ['Neo Era'], PMCG: ['Original Era'], MOV: ['Movies Commemoration'], NRJ: ['Energies'],
   MISC: ['Miscellaneous Collections'], UNN: ['Unnumbered Releases'] };
+const DEX_AB = {};   // sigle affiché de chaque extension relevée sur Dex
 const DEX_SIDE = ['MOV', 'NRJ', 'MISC', 'UNN'];
 let DEXJP_P = null;
 const dexJpSets = () => DEXJP_P ||= fetch('data/dexjp/sets.json').then(r => r.ok ? r.json() : null).catch(() => { DEXJP_P = null; return null; });
@@ -4399,7 +4413,7 @@ function dexFrName(name){
   // énergie de base (« Énergie Obscur de base ») ; « Darkness Energy » sans « Basic » = énergie spéciale (« Énergie Obscurité »)
   if (e && DEX_NRJ_BASE[e[2].toLowerCase()]) return e[1] || /^(grass|fire|water|lightning|psychic|fighting)$/i.test(e[2])
     ? `Énergie ${DEX_NRJ_BASE[e[2].toLowerCase()]} de base` : `Énergie ${DEX_NRJ[e[2].toLowerCase()] || DEX_NRJ_BASE[e[2].toLowerCase()]}`;
-  return name.replace(/^Mega /, 'Méga-').replace(/^M (.+) EX$/, 'Méga $1-EX')
+  return name.replace(/ 四(?= |$)/, ' 4').replace(/^Mega /, 'Méga-').replace(/^M (.+) EX$/, 'Méga $1-EX')
     .replace(/^Radiant (.+)$/, '$1 radieux').replace(/^Shining (.+)$/, '$1 Brillant').replace(/^Dark (.+)$/, '$1 Obscur')
     .replace(/ (V|VMAX|VSTAR|EX|GX)$/, '-$1').replace(/ BREAK$/, ' TURBO').replace(/ LV\.?X$/i, ' Niv.X').replace(/ LEGEND$/, ' Légende');
 }
@@ -4414,6 +4428,7 @@ async function dexCard(id){
   let name = nameEn;
   for (const [d, en] of poks || []){ const sp = d ? await speciesNames(d).catch(() => null) : null; if (sp && sp.fr && en && name.includes(en)) name = name.replace(en, sp.fr); }
   name = pcxName(dexFrName(name));
+  if (sup !== 'pokemon'){ const an = (await jsonOnce(JPIMG, 'jpn:dx-' + k, `data/jpn/${jpFile('dx-' + k)}.json`))[n]; if (an) name = an; }   // Dresseurs et Énergies en français
   const v = new Set(vars || []);
   const card = { game: 'pkm', id, lang: 'ja', name, nameEn, img: null, imgHi: null,
     set: st ? `${st[2] ? st[2] + ': ' : ''}${st[1]}` : k, num: String(n), rarity: rar in DEX_RAR ? DEX_RAR[rar] : (rar || ''),
@@ -4446,7 +4461,7 @@ async function getJpBlocs(){
   for (const b of S.order){
     const m = DEX_SERIE[b] || [b, ''];
     const sets = (S.series[b] || []).map(([k, name, play, type, n, date, tid, hasC]) => {
-      const id = tid || 'dx:' + k; DEX_PLAY[k] = play;
+      const id = tid || 'dx:' + k; DEX_PLAY[k] = play; if (play) DEX_AB[k] = play;
       return { id, key: 'jp:' + id, jp: true, lang: 'ja', name, n, date, img: `images/jp-logo/${encodeURIComponent(k)}.webp`, jlogo: true, card: false,
         dx: hasC ? k : null, play, type, promo: type === 'promo' };
     });
@@ -4814,7 +4829,7 @@ function renderResults(msg){
   const popAt = sset && document.querySelector('#rgrid .tile:has(.vpop)'), popId = popAt && popAt.dataset.id;
   box.innerHTML = head + toolbarHTML(fset, shown.length, tiles.length < stotal && !allv ? stotal : tiles.length) + body;
   if (xPan) drawPanel(side, panelHTML(FT.opts, FT.wait ? -1 : shown.length, fset, fset && (need || s.eaLoading || busy.some(x => x !== 'illustrations étendues')) ? 'Chargement des cartes…' : '', !fset && (need || busy.some(x => x !== 'illustrations étendues'))));
-  bindFilters(box, side); if ($('#allB')) $('#allB').onclick = () => { fdReset(); fd.g = state.findG = 'ygo'; fd.open = {}; fd.n = 0; fd.q = s.q; save(); goView('find'); window.scrollTo(0, 0); }; if ($('#reB')) $('#reB').onclick = () => runSearch(s.both); if ($('#othB')) $('#othB').onclick = () => { runSearch(true); window.scrollTo(0, 0); }; if ($('#fNone')) $('#fNone').onclick = () => { xfClear(); renderResults(); };
+  bindFilters(box, side); if ($('#allB')) $('#allB').onclick = () => { fdReset(); fd.m = 'intl'; fd.g = state.findG = 'ygo'; fd.open = {}; fd.n = 0; fd.q = s.q; save(); goView('find'); window.scrollTo(0, 0); }; if ($('#reB')) $('#reB').onclick = () => runSearch(s.both); if ($('#othB')) $('#othB').onclick = () => { runSearch(true); window.scrollTo(0, 0); }; if ($('#fNone')) $('#fNone').onclick = () => { xfClear(); renderResults(); };
   if ((allv || allQ) && $('#rgrid')){ $('#rgrid').classList.add('allv'); shown.forEach((c, i) => { if (c._vk){ const t = document.querySelector(`#rgrid .tile[data-r="${i}"]`); if (t) pickVar(t, c, c._vk); } }); fillYgo(shown); }
   else if (shown.length){ fillSpecials(shown, '#rgrid'); fillYgo(shown); }
   if (sset) document.querySelectorAll('#rgrid .tile').forEach(t => markOwned(t, shown[+t.dataset.r], sset));
@@ -5077,7 +5092,8 @@ function bindPrintPicker(prints, onPick, nameEn, getLang, owner){
     if ($('#ygSet')) $('#ygSet').innerHTML = p ? (p.code ? ygoAbbr(p.code, p.set) : '') + esc(ySetName(p)) : '—';
     if ($('#ygCode')) $('#ygCode').textContent = p ? (p.link ? 'Lien Cardmarket' : p.code || '—') : '—';
     if ($('#cDate') && $('#ygSet')){ const el = $('#cDate'), fill = () => { el.textContent = frDate(p && p.set ? yDate(ygoDates, p) : null); };
-      fill(); if (!ygoDates && p && p.set) getYgoDates().then(fill).catch(() => {}); }
+      if (p && p.ocg){ el.textContent = '—'; ocgDates().then(d => { if (el.isConnected && findPrint(list, $('#cprint').value) === p) el.textContent = frDate(d[p.set]); }); } else {
+      fill(); if (!ygoDates && p && p.set) getYgoDates().then(fill).catch(() => {}); } }
     if ($('#ygRar')) $('#ygRar').textContent = p ? rarityLabel(p) + (!p.ea && p.eaOnly ? ' · illustration étendue' : '') : '—';
     { const cv = document.querySelector('#cardPage #coverSet'); if (cv && $('#ygSet') && p && p.set){ cv.outerHTML = `<button type="button" class="coverset" id="coverSet" title="Voir l'extension" data-set="${esc(p.set)}">${esc(p.set)}${ICON_GO}</button>`; bindCoverSet(); } }
     drawEa(); drawRar(); };
@@ -6044,6 +6060,7 @@ function bindCoverSet(){ const b = $('#cardPage #coverSet'); if (b && b.tagName 
 async function openCardSet(card, ygSet){
   if (!card) return;
   if (card.game === 'ygo'){ const name = ygSet && ysn(ygSet); if (!name) return;
+    if ((card.yg && card.yg.ocg) || (card.extraPrint && card.extraPrint.ocg && card.extraPrint.set === ygSet)){ closeModal('#cardScrim'); fdReset(); fd.g = state.findG = 'ygo'; fd.m = state.findM = 'jp'; save(); fd.open = {}; fd.n = 0; fd.f = { set: [ygSet] }; goView('find'); window.scrollTo(0, 0); return; }
     const h = homeSets || await getHomeSets().catch(() => null); if (h) homeSets = h;
     closeModal('#cardScrim'); openSet('ygo', ((h && h.ygo) || []).find(x => x.name === name) || { name }); return; }
   const sid = pkSid(card); if (!sid){ toast('Extension introuvable'); return; }
@@ -6579,15 +6596,20 @@ async function importFromCm(d){
 /* ========= Page Recherche (26/12, demande d'Ivan) : partir de zéro, avec des filtres =========
    Un jeu à la fois, cartes internationales. Toutes les cartes viennent de data/find (refait chaque jour par find.mjs) :
    le filtrage se fait ici, sans appel aux bases. Les filtres restent à leur place ; un choix qui ne donnerait aucune carte est grisé. */
-const FD = {}, fd = { g: null, q: '', f: {}, min: '', max: '', n: 0, list: [], open: {}, sc: 0, y: 0, tok: 0 }, FD_PAGE = 48;
+const FD = {}, fd = { g: null, m: null, q: '', f: {}, min: '', max: '', n: 0, list: [], open: {}, sc: 0, y: 0, tok: 0 }, FD_PAGE = 48;
 const FD_CATS = { pkm: ['ptype', 'rar', 'price', 'cat', 'year', 'set', 'illus'], ygo: ['ykind', 'attr', 'ea', 'rar', 'price', 'race', 'lvl', 'year', 'set'] };
+const fdCats = D => D.noPrice ? ['only', ...FD_CATS[D.g].filter(k => k !== 'price')] : FD_CATS[D.g], fdSorts = D => D && D.noPrice ? FD_SORT.filter(x => x[0] !== 'up' && x[0] !== 'down') : FD_SORT;   // Yu-Gi-Oh! japonais : aucun prix connu
 const FD_RNG = [['', '5', 'Moins de 5 €'], ['5', '20', '5 à 20 €'], ['20', '100', '20 à 100 €'], ['100', '', 'Plus de 100 €']];
 const FD_SORT = [['new', 'Plus récentes'], ['down', 'Prix décroissant'], ['up', 'Prix croissant'], ['rar', 'Rareté'], ['name', 'Nom']];
-const fdSort = () => { const v = (state.sort || {}).f; return FD_SORT.some(x => x[0] === v) ? v : 'new'; };
+const fdSort = () => { const v = (state.sort || {}).f; return fdSorts((FD[fdK()] || {}).d).some(x => x[0] === v) ? v : 'new'; };
 const fdOn = () => !!norm(fd.q) || num(fd.min) != null || num(fd.max) != null || Object.values(fd.f).some(l => l.length);
 const fdJson = f => fetch(`data/find/${f}.json?h=${Math.floor(Date.now() / 36e5)}`).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
-const fdGame = g => FD[g] ||= (g === 'pkm' ? fdPkm() : fdYgo()).then(d => { FD[g].d = d; return d; }).catch(e => { delete FD[g]; throw e; });
+const fdK = () => fd.g + (fd.m === 'jp' ? 'j' : '');   // liste affichée : pkm, ygo (international), pkmj, ygoj (Japon)
+const fdGame = g => FD[g] ||= ({ pkm: fdPkm, ygo: fdYgo, pkmj: fdPkj, ygoj: fdYgj })[g]().then(d => { FD[g].d = d; return d; }).catch(e => { delete FD[g]; throw e; });
 
+// Versions d'une carte Pokémon et leurs prix
+const pkPrints = t => { const vs = pkVars(t), f = varFirst(t), P = vs.map(x => ({ r: null, p: x.price ?? null, ea: false, vk: x.k, img: x.img || null })), i = Math.max(0, vs.indexOf(vs.find(x => x.k === f.k)));
+    if (P.every(x => x.p == null)) P[i].p = t.prices.normal; t._st = [i]; return P; };
 async function fdPkm(){
   const [j, p, v, h] = await Promise.all([fdJson('pkm'), fdJson('pkm-p'), fdJson('pkm-v').catch(() => ({})), homeSets || getHomeSets()]); homeSets = h;
   for (let i = 0; i < 50 && !(Object.keys(RAR || {}).length && Object.keys(EN_SET_ID).length); i++) await new Promise(r => setTimeout(r, 100));   // noms et icônes de rareté
@@ -6600,8 +6622,7 @@ async function fdPkm(){
       types: j.typ[t] ? j.typ[t].split('/') : null, category: j.cat[cat], illustrator: j.illus[il] || null, variants: fl & 4 ? { holo: true, normal: false, reverse: false } : undefined,
       prices: { normal: pr[i] || null, reverse: null }, _d: x.date || '', _s: x.i, _n: norm(px[0] || name), _k: i });
     if (V) fdVers(tiles[tiles.length - 1], V.c[i], V.s[i], sid, own); });
-  return fdIndex('pkm', tiles, t => { const vs = pkVars(t), f = varFirst(t), P = vs.map(x => ({ r: null, p: x.price ?? null, ea: false, vk: x.k, img: x.img || null })), i = Math.max(0, vs.indexOf(vs.find(x => x.k === f.k)));
-    if (P.every(x => x.p == null)) P[i].p = t.prices.normal; t._st = [i]; return P; }, { v: j.v });
+  return fdIndex('pkm', tiles, pkPrints, { v: j.v });
 }
 // Versions d'une carte Pokémon (data/find/pkm-v.json), au même format que la fiche : normale, holo, reverse, éditions, versions spéciales
 function fdVers(t, c, x, sid, own){
@@ -6630,9 +6651,34 @@ async function fdYgo(){
   return fdIndex('ygo', tiles, c => { const m = new Map(); c.yg.prints.forEach((x, i) => { const k = yVerKey(x); if (!m.has(k)) m.set(k, i); }); c._al = [...m.values()];   // codes régionaux du même numéro : une seule version
     return c.yg.prints.map(x => ({ r: norm(x.rarity), p: priceOf(x), ea: !!(x.ea || x.eaOnly) })); }, { cards });
 }
+/* Cartes japonaises (28/12, demande d'Ivan) : data/find/pkj.json et ygj.json, refaits chaque jour par find-jp.mjs avec les règles de la fiche */
+async function fdPkj(){
+  const [j, p, b, h] = await Promise.all([fdJson('pkj'), fdJson('pkj-p').catch(() => ({})), jpBlocs || getJpBlocs(), homeSets || getHomeSets().catch(() => null)]); jpBlocs = b; if (h) homeSets = h;
+  for (let i = 0; i < 50 && !Object.keys(RAR || {}).length; i++) await new Promise(r => setTimeout(r, 100));
+  const S = new Map(); b.flatMap(x => x.sets).forEach((x, i) => { S.set(x.id, { ...x, i }); if (x.dx) S.set('dx:' + x.dx, { ...x, i }); });
+  const N = await Promise.all(j.sets.map(async ([id]) => { const x = S.get(id); if (!x) return id; const dx = id.startsWith('dx:'), en = dx ? x.name : await jpSetName(id); return dx ? `${DEX_AB[id.slice(3)] ? DEX_AB[id.slice(3)] + ': ' : ''}${x.name}` : en ? `${id}: ${en}` : x.name; }));
+  const pr = p.v === j.v ? p.p : [], tiles = [];
+  j.c.forEach(([s, lid, name, r, t, cat, il, fl, im, en], i) => { const [sid, off, path] = j.sets[s], x = S.get(sid); if (!x) return; const dx = sid.startsWith('dx:'), L = /^[A-Za-z]+$/.test(lid), q = pr[i], n = Array.isArray(q) ? q[0] : q, cc = 'https://cardtrader.com/uploads/blueprints/image/';
+    const one = typeof im === 'number' ? im ? `${TCGP}${im}_400w.jpg` : null : im === 't' ? `https://assets.tcgdex.net/ja/${path}/${lid}/low.webp` : im === 'l' ? `images/pokemon-ja/${encodeURIComponent(sid)}/${parseInt(lid, 10)}.webp` : im === 'd' ? `images/pokemon-jdx/${encodeURIComponent(sid.slice(3))}/${encodeURIComponent(lid)}.webp` : im[0] === 'c' ? cc + im.slice(1) : im;
+    const c = { game: 'pkm', id: `${sid}-${lid}`, lang: 'ja', name, nameEn: en || null, num: dx ? lid : L ? lid + (/^[RGB]$/.test(lid) ? '/RGB' : '') : lid + (off ? '/' + off : ''), set: N[s], rarity: j.rar[r] || '', img: one, imgHi: one,
+      types: j.typ[t] ? j.typ[t].split('/') : null, category: j.cat[cat], illustrator: j.illus[il] || null, variants: { normal: !!(fl & 1), holo: !!(fl & 2), reverse: !!(fl & 4) }, prices: { normal: n || null, reverse: Array.isArray(q) ? q[1] : null }, spec: [], _d: x.date || '', _s: x.i, _n: norm(name) + '|' + norm(en || '') };
+    if (fl & 8){ const unl = dx ? fl & 16 : fl & 3; c.editions = ['1st', ...(unl ? ['unl'] : [])]; c.edPrices = unl ? { '1st': null, unl: c.prices.normal } : { '1st': c.prices.normal }; }
+    tiles.push(c); });
+  return fdIndex('pkm', tiles, pkPrints, { jp: true });
+}
+async function fdYgj(){
+  const [j, D, dates] = await Promise.all([fdJson('ygj'), fdGame('ygo'), ocgDates()]), by = new Map(D.cards.map(c => [String(c.id), c])), U = 'https://images.ygoprodeck.com/images/', tiles = [];
+  j.c.forEach(([id, prints, en, fr, ty, ra, at, lv]) => { let c = by.get(String(id));
+    if (!c){ if (!en) return; c = API.ygoNorm({ id, name: fr || en, name_en: en, type: j.type[ty], race: j.race[ra], attribute: j.attr[at], level: typeof lv === 'number' ? lv : null, linkval: typeof lv === 'string' ? +lv.slice(1) : 0,
+      card_images: [{ image_url: `${U}cards/${id}.jpg`, image_url_small: `${U}cards_small/${id}.jpg` }], card_sets: [] }, 'fr'); if (!fr) c.noLocalName = true; c._only = true; }
+    const ocgPrints = prints.map(([s, code, r, f, ea]) => ({ code, set: j.sets[s], rarity: j.rar[r], ocg: true, ...(ea ? { ea: true } : {}), img: f ? `https://img.yugipedia.com/${f[0]}/${f.slice(0, 2)}/${encodeURIComponent(f.slice(2).replace(/ /g, '_'))}` : null }));
+    const nm = norm(c.name) + '|' + norm(c.nameEn || '');
+    for (const t of expandYgo([{ ...c, lang: 'fr', ocgPrints, eaPick: null }], 'asia')){ if (!t.yg) continue; t._d = dates[t.yg.set] || ''; t._s = 0; t._n = nm; t.yg.eaChecked = true; tiles.push(t); } });
+  return fdIndex('ygo', tiles, t => { const m = new Map(); t.yg.prints.forEach((x, i) => { const k = yVerKey(x); if (!m.has(k)) m.set(k, i); }); t._al = [...m.values()]; return t.yg.prints.map(x => ({ r: norm(x.rarity), p: null, ea: !!x.ea })); }, { jp: true, noPrice: true });
+}
 // Valeurs de chaque carte dans chaque catégorie, choix possibles (fixes) et ordre « plus récentes »
 function fdIndex(g, tiles, prints, more){
-  seedRar(); const opts = {}, n = {}; FD_CATS[g].forEach(k => { if (k !== 'price') opts[k] = new Map(); });
+  seedRar(); const opts = {}, n = {}; fdCats({ g, ...more }).forEach(k => { if (k !== 'price') opts[k] = new Map(); });
   tiles.forEach(t => { const v = tileVals(t, null, false); t._v = v; t._p = prints(t); if (g === 'pkm') t._p.forEach(p => { p.r = (v.rar || [])[0] || null; });
     for (const k in opts) for (const x of v[k] || []) opts[k].set(x, (opts[k].get(x) || 0) + 1); });
   const nb = t => { const m = String(g === 'pkm' ? t.num : t.yg.prints[0].code).match(/(\d+)(?!.*\d)/); return m ? +m[1] : 9999; };
@@ -6673,19 +6719,22 @@ const FD_IDEAS = { pkm: () => [['Illustrations rares', 'Tous les prix', { f: { r
     ['Type Feu', 'Toutes les raretés', { f: { ptype: ['fire'] } }], ['Idée cadeau', '5 à 20 €', { min: '5', max: '20' }], ['Pièces de collection', 'Plus de 100 €', { min: '100' }]],
   ygo: () => [['Starlight Rare', 'Tous les prix', { f: { rar: ['starlightrare'] } }], ['Petits prix', 'Moins de 5 €', { max: '5' }], ['Sorties cette année', String(new Date().getFullYear()), { f: { year: [String(new Date().getFullYear())] } }],
     ['Attribut Ténèbres', 'Toutes les raretés', { f: { attr: ['dark'] } }], ['Idée cadeau', '5 à 20 €', { min: '5', max: '20' }], ['Pièces de collection', 'Plus de 100 €', { min: '100' }]] };
+const fdIdeas = D => { const Y = String(new Date().getFullYear()), I = FD_IDEAS[D.g](); return !D.jp ? I : D.g === 'pkm' ? [['Art Rare', 'Tous les prix', { f: { rar: D.opts.rar.filter(x => /illustration/i.test(x)) } }], ...I.slice(1)]
+  : [['Seulement au Japon', 'Jamais sorties en international', { f: { only: ['only'] } }], ['Sorties cette année', Y, { f: { year: [Y] } }], ['Quarter Century Secret Rare', 'Toutes les années', { f: { rar: ['quartercenturysecretrare'] } }], ['Illustration étendue', 'Toutes les raretés', { f: { ea: ['ea'] } }], ['Grand Master Rare', 'Toutes les années', { f: { rar: ['grandmasterrare'] } }], ['Attribut Ténèbres', 'Toutes les raretés', { f: { attr: ['dark'] } }]]; };
 const fdReset = () => { Object.assign(fd, { q: '', f: {}, min: '', max: '', sc: 0, y: 0 }); };
 const fdToggle = (k, v) => { const l = fd.f[k] || []; fd.f[k] = l.includes(v) ? l.filter(x => x !== v) : [...l, v]; };
 
 function renderFind(){
-  const one = siteG() !== 'all'; if (one && fd.g !== siteG()){ if (fd.g) fdReset(); fd.g = siteG(); } fd.g ||= state.findG === 'ygo' ? 'ygo' : 'pkm';
-  $('#main').innerHTML = `<div class="fdh"><h1 class="ptitle">Recherche</h1>${one ? '' : `<div class="fdseg" role="group" aria-label="Jeu">${['pkm', 'ygo'].map(g => `<button type="button" data-g="${g}" class="${fd.g === g ? 'on' : ''}" aria-pressed="${fd.g === g}">${GAMES[g].label}</button>`).join('')}</div>`}</div>
+  const one = siteG() !== 'all'; if (one && fd.g !== siteG()){ if (fd.g) fdReset(); fd.g = siteG(); } fd.g ||= state.findG === 'ygo' ? 'ygo' : 'pkm'; fd.m ||= state.findM === 'jp' ? 'jp' : 'intl';
+  $('#main').innerHTML = `<div class="fdh"><h1 class="ptitle">Recherche</h1>${one ? '' : `<div class="fdseg" role="group" aria-label="Jeu">${['pkm', 'ygo'].map(g => `<button type="button" data-g="${g}" class="${fd.g === g ? 'on' : ''}" aria-pressed="${fd.g === g}">${GAMES[g].label}</button>`).join('')}</div>`}<div class="fdseg" id="fdmk" role="group" aria-label="Marché">${[['intl', 'International'], ['jp', 'Japon']].map(([m, t]) => `<button type="button" data-m="${m}" class="${fd.m === m ? 'on' : ''}" aria-pressed="${fd.m === m}">${t}</button>`).join('')}</div></div>
     <div class="fdg"><aside id="fdc" aria-label="Filtres"><div class="fhead"><h3>Filtres</h3><button type="button" class="fclr" data-a="clear">Tout effacer</button><button type="button" class="fx" data-a="close" aria-label="Fermer les filtres"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <div class="fbody"></div><div class="ffoot"><button type="button" class="btn primary" data-a="close"></button></div></aside><section id="fdr" class="wgrid" aria-label="Cartes"></section></div>`;
+  $('#fdmk').onclick = e => { const b = e.target.closest('[data-m]'); if (!b || b.dataset.m === fd.m) return; fd.m = state.findM = b.dataset.m; save(); const q = fd.q; fdReset(); fd.q = q; fd.open = {}; fd.n = 0; renderFind(); $(`#fdmk [data-m="${fd.m}"]`).focus(); };   // le nom cherché est gardé
   if (!one) $('#main .fdseg').onclick = e => { const b = e.target.closest('[data-g]'); if (!b || b.dataset.g === fd.g) return; fd.g = state.findG = b.dataset.g; save(); fdReset(); fd.open = {}; renderFind(); $(`#main .fdseg [data-g="${fd.g}"]`).focus(); };
-  const g = fd.g, D = FD[g] && FD[g].d;
+  const g = fdK(), D = FD[g] && FD[g].d;
   if (D){ fdColumn(D); fdShow(D, fd.n); if (fd.y) window.scrollTo(0, fd.y); return; }
   $('#fdc .fbody').innerHTML = '<div class="fwait" style="padding-top:18px">Chargement des filtres…</div>'; $('#fdr').innerHTML = '<div class="status">Chargement de toutes les cartes…</div>';
-  fdGame(g).then(() => { if (view === 'find' && fd.g === g) renderFind(); }).catch(() => { if (view !== 'find' || fd.g !== g) return;
+  fdGame(g).then(() => { if (view === 'find' && fdK() === g) renderFind(); }).catch(() => { if (view !== 'find' || fdK() !== g) return;
     $('#fdr').innerHTML = '<div class="status">La liste des cartes ne répond pas.<br><button type="button" class="btn" id="fdRetry" style="margin-top:14px">Réessayer</button></div>'; $('#fdRetry').onclick = renderFind; });
 }
 // Colonne de filtres : construite une fois par jeu, ensuite seuls les états changent
@@ -6696,7 +6745,7 @@ function fdLong(D, k, q, all){ const l = D.opts[k], s = norm(q), on = fd.f[k] ||
 function fdColumn(D){
   const C = $('#fdc'), B = C.querySelector('.fbody'), T = Object.fromEntries(FCATS.map(x => [x.k, x.t]));
   B.innerHTML = `<div class="fsec fdn"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.8"/><path d="M16.2 16.2L20.5 20.5"/></svg><input id="fdq" class="field" type="search" autocomplete="off" aria-label="Nom de la carte (facultatif)" placeholder="${D.g === 'ygo' ? 'Magicienne des ténèbres...' : 'Dracaufeu...'}" value="${esc(fd.q)}"></div>`
-    + FD_CATS[D.g].map(k => { const h = `<h4>${fIcon(k)}${T[k]}</h4>`;
+    + fdCats(D).map(k => { const h = `<h4>${fIcon(k)}${T[k]}</h4>`;
       if (k === 'price') return `<div class="fsec">${h}<div class="fopts">${FD_RNG.map(([a, b, t], i) => `<button type="button" class="fopt" data-r="${i}">${t}</button>`).join('')}</div><div class="fpr"><input class="field num" id="fdmin" inputmode="decimal" placeholder="Min" value="${esc(fd.min)}" aria-label="Prix minimum"><span>à</span><input class="field num" id="fdmax" inputmode="decimal" placeholder="Max" value="${esc(fd.max)}" aria-label="Prix maximum"></div></div>`;
       if (!D.opts[k].length) return ''; const long = !!FD_LONG[k], open = fd.open[k] ?? true;
       return `<details class="fsec" data-k="${k}" ${open ? 'open' : ''}><summary>${h}</summary>${long ? `<input class="field fq" data-q="${k}" type="search" placeholder="Chercher…" aria-label="Chercher : ${T[k]}">` : ''}<div class="fopts" data-l="${k}">${long ? fdLong(D, k, '') : D.opts[k].map(x => fdOpt(k, x)).join('')}</div></details>`; }).join('');
@@ -6725,18 +6774,18 @@ function fdShow(D, keep){
   const fb = `<button type="button" class="tb fdf" id="fdF" aria-label="Filtres">${ICO_F}<span>Filtres</span></button>`;
   if (!fdOn()){
     const used = new Set();
-    box.innerHTML = `<div class="tbar" style="align-items:flex-start"><div><h2 class="fdt">Par où commencer ?</h2><p>${D.tiles.length.toLocaleString('fr-FR')} cartes ${GAMES[D.g].label} internationales. Choisis un filtre, ou pars d'une idée.</p></div><div class="tr">${fb}</div></div>
-      <div class="fdi">${FD_IDEAS[D.g]().map(([t, s, o], i) => { const l = fdRun(D, { q: '', f: {}, min: '', max: '', how: o.min === '100' ? 'down' : 'new', ...o }, false, false).out, sets = new Set(), im = [];
+    box.innerHTML = `<div class="tbar" style="align-items:flex-start"><div><h2 class="fdt">Par où commencer ?</h2><p>${D.tiles.length.toLocaleString('fr-FR')} cartes ${GAMES[D.g].label} ${D.jp ? 'japonaises' : 'internationales'}. Choisis un filtre, ou pars d'une idée.</p></div><div class="tr">${fb}</div></div>
+      <div class="fdi">${fdIdeas(D).map(([t, s, o], i) => { const l = fdRun(D, { q: '', f: {}, min: '', max: '', how: o.min === '100' ? 'down' : 'new', ...o }, false, false).out, sets = new Set(), im = [];
         for (const [x] of l){ const e = x.yg ? x.yg.set : x.set; if (!x.img || sets.has(e) || used.has(x._n)) continue; sets.add(e); used.add(x._n); im.push(x.img); if (im.length === 3) break; }
         return l.length ? `<button type="button" data-i="${i}"><span class="fan" aria-hidden="true">${im.map(u => `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`).join('')}</span><b>${esc(t)}</b><small>${esc(s)}</small></button>` : ''; }).join('')}</div>`;
-    box.querySelector('.fdi').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; fdReset(); const o = FD_IDEAS[D.g]()[+b.dataset.i][2]; Object.assign(fd, JSON.parse(JSON.stringify({ f: {}, min: '', max: '', ...o }))); $('#fdmin').value = fd.min; $('#fdmax').value = fd.max; fdShow(D); };
+    box.querySelector('.fdi').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; fdReset(); const o = fdIdeas(D)[+b.dataset.i][2]; Object.assign(fd, JSON.parse(JSON.stringify({ f: {}, min: '', max: '', ...o }))); $('#fdmin').value = fd.min; $('#fdmax').value = fd.max; fdShow(D); };
     $('#fdF').onclick = () => fdPan(true); return; }
   const n = r.out.length, chips = [...(fd.q.trim() ? [['q', '', `« ${fd.q.trim()} »`]] : []), ...Object.entries(fd.f).flatMap(([k, l]) => l.map(x => [k, x, (FL[k + '|' + x] || { t: x }).t])),
     ...(num(fd.min) != null || num(fd.max) != null ? [['price', '', num(fd.min) == null ? `Jusqu'à ${fd.max} €` : num(fd.max) == null ? `À partir de ${fd.min} €` : `${fd.min} à ${fd.max} €`]] : [])];
   const all = fdAll(), un = all ? 'version' : 'carte';
   box.innerHTML = `<div class="fdbar"><b class="fdcount" aria-live="polite">${n ? `${n.toLocaleString('fr-FR')} ${un}${n > 1 ? 's' : ''}` : 'Aucune carte'}</b>
     <div class="fact">${chips.map(([k, v, t]) => `<button type="button" class="fchip" data-k="${k}" data-v="${esc(v)}" aria-label="Retirer le filtre ${esc(t)}">${esc(t)}${ICO_X}</button>`).join('')}<button type="button" class="fclr" data-a="clear">Tout effacer</button></div>
-    <div class="tr">${vmodeHTML(all ? 'all' : 'stack')}<div class="srt"><button type="button" class="tb" id="srtB" aria-haspopup="menu" aria-expanded="false" aria-label="Trier : ${FD_SORT.find(x => x[0] === how)[1]}" title="Trier les cartes">${ICO_S}<span>${FD_SORT.find(x => x[0] === how)[1]}</span></button><div class="srtm" role="menu" hidden>${FD_SORT.map(([v, t]) => `<button type="button" role="menuitemradio" aria-checked="${v === how}" data-s="${v}">${t}</button>`).join('')}</div></div>${fb}</div></div>
+    <div class="tr">${vmodeHTML(all ? 'all' : 'stack')}<div class="srt"><button type="button" class="tb" id="srtB" aria-haspopup="menu" aria-expanded="false" aria-label="Trier : ${FD_SORT.find(x => x[0] === how)[1]}" title="Trier les cartes">${ICO_S}<span>${FD_SORT.find(x => x[0] === how)[1]}</span></button><div class="srtm" role="menu" hidden>${fdSorts(D).map(([v, t]) => `<button type="button" role="menuitemradio" aria-checked="${v === how}" data-s="${v}">${t}</button>`).join('')}</div></div>${fb}</div></div>
     ${n ? `${resultTiles([], 'intl', null)}<div id="fdEnd" style="height:1px"></div>` : '<div class="status">Aucune carte avec ces filtres. Retire-en un pour élargir.</div>'}`;
   $('#fdF').onclick = () => fdPan(true);
   box.querySelector('.fact').onclick = e => { if (e.target.closest('[data-a]')){ fdClear(D); return; } const b = e.target.closest('.fchip'); if (!b) return;
@@ -6963,7 +7012,7 @@ function hCol(){
     else if (d.top){ cardNav = null; recOpen(COL[d.top].top[0]); } }
 }
 /* ---- Sauvegarde dans un fichier (27/12, accord d'Ivan) : wishlist, listes, collection et historique de la valeur ---- */
-const BK_APP = 'wishlist-collectible', BK_KEYS = ['owner', 'items', 'lists', 'lastList', 'owned', 'ownSets', 'master', 'arts', 'linkMap', 'printLinks', 'sort', 'view', 'findG', 'colSort', 'game'];
+const BK_APP = 'wishlist-collectible', BK_KEYS = ['owner', 'items', 'lists', 'lastList', 'owned', 'ownSets', 'master', 'arts', 'linkMap', 'printLinks', 'sort', 'view', 'findG', 'findM', 'colSort', 'game'];
 const bkBtn = '<button type="button" class="btn bkb" data-bk>Sauvegarde</button>';
 const bkSum = (d, h) => [['Cartes en wishlist', (d.items || []).length], ['Listes', (d.lists || []).length], ['Cartes possédées', Object.values(d.owned || {}).reduce((t, q) => t + Math.max(1, +q || 1), 0)], ['Jours d\'historique', new Set(Object.values(h || {}).flat().map(e => e[0])).size]];
 function bkSave(){
@@ -7137,7 +7186,7 @@ function hBlocks(){
 const H_IDEAS = [['pkm', 0], ['ygo', 0], ['pkm', 2], ['ygo', 2], ['pkm', 4], ['ygo', 4], ['pkm', 5], ['ygo', 5]];
 function hIdeas(){
   const el = $('#hideas'), one = siteG() !== 'all', ID = one ? [0, 1, 2, 3, 4, 5].map(i => [siteG(), i]) : H_IDEAS; if (!el || !setH(el, `<h2>Pas d'idée précise ?</h2><div class="hideas${one ? ' h3' : ''}">${ID.map(([g, i], k) => { const [t, s] = FD_IDEAS[g]()[i]; return `<button type="button" data-k="${k}"><b>${esc(t)}</b><small>${one ? esc(s) : GAMES[g].label + (/€/.test(s) ? ', ' + esc(s.toLowerCase()) : '')}</small></button>`; }).join('')}</div>`)) return;
-  el.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const [g, i] = ID[+b.dataset.k]; fd.g = state.findG = g; save(); fdReset(); fd.open = {}; fd.n = 0; Object.assign(fd, JSON.parse(JSON.stringify({ f: {}, min: '', max: '', ...FD_IDEAS[g]()[i][2] }))); goView('find'); };
+  el.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const [g, i] = ID[+b.dataset.k]; fd.m = 'intl'; fd.g = state.findG = g; save(); fdReset(); fd.open = {}; fd.n = 0; Object.assign(fd, JSON.parse(JSON.stringify({ f: {}, min: '', max: '', ...FD_IDEAS[g]()[i][2] }))); goView('find'); };
 }
 // Valeur de la collection : liste de la page Recherche, chargée seulement s'il y a des cartes à compter
 const colGo = () => setTimeout(() => ['pkm', 'ygo'].forEach(g => colCalc(g)), 700);

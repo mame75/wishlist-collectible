@@ -1,5 +1,5 @@
 // Cartes japonaises de la page « Recherche » (28/12/2026, demande d'Ivan), étape 2 : listes lues par le site → data/find
-//   pkj.json : cartes Pokémon japonaises (TCGdex + listes relevées sur Dex) · pkj-p.json : leurs prix · ygj.json : éditions OCG Yu-Gi-Oh! (Yugipedia, data/yp)
+//   pkj.json : cartes Pokémon japonaises (TCGdex + listes relevées sur Dex) · pkj-p.json : leurs prix · ygj.json : éditions OCG Yu-Gi-Oh! (Yugipedia, data/yp) · ygj-d.json : leurs dates de sortie
 //   data/jpn/<extension>.json : noms français des cartes que la traduction automatique laissait en japonais ou en anglais (Dresseurs, Énergies, « X de Y ») ; la fiche les lit aussi
 // Noms, visuels et raretés : mêmes règles que la fiche (_pkmCard, dexCard, ocgPrints) ; les fonctions de noms sont lues dans index.html pour rester identiques.
 import { readFile, writeFile, readdir, mkdir, rm } from 'node:fs/promises';
@@ -17,8 +17,8 @@ const SP = Object.entries(S.sp).filter(x => x[1][1]).sort((a, b) => b[1][1].leng
 const CJK = /[\u3040-\u30ff\u3400-\u9fff]/, G = await dir('data/cmpg'), guide = pid => pid ? (G[`pkm-${Math.floor(pid / 20000)}`] || {})[pid] || null : null;
 
 /* ---- Pokémon ---- */
-{ const DX = await load('data/dexjp/sets.json', {}), all = Object.values(DX.series).flat(), TP = await dir('data/jpimg/tp'), DI = await dir('data/jpimg/dx'), CI = await dir('data/jpimg/ct'), TN = await dir('data/tcgpjn'), CM = Object.assign({}, ...Object.values(await dir('data/cmjp'))), PP = Object.assign({}, ...Object.values(await dir('data/tcgpp')));
-  const FIX = await load('data/jpimg/fix.json', {}), LOC = await load('data/jpimg/local.json', {}), NM = await load('data/jpimg/names.json', {}), CT2 = await load('data/dexjp/ctimg.json', {}), SC = await load('data/dexjp/scans.json', {}), FX = Number((await load('data/fx.json', {})).usdEur) || 0.92;
+{ const DX = await load('data/dexjp/sets.json', {}), all = Object.values(DX.series).flat(), TP = await dir('data/jpimg/tp'), DI = await dir('data/jpimg/dx'), CI = await dir('data/jpimg/ct'), TN = await dir('data/tcgpjn'), CM = Object.assign({}, ...Object.values(await dir('data/cmjp')));
+  const FIX = await load('data/jpimg/fix.json', {}), LOC = await load('data/jpimg/local.json', {}), NM = await load('data/jpimg/names.json', {}), CT2 = await load('data/dexjp/ctimg.json', {}), SC = await load('data/dexjp/scans.json', {});
   // Nom anglais → nom français le plus courant, d'après les cartes internationales ; n° TCGplayer → nom anglais
   const I = await load('data/find/pkm.json', {}), E = await load('data/find/pkm-en.json', {}), cnt = {}, enName = {}, key = {};
   I.c.forEach((c, i) => { const e = (E.v === I.v && E.n[i]) || c[2], k = norm(e); if (!k) return; enName[k] ||= e; if (c[7] & 8 || (E.v === I.v && !E.n[i] && !/^[\w' .-]+$/.test(c[2]))) return; const o = cnt[k] ||= {}; o[c[2]] = (o[c[2]] || 0) + 1; });
@@ -39,7 +39,7 @@ const CJK = /[\u3040-\u30ff\u3400-\u9fff]/, G = await dir('data/cmpg'), guide = 
   const by = {}; for (const id of Object.keys(S.c)) (by[id.slice(0, id.lastIndexOf('-'))] ||= []).push(id);
   const sets = [], rar = dict(), typ = dict(), cat = dict(), illus = dict(), c = [], p = [], names = {}, ja = {}, late = [], st = { fr: 0, en: 0, ja: 0, px: 0, img: 0 };
   const push = (si, lid, name, rr, ty, ca, il, bits, img, en, price, rev) => { c.push([si, lid, name, rar(rr), typ(ty), cat(ca), illus(il), bits, img || 0, en && norm(en) !== norm(name) ? en : 0]); p.push(rev > 0 ? [price > 0 ? r2(price) : 0, r2(rev)] : price > 0 ? r2(price) : 0); if (price > 0) st.px++; if (img) st.img++; };
-  const priceOf = (cm, tp) => { const g = guide(cm); if (g && (g[0] ?? g[1]) != null) return [g[0] ?? g[1], g[4] ?? 0]; const t = tp && PP[tp]; return [t && t[0] > 0 ? t[0] * FX : g && g[3] || 0, 0]; };
+  const priceOf = cm => { const g = guide(cm); return g ? [g[0] ?? g[1] ?? g[3] ?? 0, g[4] ?? 0] : [0, 0]; };   // Cardmarket seulement, comme dans toutes les listes
   for (const x of all){ const [k, , , , , , tid, hasC] = x, have = new Set();
     if (tid){ const T = by[tid] || [], si = sets.push([tid, (S.s[tid] || [])[1] || 0, (S.s[tid] || [])[2] || '']) - 1, seen = new Set(); T.sort((a, b) => a < b ? -1 : 1);
       for (const id of T){ const o = S.c[id], lid = id.slice(tid.length + 1), n = parseInt(lid, 10) || (/^[A-Za-z]+$/.test(lid) ? lid.toUpperCase() : 0); have.add(String(parseInt(lid, 10)));
@@ -52,9 +52,10 @@ const CJK = /[\u3040-\u30ff\u3400-\u9fff]/, G = await dir('data/cmpg'), guide = 
         const nk = parseInt(lid, 10) ? String(parseInt(lid, 10)) : lid.toUpperCase(); let name = (NM[tid] || {})[nk] || (nrj && JN[nrj[1]] ? `Énergie ${JN[nrj[1]]} de base` : await X.translateJa(o[0], o[6].length || o[3] !== 'Pokemon' ? o[6] : dexOf(o[0]))); const own = !!name; name = name ? X.pcxName(name) : '';
         const e = key[tp] || '';
         if (!name && e){ name = frOf(e) || compose(e); if (name && /ex$/i.test(o[0]) && /[ -]ex$/i.test(name)) name = name.replace(/[ -]ex$/i, /EX$/.test(o[0]) ? '-EX' : ' ex'); if (name) ja[o[0]] ||= name; }
+        if (!name && o[3] === 'Pokemon' && !CJK.test(o[0])) name = o[6][0] === 201 && /^[a-z!?]$/i.test(o[0]) ? `Zarbi ${o[0].toUpperCase()}` : spEn[norm(o[0])] || compose(norm(o[0])) || '';   // « slugma », « Dark Haunter »
         const rr = /^none$/i.test(o[1]) ? '' : o[1], [pr, rv] = priceOf(cm, tp), row = c.length;
         push(si, lid, name || o[0], rr, o[2], o[3], o[4], o[5], img, enName[e] || e, pr, o[5] & 4 ? rv : 0);
-        if (!own) late.push([row, tid, nk, o[0], enName[e] || '']); } }
+        if (!own) late.push([row, tid, nk, o[0], enName[e] || '', o[6]]); } }
     if (hasC && ROWS[k]){ const si = sets.push(['dx:' + k, 0, '']) - 1; const n0 = c.length;
       for (const [n, nameEn, rr, vars, tp, , poks, sup, nrj, artist] of ROWS[k]){ if (tid && by[tid] && have.has(String(parseInt(n, 10)))) continue;
         let name = nameEn; for (const [d, en] of poks || []) if (d && S.sp[d] && S.sp[d][0] && en && name.includes(en)) name = name.replace(en, S.sp[d][0]);
@@ -64,7 +65,10 @@ const CJK = /[\u3040-\u30ff\u3400-\u9fff]/, G = await dir('data/cmpg'), guide = 
         push(si, String(n), name, rr in X.DEX_RAR ? X.DEX_RAR[rr] : rr || '', sup === 'pokemon' ? nrj : '', sup, artist, bits, img, nameEn, pr, bits & 4 ? rv : 0); }
       if (c.length === n0) sets.pop(); } }
   // Encore en japonais : même carte traduite dans une autre extension, sinon nom anglais
-  for (const [i, tid, n, j, e] of late){ if (CJK.test(c[i][2])){ const f = ja[j] || (e && X.pcxName(e)); if (f){ c[i][2] = f; if (c[i][9] && norm(c[i][9]) === norm(f)) c[i][9] = 0; } } if (!CJK.test(c[i][2])) (names[tid] ||= {})[n] = c[i][2]; }
+  // (Anciennes cartes : TCGdex a des noms japonais traduits par machine, « 軽いレディアン » pour Light Ledian ; l'espèce vient alors du n° de Pokédex)
+  const byDex = (j, d) => { if (!d || d.length !== 1 || !S.sp[d[0]] || (/の/.test(j) && d[0] !== 201)) return ''; const u = d[0] === 201 && (j.match(/([a-z!?])$/i) || [])[1];
+    return S.sp[d[0]][0] + (/^(軽い?|ライト)/.test(j) ? ' Lumineux' : /^(暗い|ダーク(?!ライ))/.test(j) ? ' Obscur' : /^輝く/.test(j) ? ' Brillant' : '') + (u ? ' ' + u.toUpperCase() : '') + (/ex(?=（|$)/i.test(j) ? ' ex' : '') + (/スター（/.test(j) ? ' ☆' : '') + (/デルタ種/.test(j) ? ' δ' : ''); };
+  for (const [i, tid, n, j, e, d] of late){ if (CJK.test(c[i][2])){ const f = ja[j] || byDex(j, d) || (e && X.pcxName(e)); if (f){ c[i][2] = f; if (c[i][9] && norm(c[i][9]) === norm(f)) c[i][9] = 0; } } if (!CJK.test(c[i][2])) (names[tid] ||= {})[n] = c[i][2]; }
   c.forEach(x => { if (CJK.test(x[2])) st.ja++; else st.fr++; });
   const body = { sets, rar: rar.list(), typ: typ.list(), cat: cat.list(), illus: illus.list(), c }, v = hash(JSON.stringify(body));
   await writeFile('data/find/pkj.json', JSON.stringify({ v, ...body })); await writeFile('data/find/pkj-p.json', JSON.stringify({ v, p }));
@@ -77,11 +81,12 @@ const CJK = /[\u3040-\u30ff\u3400-\u9fff]/, G = await dir('data/cmpg'), guide = 
   const frName = new Map(((F && F.data) || []).map(x => [x.id, x.name])), C = Object.assign({}, ...Object.values(await dir('data/yp/c'))), sets = dict(), rar = dict(), type = dict(), race = dict(), attr = dict(), c = []; let np = 0, ni = 0, only = 0; const today = new Date().toISOString().slice(0, 10);
   for (const x of A.data){ const g = C[x.name]; if (!g || !g.t) continue; const out = [], seen = new Set(), files = g.f || [];
     g.t.split('{{Card gallery|region=').slice(1).forEach(b => { if (!/^JP\|\s*\n/.test(b)) return;
-      b.split('\n}}')[0].split('\n').slice(1).forEach(line => { const l0 = line.split('//')[0], q = l0.split(';').map(s => s.trim()); if (q.length < 3 || !/-JP/i.test(q[0]) || /^RD\//i.test(q[0]) || /::/.test(l0)) return;
+      b.split('\n}}')[0].split('\n').slice(1).forEach(line => { const l0 = line.split('//')[0], q = l0.split(';').map(s => s.trim()); if (q.length < 3 || !q[0] || /^RD\//i.test(q[0]) || /::/.test(l0)) return;
         const [code, set, ab] = q, ea = q.slice(3).includes('EA'), k = `${code}|${ab}|${ea}`; if (seen.has(k) || (S.d[set] || '') > today) return; seen.add(k);
         const pre = code.split('-')[0], f = files.filter(z => z.includes(`-${pre}-JP-${ab}`) && !/artwork|-NC\b/i.test(z) && (ea ? /-EA\b/.test(z) : !/-EA\b/.test(z))).sort((a, b) => a.length - b.length)[0] || 0;
         out.push([sets(set), code, rar(X.YP_RARITY[ab] || ab), f, ...(ea ? [1] : [])]); np++; if (f) ni++; }); });
     if (!out.length) continue; const tcg = (x.card_sets || []).length > 0; if (!tcg) only++;
     c.push([x.id, out.reverse(), ...(tcg ? [] : [x.name, frName.get(x.id) || 0, type(x.type), race(x.race), attr(x.attribute), x.linkval ? 'l' + x.linkval : x.level ?? 0])]); }
-  await writeFile('data/find/ygj.json', JSON.stringify({ sets: sets.list(), d: sets.list().map(n => S.d[n] || ''), rar: rar.list(), type: type.list(), race: race.list(), attr: attr.list(), c }));
+  await writeFile('data/find/ygj-d.json', JSON.stringify(Object.fromEntries(sets.list().filter(n => S.d[n]).map(n => [n, S.d[n]]))));
+  await writeFile('data/find/ygj.json', JSON.stringify({ sets: sets.list(), rar: rar.list(), type: type.list(), race: race.list(), attr: attr.list(), c }));
   console.log('Yu-Gi-Oh! OCG :', c.length, 'cartes ·', np, 'éditions ·', ni, 'scans · seulement au Japon', only); }

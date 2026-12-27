@@ -27,7 +27,7 @@ const need = Array.from({ length: 1025 }, (_, i) => i + 1).filter(d => !S.sp[d])
 await pool(need, 6, async d => { const j = await get(`https://pokeapi.co/api/v2/pokemon-species/${d}`); if (!j) return; const n = l => (j.names.find(x => x.language.name === l) || {}).name; S.sp[d] = [n('fr') || '', n('ja') || n('ja-Hrkt') || '']; });
 console.log('espèces', Object.keys(S.sp).length); await save();
 // Yu-Gi-Oh! OCG : dates de sortie
-const names = new Set(); for (const f of await readdir('data/yp/c')) for (const g of Object.values(JSON.parse(await readFile('data/yp/c/' + f, 'utf8')))) if (g) g.t.split('{{Card gallery|region=').forEach(b => { if (/^JP\|/.test(b)) b.split('\n').slice(1).forEach(x => { const a = x.split(';').map(s => s.trim()); if (a.length > 2 && /-JP/i.test(a[0]) && !/^RD\//i.test(a[0]) && a[1]) names.add(a[1]); }); });
+const names = new Set(); for (const f of await readdir('data/yp/c')) for (const g of Object.values(JSON.parse(await readFile('data/yp/c/' + f, 'utf8')))) if (g) g.t.split('{{Card gallery|region=').forEach(b => { if (/^JP\|/.test(b)) b.split('\n').slice(1).forEach(x => { const a = x.split(';').map(s => s.trim()); if (a.length > 2 && a[0] && !/^RD\//i.test(a[0]) && !/::/.test(x) && a[1]) names.add(a[1]); }); });
 const MON = 'january february march april may june july august september october november december'.split(' '), p2 = n => String(n).padStart(2, '0');
 const iso = t => { t = t.replace(/<!--.*?-->/g, '').replace(/<.*/, '').replace(/[[\]{}]/g, '').trim().toLowerCase(); let m;
   if ((m = t.match(/([a-z]+) (\d{1,2}),? (\d{4})/)) && MON.includes(m[1])) return `${m[3]}-${p2(MON.indexOf(m[1]) + 1)}-${p2(m[2])}`;
