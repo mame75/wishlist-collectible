@@ -1321,6 +1321,15 @@ html.vhome{scrollbar-gutter:stable}
   .hrw.hrw{display:flex;flex-direction:column}.hside{flex-direction:column}.hblk{padding:18px}.hblk[data-k=up],.hblk[data-k=down]{min-height:0;padding:18px 6px 0 18px}.hscrl{flex:none;max-height:340px}.hnc{grid-template-columns:1fr}#sres .results.clean.float.hrow{grid-auto-columns:126px;gap:10px}
   .hideas{grid-template-columns:repeat(2,minmax(0,1fr))}.hideas button{padding:10px 14px}}
 @media(prefers-reduced-motion:reduce){.hcard .ci,.cslide,.cdots i{transition:none!important}.hbig{animation:none}.cdots .on i::after{animation:none;transform:none}}
+/* Recherche : nom, extension et prix sous la carte (27/12, même format que les extensions annoncées) */
+#rgrid .tcap{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:11px;min-width:0;text-align:left}
+#rgrid .tcap .cn{font-size:15px;font-weight:700;line-height:1.3;color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+#rgrid .tcap .cs{display:block;height:auto;max-width:100%;margin:0;font-size:13.5px;font-weight:500;line-height:1.35;color:#a9afbd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rgrid .tcap .cs:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+#rgrid.results.clean .tcap .tprice{display:flex;align-items:center;gap:8px;max-width:100%;margin:3px 0 0;padding:0}#rgrid.results.clean .tcap .tprice b{font-size:17px;line-height:1.2}
+#rgrid.results.clean .tcap .bdg{display:block;position:static;min-width:0;padding:4px 7px;border-radius:6px;background:#2c313c;color:#d5d9e2;font-size:11.5px;font-weight:700;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:none}
+#rgrid:not(.setg) .tile .img{transition:transform .15s}#rgrid:not(.setg) .tile:hover .img{transform:translateY(-3px)}
+@media(max-width:640px){#rgrid .tcap{margin-top:9px;gap:3px}#rgrid .tcap .cn{font-size:14px}#rgrid .tcap .cs{font-size:12.5px}#rgrid.results.clean .tcap .tprice b{font-size:16px}}
+@media(prefers-reduced-motion:reduce){#rgrid:not(.setg) .tile .img{transition:none}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
 </head>
@@ -4142,18 +4151,21 @@ document.addEventListener('load', e => { const i = e.target; if (i.tagName !== '
 // Recherche, « Toutes » : rareté (Yu-Gi-Oh!) ou finition (Pokémon) en haut du visuel, pour distinguer les versions d'une même carte
 const verBdg = c => { const x = c._vk && pkVars(c).find(y => y.k === c._vk), p = c.yg && c.yg.prints[c.ygSel], t = p ? yRarAb(p) : x && (x.k !== pkVars(c)[0].k || x.k === '1st') ? x.label || VLABEL[x.k] : '';
   return t ? `<span class="bdg show ver" title="${esc(p ? rarTxt(p.rarity) + yEaTxt(p) : x.label || VLABEL[x.k])}">${esc(t)}</span>` : ''; };
+// Recherche (27/12, demande d'Ivan) : la carte seule, puis dessous son nom, son extension (cliquable) et son prix ; en vue « Toutes », la version à droite du prix
+const tileCap = (c, price, vers) => { const e = c.yg ? c.yg.set : c.set ? setTitle(c.set) : (c.prints || []).length === 1 ? c.prints[0].set || '' : '';
+  return `<div class="tcap"><span class="cn">${esc(c.name)}</span>${e ? `<span class="pic cs" role="button" title="Ouvrir l'extension ${esc(e)}">${esc(e)}</span>` : ''}<span class="tprice"><b>${eur(price)}</b>${vers ? verBdg(c) : ''}</span></div>`; };
 function resultTiles(cards, mk, sset, vers){
   return `<div class="results clean float${sset ? ' setg' : ''}" id="rgrid">${cards.map((c, i) => { const any = sset && hasCard(ownKey(sset.g, sset.x.name, c.id, ygCode(c)));
       const f = c.game === 'pkm' ? (c._vk && pkVars(c).find(x => x.k === c._vk)) || varFirst(c) : null; return `
       <button class="tile${sset ? (any ? ' owned' : ' missing') : ''}" data-r="${i}" data-id="${esc(String(c.id))}"${f ? ` data-var="${f.k}"` : c.yg ? ` data-var="${c.ygSel}"` : ''} aria-label="${esc(c.name)}">
         ${sset ? `<span class="fav" role="button" aria-label="Favori">${ICON_HEART}</span>` : ''}
         ${imgBox(!c.yg && mk === 'asia' && c.game === 'ygo' && c.ocgPrints && c.ocgPrints.length ? ygoOcgOpen(c)[0] : f && /^(1st|unl)$/.test(f.k) ? { ...c, edition: f.k } : c, false,
-          (vers ? verBdg(c) : '') + (c.yg ? (c.yg.ocg ? '<span class="bdg">OCG</span>' : '') :
+          (c.yg ? (c.yg.ocg ? '<span class="bdg">OCG</span>' : '') :
           (marketOf(c.game, c.lang) === 'asia' ? `<span class="bdg">${esc(langLabel(c.game, c.lang))}</span>` : '')
           + (c.game === 'ygo' && c.ocgPrints && c.ocgPrints.length && !(c.prints || []).length ? '<span class="bdg">OCG</span>' : '')))}
-        <div><div class="tname">${esc(c.name)}</div><div class="tsub">${c.yg ? ygoAbbr((c.yg.prints[0] || {}).code, c.yg.set) + `<span class="ysn">${esc(c.yg.set)}</span>` : c.game === 'pkm' ? setLabel(pkSid(c), c.setAb && c.set && !c.set.startsWith(c.setAb) ? `${c.setAb}: ${c.set}` : (c.set || '')) + (c.rarity ? rarIcon(c.rarity, rarCtx(c)) : '') : (c.prints || []).length === 1 && c.prints[0].code ? ygoAbbr(c.prints[0].code, c.prints[0].set || c.set) : esc(c.set || (c.prints ? c.prints.length + ' impression(s)' : ''))}</div></div>
-        <div class="tprice">${sset ? '' : `<b>${eur(c._px !== undefined ? c._px : c.priceSrc === 'tcgp' || (f && f.pid) ? null : f ? f.price : c.prices.normal)}</b>`}${!sset ? cardIcon(c)
-          : (c.game === 'pkm' ? varsHTML(c) : c.yg ? ygVarsHTML(c) : '') || '<div class="vars"><span class="var on" role="button" data-var="" title="Je l\'ai">✓</span></div>'}</div>
+        ${sset ? '' : tileCap(c, c._px !== undefined ? c._px : c.priceSrc === 'tcgp' || (f && f.pid) ? null : f ? f.price : c.prices.normal, vers)}
+        ${sset ? `<div><div class="tname">${esc(c.name)}</div><div class="tsub">${c.yg ? ygoAbbr((c.yg.prints[0] || {}).code, c.yg.set) + `<span class="ysn">${esc(c.yg.set)}</span>` : c.game === 'pkm' ? setLabel(pkSid(c), c.setAb && c.set && !c.set.startsWith(c.setAb) ? `${c.setAb}: ${c.set}` : (c.set || '')) + (c.rarity ? rarIcon(c.rarity, rarCtx(c)) : '') : (c.prints || []).length === 1 && c.prints[0].code ? ygoAbbr(c.prints[0].code, c.prints[0].set || c.set) : esc(c.set || (c.prints ? c.prints.length + ' impression(s)' : ''))}</div></div>
+        <div class="tprice">${(c.game === 'pkm' ? varsHTML(c) : c.yg ? ygVarsHTML(c) : '') || '<div class="vars"><span class="var on" role="button" data-var="" title="Je l\'ai">✓</span></div>'}</div>` : ''}
       </button>`; }).join('')}
     </div>`;
 }
