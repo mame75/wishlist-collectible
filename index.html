@@ -3298,9 +3298,39 @@ function mergeIntl(fr, en){
 }
 
 
+/* Barre de recherche : cartes internationales prises dans les listes du site (data/find, comme la page Recherche), sans attendre les bases extérieures (27/12, accord d'Ivan).
+   Celles-ci ne servent plus qu'en complément (cartes sorties seulement au Japon, toutes nouvelles cartes) ou si une liste ne se charge pas */
+const nRank = (n, q) => n === q ? 0 : n.startsWith(q) ? 1 : 2, SQ_MAX = 60;
+async function pkmLocal(q0){
+  const [D, E] = await Promise.all([fdGame('pkm'), fdJson('pkm-en').catch(() => ({}))]);
+  if (!D.en){ D.en = true; const N = E.v === D.v ? E.n : []; D.tiles.forEach(t => { t._e = N[t._k] ? norm(N[t._k]) : t._n; t._en = N[t._k] || t.name; }); }
+  // « Mew étoile », « Mew delta » : symboles difficiles à taper
+  const q = q0.replace(/(^|[^\p{L}])(gold\s*star|star|[ée]toile)(?!\p{L})/giu, '$1 ☆').replace(/(^|[^\p{L}])delta(?!\p{L})/giu, '$1 δ'), sy = q.match(/[☆δ]/), nq = norm(q); if (!nq) return [];
+  const ok = t => !sy || t.name.includes(sy[0]) || t._en.includes(sy[0]), T = D.tiles, fr = T.filter(t => t._n.includes(nq) && ok(t)), en = T.filter(t => t._e.includes(nq) && ok(t));
+  const m = new Map(fr.map(t => [t, nRank(t._n, nq)])); en.forEach(t => { if (!m.has(t)) m.set(t, nRank(t._e, nq)); });
+  // Nom français cherché : aussi les extensions qui n'existent qu'en anglais (Dracaufeu → Charizard)
+  if (fr.length && !en.length){ const ref = fr.find(t => t._n === nq) || [...fr].sort((a, b) => a.name.length - b.name.length)[0], e = norm(ref._en.replace(/\s*(ex|EX|GX|V|VMAX|VSTAR)$/, '')); if (e.length > 2) T.forEach(t => { if (!m.has(t) && t._e.includes(e) && ok(t)) m.set(t, nRank(t._e, e)); }); }
+  if (!m.size){ const w = q.split(/\s+/).map(norm).filter(Boolean); if (w.length > 1) T.forEach(t => { if (w.every(x => t._n.includes(x)) || w.every(x => t._e.includes(x))) m.set(t, 2); }); }
+  return [...m].sort((a, b) => a[1] - b[1] || !a[0].img - !b[0].img || a[0]._i - b[0]._i).map(([t]) => ({ id: t.id, lang: t.lang, name: t.name, image: t.img, t }));
+}
+async function ygoLocal(q){
+  const D = await fdGame('ygo'), nq = norm(q), C = D.cards; if (!D.ids){ D.ids = new Set(C.map(c => String(c.id))); C.forEach(c => { c._f = c.noLocalName ? '' : norm(c.name); c._e = norm(c.nameEn || c.name); }); }
+  if (!nq) return { l: [], n: 0, ids: D.ids };
+  let loc = C.filter(c => c._f && c._f.includes(nq)); const L = new Set(loc);
+  // Cartes sans nom français : trouvées par le nom anglais, ou par sa traduction (« Magicien Sombre » → « Dark Magician »)
+  const ens = [...new Set(loc.filter(c => c._e !== nq).map(c => c._e))].sort((a, b) => a.length - b.length).slice(0, 3);
+  let more = C.filter(c => !L.has(c) && (c._e.includes(nq) || ens.some(e => c._e.includes(e))));
+  // Recherche en français : une carte dont le nom français ne contient pas le texte est une autre carte, avec sa famille (« Magicienne des Ténèbres »)
+  if (loc.length){ const fam = more.filter(c => c._f).map(c => c._e); more = more.filter(c => !c._f && !fam.some(f => c._e.startsWith(f))); }
+  if (!loc.length && !more.length){ const w = q.split(/\s+/).map(norm).filter(Boolean); if (w.length > 1) more = C.filter(c => w.every(x => c._f.includes(x)) || w.every(x => c._e.includes(x))); }
+  const rk = c => c._f.includes(nq) ? nRank(c._f, nq) : c._e.includes(nq) ? nRank(c._e, nq) : 2, all = [...loc, ...more].map((c, i) => [c, rk(c), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]);
+  return { l: all.slice(0, SQ_MAX).map(([c]) => ({ ...c, prints: c.prints.map(p => ({ ...p })) })), n: all.length, ids: D.ids };
+}
+$('#sq').addEventListener('focus', () => ['pkm', 'ygo'].forEach(g => { if (gOn(g)) fdGame(g).catch(() => {}); }));   // listes préparées dès qu'on clique dans la barre
+
 async function runSearch(both){
   const s = search, tok = ++s.token;
-  resetResults(s); s.mode = 'query'; s.label = `Résultats pour « ${s.q} »`; s.isSet = false; s.both = both === true; s.fail = '';
+  resetResults(s); s.mode = 'query'; s.label = `Résultats pour « ${s.q} »`; s.isSet = false; s.both = both === true; s.fail = ''; s.ygoTot = 0;
   xfClear(); xPan = false;
   if (xf.autoGame){ xf.game = 'all'; xf.autoGame = false; }   // jeu choisi en ouvrant une extension : on revient aux deux jeux
   if ($('#lurl')){ $('#lurl').value = ''; $('.xlink').open = false; }
@@ -3318,6 +3348,8 @@ async function searchPkm(tok){
       s.groups.intl.loaded = true;
       await loadMore('asia', tok);
     } else {
+      const loc = await pkmLocal(s.q).catch(() => null); if (tok !== s.token) return;
+      if (loc){ s.groups.intl.briefs = loc; await loadMore('intl', tok); if (tok !== s.token) return; s.groups.intl.loaded = true; s.pkmBusy = false; renderResults(); findAsia(tok); return; }
       const [fr, en0] = await Promise.all([API.pkmSearch(s.q, 'fr'), API.pkmSearch(s.q, 'en').catch(() => [])]);
       // Recherche « traduite » : nom anglais des premiers résultats français (ex. Dracaufeu → Charizard)
       let en = en0;
@@ -3342,17 +3374,22 @@ async function searchYgo(tok){
   const s = search;
   if (hasCJK(s.q)){ s.ygoAll = []; return; }
   s.ygoLoading = true;
+  const next = l => { prepEa(l).then(ch => { if (ch && tok === s.token) renderResults(); }).catch(() => {}); findYgoOcg(tok, l); showExtendedArt(l, tok).finally(() => loadYgoTrends(l, tok)); };
+  const loc = await ygoLocal(s.q).catch(() => null); if (tok !== s.token) return;
+  if (loc){
+    s.ygoAll = loc.l; s.ygoTot = loc.n; if (loc.l.length){ s.ygoLoading = false; renderResults(); next(loc.l); }
+    // Complément : cartes absentes de la liste (Japon seulement, toutes nouvelles) ; tant pis si la base est lente
+    const x = await Promise.race([API.ygoSearch(s.q, 'fr').catch(() => []), new Promise(r => setTimeout(r, loc.l.length ? 60000 : 9000, []))]); if (tok !== s.token) return;
+    const add = (x || []).filter(c => !loc.ids.has(String(c.id))); s.ygoLoading = false; if (add.length) s.ygoAll = [...s.ygoAll, ...add]; if (add.length || !loc.l.length) renderResults(); if (add.length) next(add);
+    return; }
   try { s.ygoAll = await API.ygoSearch(s.q, 'fr'); } catch(e){ s.ygoAll = []; if (tok === s.token) s.fail = 'ygo'; }
   if (tok !== s.token) return;
-  s.ygoLoading = false; renderResults();
-  prepEa(s.ygoAll).then(ch => { if (ch && tok === s.token) renderResults(); }).catch(() => {});
-  findYgoOcg(tok);
-  showExtendedArt(s.ygoAll, tok).finally(() => loadYgoTrends(s.ygoAll, tok));
+  s.ygoLoading = false; renderResults(); next(s.ygoAll);
 }
 
 // Yu-Gi-Oh! OCG : cartes trouvées qui ont des éditions japonaises (Yugipedia), cherchées en arrière-plan
-async function findYgoOcg(tok){
-  const s = search, all = s.ygoAll || [];
+async function findYgoOcg(tok, l){
+  const s = search, all = l || s.ygoAll || [];
   s.ocgLoading = true;
   await mapLimit(all, 4, async c => {
     if (tok !== s.token) return;
@@ -3416,7 +3453,8 @@ async function findAsia(tok){
   const s = search, g = s.groups.asia;
   g.loading = true;
   try {
-    const count = {};
+    const count = {}, lc = s.groups.intl.cards.filter(c => c._loc && /pok[ée]mon/i.test(c.category || '')).slice(0, 24);
+    await mapLimit(lc.filter((c, i) => i % Math.ceil(lc.length / 8 || 1) === 0), 4, async c => { const x = await API.pkmCard(c.id, c.lang).catch(() => null); c.dexId = (x && x.dexId) || []; }); if (tok !== s.token) return;
     s.groups.intl.cards.forEach(c => (c.dexId || []).forEach(d => { count[d] = (count[d] || 0) + 1; }));
     const max = Math.max(0, ...Object.values(count));
     const dex = Object.keys(count).filter(d => count[d] >= max * 0.3).sort((a, b) => count[b] - count[a]).slice(0, 3);
@@ -3440,9 +3478,12 @@ async function findAsia(tok){
 }
 
 async function loadMore(market, tok){
-  const s = search, g = s.groups[market];
-  const slice = g.briefs.slice(g.shown, g.shown + PAGE);
+  const s = search, g = s.groups[market], local = !!(g.briefs[g.shown] || {}).t;
+  const slice = g.briefs.slice(g.shown, g.shown + (local ? 96 : PAGE));
   g.shown += slice.length;
+  if (local){   // liste du site : rien à demander, sauf un visuel manquant
+    const l = slice.map(({ t }) => ({ ...t, _loc: true, _px: t._p[t._st[0]].p, spec: t.spec || [] })); g.cards.push(...l); g.loaded = true;
+    mapLimit(l.filter(c => !c.img), 3, async c => { const x = await API.pkmCard(c.id, c.lang).catch(() => null); if (x && x.img){ c.img = x.img; c.imgHi = x.imgHi; if (tok === s.token) reRender(); } }); return; }
   const cards = await mapLimit(slice, 6, async b => (await API.pkmCard(b.id, b.lang)) || (b.lang === 'fr' ? await API.pkmCard(b.id, 'en') : null));
   if (tok !== s.token) return;
   cards.forEach((c, k) => g.cards.push(c || { game:'pkm', id:slice[k].id, lang:slice[k].lang, name:slice[k].name,
@@ -4175,7 +4216,7 @@ function expandAll(cards){
       const m = new Map(); c.yg.prints.forEach((pr, j) => { const k = yVerKey(pr); if (!m.has(k) || j === c.ygSel) m.set(k, j); });
       m.forEach(j => out.push({ ...c, ygSel: j, _one: true })); continue; }
     const vs = c.game === 'pkm' ? pkVars(c) : [];
-    if (vs.length > 1){ vs.forEach(x => out.push({ ...c, _vk: x.k })); continue; }
+    if (vs.length > 1){ vs.forEach(x => out.push({ ...c, _vk: x.k, _px: undefined })); continue; }
     out.push(c);
   }
   return out;
@@ -4764,7 +4805,7 @@ function renderResults(msg){
   else {
     const left = moreMk ? s.groups[moreMk].briefs.length - s.groups[moreMk].shown : 0;
     body = resultTiles(shown, xf.market, sset || null, allQ) + (loadSt || (moreMk ? `<div style="text-align:center;margin-top:16px"><button class="btn" id="moreBtn">Voir plus de cartes Pokémon (${left} restantes${xf.market === 'all' ? ' en ' + MARKET_LABEL[moreMk] : ''})</button></div>` : ''))
-      + ((s.ygoAll || []).length >= 60 && s.q ? '<div class="hint" style="margin-top:10px">Yu-Gi-Oh! : 60 premiers résultats, précise ta recherche.</div>' : '');
+      + (s.ygoTot > SQ_MAX && s.q ? `<div class="oth"><button type="button" class="btn" id="allB">Voir les ${s.ygoTot.toLocaleString('fr-FR')} cartes Yu-Gi-Oh! dans Recherche</button></div>` : '');
   }
   const other = !fset && !s.both && siteG() !== 'all' && !busy.length && s.q ? siteG() === 'pkm' ? 'ygo' : 'pkm' : '';   // un seul jeu affiché : l'autre reste à un clic
   if (other) body += `<div class="oth"><button type="button" class="btn" id="othB">Chercher aussi dans ${GAMES[other].label}</button></div>`;
@@ -4772,13 +4813,15 @@ function renderResults(msg){
   const popAt = sset && document.querySelector('#rgrid .tile:has(.vpop)'), popId = popAt && popAt.dataset.id;
   box.innerHTML = head + toolbarHTML(fset, shown.length, tiles.length < stotal && !allv ? stotal : tiles.length) + body;
   if (xPan) drawPanel(side, panelHTML(FT.opts, FT.wait ? -1 : shown.length, fset, fset && (need || s.eaLoading || busy.some(x => x !== 'illustrations étendues')) ? 'Chargement des cartes…' : '', !fset && (need || busy.some(x => x !== 'illustrations étendues'))));
-  bindFilters(box, side); if ($('#reB')) $('#reB').onclick = () => runSearch(s.both); if ($('#othB')) $('#othB').onclick = () => { runSearch(true); window.scrollTo(0, 0); }; if ($('#fNone')) $('#fNone').onclick = () => { xfClear(); renderResults(); };
+  bindFilters(box, side); if ($('#allB')) $('#allB').onclick = () => { fdReset(); fd.g = state.findG = 'ygo'; fd.open = {}; fd.n = 0; fd.q = s.q; save(); goView('find'); window.scrollTo(0, 0); }; if ($('#reB')) $('#reB').onclick = () => runSearch(s.both); if ($('#othB')) $('#othB').onclick = () => { runSearch(true); window.scrollTo(0, 0); }; if ($('#fNone')) $('#fNone').onclick = () => { xfClear(); renderResults(); };
   if ((allv || allQ) && $('#rgrid')){ $('#rgrid').classList.add('allv'); shown.forEach((c, i) => { if (c._vk){ const t = document.querySelector(`#rgrid .tile[data-r="${i}"]`); if (t) pickVar(t, c, c._vk); } }); fillYgo(shown); }
   else if (shown.length){ fillSpecials(shown, '#rgrid'); fillYgo(shown); }
   if (sset) document.querySelectorAll('#rgrid .tile').forEach(t => markOwned(t, shown[+t.dataset.r], sset));
   if (popId && !allv){ const t = [...document.querySelectorAll('#rgrid .tile')].find(x => x.dataset.id === popId); if (t) openVpop(t, shown[+t.dataset.r], sset); }
   box.querySelectorAll('.vmode button').forEach(b => b.onclick = () => { if (viewOf(fset) === b.dataset.m) return; (state.view ||= {})[fset ? 'set' : 'q'] = b.dataset.m; save(); renderResults(); });
-  const openResult = c => { if (c.yg){ openYgPrint(c); return; }
+  const openResult = async c => { if (c.yg){ openYgPrint(c); return; }
+    if (c._loc){ const tk = ++itemTok, x = await API.pkmCard(c.id, c.lang).catch(() => null); if (tk !== itemTok || view !== 'explore') return; if (!x){ toast('Carte indisponible pour le moment'); return; }
+      if (c._vk && !/^(normal|holo|reverse|1st|unl)$/.test(c._vk)){ await loadSpecials(x).catch(() => []); if (tk !== itemTok) return; } renderConfigure(x, varPre(c._vk || (varFirst(x) || {}).k, x)); return; }
     if (xf.market === 'asia' && c.game === 'ygo' && c.ocgPrints && c.ocgPrints.length){ renderConfigure(...ygoOcgOpen(c)); return; }
     renderConfigure(c.eaPick ? { ...c, ...(c.eaPick.ocg ? { lang:'ja' } : {}), extraPrint: c.eaPick, img: c.baseImg || c.img, imgHi: c.baseImgHi || c.imgHi } : c,
       c.eaPick ? { printKey: printKey(c.eaPick), printCode: c.eaPick.code } : null); };
@@ -6554,10 +6597,10 @@ async function fdPkm(){
     tiles.push({ game: 'pkm', id, lang: fl & 8 ? 'en' : 'fr', name: px[0] || pcxName(name), num: px[1] || lid, set: MERGED_NAME[sid] || x.name, rarity: j.rar[r] || PCX_RAR[sid] || '',
       img: own || (base ? base + '/low.webp' : tp ? `${TCGP}${tp}_400w.jpg` : null), imgHi: own || (base ? base + '/high.webp' : null), baseImg: own && base ? base + '/low.webp' : null,
       types: j.typ[t] ? j.typ[t].split('/') : null, category: j.cat[cat], illustrator: j.illus[il] || null, variants: fl & 4 ? { holo: true, normal: false, reverse: false } : undefined,
-      prices: { normal: pr[i] || null, reverse: null }, _d: x.date || '', _s: x.i, _n: norm(px[0] || name) });
+      prices: { normal: pr[i] || null, reverse: null }, _d: x.date || '', _s: x.i, _n: norm(px[0] || name), _k: i });
     if (V) fdVers(tiles[tiles.length - 1], V.c[i], V.s[i], sid, own); });
   return fdIndex('pkm', tiles, t => { const vs = pkVars(t), f = varFirst(t), P = vs.map(x => ({ r: null, p: x.price ?? null, ea: false, vk: x.k, img: x.img || null })), i = Math.max(0, vs.indexOf(vs.find(x => x.k === f.k)));
-    if (P.every(x => x.p == null)) P[i].p = t.prices.normal; t._st = [i]; return P; });
+    if (P.every(x => x.p == null)) P[i].p = t.prices.normal; t._st = [i]; return P; }, { v: j.v });
 }
 // Versions d'une carte Pokémon (data/find/pkm-v.json), au même format que la fiche : normale, holo, reverse, éditions, versions spéciales
 function fdVers(t, c, x, sid, own){
@@ -6574,9 +6617,9 @@ async function fdYgo(){
   const today = new Date().toISOString().slice(0, 10), U = 'https://images.ygoprodeck.com/images/', PR = {};
   const price = (pre, rest) => { const k = pre + '-' + rest; if (PR[k]) return PR[k]; const a = (p.p[pre] || {})[rest] || [], m = {}; for (let i = 0; i < a.length; i += 2) m[p.rar[a[i]]] = a[i + 1]; return PR[k] = m; };
   const priceOf = x => { const c = String(x.code || '').toUpperCase(), i = c.indexOf('-'), m = price(c.slice(0, i), c.slice(i + 1)), r = norm(x.rarity); return (x.ea ? m[r + '|EA'] : m[r] ?? (x.eaOnly ? m[r + '|EA'] : /shortprint$/.test(r) ? m.common : null)) ?? m['*'] ?? null; };
-  const tiles = [], add = (c, en, ea) => {
+  const cards = [], tiles = [], add = (c, en, ea) => {
     const extra = []; for (const x of c.prints){ const f = ea && ea[x.code + '|' + norm(x.rarity)]; if (f === 1) x.eaOnly = true; if (f === 2) extra.push({ ...x, ea: true }); } c.prints.push(...extra); c.eaPrep = true;
-    const nm = norm(c.name) + '|' + norm(en);
+    const nm = norm(c.name) + '|' + norm(en); cards.push(c);
     for (const t of expandYgo([c])){ if (!t.yg) continue; const d = yDate(YDATES, t.yg.prints[0]); if (d > today) continue; t.yg.eaChecked = true; t._d = d; t._s = 0; t._n = nm; tiles.push(t); } };
   j.c.forEach(([id, en, fr, ty, ra, at, lv, prints], i) => { const ea = {}; let any = false;
     const sets = prints.map(([s, code, r, f]) => { if (f){ any = true; ea[code + '|' + norm(j.rar[r])] = f; } return { set_name: j.sets[s], set_code: code, set_rarity: j.rar[r] }; });
@@ -6584,10 +6627,10 @@ async function fdYgo(){
       card_images: [{ image_url: `${U}cards/${id}.jpg`, image_url_small: `${U}cards_small/${id}.jpg` }], card_sets: sets }, 'fr'); if (!fr) c.noLocalName = true; add(c, en, any && ea); });
   YOWN.forEach(c => add(API.ygoNorm(c, 'fr'), c.name));
   return fdIndex('ygo', tiles, c => { const m = new Map(); c.yg.prints.forEach((x, i) => { const k = yVerKey(x); if (!m.has(k)) m.set(k, i); }); c._al = [...m.values()];   // codes régionaux du même numéro : une seule version
-    return c.yg.prints.map(x => ({ r: norm(x.rarity), p: priceOf(x), ea: !!(x.ea || x.eaOnly) })); });
+    return c.yg.prints.map(x => ({ r: norm(x.rarity), p: priceOf(x), ea: !!(x.ea || x.eaOnly) })); }, { cards });
 }
 // Valeurs de chaque carte dans chaque catégorie, choix possibles (fixes) et ordre « plus récentes »
-function fdIndex(g, tiles, prints){
+function fdIndex(g, tiles, prints, more){
   seedRar(); const opts = {}, n = {}; FD_CATS[g].forEach(k => { if (k !== 'price') opts[k] = new Map(); });
   tiles.forEach(t => { const v = tileVals(t, null, false); t._v = v; t._p = prints(t); if (g === 'pkm') t._p.forEach(p => { p.r = (v.rar || [])[0] || null; });
     for (const k in opts) for (const x of v[k] || []) opts[k].set(x, (opts[k].get(x) || 0) + 1); });
@@ -6598,7 +6641,7 @@ function fdIndex(g, tiles, prints){
   const rk = x => (FL['rar|' + x] || {}).o ?? 900, nm = x => (FL[`set|${x}`] || { t: x }).t, last = {}; if (opts.set) tiles.forEach(t => (t._v.set || []).forEach(x => { if (!(x in last)) last[x] = t._i; }));
   const ord = { rar: (a, b) => rk(a) - rk(b), set: (a, b) => last[a] - last[b], illus: (a, b) => opts.illus.get(b) - opts.illus.get(a) || a.localeCompare(b, 'fr') };
   for (const k in opts) opts[k] = ord[k] ? [...opts[k].keys()].sort(ord[k]) : fSortOpts(k, opts[k]);
-  return { g, tiles, opts };
+  return { g, tiles, opts, ...more };
 }
 // Cartes qui passent les filtres (avec la version à montrer) et choix qui donnent encore des cartes
 const fdAll = () => (state.view || {}).f === 'all';   // « Toutes » : une case par rareté ou finition
