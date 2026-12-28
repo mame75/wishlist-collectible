@@ -29,7 +29,10 @@ async function versions(CT){
     const mid = pid && (META[Math.floor(pid / 20000)] || {})[pid], rows = (mid && (MC[Math.floor(mid / 5000)] || {})[mid]) || [], me = rows.find(r => r[0] === Number(pid));
     const fam = !me || !me[1] ? [] : rows.filter(r => r !== me && r[1] && !/\s(JP|Japanese|Korean|KR|Chinese|Simplified Chinese|Traditional Chinese|CN)$/i.test(r[1])
       && ((r[1].startsWith(me[1] + ' ') && num(r[3]) != null && num(r[3]) === num(me[3]) && /^[a-z]/i.test(r[1].slice(me[1].length + 1))) || (/metal/i.test(`${r[7]}`) && me[2])));
-    const px = (PX[set] || {})[k] || null; if (!sp.length && !fam.length && !px && set !== 'base1') return null;
+    const px = (PX[set] || {})[k] || null;
+    // Relevé complet de Pokécardex (versions avec leur produit) : prix du produit Cardmarket, rien d'autre à relier
+    if (px && (!px.length || px.some(Array.isArray))) return { p: px.map(l => Array.isArray(l) ? [l[0], l[1] || 0, l[2] || 0, l[3] || 0, val(guide('pkm', l[2]), 0, 4, 3)] : l) };
+    if (!sp.length && !fam.length && !px && set !== 'base1') return null;
     // Produit Cardmarket de chaque version : CardTrader, sinon l'ordre V1, V2… quand le nombre de versions correspond
     const adds = pid && (ADD[Math.floor(pid / 20000)] || {})[pid], cm = sp.map(x => ct(x[2])), known = new Set(cm.filter(Boolean)), rest = sp.map((x, i) => i).filter(i => !cm[i]).sort((a, b) => (RANK[sp[a][0]] ?? 4) - (RANK[sp[b][0]] ?? 4));
     if (adds){ const free = adds.filter(i => !known.has(i)); if (free.length === rest.length) rest.forEach((i, z) => { cm[i] = free[z]; }); }
