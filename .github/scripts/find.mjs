@@ -20,7 +20,7 @@ const G = await dir('data/cmpg'), guide = (g, pid) => pid ? (G[`${g}-${Math.floo
 
 /* ---- Versions spéciales des cartes Pokémon : mêmes sources et mêmes règles que loadSpecials, cmFamilySpecs et specialCmPid dans index.html ----
    Résultat : { s: [[type, libellé, produit TCGplayer, photo ?, prix, produit Cardmarket]], f: [[produit Cardmarket, nom, n°, code, photo, note, prix], …] (métacarte : la 1re ligne est la carte elle-même), p: versions Pokécardex } */
-async function versions(CT){
+async function versions(CT, VER){
   const TV = await dir('data/tcgpv'), ADD = await dir('data/cmadd'), META = await dir('data/ct/meta'), MC = await dir('data/ct/mc'), PX = await dir('data/pcxvar');
   const ct = tp => ((CT[Math.floor(tp / 20000)] || {})[tp] || [])[0] || null, key = n => n.split('/')[0].trim().toLowerCase().replace(/^([a-z]*)0+(\d)/, '$1$2');
   const num = x => { const m = String(x || '').split('/')[0].match(/(\d+)\s*$/); return m ? +m[1] : null; }, RANK = { pokeball: 0, ball: 1, energy: 2, masterball: 3 }, val = (g, ...k) => { for (const i of k) if (g && g[i] > 0) return r2(g[i]); return 0; };
@@ -29,14 +29,15 @@ async function versions(CT){
     const mid = pid && (META[Math.floor(pid / 20000)] || {})[pid], rows = (mid && (MC[Math.floor(mid / 5000)] || {})[mid]) || [], me = rows.find(r => r[0] === Number(pid));
     const fam = !me || !me[1] ? [] : rows.filter(r => r !== me && r[1] && !/\s(JP|Japanese|Korean|KR|Chinese|Simplified Chinese|Traditional Chinese|CN)$/i.test(r[1])
       && ((r[1].startsWith(me[1] + ' ') && num(r[3]) != null && num(r[3]) === num(me[3]) && /^[a-z]/i.test(r[1].slice(me[1].length + 1))) || (/metal/i.test(`${r[7]}`) && me[2])));
-    const px = (PX[set] || {})[k] || null;
+    const px0 = (PX[set] || {})[k] || null, add = VER[`${set}-${lid}`] || [], full = px0 && (!px0.length || px0.some(Array.isArray)), px = full ? [...px0, ...add] : px0;   // ver : versions ajoutées à la main (data/pkmfix.json)
     // Relevé complet de Pokécardex (versions avec leur produit) : prix du produit Cardmarket, rien d'autre à relier
-    if (px && (!px.length || px.some(Array.isArray))) return { p: px.map(l => Array.isArray(l) ? [l[0], l[1] || 0, l[2] || 0, l[3] || 0, val(guide('pkm', l[2]), 0, 4, 3)] : l) };
-    if (!sp.length && !fam.length && !px && set !== 'base1') return null;
+    if (full) return { p: px.map(l => Array.isArray(l) ? [l[0], l[1] || 0, l[2] || 0, l[3] || 0, val(guide('pkm', l[2]), 0, 4, 3)] : l) };
+    if (!sp.length && !fam.length && !px && !add.length && set !== 'base1') return null;
     // Produit Cardmarket de chaque version : CardTrader, sinon l'ordre V1, V2… quand le nombre de versions correspond
     const adds = pid && (ADD[Math.floor(pid / 20000)] || {})[pid], cm = sp.map(x => ct(x[2])), known = new Set(cm.filter(Boolean)), rest = sp.map((x, i) => i).filter(i => !cm[i]).sort((a, b) => (RANK[sp[a][0]] ?? 4) - (RANK[sp[b][0]] ?? 4));
     if (adds){ const free = adds.filter(i => !known.has(i)); if (free.length === rest.length) rest.forEach((i, z) => { cm[i] = free[z]; }); }
     const o = {}; if (sp.length) o.s = sp.map(([a, l, p, ph], i) => [a, l, p, ph ? 1 : 0, val(guide('pkm', cm[i]), 0, 4, 3), cm[i] || 0]);
+    if (add.length) o.s = [...(o.s || []), ...add.map(([l, tp, c, ph]) => ['event', l, tp, ph, val(guide('pkm', c), 0, 4, 3), c])];
     if (me && (fam.length || set === 'base1')) o.f = [me, ...fam].map(r => [r[0], r[1], r[2], r[3], r[4], r[7], val(guide('pkm', r[0]), 0, 1, 3)]);
     if (px) o.p = px; return Object.keys(o).length ? o : null; };
 }
@@ -65,7 +66,7 @@ try {
       (v.normal ? 1 : 0) + (v.holo ? 2 : 0) + (v.reverse ? 4 : 0) + (v.firstEdition || Object.keys((d.pricing && d.pricing.tcgplayer) || {}).some(k => /^1st/i.test(k)) ? 8 : 0)]; });
   if (bad) console.log('non lues', bad);
   const CT = await dir('data/ct/pkm'), sets = dict(), rar = dict(), illus = dict(), typ = dict(), cat = dict(), path = {}, cards = [], prices = [], pids = {}, vers = [], spec = {}, evol = {}, enN = [];
-  const V = await versions(CT);
+  const V = await versions(CT, FIX.ver || {});
   const pathOf = (img, lang) => { const m = String(img || '').match(/\/(?:fr|en)\/([^/]+\/[^/]+)\/[^/]+$/); return m ? m[1] : ''; };
   for (const c of list){ const s = src[c.id]; if (!s) continue; const S = sid(c.id), e = enOf.get(c.id), fi = c.lang === 'fr' && c.image, ei = (c.lang === 'en' && c.image) || (e && e.image);
     path[S] ||= pathOf(fi || ei); const im = (fi ? 1 : 0) + (ei ? 2 : 0);

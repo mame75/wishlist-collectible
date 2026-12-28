@@ -1502,8 +1502,8 @@ const CUSTOM_IMG = { '2024sv-1': 'images/pokemon/2024sv-1.jpg' };
 // Corrections des cartes Pokémon contrôlées avec Pokécardex (data/pkmfix.json, lu aussi par find.mjs et sets.mjs) :
 //   rar { extension: rareté } (promos : TCGdex dit « Commune » pour les anciennes) ; base { id: [produit Cardmarket, produit TCGplayer] } quand TCGdex n'en donne pas ou donne celui d'une autre version (-1 : aucun) ; name { id: nom français } ; img { id: visuel } ;
 //   en { extension: [numéros] } cartes sorties seulement en anglais ; own { extension: [cartes que TCGdex n'a pas] }
-let PKFIX = { rar: {}, base: {}, name: {}, img: {}, en: {}, own: {} };
-const PKFIX_READY = fetch('data/pkmfix.json?v=3&h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : null).then(j => { if (j){ PKFIX = { ...PKFIX, ...j }; Object.assign(CUSTOM_IMG, PKFIX.img); } }).catch(() => {});
+let PKFIX = { rar: {}, base: {}, name: {}, img: {}, en: {}, own: {}, ver: {} };
+const PKFIX_READY = fetch('data/pkmfix.json?v=4&h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : null).then(j => { if (j){ PKFIX = { ...PKFIX, ...j }; Object.assign(CUSTOM_IMG, PKFIX.img); } }).catch(() => {});
 const ownPk = id => { const i = String(id).lastIndexOf('-'), sid = String(id).slice(0, i), o = (PKFIX.own[sid] || []).find(x => x.lid === String(id).slice(i + 1)); return o ? { sid, ...o } : null; };
 // Visuels absents de TCGdex (et de nos autres sources), repris de Dex : images/pokemon/<id>.webp
 'cel25cc-CC001 cel25cc-CC002 cel25cc-CC005 cel25cc-CC007 cel25cc-CC008 cel25cc-CC011 cel25cc-CC012 cel25cc-CC015 cel25cc-CC016 cel25cc-CC024 hgssp-HGSS18 mee-001 mee-002 mee-003 mee-004 mee-005 mee-006 mee-007 mee-008 mee-009 mee-010 mee-011 mee-012 mee-013 mee-014 mee-015 mee-016 sve-001 sve-002 sve-003 sve-004 sve-005 sve-006 sve-007 sve-008 sve-009 sve-010 sve-011 sve-012 sve-013 sve-014 sve-015 sve-016 sve-017 sve-018 sve-019 sve-020 sve-021 sve-022 sve-023 sve-024 swsh4.5sv-SV063 swsh4.5sv-SV064 swsh9tg-TG25 tk-dp-l-1 tk-dp-l-10 tk-dp-l-11 tk-dp-l-2 tk-dp-l-3 tk-dp-l-4 tk-dp-l-5 tk-dp-l-6 tk-dp-l-7 tk-dp-l-9 tk-dp-m-1 tk-dp-m-11 tk-dp-m-12 tk-dp-m-2 tk-dp-m-3 tk-dp-m-4 tk-dp-m-5 tk-dp-m-6 tk-dp-m-7 tk-dp-m-8 tk-dp-m-9 tk-sm-l-1 tk-sm-l-11 tk-sm-l-12 tk-sm-l-13 tk-sm-l-15 tk-sm-l-16 tk-sm-l-18 tk-sm-l-22 tk-sm-l-4 tk-sm-l-5 tk-sm-r-11 tk-sm-r-13 tk-sm-r-16 tk-sm-r-17 tk-sm-r-18 tk-sm-r-2 tk-sm-r-20 tk-sm-r-26 tk-sm-r-29 tk-sm-r-4 tk-sm-r-6 tk-xy-n-14 tk-xy-n-21 tk-xy-n-23 tk-xy-n-24 tk-xy-n-29 tk-xy-sy-23 tk-xy-sy-26 tk-xy-sy-28'.split(' ').forEach(id => { CUSTOM_IMG[id] = `images/pokemon/${id}.webp`; });
@@ -3936,18 +3936,20 @@ const pkNumKey = c => String(c.num || c.localId || String(c.id).split('-').pop()
 // Complète la carte avec ses versions spéciales (une seule par type et libellé, de préférence avec photo)
 async function loadSpecials(c){
   if (c.spec !== undefined || c.game !== 'pkm') return c.spec || [];
-  const sid = pkSid(c), pcx = await pcxVersOf(c);
+  await PKFIX_READY; const sid = pkSid(c), pcx = await pcxVersOf(c);
+  // Versions ajoutées à la main (data/pkmfix.json, ver) : tampon « W » des sept cartes de « W Promotional » (28/12/2026)
+  const plus = async l => { for (const v of (c.lang !== 'ja' && PKFIX.ver[c.id]) || []) if (!l.some(x => x.label === v[0])){ const [x] = pcxSpecs(c, [], [v]), g = x.cmPid ? await cmpgOf('pkm', x.cmPid).catch(() => null) : null; x.price = g ? g[0] ?? g[4] ?? g[3] ?? null : null; l.push(x); } return l; };
   // Relevé complet (chaque version avec son produit) : rien d'autre à chercher ; prix du guide Cardmarket du produit
   if (pcx && (!pcx.length || pcx.some(Array.isArray))){ const sp = pcxSpecs(c, [], pcx);
     await Promise.all(sp.map(async x => { const g = x.cmPid ? await cmpgOf('pkm', x.cmPid).catch(() => null) : null; x.price = g ? g[0] ?? g[4] ?? g[3] ?? null : null; }));
-    c.pcx = pcx; return c.spec = sp; }
+    c.pcx = pcx; return c.spec = await plus(sp); }
   const list = sid && TCGPV && TCGPV[sid] ? ((await tcgpvSet(sid))[pkNumKey(c)] || []).slice().sort((a, b) => b[3] - a[3]) : [];
   const seen = new Set(), out = [];
   for (const [k, l, pid, photo] of list){ const lab = specLabel(k, l); if (seen.has(k + lab)) continue; seen.add(k + lab);
     out.push({ k: 's' + pid, kind: k, label: lab, pid, img: photo ? `${TCGP}${pid}_400w.jpg` : null, imgHi: photo ? `${TCGP}${pid}_in_1000x1000.jpg` : null, price: await tpPrice(pid) }); }
   out.push(...await cmFamilySpecs(c).catch(() => []));
-  if (pcx){ c.pcx = pcx; c.spec = pcxSpecs(c, out, pcx); return c.spec; }
-  c.spec = out; return out;
+  if (pcx){ c.pcx = pcx; return c.spec = await plus(pcxSpecs(c, out, pcx)); }
+  return c.spec = await plus(out);
 }
 // Versions relevées sur Pokécardex (data/pcxvar/<extension>.json : numéro → versions autres que « Standard »), la référence
 // d'Ivan : seules ces versions sont montrées ; les versions spéciales TCGplayer / Cardmarket leur servent de prix et de photo
@@ -4448,7 +4450,7 @@ async function getHomeSets(){
   for (const b of ser) if (BLOC_NEW[b.id]) b.name = BLOC_NEW[b.id];
   const enLogo = Object.fromEntries((enSeries || []).map(s => [s.id, s.logo]));
   const blocs = ser.map(s => {
-    const sets = s.sets.filter(x => x.n && !(dates[x.id] && dates[x.id].date > today))
+    const sets = s.sets.filter(x => x.n && !SET_HIDE.has(x.id) && !(dates[x.id] && dates[x.id].date > today))
       .map(x => ({ ...x, date: dates[x.id] ? dates[x.id].date : x.date0 || SET_DATES[x.id] || '', img: x.img || (dates[x.id] && dates[x.id].img) || '', card: x.card || (!x.img && !!(dates[x.id] && dates[x.id].img)) }))
       .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     // Promos (Black Star Promos…) : en fin de bloc (à côté de la première extension), datées de la sortie de la première extension du bloc
@@ -4471,6 +4473,9 @@ async function getHomeSets(){
 const EN_SET_FR = { base4: 'Set de Base 2', lc: 'Collection Légendaire', bw11: 'Trésors Légendaires', pop5: 'POP Série 5', pop6: 'POP Série 6', pop8: 'POP Série 8',
   '2018sm': "Collection McDonald's 2018 (anglaise)", '2019sm': "Collection McDonald's 2019 (anglaise)", mfb: 'Mon Premier Combat', bog: 'Best of Game' };
 const EN_SERIE_FR = { lc: 'Collection Légendaire', gym: 'Gym' };
+// Extensions que TCGdex annonce sans aucune carte (28/12/2026, accord d'Ivan) : « W Promotional » (cartes au tampon W : version « Tampon (W) » de la carte d'origine),
+// « Radiant Collection » (déjà dans Trésors Légendaires), « Cartes Jumbo » (à remettre quand on aura ses cartes)
+const SET_HIDE = new Set(['wp', 'rc', 'jumbo']);
 const EN_SKIP = new Set(['miscp', 'sp']);   // une carte isolée, cartes d'exemple
 const LOGO_OF = { 'swsh12.5gg': 'swsh12.5', rc: 'bw11', exu: 'ex10', xya: 'xy1', '2018sm': '2018sm-fr', '2019sm': '2019sm-fr' };
 // ---- Extensions japonaises (TCGdex japonais ; noms anglais et dates : data/jpsets.json, catalogue TCGplayer) ----
