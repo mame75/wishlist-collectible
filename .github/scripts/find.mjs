@@ -48,6 +48,9 @@ try {
   const POCKET = /^(A\d+[a-z]?|B\d+[a-z]?|P-[A-Z])$/, sid = id => id.slice(0, id.lastIndexOf('-'));
   const frSets = new Set(sFr.map(s => s.id)), enOf = new Map(en.map(c => [c.id, c]));
   const list = [...fr.map(c => ({ ...c, lang: 'fr' })), ...en.filter(c => !frSets.has(sid(c.id))).map(c => ({ ...c, lang: 'en' }))].filter(c => !POCKET.test(sid(c.id)));
+  // Promos Écarlate et Violet sorties seulement en anglais, absentes de la liste française de TCGdex (contrôlées avec Pokécardex, 28/12) ; cartes de base mal reliées : BASE_CM, comme dans index.html
+  for (const n of ['085', '102', '213', '214', '215']){ const c = enOf.get('svp-' + n); if (c && !list.some(x => x.id === c.id)) { const i = list.findIndex(x => sid(x.id) === 'svp' && x.localId > n); list.splice(i < 0 ? list.length : i, 0, { ...c, lang: 'en' }); } }
+  const BASE_CM = { 'svp-173': 805370, 'svp-190': 784938 };
   const src = await load('data/find/pkm-src.json', {}), day = Math.floor(Date.now() / 864e5), h = s => { let x = 0; for (const c of s) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x; };
   // Nouvelles cartes, cartes incomplètes (sans rareté ou sans produit : une fois par semaine), et un trentième des autres
   const todo = list.filter(c => { const s = src[c.id]; return !s || s.length < 8 || ((!s[0] || !s[4]) ? (h(c.id) + day) % 7 === 0 : (h(c.id) + day) % 30 === 0); });
@@ -64,7 +67,7 @@ try {
   for (const c of list){ const s = src[c.id]; if (!s) continue; const S = sid(c.id), e = enOf.get(c.id), fi = c.lang === 'fr' && c.image, ei = (c.lang === 'en' && c.image) || (e && e.image);
     path[S] ||= pathOf(fi || ei); const im = (fi ? 1 : 0) + (ei ? 2 : 0);
     // Produit exact d'après CardTrader, sinon celui de TCGdex ; un même produit donné à deux cartes de l'extension n'est juste que pour la première
-    const ct = s[5] ? ((CT[Math.floor(s[5] / 20000)] || {})[s[5]] || [])[0] : 0; let pid = ct || s[4]; if (!ct && pid){ if (pids[S + pid]) pid = 0; else pids[S + pid] = 1; }
+    const ct = s[5] ? ((CT[Math.floor(s[5] / 20000)] || {})[s[5]] || [])[0] : 0; let pid = BASE_CM[c.id] || ct || s[4]; if (!ct && pid){ if (pids[S + pid]) pid = 0; else pids[S + pid] = 1; }
     const g = guide('pkm', pid), p = g ? g[0] ?? g[1] ?? g[3] : null;
     cards.push([sets(S), c.localId ?? c.id.slice(S.length + 1), c.name, rar(s[0]), typ(s[1]), cat(s[2]), illus(s[3]), im + (s[6] ? 4 : 0) + (c.lang === 'en' ? 8 : 0), ...(im ? [] : [s[5] || 0])]);
     prices.push(p > 0 ? r2(p) : 0); enN.push(c.lang === 'fr' && e && e.name && e.name !== c.name ? e.name : 0);
