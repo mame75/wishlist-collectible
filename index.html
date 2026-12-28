@@ -3531,6 +3531,8 @@ async function findAsia(tok){
   if (tok === s.token) renderResults();
 }
 
+// Fiche complète d'une carte de la liste (produit Cardmarket, évolution…) ; base en panne : ce que la liste connaît déjà
+const fullCard = c => Promise.race([API.pkmCard(c.id, c.lang).catch(() => null), new Promise(r => setTimeout(r, 8000, null))]).then(x => x || { ...c, _loc: false });
 // Carte de la liste du site, prête pour une grille (rien à demander)
 const locCard = t => ({ ...t, _loc: true, _px: t._p[t._st[0]].p, spec: t.spec || [] });
 async function loadMore(market, tok){
@@ -4100,7 +4102,7 @@ async function favItem(c, k){
       if (r){ card.cmY = { k: printKey(pr), pid: r.pid }; card.prices = { ...card.prices, normal: r.price ?? null }; } }
     return makeItem(card, { langs: [card.lang], printKey: printKey(pr), printCode: pr ? pr.code : '' });
   }
-  if (c._loc){ const f = await API.pkmCard(c.id, c.lang); if (!f) return null; if (!/^(normal|holo|reverse|1st|unl)$/.test(k)) await loadSpecials(f).catch(() => []); c = f; }   // tuile de la liste : la carte enregistrée est la carte complète
+  if (c._loc){ const f = await fullCard(c); if (!/^(normal|holo|reverse|1st|unl)$/.test(k)) await loadSpecials(f).catch(() => []); c = f; }   // tuile de la liste : la carte enregistrée est la carte complète
   const x = pkVars(c).find(y => y.k === k); let card = { ...c }; const o = { langs: [c.lang] };
   if (x && x.pid){
     const [pid, price] = await Promise.all([specialCmPid(c.cmId, c, x).catch(() => null), verPrice(c, x)]);
@@ -4891,12 +4893,14 @@ function renderResults(msg){
   if (popId && !allv){ const t = [...document.querySelectorAll('#rgrid .tile')].find(x => x.dataset.id === popId); if (t) openVpop(t, shown[+t.dataset.r], sset); }
   box.querySelectorAll('.vmode button').forEach(b => b.onclick = () => { if (viewOf(fset) === b.dataset.m) return; (state.view ||= {})[fset ? 'set' : 'q'] = b.dataset.m; save(); renderResults(); });
   const openResult = async c => { if (c.yg){ openYgPrint(c); return; }
-    if (c._loc){ const tk = ++itemTok, x = await API.pkmCard(c.id, c.lang).catch(() => null); if (tk !== itemTok || view !== 'explore') return; if (!x){ toast('Carte indisponible pour le moment'); return; }
+    if (c._loc){ const tk = ++itemTok, x = await fullCard(c); if (tk !== itemTok || view !== 'explore') return;
       if (c._vk && !/^(normal|holo|reverse|1st|unl)$/.test(c._vk)){ await loadSpecials(x).catch(() => []); if (tk !== itemTok) return; } renderConfigure(x, varPre(c._vk || (varFirst(x) || {}).k, x)); return; }
     if (xf.market === 'asia' && c.game === 'ygo' && c.ocgPrints && c.ocgPrints.length){ renderConfigure(...ygoOcgOpen(c)); return; }
     renderConfigure(c.eaPick ? { ...c, ...(c.eaPick.ocg ? { lang:'ja' } : {}), extraPrint: c.eaPick, img: c.baseImg || c.img, imgHi: c.baseImgHi || c.imgHi } : c,
       c.eaPick ? { printKey: printKey(c.eaPick), printCode: c.eaPick.code } : null); };
   favSync = () => document.querySelectorAll('#rgrid .tile').forEach(x => { if (shown[+x.dataset.r]) markFav(x, shown[+x.dataset.r]); });
+  // Fiche préparée dès que la souris s'arrête sur une carte
+  let hvT = 0; if ($('#rgrid')) $('#rgrid').onpointerover = e => { const el = e.target.closest('.tile'); clearTimeout(hvT); if (el && e.pointerType === 'mouse') hvT = setTimeout(() => { const c = shown[+el.dataset.r]; if (c && c._loc) API.pkmCard(c.id, c.lang).catch(() => {}); }, 140); };
   if ($('#rgrid')) $('#rgrid').onclick = e => {
     const hb = e.target.closest('.fav');
     if (hb){ e.stopPropagation(); const t = hb.closest('.tile'); toggleFav(t, shown[+t.dataset.r], favSync); return; }
@@ -4916,6 +4920,7 @@ function renderResults(msg){
     if (sset && e.target.closest('.vars,.vpop')) return;   // à côté d'une rareté : ne pas ouvrir la fiche par erreur
     const t = e.target.closest('.tile'); if (!t) return; const c = shown[+t.dataset.r];
     setNav(shown.length, +t.dataset.r, j => openResult(shown[j]));
+    if (c._loc){ openResult(t.dataset.var ? { ...c, _vk: t.dataset.var } : c); return; }   // carte de la liste : fiche complète
     if (c.game === 'pkm' && t.dataset.var){ renderConfigure(c, varPre(t.dataset.var, c)); return; }
     if (c.yg){ openYgPrint(c); return; }
     if (xf.market === 'asia' && c.game === 'ygo' && c.ocgPrints && c.ocgPrints.length){ renderConfigure(...ygoOcgOpen(c)); return; }
@@ -4926,7 +4931,7 @@ function renderResults(msg){
   const openTop = async t => {
     const tk = ++itemTok, c0 = list.find(c => String(c.id) === String(t.id));
     if (sset.g === 'pkm'){
-      const c = c0 || await API.pkmCard(t.id, t.lang || 'fr').catch(() => null) || await API.pkmCard(t.id, 'en').catch(() => null);
+      const c = c0 && c0._loc ? await fullCard(c0) : c0 || await API.pkmCard(t.id, t.lang || 'fr').catch(() => null) || await API.pkmCard(t.id, 'en').catch(() => null);
       if (tk !== itemTok) return; if (!c){ toast('Carte indisponible pour le moment'); return; }
       renderConfigure(c, varPre((varFirst(c) || {}).k, c)); return; }
     if (!c0) return;
@@ -6853,8 +6858,7 @@ function fdShow(D, keep){
   if (!n) return;
   const open = async i => { while (fd.shown.length <= i && fd.shown.length < fd.list.length) fdMore(); const t = fd.shown[i]; if (!t) return; if (t.yg){ openYgPrint(t); return; }
     const tk = ++itemTok, el = document.querySelector(`#rgrid .tile[data-r="${i}"]`); if (el) el.setAttribute('aria-busy', 'true');
-    const c = await API.pkmCard(t.id, t.lang).catch(() => null); if (el) el.removeAttribute('aria-busy'); if (tk !== itemTok || view !== 'find') return;
-    if (!c){ toast('Carte indisponible pour le moment'); return; }
+    const c = await fullCard({ ...t, spec: t.spec || [] }); if (el) el.removeAttribute('aria-busy'); if (tk !== itemTok || view !== 'find') return;
     if (t._vk && !/^(normal|holo|reverse|1st|unl)$/.test(t._vk)){ await loadSpecials(c).catch(() => []); if (tk !== itemTok || view !== 'find') return; }
     renderConfigure(c, varPre(t._vk || (varFirst(c) || {}).k, c)); };
   $('#rgrid').onclick = e => { const el = e.target.closest('.tile'); if (!el) return; const i = +el.dataset.r, t = fd.shown[i];
