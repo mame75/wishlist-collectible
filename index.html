@@ -140,6 +140,9 @@ select.field option{background:var(--surface)}
 .img .ph b{color:var(--ink);font-size:13px;line-height:1.2}
 .img .ph small{font-size:11px}
 .img .ph em{font-style:normal;font-size:10px;opacity:.8}
+/* Carte en grand au survol d'une petite vignette (28/12, demande d'Ivan) */
+#bigv{position:fixed;z-index:55;left:0;top:0;overflow:hidden;border-radius:4px;pointer-events:none;opacity:0;transform:scale(.94);transition:opacity .12s,transform .12s;box-shadow:0 30px 70px -12px rgba(0,0,0,.95),0 0 0 1px rgba(255,255,255,.06)}#bigv.pk{border-radius:4.8%/3.4%}#bigv.on{opacity:1;transform:none}
+#bigv img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}@media(prefers-reduced-motion:reduce){#bigv{transition:none;transform:none}}
 /* Visuel en cours de chargement (28/12, demande d'Ivan) : petit rond qui tourne ; « Visuel indisponible » seulement quand toutes les sources ont échoué.
    .vok : visuel affiché · .vko : aucun visuel trouvé · .vno : pas d'adresse au départ (cherchée ensuite ; texte après 6 s si rien ne vient) */
 .img .ph>span,.img .ph::before{grid-area:1/1}.img .ph>span{visibility:hidden}.img.vko .ph>span{visibility:visible}.img.vko .ph::before{content:none}.img.vok .ph{display:none}
@@ -5527,6 +5530,21 @@ function altImg(id, lang){
     return tp || {};
   });
 }
+// Carte en grand quand la souris reste sur une petite vignette : listes de la Home et de la Collection (.hsm), « Prix du marché » (.ti).
+// À gauche de la vignette si la place suffit, pour laisser voir le nom et le prix ; petite image d'abord, puis la grande dès qu'elle est chargée
+{ const SEL = '.hline .hsm, .topc .ti', big = u => u.replace(/^(https:\/\/assets\.tcgdex\.net\/.+)\/low\.webp$/, '$1/high.webp').replace(/_400w\.jpg$/, '_in_1000x1000.jpg'); let box = null, cur = null, tm = 0;
+  const hide = () => { clearTimeout(tm); cur = null; if (box) box.classList.remove('on'); };
+  const show = t => { const im = t.querySelector('img'); if (cur !== t || !t.isConnected || !im || !im.naturalWidth) return;
+    if (!box){ box = document.createElement('div'); box.id = 'bigv'; box.setAttribute('aria-hidden', 'true'); document.body.append(box); }
+    const q = im.naturalHeight / im.naturalWidth, a = t.getBoundingClientRect(), W = innerWidth, H = innerHeight, w = Math.round(Math.min(300, (H - 32) / q)), h = Math.round(w * q), u = im.currentSrc || im.src, b = big(u);
+    const x = a.left - 16 - w >= 12 ? a.left - 16 - w : Math.min(a.right + 16, W - w - 12), y = Math.max(16, Math.min(H - h - 16, a.top + a.height / 2 - h / 2));
+    box.className = im.dataset.cid ? 'pk' : ''; box.style.cssText = `width:${w}px;height:${h}px;left:${Math.round(x)}px;top:${Math.round(y)}px`;
+    const mk = v => { const i = new Image(); i.alt = ''; i.referrerPolicy = 'no-referrer'; i.src = v; return i; };
+    box.replaceChildren(mk(u)); if (b !== u){ const g = mk(b); g.onload = () => { if (cur === t) box.append(g); }; }
+    void box.offsetWidth; box.classList.add('on'); };
+  document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const t = e.target.closest && e.target.closest(SEL); if (t === cur) return; if (!t){ hide(); return; }
+    const now = cur && box && box.classList.contains('on'); clearTimeout(tm); cur = t; tm = setTimeout(show, now ? 0 : 160, t); });   // d'une vignette à l'autre : tout de suite
+  document.documentElement.addEventListener('pointerleave', hide); document.addEventListener('scroll', hide, true); addEventListener('pointerdown', hide, true); addEventListener('keydown', hide, true); addEventListener('blur', hide); }
 // Visuel affiché : le rond de chargement disparaît ; plus aucune source : « Visuel indisponible »
 document.addEventListener('load', e => { const i = e.target, b = i.tagName === 'IMG' && i.parentElement; if (b && b.classList.contains('img')){ b.classList.add('vok'); b.classList.remove('vko'); } }, true);
 window.wlcImgKo = img => { const b = img.parentElement; img.remove(); if (b){ b.classList.remove('vok'); b.classList.add('vko'); } };
