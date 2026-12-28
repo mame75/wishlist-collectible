@@ -20,7 +20,7 @@ for (const l of ['fr', 'en', 'ja']){
   console.log(l, sets.length, 'extensions ·', Object.keys(O.heads[l]).length, 'en-têtes ·', n, 'cartes · non lues', bad); }
 // Cartes sorties seulement en anglais ou absentes de TCGdex (data/pkmfix.json, contrôles avec Pokécardex, 28/12) : ajoutées à la liste française
 { const F = JSON.parse(await readFile('data/pkmfix.json', 'utf8').catch(() => '{}')), rd = async (l, s) => JSON.parse(await readFile(`data/sets/${l}/${s}.json`, 'utf8').catch(() => 'null'));
-  for (const s of new Set([...Object.keys(F.en || {}), ...Object.keys(F.own || {})])){ const f = await rd('fr', s), e = await rd('en', s); if (!f) continue; const add = c => { if (c && !f.cards.some(x => x.id === c.id)) f.cards.push(c); };
+  for (const s of new Set([...Object.keys(F.en || {}), ...Object.keys(F.own || {}), ...Object.keys(F.rar || {})])){ const f = await rd('fr', s), e = await rd('en', s); if (!f) continue; const add = c => { if (c && !f.cards.some(x => x.id === c.id)) f.cards.push(c); };
     for (const n of (F.en || {})[s] || []) add(((e || {}).cards || []).find(x => x.localId === n)); for (const x of (F.own || {})[s] || []) add({ id: `${s}-${x.lid}`, localId: x.lid, name: x.name });
     f.cards.sort((a, b) => String(a.localId).localeCompare(String(b.localId), undefined, { numeric: true })); const h = [f, ...O.sets.fr.filter(x => x.id === s), ...(O.heads.fr[s] ? [O.heads.fr[s]] : []), ...Object.values(((O.series || {}).fr || {}).d || {}).flatMap(d => (d.sets || []).filter(x => x.id === s))]; for (const x of h) if (x.cardCount) x.cardCount = { ...x.cardCount, total: Math.max(x.cardCount.total || 0, f.cards.length) };
     await writeFile(`data/sets/fr/${s}.json`, JSON.stringify(f)); } }
