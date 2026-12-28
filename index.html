@@ -3885,6 +3885,7 @@ const VICON = {
 Object.assign(VICON, {
   // Holo Cosmos : bulles du foil (demande d'Ivan, 28/12), au trait comme les autres icônes de version
   cosmos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="8.6" cy="14.9" r="5.9" stroke-width="1.8"/><path d="M5.4 14.4a3.4 3.4 0 012.3-2.6" stroke-width="1.5"/><circle cx="17.4" cy="8.3" r="4.1" stroke-width="1.7"/><path d="M15.3 7.9a2.2 2.2 0 011.4-1.5" stroke-width="1.3"/><circle cx="9.3" cy="4.6" r="2.1" stroke-width="1.5"/><circle cx="18.7" cy="17.6" r="2.3" stroke-width="1.5"/><circle cx="3.6" cy="7.2" r="1.1" fill="currentColor" stroke="none"/></svg>',
+  confetti: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3.6" y="4" width="5.4" height="5.4" rx="1" transform="rotate(-14 6.3 6.7)"/><path d="M15.2 2.8l5.4 2.3-4.7 3.6z"/><path d="M10.2 10.4l5 .6-2 4.6z"/><rect x="16.6" y="12" width="4.4" height="4.4" rx=".9" transform="rotate(22 18.8 14.2)"/><path d="M3.4 14.6l4.6 1.2-3.4 3.6z"/><rect x="10.2" y="17.4" width="4" height="4" rx=".8" transform="rotate(-24 12.2 19.4)"/></svg>',
   cracked: '<svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="#B5D4F4"/><path d="M7 6l4 4-2 4 5 2-1 4M11 10l5-3M9 14l-2 3M14 16l3-1" stroke="#fff" stroke-width="1.1" fill="none" stroke-linejoin="round"/></svg>',
   pday: '<svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="13.5" r="5" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.4"/><path d="M12 10.7l.8 1.7 1.9.2-1.4 1.3.4 1.9-1.7-1-1.7 1 .4-1.9-1.4-1.3 1.9-.2z" fill="#BA7517"/></svg>',
   prerelease: '<svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="7" y="10" width="10" height="6" rx="1.5" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.2"/><path d="M9.3 14.2v-2.4h1.1a.75.75 0 010 1.5H9.3M12.6 14.2v-2.4h1.1a.75.75 0 010 1.5h-1.1l1.2 .9" stroke="#0F6E56" stroke-width="1" fill="none" stroke-linecap="round"/></svg>',
@@ -3949,7 +3950,7 @@ const pcxVersOf = async c => { const sid = pkSid(c); if (!sid) return null;
   if (!(await PCXV)[sid]) return null;
   const m = await jsonOnce(_pcx, sid, `data/pcxvar/${encodeURIComponent(sid)}.json`);
   return m[pkNumKey(c)] || null; };
-const PCX_KIND = l => /tampon|staff|calendrier/i.test(l) ? 'event' : /non[- ]?holo/i.test(l) ? 'nonholo' : /reverse/i.test(l) ? 'reverse' : /cosmos/i.test(l) ? 'cosmos' : /cracked/i.test(l) ? 'cracked' : /master ?ball/i.test(l) ? 'masterball' : /pok[ée] ?ball/i.test(l) ? 'pokeball' : 'event';
+const PCX_KIND = l => /tampon|staff|calendrier/i.test(l) ? 'event' : /non[- ]?holo/i.test(l) ? 'nonholo' : /cosmos/i.test(l) ? 'cosmos' : /reverse/i.test(l) ? 'reverse' : /confetti/i.test(l) ? 'confetti' : /^m[ée]tal/i.test(l) ? 'cmv' : /cracked/i.test(l) ? 'cracked' : /master ?ball/i.test(l) ? 'masterball' : /pok[ée] ?ball/i.test(l) ? 'pokeball' : 'event';
 function pcxSpecs(c, specs, pcx){
   const pool = specs.slice(), out = [];
   for (const v of pcx){

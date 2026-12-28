@@ -154,6 +154,7 @@ if (jp){
   const KINDS = [
     [/ball league/i, 'event', s => `Tampon (${s})`], [/^game ?stop( (exclusive|promo))?$/i, 'event', 'Tampon (GameStop)'], [/^eb ?games( (exclusive|promo))?$/i, 'event', 'Tampon (EB Games)'],
     [/^gym$/i, 'event', 'Tampon (Pokémon TCG Gym)'], [/^non[- ]?holo$/i, 'nonholo', 'Non Holo'],
+    [/reverse cosmos/i, 'cosmos', 'Cosmos Reverse'], [/pok[eé]mon together/i, 'event', 'Tampon (Pokémon Ensemble)'],
     [/cosmos/i, 'cosmos', 'Holo Cosmos'], [/cracked ice/i, 'cracked', 'Holo Cracked Ice'],
     [/master ?ball/i, 'masterball', 'Reverse Master Ball'], [/^pok[eé] ?ball( pattern)?$/i, 'pokeball', 'Reverse Poké Ball'],
     [/energy symbol/i, 'energy', 'Reverse Énergie'],
