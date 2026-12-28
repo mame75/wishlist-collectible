@@ -178,7 +178,11 @@ if (jp){
     if (ab && !byAbbr[ab.toUpperCase()]) byAbbr[ab.toUpperCase()] = s.id;
     byName[nkey(s.name)] ||= s.id; } }));
   const g3 = (await get(`${P3}/groups`)).results;
-  const setOfGroup = g => byAbbr[String(g.abbreviation || '').toUpperCase()] || byName[nkey(String(g.name).replace(/^[A-Za-z0-9&.' ]+:\s*/, ''))] || byName[nkey(g.name)] || null;
+  // Promos de chaque bloc : noms de TCGplayer → extensions TCGdex (les sigles ne correspondent pas)
+  const PROMO = [[/^mega evolution promo|^ME: Mega Evolution Promo/i, 'mep'], [/scarlet & violet promo/i, 'svp'], [/sword & shield promo/i, 'swshp'], [/^SM Promos/i, 'smp'], [/^XY Promos/i, 'xyp'], [/^Black and White Promos/i, 'bwp'],
+    [/^HGSS Promos/i, 'hgssp'], [/^Diamond and Pearl Promos/i, 'dpp'], [/^Nintendo Promos/i, 'np'], [/^WoTC Promo/i, 'basep']], PROMOS = new Set(PROMO.map(x => x[1]));
+  console.log('groupes de promos :', g3.filter(g => /promo/i.test(g.name)).map(g => g.name + ' [' + g.abbreviation + ']').join(' · '));
+  const setOfGroup = g => (PROMO.find(([re]) => re.test(g.name)) || [])[1] || byAbbr[String(g.abbreviation || '').toUpperCase()] || byName[nkey(String(g.name).replace(/^[A-Za-z0-9&.' ]+:\s*/, ''))] || byName[nkey(g.name)] || null;
   const base = {};   // « nom|numéro complet » → id TCGdex (cartes normales des extensions)
   const specials = [], raws = [];   // raws : noms complets des produits (data/probe/tcgraw/<extension>.json), pour contrôler les versions avec Pokécardex
   const q3 = g3.slice();
@@ -208,7 +212,7 @@ if (jp){
   } }));
   { const R = {}; for (const x of raws){ const sid = base[`${x.name}|${x.num}`] || x.sid; if (sid) ((R[sid] ||= {})[numKey(x.num)] ||= []).push(x.row); }
     await rm('data/probe/tcgraw', { recursive: true, force: true }); await mkdir('data/probe/tcgraw', { recursive: true }); let n = 0;
-    for (const [sid, m] of Object.entries(R)){ for (const k of Object.keys(m)) if (m[k].length < 2 && !/\([^)]*[a-z]/i.test(m[k][0][1])) delete m[k]; if (Object.keys(m).length){ n++; await writeFile(`data/probe/tcgraw/${encodeURIComponent(sid)}.json`, JSON.stringify(m)); } }
+    for (const [sid, m] of Object.entries(R)){ for (const k of Object.keys(m)) if (!PROMOS.has(sid) && m[k].length < 2 && !/\([^)]*[a-z]/i.test(m[k][0][1])) delete m[k]; if (Object.keys(m).length){ n++; await writeFile(`data/probe/tcgraw/${encodeURIComponent(sid)}.json`, JSON.stringify(m)); } }
     console.log('noms complets :', n, 'extensions'); }
   const outv = {}; let linked = 0, lost = 0;
   for (const s of specials){
