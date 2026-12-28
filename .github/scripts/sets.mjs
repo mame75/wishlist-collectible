@@ -22,7 +22,8 @@ for (const l of ['fr', 'en', 'ja']){
 { const F = JSON.parse(await readFile('data/pkmfix.json', 'utf8').catch(() => '{}')), rd = async (l, s) => JSON.parse(await readFile(`data/sets/${l}/${s}.json`, 'utf8').catch(() => 'null'));
   for (const s of new Set([...Object.keys(F.en || {}), ...Object.keys(F.own || {})])){ const f = await rd('fr', s), e = await rd('en', s); if (!f) continue; const add = c => { if (c && !f.cards.some(x => x.id === c.id)) f.cards.push(c); };
     for (const n of (F.en || {})[s] || []) add(((e || {}).cards || []).find(x => x.localId === n)); for (const x of (F.own || {})[s] || []) add({ id: `${s}-${x.lid}`, localId: x.lid, name: x.name });
-    f.cards.sort((a, b) => String(a.localId).localeCompare(String(b.localId), undefined, { numeric: true })); await writeFile(`data/sets/fr/${s}.json`, JSON.stringify(f)); } }
+    f.cards.sort((a, b) => String(a.localId).localeCompare(String(b.localId), undefined, { numeric: true })); const h = [f, ...O.sets.fr.filter(x => x.id === s), ...(O.heads.fr[s] ? [O.heads.fr[s]] : []), ...Object.values(((O.series || {}).fr || {}).d || {}).flatMap(d => (d.sets || []).filter(x => x.id === s))]; for (const x of h) if (x.cardCount) x.cardCount = { ...x.cardCount, total: Math.max(x.cardCount.total || 0, f.cards.length) };
+    await writeFile(`data/sets/fr/${s}.json`, JSON.stringify(f)); } }
 const Y = await get('https://db.ygoprodeck.com/api/v7/cardsets.php'); if (Array.isArray(Y) && Y.length > 900) O.ygo = Y.map(x => [x.set_name, x.set_code, x.num_of_cards, x.tcg_date || '', x.set_image || 0]); else console.log('Yu-Gi-Oh! : liste incomplète, on garde la veille');
 console.log('Yu-Gi-Oh! :', O.ygo.length, 'extensions'); if (Y && Y[0]) console.log(JSON.stringify(Y[0]));
 await writeFile('data/sets/idx.json', JSON.stringify(O));

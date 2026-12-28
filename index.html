@@ -1500,9 +1500,9 @@ async function withRev(card){
 }
 const CUSTOM_IMG = { '2024sv-1': 'images/pokemon/2024sv-1.jpg' };
 // Corrections des cartes Pokémon contrôlées avec Pokécardex (data/pkmfix.json, lu aussi par find.mjs et sets.mjs) :
-//   base { id: [produit Cardmarket, produit TCGplayer] } quand TCGdex n'en donne pas ou donne celui d'une autre version ; name { id: nom français } ; img { id: visuel } ;
+//   rar { extension: rareté } (promos : TCGdex dit « Commune » pour les anciennes) ; base { id: [produit Cardmarket, produit TCGplayer] } quand TCGdex n'en donne pas ou donne celui d'une autre version ; name { id: nom français } ; img { id: visuel } ;
 //   en { extension: [numéros] } cartes sorties seulement en anglais ; own { extension: [cartes que TCGdex n'a pas] }
-let PKFIX = { base: {}, name: {}, img: {}, en: {}, own: {} };
+let PKFIX = { rar: {}, base: {}, name: {}, img: {}, en: {}, own: {} };
 const PKFIX_READY = fetch('data/pkmfix.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : null).then(j => { if (j){ PKFIX = { ...PKFIX, ...j }; Object.assign(CUSTOM_IMG, PKFIX.img); } }).catch(() => {});
 const ownPk = id => { const i = String(id).lastIndexOf('-'), sid = String(id).slice(0, i), o = (PKFIX.own[sid] || []).find(x => x.lid === String(id).slice(i + 1)); return o ? { sid, ...o } : null; };
 // Visuels absents de TCGdex (et de nos autres sources), repris de Dex : images/pokemon/<id>.webp
@@ -1798,7 +1798,7 @@ const API = {
       imgHi: c.image ? c.image + '/high.webp' : (CUSTOM_IMG[c.id] || null),
       set: c.set ? MERGED_NAME[c.set.id] || c.set.name : '', // cartes à lettre : « GRA » (énergies), « R/RGB » (Mew R/G/B de M6a), comme Pokécardex — pas « /103 »
       num: ((PCX_CARD[c.set && c.set.id] || {})[c.localId] || [])[1] || (/^[A-Za-z]+$/.test(c.localId || '') ? c.localId + (/^[RGB]$/.test(c.localId) && /^(Mew|ミュウ)$/.test(c.name || '') ? '/RGB' : '') : c.localId + (official ? '/' + official : '')),
-      rarity: /^(none|sans raret[ée])$/i.test(c.rarity || '') || !c.rarity ? (PCX_RAR[c.set && c.set.id] || '') : c.rarity,
+      rarity: (lang !== 'ja' && PKFIX.rar[c.set && c.set.id]) || (/^(none|sans raret[ée])$/i.test(c.rarity || '') || !c.rarity ? (PCX_RAR[c.set && c.set.id] || '') : c.rarity),
       // Aquapolis / Skyridge : les H01…H32 n'existent qu'en Holo (Dex, Pokécardex ; TCGdex donne à tort une Reverse à H21 Cizayox)
       variants: c.set && /^ecard[23]$/.test(c.set.id) && /^H\d+$/.test(c.localId) ? { holo: true, normal: false, reverse: false }
         : c.variants && !Array.isArray(c.variants) ? { holo: !!c.variants.holo, normal: !!c.variants.normal, reverse: !!c.variants.reverse } : undefined,
@@ -1820,7 +1820,7 @@ const API = {
     const has = x => x.image || CUSTOM_IMG[x.id] ? 1 : 0;
     return list.filter(b => !isPocketCard(b.id)).map(b => ({id:b.id, name:b.name, image:b.image})).sort((a, b) => has(b) - has(a));
   },
-  pkmCard(id, lang){ return cached(`${/^dx:/.test(id) ? 'pdx11' : 'pc69'}:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
+  pkmCard(id, lang){ return cached(`${/^dx:/.test(id) ? 'pdx11' : 'pc70'}:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
   async _pkmCard(id, lang){
     if (/^dx:/.test(id)) return dexCard(id);
     await PKFIX_READY; const own = lang !== 'ja' && ownPk(id);
