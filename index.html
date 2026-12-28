@@ -3969,13 +3969,13 @@ async function loadSpecials(c){
   // Relevé complet (chaque version avec son produit) : rien d'autre à chercher ; prix du guide Cardmarket du produit
   if (pcx && (!pcx.length || pcx.some(Array.isArray))){ const sp = pcxSpecs(c, [], pcx);
     await Promise.all(sp.map(async x => { const g = x.cmPid ? await cmpgOf('pkm', x.cmPid).catch(() => null) : null; x.price = g ? g[0] ?? g[4] ?? g[3] ?? null : null; }));
-    c.pcx = pcx; return c.spec = await plus(sp); }
+    c.pcx = pcx; c.spec = await plus(sp); c.spec.pcx = pcx; return c.spec; }
   const list = sid && TCGPV && TCGPV[sid] ? ((await tcgpvSet(sid))[pkNumKey(c)] || []).slice().sort((a, b) => b[3] - a[3]) : [];
   const seen = new Set(), out = [];
   for (const [k, l, pid, photo] of list){ const lab = specLabel(k, l); if (seen.has(k + lab)) continue; seen.add(k + lab);
     out.push({ k: 's' + pid, kind: k, label: lab, pid, img: photo ? `${TCGP}${pid}_400w.jpg` : null, imgHi: photo ? `${TCGP}${pid}_in_1000x1000.jpg` : null, price: await tpPrice(pid) }); }
   out.push(...await cmFamilySpecs(c).catch(() => []));
-  if (pcx){ c.pcx = pcx; return c.spec = await plus(pcxSpecs(c, out, pcx)); }
+  if (pcx){ c.pcx = pcx; c.spec = await plus(pcxSpecs(c, out, pcx)); c.spec.pcx = pcx; return c.spec; }
   return c.spec = await plus(out);
 }
 // Versions relevées sur Pokécardex (data/pcxvar/<extension>.json : numéro → versions autres que « Standard »), la référence
@@ -4033,7 +4033,8 @@ function famSpecs(c, me, rows, price){
 }
 function pkVars(c){
   if (!c || c.game !== 'pkm' || !c.prices) return [];
-  const v = c.variants, out = [];
+  // Le relevé suit la liste des versions : une fiche rouverte ne reprenait que celle-ci, et une « Reverse » inexistante revenait (28/12/2026)
+  const v = c.variants, out = [], pcx = c.pcx || (c.spec && c.spec.pcx);
   if ((c.editions || []).length){
     c.editions.forEach(e => out.push({ k: e, price: c.edPrices ? c.edPrices[e] ?? null : (e === c.editions[0] ? c.prices.normal : null), img: c.edImgs && c.edImgs[e] ? c.edImgs[e].lo : null }));
   } else {
@@ -4043,7 +4044,7 @@ function pkVars(c){
     if (N && H && /^(sv|me)\d/.test(c.id)) /^(peu )?commune$|^(un)?common$/i.test(c.rarity || '') ? H = false : c.rarity ? N = false : 0;
     if (N && H && (c.spec || []).some(s => s.kind === 'nonholo')) N = false;   // la version sans foil des decks a sa propre pastille
     // Relevé de Pokécardex : une seule version « Standard » ; pour une promo, la pastille dit « Promo » (TCGdex ne sait pas toujours si elle est holo)
-    if (c.pcx){ if (N && H) N = false; else if (!N && !H) N = true; }
+    if (pcx){ if (N && H) N = false; else if (!N && !H) N = true; }
     const pr = !H && /^promo$/i.test(c.rarity || '') && rarIcon(c.rarity, rarCtx(c));
     if (N) out.push({ k: 'normal', price: c.prices.normal, ...(pr ? { label: rarLabel(c.rarity, rarCtx(c)), icon: pr, own: true } : {}) });
     // TCGdex note « holo » des communes qui n'existent en holo qu'en Holo Cosmos (decks, coffrets) : la pastille Cosmos suffit
@@ -4053,7 +4054,7 @@ function pkVars(c){
       // Vraie Normale + vraie Holo (Wizards, POP…) : la Holo est une version à part, sur le même produit Cardmarket (sinon, un clic revenait à la Normale)
       out.push({ k: 'holo', price: N ? null : c.prices.normal, ...(N ? { pid: 'holo', kind: 'holo', label: 'Holo', cmPid: c.cmId || null } : {}), ...own }); }
   }
-  if ((v ? v.reverse : c.prices.reverse != null) && !(c.pcx && !c.pcx.some(l => PCX_KIND(pcxL(l)) === 'reverse'))) out.push({ k: 'reverse', price: c.prices.reverse, img: c.revImg || null, imgHi: c.revImgHi || null });   // version connue même sans prix relevé
+  if ((v ? v.reverse : c.prices.reverse != null) && !(pcx && !pcx.some(l => PCX_KIND(pcxL(l)) === 'reverse'))) out.push({ k: 'reverse', price: c.prices.reverse, img: c.revImg || null, imgHi: c.revImgHi || null });   // version connue même sans prix relevé
   const all = out.concat(c.spec || []);
   // Une seule version (simple Normale) : la pastille porte la rareté de la carte (« C Commune ») plutôt que « Normale »
   if (all.length === 1 && (all[0].k === 'normal' || all[0].k === 'holo') && c.rarity){ const ctx = rarCtx(c), ic = rarIcon(c.rarity, ctx);
@@ -6825,7 +6826,7 @@ function fdVers(t, c, x, sid, own){
   for (const [k, l, pid, ph, p, cm] of x.s || []){ const label = specLabel(k, l); if (seen.has(k + label)) continue; seen.add(k + label);
     out.push({ k: 's' + pid, kind: k, label, pid, cmPid: cm || null, img: ph ? `${TCGP}${pid}_400w.jpg` : null, imgHi: ph ? `${TCGP}${pid}_in_1000x1000.jpg` : null, price: p || null }); }
   if (x.f){ const rows = x.f.map(([a, m, s, no, im, note, p]) => Object.assign([a, m, s, no, im, '', null, note], { p })); out.push(...famSpecs({ ...t, img: t.baseImg || t.img }, rows[0], rows.slice(1), r => r.p || null)); }
-  t.spec = x.p ? pcxSpecs(t, out, x.p) : out; if (x.p) t.pcx = x.p;
+  t.spec = x.p ? pcxSpecs(t, out, x.p) : out; if (x.p) t.pcx = t.spec.pcx = x.p;
 }
 async function fdYgo(){
   const [j, p, dates] = await Promise.all([fdJson('ygo'), fdJson('ygo-p'), getYgoDates().catch(() => null), YFIX_READY]); YDATES = dates || YDATES || {};
