@@ -1046,7 +1046,7 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 }
 .pic{pointer-events:auto;cursor:pointer;transition:transform .15s,opacity .15s}
 .pic::before{content:'';position:absolute;right:0;bottom:0;width:64px;height:48px;z-index:-1}   /* zone de clic plus large */
-.pic:hover{transform:scale(1.12)}
+.pic:not(.cs):hover{transform:scale(1.12)}
 .sabbr,.tprice .sabbr{color:#0a0b0e!important}   /* sigle Yu-Gi-Oh! en noir */
 /* Fiche : grande croix sans fond, dans les marges ; coins droits pour les Yu-Gi-Oh! */
 #cardScrim .mhead,#detScrim .mhead{top:32px;right:44px}
@@ -1194,7 +1194,7 @@ html.vfind{scrollbar-gutter:stable}html.vfind .topbar{display:none}html.vfind .p
 #fdc .fpr{margin-top:10px}#fdc .fpr .field{height:46px}#fdc .field.fq,#fdq{width:100%;height:46px;margin:0 0 10px;padding:0 16px;font-size:15px;font-weight:600;border-radius:13px}
 /* Voir plus / Afficher moins (28/12, demande d'Ivan) : toute la largeur, en jaune, pour ne pas se confondre avec les choix ; « moins » reste visible en bas pendant qu'on parcourt la liste */
 #fdc .fmore{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;margin:6px 0 2px;padding:0 14px;border:0;border-radius:12px;background:#2c2a1f;color:var(--accent);font:700 14.5px/1 Manrope,system-ui,sans-serif;box-shadow:none;cursor:pointer;transition:background-color .15s}
-#fdc .fmore:hover{background:#39361f}#fdc .fmore:focus-visible{outline:2px solid var(--accent);outline-offset:2px}#fdc .fmore.less{position:sticky;bottom:14px;z-index:5;box-shadow:0 0 0 6px #181b22,0 22px 0 6px #181b22}#fdc .fbody.fadeb{--fade:#181b22}
+#fdc .fmore:hover{background:#39361f}#fdc .fmore:focus-visible{outline:2px solid var(--accent);outline-offset:2px}#fdc .fmore.less{position:sticky;bottom:-8px;z-index:5;box-shadow:0 0 0 6px #181b22,0 22px 0 6px #181b22}#fdc .fbody.fadeb{--fade:#181b22}#fdc .fbody.fadeb::after{bottom:-24px;height:64px;margin-top:-64px}   /* -24 px : marge du bas de la colonne */
 .chip>svg{flex:none;width:17px;height:17px}.tbar .chip{gap:8px}
 #fdc .fdn{position:relative;padding-top:14px}.fdn svg{position:absolute;left:16px;top:28px;color:#a9afbd;pointer-events:none}#fdc .fdn #fdq{margin:0;padding-left:46px}#fdq::placeholder{color:#a9afbd;opacity:.5}
 .fdcount{font-family:var(--disp);font-size:22px;font-weight:700;letter-spacing:-.01em}
@@ -1210,7 +1210,10 @@ html.vfind{scrollbar-gutter:stable}html.vfind .topbar{display:none}html.vfind .p
 .fdi button{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;min-height:168px;padding:20px;border:0;border-radius:20px;background:#1d2028;color:var(--ink);text-align:left;overflow:hidden;cursor:pointer;transition:background-color .15s}
 .fdi button:hover{background:#262a33}.fdi button:focus-visible,.fdseg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .fdi b{position:relative;z-index:1;font-family:var(--disp);font-size:18px;font-weight:600;letter-spacing:-.01em}.fdi small{position:relative;z-index:1;font-size:14px;color:#a9afbd}
-.fdi .fan{position:absolute;right:16px;top:18px;display:flex;flex-direction:row-reverse}.fdi .fan img{width:62px;aspect-ratio:63/88;object-fit:cover;border-radius:4px;margin-left:-26px;box-shadow:0 6px 14px -4px rgba(0,0,0,.7);background:#262a33}
+.fdi b,.fdi small{max-width:56%}.fdi button{min-height:180px}
+/* Une grande carte de travers, coupée par les bords (28/12, demande d'Ivan ; avant : trois petites) */
+.fdi .fic{position:absolute;right:-12px;top:22px;width:46%;max-width:176px;aspect-ratio:63/88;border-radius:4.5%/3.2%;overflow:hidden;background:#262a33;transform:rotate(9deg);box-shadow:0 18px 34px -10px rgba(0,0,0,.8);transition:transform .2s}.fdi button:hover .fic{transform:rotate(7deg) translateY(-5px)}.fdi .fic img{width:100%;height:100%;object-fit:cover;display:block}
+@media(prefers-reduced-motion:reduce){.fdi .fic{transition:none}}
 .fdt{margin:0 0 4px;font-family:var(--disp);font-size:22px}.fdt+p{margin:0 0 20px;color:#a9afbd;font-size:15px}
 @media(max-width:1000px){
   .fdg{display:block}#fdr .fdf{display:inline-flex}
@@ -1221,7 +1224,7 @@ html.vfind{scrollbar-gutter:stable}html.vfind .topbar{display:none}html.vfind .p
 }
 @media(max-width:900px){nav{grid-template-columns:repeat(5,1fr)}html.vfind .panel>.wrap{padding-top:20px}nav button{font-size:11px}}
 @media(max-width:640px){.fdbar{grid-template:"n t" auto "c c" auto/minmax(0,1fr) auto;gap:10px 7px;align-items:center;margin-bottom:16px}.fdbar .fdcount{font-size:18px;line-height:42px;white-space:nowrap}.fdbar .fact{min-height:0}.fdbar .tr{gap:7px}.fdbar .tb{padding:0 11px;gap:0}.fdbar .tb span,.fdbar .vmode span{display:none}.fdbar .vmode button{padding:0 8px}}
-@media(max-width:640px){#fdr.wgrid .results.clean.float{grid-template-columns:repeat(2,minmax(0,1fr))}.fdi{grid-template-columns:1fr}.fdi button{min-height:132px}.fdi .fan img{width:54px;margin-left:-24px}.fdh{margin-bottom:18px;gap:10px}.fdh .ptitle{width:100%;margin-bottom:4px}#main>.fdh .fdseg{width:100%}#main>.fdh .fdseg button{flex:1;height:38px;padding:0 6px}}
+@media(max-width:640px){#fdr.wgrid .results.clean.float{grid-template-columns:repeat(2,minmax(0,1fr))}.fdi{grid-template-columns:1fr}.fdi button{min-height:132px}.fdi .fic{width:40%}.fdh{margin-bottom:18px;gap:10px}.fdh .ptitle{width:100%;margin-bottom:4px}#main>.fdh .fdseg{width:100%}#main>.fdh .fdseg button{flex:1;height:38px;padding:0 6px}}
 @media(prefers-reduced-motion:reduce){#fdc,html.fdopen #fdc{transition:none}}
 /* ===== Home (26/12, maquette « piste A » validée par Ivan) : dernières extensions en grand, vues récemment, blocs ===== */
 html.vhome{scrollbar-gutter:stable}
@@ -1377,7 +1380,8 @@ html.vshare header,html.vshare .topbar{display:none}html.vshare .panel{margin:va
 :is(#rgrid,#grid) .tcap{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:11px;min-width:0;text-align:left}
 :is(#rgrid,#grid) .tcap .cn{font-size:15px;font-weight:700;line-height:1.3;color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 :is(#rgrid,#grid) .tcap .cs{display:block;height:auto;max-width:100%;margin:0;font-size:13.5px;font-weight:500;line-height:1.35;color:#a9afbd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}:is(#rgrid,#grid) .tcap .cs:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-:is(#rgrid,#grid) .tcap .cs .sicon{display:inline-block;height:15px;width:auto;max-width:26px;margin:0 6px 0 0;vertical-align:-2.5px;object-fit:contain}
+:is(#rgrid,#grid) .tcap .cs{padding:2px 0 2px 2px;margin:-2px 0 -2px -2px}   /* place pour le contour blanc des symboles, sinon coupé */
+:is(#rgrid,#grid) .tcap .cs .sicon{display:inline-block;height:15px;width:auto;max-width:26px;margin:0 6px 0 1px;vertical-align:-2.5px;object-fit:contain}
 :is(#rgrid,#grid).results .tcap .cs .sabbr{display:inline-block;height:auto;min-width:0;margin:0 6px 0 0;padding:2.5px 4px;border-radius:4px;background:#d5d9e2;font:800 10px/1 Manrope,system-ui,sans-serif;letter-spacing:.02em;vertical-align:1px}
 :is(#rgrid,#grid).results.clean .tcap .tprice{display:flex;align-items:center;gap:8px;max-width:100%;margin:3px 0 0;padding:0}:is(#rgrid,#grid).results.clean .tcap .tprice b{font-size:17px;line-height:1.2}
 :is(#rgrid,#grid).results.clean .tcap .bdg{display:block;position:static;min-width:0;padding:4px 7px;border-radius:6px;background:#2c313c;color:#d5d9e2;font-size:11.5px;font-weight:700;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:none}
@@ -3069,7 +3073,7 @@ function tileHTML(it, i){
   const c = it.cond && CONDS.find(([k]) => k === it.cond), set = setTitle(it.set || '');
   return `<button class="tile" data-i="${i}" aria-label="${esc(it.name)}">
     ${imgBox(it, false, '')}
-    <div class="tcap"><span class="cn">${esc(it.name)}</span>${set ? `<span class="pic cs" role="button" title="Ouvrir l'extension ${esc(set)}">${esc(set)}</span>` : ''}
+    <div class="tcap"><span class="cn">${esc(it.name)}</span>${set ? `<span class="pic cs" role="button" aria-label="Ouvrir l'extension ${esc(set)}">${esc(set)}</span>` : ''}
       <span class="tprice"><b>${eur(shownPrice(it))}</b>${it.graded && shownPrice(it) > 0 ? '<small class="tid">idéal</small>' : ''}${p ? chip(yRarAb(p), rarTxt(p.rarity) + yEaTxt(p)) : chip(v, v)}</span>
       <span class="tw">${langsOf(it).map(l => flagImg(l, langLabel(it.game, l))).join('')}${it.graded ? chip(`${it.grader || ''} ${it.grade || ''}`.trim(), 'Carte gradée') : c ? chip(c[0], c[1]) : ''}${it.qty > 1 ? chip(`× ${it.qty}`, `${it.qty} exemplaires`) : ''}</span></div>
   </button>`;
@@ -4367,7 +4371,7 @@ const verBdg = c => { const x = c._vk && pkVars(c).find(y => y.k === c._vk), p =
 // Petit symbole de l'extension devant son nom (28/12, demande d'Ivan) ; Yu-Gi-Oh! n'a pas de symboles : le sigle
 const capIcon = c => { const h = c.yg ? ygoAbbr((c.yg.prints[0] || {}).code, '') : c.game === 'pkm' ? symHTML(pkSid(c), c.set || '') : ''; return /^</.test(h) ? h.replace(/ title="[^"]*"/, '').replace(/ alt="[^"]*"/, ' alt=""') : ''; };
 const tileCap = (c, price, vers) => { const e = c.yg ? c.yg.set : c.set ? setTitle(c.set) : (c.prints || []).length === 1 ? c.prints[0].set || '' : '';
-  return `<div class="tcap"><span class="cn">${esc(c.name)}</span>${e ? `<span class="pic cs" role="button" title="Ouvrir l'extension ${esc(e)}">${capIcon(c)}${esc(e)}</span>` : ''}<span class="tprice">${c.yg && c.yg.ocg && price == null ? '' : `<b>${eur(price)}</b>`}${vers ? verBdg(c) : ''}</span></div>`; };
+  return `<div class="tcap"><span class="cn">${esc(c.name)}</span>${e ? `<span class="pic cs" role="button" aria-label="Ouvrir l'extension ${esc(e)}">${capIcon(c)}${esc(e)}</span>` : ''}<span class="tprice">${c.yg && c.yg.ocg && price == null ? '' : `<b>${eur(price)}</b>`}${vers ? verBdg(c) : ''}</span></div>`; };
 function resultTiles(cards, mk, sset, vers){
   return `<div class="results clean float${sset ? ' setg' : ''}" id="rgrid">${cards.map((c, i) => { const any = sset && hasCard(ownKey(sset.g, sset.x.name, c.id, ygCode(c)));
       const f = c.game === 'pkm' ? (c._vk && pkVars(c).find(x => x.k === c._vk)) || varFirst(c) : null; return `
@@ -6941,9 +6945,9 @@ function fdShow(D, keep){
   if (!fdOn()){
     const used = new Set();
     box.innerHTML = `<div class="tbar" style="align-items:flex-start"><div><h2 class="fdt">Par où commencer ?</h2><p>${D.tiles.length.toLocaleString('fr-FR')} cartes ${GAMES[D.g].label} ${D.jp ? 'japonaises' : 'internationales'}. Choisis un filtre, ou pars d'une idée.</p></div><div class="tr">${fb}</div></div>
-      <div class="fdi">${fdIdeas(D).map(([t, s, o], i) => { const l = fdRun(D, { q: '', f: {}, min: '', max: '', how: o.min === '100' ? 'down' : 'new', ...o }, false, false).out, sets = new Set(), im = [];
-        for (const [x] of l){ const e = x.yg ? x.yg.set : x.set; if (!x.img || sets.has(e) || used.has(x._n)) continue; sets.add(e); used.add(x._n); im.push(x.img); if (im.length === 3) break; }
-        return l.length ? `<button type="button" data-i="${i}"><span class="fan" aria-hidden="true">${im.map(u => `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`).join('')}</span><b>${esc(t)}</b><small>${esc(s)}</small></button>` : ''; }).join('')}</div>`;
+      <div class="fdi">${fdIdeas(D).map(([t, s, o], i) => { const l = fdRun(D, { q: '', f: {}, min: '', max: '', how: o.min === '100' ? 'down' : 'new', ...o }, false, false).out, ok = x => x.img && !used.has(x._n), st = x => 's:' + (x.yg ? x.yg.set : x.set),
+          c = (l.find(([x]) => ok(x) && !used.has(st(x))) || l.find(([x]) => ok(x)) || [])[0]; if (c) used.add(c._n).add(st(c));   // une carte et une extension différentes par idée
+        return l.length ? `<button type="button" data-i="${i}">${c ? `<span class="fic" aria-hidden="true">${hImg(c.imgHi || c.img, false, c)}</span>` : ''}<b>${esc(t)}</b><small>${esc(s)}</small></button>` : ''; }).join('')}</div>`;
     box.querySelector('.fdi').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; fdReset(); const o = fdIdeas(D)[+b.dataset.i][2]; Object.assign(fd, JSON.parse(JSON.stringify({ f: {}, min: '', max: '', ...o }))); if ($('#fdmin')){ $('#fdmin').value = fd.min; $('#fdmax').value = fd.max; } fdShow(D); };
     $('#fdF').onclick = () => fdPan(true); return; }
   const n = r.out.length, chips = [...(fd.q.trim() ? [['q', '', `« ${fd.q.trim()} »`]] : []), ...Object.entries(fd.f).flatMap(([k, l]) => l.map(x => [k, x, (FL[k + '|' + x] || { t: x }).t])),
