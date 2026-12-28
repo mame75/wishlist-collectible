@@ -4003,8 +4003,8 @@ function pkVars(c){
     if (N) out.push({ k: 'normal', price: c.prices.normal });
     // TCGdex note « holo » des communes qui n'existent en holo qu'en Holo Cosmos (decks, coffrets) : la pastille Cosmos suffit
     if (H && !(N && (c.spec || []).some(s => s.kind === 'cosmos'))){
-      // Carte qui n'existe qu'en holo (Ultra Rare, Illustration rare…) : la pastille porte le nom et l'icône de sa rareté
-      const own = !N && c.rarity ? { label: rarLabel(c.rarity, rarCtx(c)), icon: rarIcon(c.rarity, rarCtx(c)) || null } : {};
+      // Carte qui n'existe qu'en holo (Ultra Rare, Illustration rare…) : la pastille porte le nom et l'icône de sa rareté ; simple Rare : « Holo »
+      const own = !N && c.rarity && !/^rare$/i.test(c.rarity) ? { label: rarLabel(c.rarity, rarCtx(c)), icon: rarIcon(c.rarity, rarCtx(c)) || null } : {};
       // Vraie Normale + vraie Holo (Wizards, POP…) : la Holo est une version à part, sur le même produit Cardmarket (sinon, un clic revenait à la Normale)
       out.push({ k: 'holo', price: N ? null : c.prices.normal, ...(N ? { pid: 'holo', kind: 'holo', label: 'Holo', cmPid: c.cmId || null } : {}), ...own }); }
   }
