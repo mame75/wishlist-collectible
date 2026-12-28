@@ -1738,10 +1738,26 @@ const dFr = (d, month = 'long') => d ? new Date(d).toLocaleDateString('fr-FR', {
 // data/ygsets.json (refait chaque jour) : nom → [nombre de cartes différentes, carte de couverture, cartes si extension regroupée]
 let ygInfoP = null;
 const ygInfo = () => ygInfoP ||= fetch('data/ygsets.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+/* Listes gardées sur l'appareil (28/12, accord d'Ivan) : data/ver donne l'empreinte de chaque liste ; celle déjà gardée (Cache Storage) est relue sans téléchargement tant que l'empreinte n'a pas changé.
+   Une liste n'est gardée que si elle correspond à son empreinte (mise en ligne en cours, téléchargement coupé). Sans réseau : la dernière version gardée. Stockage refusé (navigation privée) : téléchargement, comme avant */
+const VERP = {}, verOf = k => VERP[k] ||= fetch(`data/ver/${k}.json`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => { delete VERP[k]; return null; });
+let LCP = null; const lists0 = () => LCP ||= Promise.resolve().then(() => window.caches ? caches.open('wlc-listes') : null).catch(() => null);
+async function listJson(f){
+  const url = `data/${f}.json`, [V, C] = await Promise.all([verOf(/^find\/(pkj|ygj)/.test(f) ? 'jp' : 'find'), lists0()]), h = V && V[f], kept = async (u, o) => { try { const r = C && await C.match(u, o); return r ? await r.json() : null; } catch (e){ return null; } };
+  const own = h ? await kept(`${url}?v=${h}`) : V ? null : await kept(url, { ignoreSearch: true }); if (own) return own;
+  try { const r = await fetch(h ? `${url}?v=${h}` : `${url}?h=${Math.floor(Date.now() / 36e5)}`, C && h ? { cache: 'no-store' } : {}); if (!r.ok) throw new Error(f);
+    const b = await r.arrayBuffer(); if (C && h) listKeep(C, url, h, b); return JSON.parse(new TextDecoder().decode(b)); }
+  catch (e){ const old = await kept(url, { ignoreSearch: true }); if (old) return old; throw e; }
+}
+async function listKeep(C, url, h, b){
+  try { const d = [...new Uint8Array(await crypto.subtle.digest('SHA-1', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 12); if (d !== h) return;
+    const p = new URL(url, location.href).pathname; for (const k of await C.keys()) if (new URL(k.url).pathname === p) await C.delete(k);
+    await C.put(`${url}?v=${h}`, new Response(b, { headers: { 'Content-Type': 'application/json' } })); } catch (e){}   // place insuffisante : simplement pas gardée
+}
 /* Extensions copiées chaque jour sur le site (28/12, accord d'Ivan ; data/sets, sets.mjs) : listes, séries et cartes de TCGdex, extensions de YGOPRODeck.
    Lues à la place de ces deux bases, sans rien changer au reste du code ; fichier absent = la base elle-même, comme avant */
 let SIDXP = null;
-const setIdx = () => SIDXP ||= fetch('data/sets/idx.json?h=' + Math.floor(Date.now() / 36e5)).then(r => { if (!r.ok) throw new Error('idx'); return r.json(); }).catch(() => { SIDXP = null; return {}; });
+const setIdx = () => SIDXP ||= listJson('sets/idx').catch(() => { SIDXP = null; return {}; });
 async function localAPI(url){
   let m;
   if (/\/cardsets\.php$/.test(url)){ const y = (await setIdx()).ygo; return y && y.length ? y.map(([a, b, c, d, e]) => ({ set_name: a, set_code: b, num_of_cards: c, tcg_date: d, ...(e ? { set_image: e } : {}) })) : undefined; }
@@ -6663,7 +6679,7 @@ const FD_RNG = [['', '5', 'Moins de 5 €'], ['5', '20', '5 à 20 €'], ['20', 
 const FD_SORT = [['new', 'Plus récentes'], ['down', 'Prix décroissant'], ['up', 'Prix croissant'], ['rar', 'Rareté'], ['name', 'Nom']];
 const fdSort = () => { const v = (state.sort || {}).f; return fdSorts((FD[fdK()] || {}).d).some(x => x[0] === v) ? v : 'new'; };
 const fdOn = () => !!norm(fd.q) || num(fd.min) != null || num(fd.max) != null || Object.values(fd.f).some(l => l.length);
-const fdJson = f => fetch(`data/find/${f}.json?h=${Math.floor(Date.now() / 36e5)}`).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
+const fdJson = f => listJson('find/' + f);
 const fdK = () => fd.g + (fd.m === 'jp' ? 'j' : '');   // liste affichée : pkm, ygo (international), pkmj, ygoj (Japon)
 const fdGame = g => FD[g] ||= ({ pkm: fdPkm, ygo: fdYgo, pkmj: fdPkj, ygoj: fdYgj })[g]().then(d => { FD[g].d = d; return d; }).catch(e => { delete FD[g]; throw e; });
 
