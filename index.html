@@ -132,14 +132,21 @@ select.field option{background:var(--surface)}
 /* Grand visuel (ajout, fiche) : l'image garde ses vraies proportions, sans recadrage ni bandes */
 .detail > .img{align-self:start}
 .detail .img:has(img){aspect-ratio:auto;background:none}
-.detail .img:has(img) .ph{display:none}
+.detail .img:has(img):not(.vok){aspect-ratio:63/88}.detail .img:has(img) .ph{background:none}
 .detail .img img{height:auto}
 .img .ph{position:absolute;inset:0;display:grid;place-items:center;padding:12px;text-align:center;color:var(--muted);font-size:12px;
-  background:radial-gradient(circle at 50% 42%,#20232b 0 20%,transparent 21%),repeating-linear-gradient(135deg,#15171d 0 8px,#121419 8px 16px);border:0;border-radius:0}
+  background:#191c24;border:0;border-radius:0}
 .img .ph span{display:grid;gap:4px;background:rgba(7,8,10,.86);padding:9px 11px;border-radius:10px}
 .img .ph b{color:var(--ink);font-size:13px;line-height:1.2}
 .img .ph small{font-size:11px}
 .img .ph em{font-style:normal;font-size:10px;opacity:.8}
+/* Visuel en cours de chargement (28/12, demande d'Ivan) : petit rond qui tourne ; « Visuel indisponible » seulement quand toutes les sources ont échoué.
+   .vok : visuel affiché · .vko : aucun visuel trouvé · .vno : pas d'adresse au départ (cherchée ensuite ; texte après 6 s si rien ne vient) */
+.img .ph>span,.img .ph::before{grid-area:1/1}.img .ph>span{visibility:hidden}.img.vko .ph>span{visibility:visible}.img.vko .ph::before{content:none}.img.vok .ph{display:none}
+.img .ph::before{content:'';width:clamp(20px,18%,34px);aspect-ratio:1;border-radius:50%;border:3px solid rgba(255,255,255,.13);border-top-color:#c3c8d2;box-sizing:border-box;opacity:0;animation:vspin .8s linear infinite,vin .2s .15s forwards}
+.img.vno .ph::before{animation:vspin .8s linear infinite,vin .2s .15s forwards,vout 0s 6s forwards}.img.vno .ph>span{animation:vshow 0s 6s forwards}
+@keyframes vspin{to{transform:rotate(1turn)}}@keyframes vin{to{opacity:1}}@keyframes vout{to{opacity:0}}@keyframes vshow{to{visibility:visible}}
+@media(prefers-reduced-motion:reduce){.img .ph::before{animation-duration:2.4s,.2s!important}}
 .badges{position:absolute;z-index:3;left:7px;top:7px;right:7px;display:flex;gap:4px;flex-wrap:wrap}
 .bdg{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(7,8,10,.82);color:#fff;border:0;backdrop-filter:blur(4px)}
 .bdg.grade{margin-left:auto;background:var(--accent);color:var(--accent-ink);}
@@ -2728,7 +2735,7 @@ function imgBox(c, hi, badges){
   const fb0 = hi ? (c.baseImgHi || c.baseImg) : c.baseImg, fb = src !== src0 ? src0 : fb0;   // image de secours si celle-ci ne s'affiche pas
   const info = [c.set, c.num || c.printCode].filter(Boolean).join(' · ');
   const fx = src && c.holo && (c.holo === src0 || c.holo === c.img) ? holoKind(c.holoR) : '';
-  return `<div class="img${fx ? ' holo fx-' + fx : ''}${c.game === 'pkm' ? ' pk' : ''}">${fx ? HOLO_LAYERS[fx] || '' : ''}
+  return `<div class="img${fx ? ' holo fx-' + fx : ''}${c.game === 'pkm' ? ' pk' : ''}${src ? '' : ' vno'}">${fx ? HOLO_LAYERS[fx] || '' : ''}
     ${src ? `<img src="${esc(src)}" alt="${hi ? esc(c.name) : ''}" ${hi ? '' : 'loading="lazy"'} referrerpolicy="no-referrer"
       ${c.game === 'pkm' && (c.editions || []).length > 1 && !c.userImg ? `data-ed="${esc(c.edition || c.editions[0])}"${Object.entries(c.edImgs || {}).map(([e, x]) => ` data-ed-${e}="${esc(hi ? x.hi : x.lo)}"`).join('')}` : ''}
       ${fb && fb !== src ? `data-fb="${esc(fb)}"` : ''}${src0 && src !== src0 && fb0 && fb0 !== src0 ? ` data-fb2="${esc(fb0)}"` : ''}${c.game === 'pkm' && c.id && !c.userImg && !/^tcgpj-/.test(c.id) ? ` data-cid="${esc(c.id)}" data-clang="${esc(c.lang || 'fr')}"${hi ? ' data-hi="1"' : ''}` : ''}
@@ -5457,7 +5464,7 @@ async function openEditions(prints, selKey, onPick, nameEn, lang, owner, box){
     const img = arts[code] && arts[code].img;
     if (!img || tok !== edToken) return;
     document.querySelectorAll(`#edgrid .ed[data-code="${CSS.escape(code)}"] .img`).forEach(box => {
-      if (!box.querySelector('img')) box.insertAdjacentHTML('afterbegin', `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">`);
+      if (!box.querySelector('img')) box.insertAdjacentHTML('afterbegin', `<img src="${esc(img)}" alt="" loading="lazy" onerror="wlcImgKo(this)">`);
     });
   });
 }
@@ -5520,14 +5527,18 @@ function altImg(id, lang){
     return tp || {};
   });
 }
+// Visuel affiché : le rond de chargement disparaît ; plus aucune source : « Visuel indisponible »
+document.addEventListener('load', e => { const i = e.target, b = i.tagName === 'IMG' && i.parentElement; if (b && b.classList.contains('img')){ b.classList.add('vok'); b.classList.remove('vko'); } }, true);
+window.wlcImgKo = img => { const b = img.parentElement; img.remove(); if (b){ b.classList.remove('vok'); b.classList.add('vko'); } };
 window.wlcImgFail = img => {
   const box = img.parentElement, { cid, clang, hi } = img.dataset;
-  img.remove();
-  if (!cid || !box) return;
+  if (!cid || !box){ wlcImgKo(img); return; }
+  img.remove(); box.classList.remove('vok');
   altImg(cid, clang || 'fr').then(a => {
     if (a && a.lo && !box.querySelector('img'))
-      box.insertAdjacentHTML('afterbegin', `<img src="${esc(hi ? a.hi : a.lo)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`);
-  }).catch(() => {});
+      box.insertAdjacentHTML('afterbegin', `<img src="${esc(hi ? a.hi : a.lo)}" alt="" referrerpolicy="no-referrer" onerror="wlcImgKo(this)">`);
+    else if (!box.querySelector('img')) box.classList.add('vko');
+  }).catch(() => box.classList.add('vko'));
 };
 // Scan Bulbagarden Archives d'après le nom anglais, l'extension et le numéro (« MewCrownZenithGG10.jpg »)
 function archiveImg(id){
