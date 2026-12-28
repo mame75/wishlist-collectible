@@ -14,8 +14,9 @@ j = json.load(open('data/find/pkj.json'))
 U += [('ja', j['sets'][c[0]][2], str(c[1])) for c in j['c'] if len(c) > 8 and c[8] == 't']
 url = lambda u: f'https://assets.tcgdex.net/{u[0]}/{u[1]}/{urllib.parse.quote(u[2])}/low.webp'
 def bas(im):
-    # part de la hauteur, depuis le bas, où chaque ligne est transparente ou d'une seule couleur
-    im = im.convert('RGBA').resize((48, 66)); px = im.load(); w, h = im.size; n = 0; ref = None
+    # part de la hauteur, depuis le bas : bande transparente (dès 1,5 %), ou bande d'une seule couleur (dès 7 %, une bordure normale en fait 4 à 5)
+    im = im.convert('RGBA'); w, h = im.size; a = im.getchannel('A').crop((w // 8, 0, w - w // 8, h)).getbbox(); vide = 0 if a is None else 1 - a[3] / h
+    im = im.resize((48, 66)); px = im.load(); w, h = im.size; n = 0; ref = None
     for y in range(h - 1, -1, -1):
         L = [px[x, y] for x in range(4, w - 4)]
         if all(a[3] < 40 for a in L): n += 1; continue
@@ -24,7 +25,7 @@ def bas(im):
         if ref is None: ref = L[0]
         if max(abs(L[0][k] - ref[k]) for k in range(3)) > 10: break
         n += 1
-    return n / h
+    return max(n / h if n / h > .07 else 0, vide if vide > .015 else 0)
 def one(u):
     for i in range(3):
         try:
@@ -36,9 +37,9 @@ def one(u):
     return u, None
 def run(l):
     with cf.ThreadPoolExecutor(12) as ex: return list(ex.map(one, l))
-R = run(U); ko = [(u, b) for u, b in R if b is not None and b > .07]
+R = run(U); ko = [(u, b) for u, b in R if b is not None and b > 0]
 # scan anglais des cartes françaises coupées : entier ?
 E = run([('en', u[1], u[2]) for u, b in ko if u[0] == 'fr'])
-out = {'n': len(U), 'ko': [[*u, round(b, 2)] for u, b in ko], 'en': [[*u, None if b is None else round(b, 2)] for u, b in E], 'err': [list(u) for u, b in R if b is None]}
+out = {'n': len(U), 'ko': [[*u, round(b, 3)] for u, b in ko], 'en': [[*u, None if b is None else round(b, 3)] for u, b in E], 'err': [list(u) for u, b in R if b is None]}
 json.dump(out, open('data/probe/cutimg.json', 'w'), ensure_ascii=False)
 print(out['n'], 'images ·', len(ko), 'à voir ·', len(out['err']), 'non lues')
