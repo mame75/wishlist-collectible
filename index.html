@@ -4758,13 +4758,13 @@ async function openSet(g, x){
   if (g === 'pkm'){
     s.pkmBusy = true; s.ygoAll = [];
     const sl = x.lang || 'fr';
-    const d = /^dx:/.test(x.id) ? null : await cached(`pset:${sl === 'fr' ? '' : sl + ':'}${x.id}`, () => API.getJSON(`https://api.tcgdex.net/v2/${sl}/sets/${encodeURIComponent(x.id)}`)).catch(() => null);
+    const d = /^dx:/.test(x.id) ? null : await cached(`pset2:${sl === 'fr' ? '' : sl + ':'}${x.id}`, () => API.getJSON(`https://api.tcgdex.net/v2/${sl}/sets/${encodeURIComponent(x.id)}`)).catch(() => null);
     if (tok !== s.token) return;
     const grp = sl === 'ja' ? 'asia' : 'intl';
     s.groups[grp].briefs = letterOrder(((d && d.cards) || []).map(b => ({ id: b.id, name: b.name, image: b.image, lang: sl })));
     // Extensions regroupées : leurs cartes avant les cartes à lettre (Mew R/G/B), dans l'ordre de Pokécardex
     for (const sub of SET_MERGE[x.id] || []){
-      const e = await cached(`pset:${sl === 'fr' ? '' : sl + ':'}${sub}`, () => API.getJSON(`https://api.tcgdex.net/v2/${sl}/sets/${encodeURIComponent(sub)}`)).catch(() => null);
+      const e = await cached(`pset2:${sl === 'fr' ? '' : sl + ':'}${sub}`, () => API.getJSON(`https://api.tcgdex.net/v2/${sl}/sets/${encodeURIComponent(sub)}`)).catch(() => null);
       if (tok !== s.token) return;
       const ord = PCX_ORDER[sub] || [], rk = b => { const i = ord.indexOf(String(b.id).split('-').pop()); return i < 0 ? 999 : i; };
       const add = ((e && e.cards) || []).map(b => ({ id: b.id, name: b.name, image: b.image, lang: sl })).sort((a, b) => rk(a) - rk(b));
