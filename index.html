@@ -1728,7 +1728,9 @@ const YADD = { '10000000': [{ code: 'JMP-EN004', set: SJ, rarity: 'Secret Rare',
 const YOWN = [{ id: 990000001, name: 'NEYMAR JR', type: 'Token', race: '', card_images: [{ image_url: 'images/yugioh/EFC1-ENTKN.webp', image_url_small: 'images/yugioh/EFC1-ENTKN.webp' }],
   card_sets: [{ set_name: 'EFootball collaboration cards', set_code: 'EFC1-ENTKN', set_rarity: 'Normal Parallel Rare' }] }];
 // Date d'une impression : celle de son numéro de magazine d'origine, pas celle de la série regroupée
-const yDate = (dates, p) => p ? (dates || {})[p.from ? yDec(p.from).toLowerCase() : p.set] || '' : '';
+// Édition OCG : sa date japonaise (OCGD), pas celle d'une extension TCG du même nom
+let OCGD = null;
+const yDate = (dates, p) => p && p.ocg && OCGD ? OCGD[p.set] || '' : p ? (dates || {})[p.from ? yDec(p.from).toLowerCase() : p.set] || '' : '';
 // Dates que YGOPRODeck n'a pas ou donne fausses, d'après Yugipedia (data/ydates.json, refait chaque semaine) ; « 2004-12 » ou « 2004 » quand le jour n'est pas connu
 let yFixP = null;
 const yFixDates = () => yFixP ||= fetch('data/ydates.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : {}).catch(() => ({}));
@@ -2640,7 +2642,7 @@ async function printArt(code){
 }
 let ygoDates = null;
 // Dates de sortie des extensions OCG (Yugipedia, data/find/ygj-d.json) : une extension TCG du même nom a une autre date
-let ocgDP = null; const ocgDates = () => ocgDP ||= fdJson('ygj-d').catch(() => { ocgDP = null; return {}; });
+let ocgDP = null; const ocgDates = () => ocgDP ||= fdJson('ygj-d').then(d => OCGD = d).catch(() => { ocgDP = null; return {}; });
 async function getYgoDates(){
   if (ygoDates) return ygoDates;
   const list = await cached('ysets5', () => Promise.all([API.getJSON('https://db.ygoprodeck.com/api/v7/cardsets.php'), yFixDates()])
@@ -3309,24 +3311,41 @@ function mergeIntl(fr, en){
 }
 
 
-/* Barre de recherche : cartes internationales prises dans les listes du site (data/find, comme la page Recherche), sans attendre les bases extérieures (27/12, accord d'Ivan).
-   Celles-ci ne servent plus qu'en complément (cartes sorties seulement au Japon, toutes nouvelles cartes) ou si une liste ne se charge pas */
+/* Barre de recherche : cartes internationales, puis japonaises (28/12, accord d'Ivan), prises dans les listes du site (data/find, comme la page Recherche), sans attendre les bases extérieures (27/12, accord d'Ivan).
+   Celles-ci ne servent plus qu'en complément (toutes nouvelles cartes, recherche écrite en japonais) ou si une liste ne se charge pas */
 const nRank = (n, q) => n === q ? 0 : n.startsWith(q) ? 1 : 2, SQ_MAX = 60;
 async function pkmLocal(q0){
   const [D, E] = await Promise.all([fdGame('pkm'), fdJson('pkm-en').catch(() => ({}))]);
-  if (!D.en){ D.en = true; const N = E.v === D.v ? E.n : []; D.tiles.forEach(t => { t._e = N[t._k] ? norm(N[t._k]) : t._n; t._en = N[t._k] || t.name; }); }
+  if (!D.en){ D.en = true; const N = E.v === D.v ? E.n : []; D.tiles.forEach(t => { t._f = t._n; t._e = N[t._k] ? norm(N[t._k]) : t._n; t._en = N[t._k] || t.name; }); }
+  return pkMatch(D.tiles, q0);
+}
+async function pkjLocal(q0){
+  const D = await fdGame('pkmj'); if (!D.en){ D.en = true; D.tiles.forEach(t => { t._f = norm(t.name); t._en = t.nameEn || t.name; t._e = norm(t._en); }); }
+  return pkMatch(D.tiles, q0);
+}
+function pkMatch(T, q0){
   // « Mew étoile », « Mew delta » : symboles difficiles à taper
   const q = q0.replace(/(^|[^\p{L}])(gold\s*star|star|[ée]toile)(?!\p{L})/giu, '$1 ☆').replace(/(^|[^\p{L}])delta(?!\p{L})/giu, '$1 δ'), sy = q.match(/[☆δ]/), nq = norm(q); if (!nq) return [];
-  const ok = t => !sy || t.name.includes(sy[0]) || t._en.includes(sy[0]), T = D.tiles, fr = T.filter(t => t._n.includes(nq) && ok(t)), en = T.filter(t => t._e.includes(nq) && ok(t));
-  const m = new Map(fr.map(t => [t, nRank(t._n, nq)])); en.forEach(t => { if (!m.has(t)) m.set(t, nRank(t._e, nq) + .5); });
+  const ok = t => !sy || t.name.includes(sy[0]) || t._en.includes(sy[0]), fr = T.filter(t => t._f.includes(nq) && ok(t)), en = T.filter(t => t._e.includes(nq) && ok(t));
+  const m = new Map(fr.map(t => [t, nRank(t._f, nq)])); en.forEach(t => { if (!m.has(t)) m.set(t, nRank(t._e, nq) + .5); });
   // Nom français cherché : aussi les extensions qui n'existent qu'en anglais (Dracaufeu → Charizard)
-  if (fr.length && !en.length){ const ref = fr.find(t => t._n === nq) || [...fr].sort((a, b) => a.name.length - b.name.length)[0], e = norm(ref._en.replace(/\s*(ex|EX|GX|V|VMAX|VSTAR)$/, '')); if (e.length > 2) T.forEach(t => { if (!m.has(t) && t._e.includes(e) && ok(t)) m.set(t, nRank(t._e, e)); }); }
-  if (!m.size){ const w = q.split(/\s+/).map(norm).filter(Boolean); if (w.length > 1) T.forEach(t => { if (w.every(x => t._n.includes(x)) || w.every(x => t._e.includes(x))) m.set(t, 2); }); }
+  if (fr.length && !en.length){ const ref = fr.find(t => t._f === nq) || [...fr].sort((a, b) => a.name.length - b.name.length)[0], e = norm(ref._en.replace(/\s*(ex|EX|GX|V|VMAX|VSTAR)$/, '')); if (e.length > 2) T.forEach(t => { if (!m.has(t) && t._e.includes(e) && ok(t)) m.set(t, nRank(t._e, e)); }); }
+  if (!m.size){ const w = q.split(/\s+/).map(norm).filter(Boolean); if (w.length > 1) T.forEach(t => { if (w.every(x => t._f.includes(x)) || w.every(x => t._e.includes(x))) m.set(t, 2); }); }
   return [...m].sort((a, b) => a[1] - b[1] || !a[0].img - !b[0].img || a[0]._i - b[0]._i).map(([t]) => ({ id: t.id, lang: t.lang, name: t.name, image: t.img, t }));
 }
+const ygKeys = C => C.forEach(c => { c._f = c.noLocalName ? '' : norm(c.name); c._e = norm(c.nameEn || c.name); });
 async function ygoLocal(q){
-  const D = await fdGame('ygo'), nq = norm(q), C = D.cards; if (!D.ids){ D.ids = new Set(C.map(c => String(c.id))); C.forEach(c => { c._f = c.noLocalName ? '' : norm(c.name); c._e = norm(c.nameEn || c.name); }); }
-  if (!nq) return { l: [], n: 0, ids: D.ids };
+  const D = await fdGame('ygo'); if (!D.ids){ D.ids = new Set(D.cards.map(c => String(c.id))); ygKeys(D.cards); }
+  const all = ygMatch(D.cards, q); return { l: all.slice(0, SQ_MAX).map(c => ({ ...c, prints: c.prints.map(p => ({ ...p })) })), n: all.length, ids: D.ids };
+}
+// Éditions japonaises des cartes trouvées, et cartes sorties seulement au Japon qui répondent à la recherche
+async function ygjLocal(q, l){
+  const [D, J] = await Promise.all([fdGame('ygo'), fdGame('ygoj')]); if (!J.by){ J.by = new Map(J.cards.map(c => [String(c.id), c.ocgPrints])); J.only = J.cards.filter(c => c._only); ygKeys(J.only); }
+  l.forEach(c => ocgSet(c, (J.by.get(String(c.id)) || []).map(p => ({ ...p }))));
+  const add = ygMatch([...D.cards, ...J.only], q).filter(c => c._only).slice(0, SQ_MAX).map(c => ({ ...c, prints: [] })); add.forEach(c => ocgSet(c, c.ocgPrints.map(p => ({ ...p })))); return { add, ids: J.by };
+}
+function ygMatch(C, q){
+  const nq = norm(q); if (!nq) return [];
   let loc = C.filter(c => c._f && c._f.includes(nq)); const L = new Set(loc);
   // Cartes sans nom français : trouvées par le nom anglais, ou par sa traduction (« Magicien Sombre » → « Dark Magician »)
   const ens = [...new Set(loc.filter(c => c._e !== nq).map(c => c._e))].sort((a, b) => a.length - b.length).slice(0, 3);
@@ -3335,7 +3354,7 @@ async function ygoLocal(q){
   if (loc.length){ const fam = more.filter(c => c._f).map(c => c._e); more = more.filter(c => !c._f && !fam.some(f => c._e.startsWith(f))); }
   if (!loc.length && !more.length){ const w = q.split(/\s+/).map(norm).filter(Boolean); if (w.length > 1) more = C.filter(c => w.every(x => c._f.includes(x)) || w.every(x => c._e.includes(x))); }
   const rk = c => c._f.includes(nq) ? nRank(c._f, nq) : c._e.includes(nq) ? nRank(c._e, nq) + .5 : 2, all = [...loc, ...more].map((c, i) => [c, rk(c), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]);
-  return { l: all.slice(0, SQ_MAX).map(([c]) => ({ ...c, prints: c.prints.map(p => ({ ...p })) })), n: all.length, ids: D.ids };
+  return all.map(x => x[0]);
 }
 $('#sq').addEventListener('focus', () => ['pkm', 'ygo'].forEach(g => { if (gOn(g)) fdGame(g).catch(() => {}); }));   // listes préparées dès qu'on clique dans la barre
 
@@ -3360,7 +3379,9 @@ async function searchPkm(tok){
       await loadMore('asia', tok);
     } else {
       const loc = await pkmLocal(s.q).catch(() => null); if (tok !== s.token) return;
-      if (loc){ s.groups.intl.briefs = loc; await loadMore('intl', tok); if (tok !== s.token) return; s.groups.intl.loaded = true; s.pkmBusy = false; renderResults(); findAsia(tok); return; }
+      if (loc){ s.groups.intl.briefs = loc; await loadMore('intl', tok); if (tok !== s.token) return; s.groups.intl.loaded = true; s.pkmBusy = false; s.groups.asia.loading = true; renderResults();
+        const jp = await pkjLocal(s.q).catch(() => null); if (tok !== s.token) return; if (!jp){ findAsia(tok); return; }   // liste japonaise du site ; TCGdex et Dex en secours
+        const g = s.groups.asia; g.briefs = jp; g.loading = false; g.loaded = true; if (s.groups.intl.shown >= s.groups.intl.briefs.length && jp.length) await loadMore('asia', tok); if (tok === s.token) renderResults(); return; }
       const [fr, en0] = await Promise.all([API.pkmSearch(s.q, 'fr'), API.pkmSearch(s.q, 'en').catch(() => [])]);
       // Recherche « traduite » : nom anglais des premiers résultats français (ex. Dracaufeu → Charizard)
       let en = en0;
@@ -3385,14 +3406,16 @@ async function searchYgo(tok){
   const s = search;
   if (hasCJK(s.q)){ s.ygoAll = []; return; }
   s.ygoLoading = true;
-  const next = l => { prepEa(l).then(ch => { if (ch && tok === s.token) renderResults(); }).catch(() => {}); findYgoOcg(tok, l); showExtendedArt(l, tok).finally(() => loadYgoTrends(l, tok)); };
+  const next = (l, jp) => { prepEa(l).then(ch => { if (ch && tok === s.token) renderResults(); }).catch(() => {}); if (!jp) findYgoOcg(tok, l); showExtendedArt(l, tok).finally(() => loadYgoTrends(l, tok)); };
   const loc = await ygoLocal(s.q).catch(() => null); if (tok !== s.token) return;
   if (loc){
-    s.ygoAll = loc.l; s.ygoTot = loc.n; if (loc.l.length){ s.ygoLoading = false; renderResults(); next(loc.l); }
-    // Complément : cartes absentes de la liste (Japon seulement, toutes nouvelles) ; tant pis si la base est lente
-    const x = await Promise.race([API.ygoSearch(s.q, 'fr').catch(() => null), new Promise(r => setTimeout(r, loc.l.length ? 60000 : 9000, null))]); if (tok !== s.token) return;
-    if (!x && !loc.l.length) s.fail = 'ygo';
-    const add = (x || []).filter(c => !loc.ids.has(String(c.id))); s.ygoLoading = false; if (add.length) s.ygoAll = [...s.ygoAll, ...add]; if (add.length || !loc.l.length) renderResults(); if (add.length) next(add);
+    s.ygoAll = loc.l; s.ygoTot = loc.n; s.ocgLoading = true; if (loc.l.length){ s.ygoLoading = false; renderResults(); next(loc.l, true); }
+    const J = await ygjLocal(s.q, loc.l).catch(() => null); if (tok !== s.token) return; s.ocgLoading = false;
+    if (!J){ if (loc.l.length) findYgoOcg(tok, loc.l); } else { if (J.add.length){ s.ygoAll = [...s.ygoAll, ...J.add]; s.ygoLoading = false; next(J.add, true); } if (s.ygoAll.length) renderResults(); }
+    // Complément : cartes absentes des deux listes (toutes nouvelles) ; tant pis si la base est lente
+    const x = await Promise.race([API.ygoSearch(s.q, 'fr').catch(() => null), new Promise(r => setTimeout(r, s.ygoAll.length ? 60000 : 9000, null))]); if (tok !== s.token) return;
+    if (!x && !s.ygoAll.length) s.fail = 'ygo';
+    const add = (x || []).filter(c => !loc.ids.has(String(c.id)) && !(J && J.ids.has(String(c.id)))); s.ygoLoading = false; if (add.length) s.ygoAll = [...s.ygoAll, ...add]; if (add.length || !s.ygoAll.length) renderResults(); if (add.length) next(add);
     return; }
   try { s.ygoAll = await API.ygoSearch(s.q, 'fr'); } catch(e){ s.ygoAll = []; if (tok === s.token) s.fail = 'ygo'; }
   if (tok !== s.token) return;
@@ -3400,19 +3423,18 @@ async function searchYgo(tok){
 }
 
 // Yu-Gi-Oh! OCG : cartes trouvées qui ont des éditions japonaises (Yugipedia), cherchées en arrière-plan
+// Carte uniquement OCG : son illustration étendue (Ultra Rare de préférence) passe en premier
+function ocgSet(c, l){
+  c.ocgPrints = l || []; if ((c.prints || []).length || c.eaPick) return;
+  const ea = c.ocgPrints.filter(p => p.ea && p.img), pick = ea.find(p => /^ultra rare$/i.test(p.rarity)) || ea[0];
+  if (pick) Object.assign(c, { eaChecked: true, eaPick: pick, baseImg: c.baseImg || c.img, baseImgHi: c.baseImgHi || c.imgHi, img: pick.img, imgHi: pick.img });
+}
 async function findYgoOcg(tok, l){
   const s = search, all = l || s.ygoAll || [];
   s.ocgLoading = true;
   await mapLimit(all, 4, async c => {
     if (tok !== s.token) return;
-    const jp = await ocgPrints(c.nameEn || c.name).catch(() => []);
-    c.ocgPrints = jp || [];
-    // Carte uniquement OCG : son illustration étendue (Ultra Rare de préférence) passe en premier
-    if (!(c.prints || []).length && !c.eaPick){
-      const ea = c.ocgPrints.filter(p => p.ea && p.img);
-      const pick = ea.find(p => /^ultra rare$/i.test(p.rarity)) || ea[0];
-      if (pick) Object.assign(c, { eaChecked: true, eaPick: pick, baseImg: c.baseImg || c.img, baseImgHi: c.baseImgHi || c.imgHi, img: pick.img, imgHi: pick.img });
-    }
+    ocgSet(c, await ocgPrints(c.nameEn || c.name).catch(() => []));
     if (tok === s.token) reRender();
   });
   if (tok !== s.token) return;
@@ -6667,14 +6689,14 @@ async function fdPkj(){
   return fdIndex('pkm', tiles, pkPrints, { jp: true });
 }
 async function fdYgj(){
-  const [j, D, dates] = await Promise.all([fdJson('ygj'), fdGame('ygo'), ocgDates()]), by = new Map(D.cards.map(c => [String(c.id), c])), U = 'https://images.ygoprodeck.com/images/', tiles = [];
+  const [j, D, dates] = await Promise.all([fdJson('ygj'), fdGame('ygo'), ocgDates()]), by = new Map(D.cards.map(c => [String(c.id), c])), U = 'https://images.ygoprodeck.com/images/', tiles = [], cards = [];
   j.c.forEach(([id, prints, en, fr, ty, ra, at, lv]) => { let c = by.get(String(id));
     if (!c){ if (!en) return; c = API.ygoNorm({ id, name: fr || en, name_en: en, type: j.type[ty], race: j.race[ra], attribute: j.attr[at], level: typeof lv === 'number' ? lv : null, linkval: typeof lv === 'string' ? +lv.slice(1) : 0,
       card_images: [{ image_url: `${U}cards/${id}.jpg`, image_url_small: `${U}cards_small/${id}.jpg` }], card_sets: [] }, 'fr'); if (!fr) c.noLocalName = true; c._only = true; }
     const ocgPrints = prints.map(([s, code, r, f, ea]) => ({ code, set: j.sets[s], rarity: j.rar[r], ocg: true, ...(ea ? { ea: true } : {}), img: f ? `https://img.yugipedia.com/${f[0]}/${f.slice(0, 2)}/${encodeURIComponent(f.slice(2).replace(/ /g, '_'))}` : null }));
-    const nm = norm(c.name) + '|' + norm(c.nameEn || '');
-    for (const t of expandYgo([{ ...c, lang: 'fr', ocgPrints, eaPick: null }], 'asia')){ if (!t.yg) continue; t._d = dates[t.yg.set] || ''; t._s = 0; t._n = nm; t.yg.eaChecked = true; tiles.push(t); } });
-  return fdIndex('ygo', tiles, t => { const m = new Map(); t.yg.prints.forEach((x, i) => { const k = yVerKey(x); if (!m.has(k)) m.set(k, i); }); t._al = [...m.values()]; return t.yg.prints.map(x => ({ r: norm(x.rarity), p: null, ea: !!x.ea })); }, { jp: true, noPrice: true });
+    const nm = norm(c.name) + '|' + norm(c.nameEn || ''), k = { ...c, lang: 'fr', ocgPrints, eaPick: null }; cards.push(k);
+    for (const t of expandYgo([k], 'asia')){ if (!t.yg) continue; t._d = dates[t.yg.set] || ''; t._s = 0; t._n = nm; t.yg.eaChecked = true; tiles.push(t); } });
+  return fdIndex('ygo', tiles, t => { const m = new Map(); t.yg.prints.forEach((x, i) => { const k = yVerKey(x); if (!m.has(k)) m.set(k, i); }); t._al = [...m.values()]; return t.yg.prints.map(x => ({ r: norm(x.rarity), p: null, ea: !!x.ea })); }, { jp: true, noPrice: true, cards });
 }
 // Valeurs de chaque carte dans chaque catégorie, choix possibles (fixes) et ordre « plus récentes »
 function fdIndex(g, tiles, prints, more){
