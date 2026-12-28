@@ -1743,6 +1743,218 @@ null
 "np-40": [
 275513,
 87402
+],
+"basep-1": [
+275420,
+121772
+],
+"basep-2": [
+275421,
+85107
+],
+"basep-3": [
+275422,
+87414
+],
+"basep-4": [
+275423,
+88066
+],
+"basep-5": [
+275424,
+84909
+],
+"basep-6": [
+275425,
+83578
+],
+"basep-7": [
+275426,
+86309
+],
+"basep-8": [
+275427,
+87394
+],
+"basep-9": [
+275428,
+87395
+],
+"basep-10": [
+275429,
+87309
+],
+"basep-11": [
+275430,
+85074
+],
+"basep-12": [
+275431,
+87416
+],
+"basep-13": [
+275432,
+90311
+],
+"basep-14": [
+275433,
+87417
+],
+"basep-15": [
+275434,
+84422
+],
+"basep-16": [
+275435,
+84414
+],
+"basep-17": [
+275436,
+84638
+],
+"basep-18": [
+275437,
+89851
+],
+"basep-19": [
+275438,
+88862
+],
+"basep-20": [
+275439,
+88429
+],
+"basep-21": [
+275440,
+87557
+],
+"basep-22": [
+275441,
+83647
+],
+"basep-23": [
+275442,
+90713
+],
+"basep-24": [
+275443,
+null
+],
+"basep-25": [
+275444,
+85534
+],
+"basep-26": [
+275445,
+88068
+],
+"basep-27": [
+275446,
+88069
+],
+"basep-28": [
+275447,
+89643
+],
+"basep-29": [
+275448,
+87211
+],
+"basep-30": [
+275449,
+89928
+],
+"basep-31": [
+275450,
+84363
+],
+"basep-32": [
+275451,
+89353
+],
+"basep-33": [
+275452,
+88960
+],
+"basep-34": [
+275453,
+85270
+],
+"basep-35": [
+275454,
+88014
+],
+"basep-36": [
+275455,
+86259
+],
+"basep-37": [
+275456,
+86112
+],
+"basep-38": [
+275457,
+90215
+],
+"basep-39": [
+275458,
+87503
+],
+"basep-40": [
+275459,
+88213
+],
+"basep-41": [
+275460,
+86894
+],
+"basep-42": [
+275461,
+88240
+],
+"basep-43": [
+275462,
+86961
+],
+"basep-44": [
+275463,
+87043
+],
+"basep-45": [
+275464,
+88993
+],
+"basep-46": [
+275465,
+85111
+],
+"basep-47": [
+275466,
+87397
+],
+"basep-48": [
+275467,
+83648
+],
+"basep-49": [
+275468,
+89385
+],
+"basep-50": [
+275469,
+84143
+],
+"basep-51": [
+275470,
+88575
+],
+"basep-52": [
+275471,
+86120
+],
+"basep-53": [
+275472,
+89601
 ]
 },
 "name": {
@@ -1787,7 +1999,34 @@ null
 "np-28": "Arène de Championnat",
 "np-34": "Typhlosion",
 "np-35": "Pikachu δ Espèces Delta",
-"np-40": "Mew"
+"np-40": "Mew",
+"basep-1": "Pikachu",
+"basep-7": "Rondoudou",
+"basep-10": "Miaouss",
+"basep-11": "Évoli",
+"basep-12": "Mewtwo",
+"basep-13": "Florizarre",
+"basep-15": "Cool Porygon",
+"basep-16": "Erreur Informatique (Machine secrète des Rocket)",
+"basep-17": "Persian obscur",
+"basep-18": "Miaouss de la Team Rocket",
+"basep-19": "Abra de Morgane",
+"basep-27": "Pikachu",
+"basep-34": "Entei",
+"basep-40": "Centre Pokémon",
+"basep-41": "Stade de la chance",
+"basep-42": "Tour Pokémon",
+"basep-43": "Mackogneur",
+"basep-44": "Magmar",
+"basep-45": "Insécateur",
+"basep-46": "Élektek",
+"basep-47": "Mew",
+"basep-48": "Artikodin",
+"basep-49": "Ronflex",
+"basep-50": "Celebi",
+"basep-51": "Galopa",
+"basep-52": "Ho-Oh",
+"basep-53": "Suicune"
 },
 "img": {
 "svp-190": "https://cardtrader.com/uploads/blueprints/image/300049/show_pikachu-svp-190-no-stamp-sv-black-star-promos.jpg",
@@ -1854,6 +2093,35 @@ null
 "34",
 "35",
 "40"
+],
+"basep": [
+"1",
+"7",
+"10",
+"11",
+"12",
+"13",
+"15",
+"16",
+"17",
+"18",
+"19",
+"27",
+"34",
+"40",
+"41",
+"42",
+"43",
+"44",
+"45",
+"46",
+"47",
+"48",
+"49",
+"50",
+"51",
+"52",
+"53"
 ]
 },
 "own": {

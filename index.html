@@ -3911,7 +3911,7 @@ Object.assign(VICON, {
 });
 // Icônes de version reprises de Dex (data/var) : normale, holo, reverse, Poké Ball, Master Ball, balls, tampons, 1re édition
 const VIMG = { normal: 'normal', holo: 'holo', reverse: 'reverseHolo', pokeball: 'pokeBallHolo', masterball: 'masterBallHolo', '1st': 'firstEdition',
-  pday: 'pokemonDay', pcenter: 'pokemonCenter', staff: 'stamped', prerelease: 'stamped', event: 'stamped', nonholo: 'normal', alt: 'normal' };
+  pday: 'pokemonDay', pcenter: 'pokemonCenter', staff: 'stamped', prerelease: 'stamped', event: 'stamped', nonholo: 'normal', alt: 'normal', foil: 'holo' };
 const VMONO = new Set(['normal', 'holo', 'reverseHolo', 'stamped', 'firstEdition']);
 const vIcon = x => { const l = x.label || ''; let f = /rocket/i.test(l) ? 'teamRocketHolo' : VIMG[x.kind || x.k];
   if (!f && x.kind === 'ball') f = /sombre|dusk/i.test(l) ? 'duskBallHolo' : /love/i.test(l) ? 'loveBallHolo' : /copain|friend/i.test(l) ? 'friendBallHolo' : /rapide|quick/i.test(l) ? 'quickBallHolo' : null;
@@ -3962,7 +3962,7 @@ const pcxVersOf = async c => { const sid = pkSid(c); if (!sid) return null;
   if (!(await PCXV)[sid]) return null;
   const m = await jsonOnce(_pcx, sid, `data/pcxvar/${encodeURIComponent(sid)}.json`);
   return m[pkNumKey(c)] || null; };
-const PCX_KIND = l => /pok[ée]mon center/i.test(l) ? 'pcenter' : /^(description|sans tampon)/i.test(l) ? 'alt' : /tampon|staff|calendrier/i.test(l) ? 'event' : /non[- ]?holo/i.test(l) ? 'nonholo' : /cosmos/i.test(l) ? 'cosmos' : /reverse/i.test(l) ? 'reverse' : /confetti/i.test(l) ? 'confetti' : /^m[ée]tal/i.test(l) ? 'cmv' : /cracked/i.test(l) ? 'cracked' : /master ?ball/i.test(l) ? 'masterball' : /pok[ée] ?ball/i.test(l) ? 'pokeball' : 'event';
+const PCX_KIND = l => /pok[ée]mon center/i.test(l) ? 'pcenter' : /^(description|sans |avec code|mauvais|glossy)/i.test(l) ? 'alt' : /sequin|tinsel/i.test(l) ? 'foil' : /tampon|staff|calendrier/i.test(l) ? 'event' : /non[- ]?holo/i.test(l) ? 'nonholo' : /cosmos/i.test(l) ? 'cosmos' : /reverse/i.test(l) ? 'reverse' : /confetti/i.test(l) ? 'confetti' : /^m[ée]tal/i.test(l) ? 'cmv' : /cracked/i.test(l) ? 'cracked' : /master ?ball/i.test(l) ? 'masterball' : /pok[ée] ?ball/i.test(l) ? 'pokeball' : 'event';
 function pcxSpecs(c, specs, pcx){
   const pool = specs.slice(), out = [];
   for (const v of pcx){
