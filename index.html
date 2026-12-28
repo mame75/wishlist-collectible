@@ -2107,8 +2107,9 @@ async function specialCmPid(cmId, base, special){
   if (special.cmPid) return special.cmPid;   // tirage vendu à part chez Cardmarket (Shadowless, Métal…) : produit connu
   { const ct = special.pid ? await ctOf('pkm', special.pid) : null; if (ct) return ct; }   // CardTrader : exact
   if (!cmId) return null;
-  const adds = await cmAddOf(cmId); if (!adds) return null;
   if (base.spec === undefined) await loadSpecials(base).catch(() => []);
+  if ((base.pcx || []).some(Array.isArray)) return null;   // relevé complet : une version sans produit connu n'en a pas, on ne devine pas
+  const adds = await cmAddOf(cmId); if (!adds) return null;
   // Versions déjà reliées par CardTrader : on retire leurs produits ; le reste se range dans l'ordre V1, V2…
   // (motifs Poké Ball → autres Balls → Énergie → Master Ball, puis les autres versions — Holo Cosmos, tampons — ajoutées plus tard)
   const specs = pkVars(base).filter(x => x.pid), known = new Set(), rest = [];
