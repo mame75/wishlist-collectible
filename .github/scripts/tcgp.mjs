@@ -160,7 +160,7 @@ if (jp){
     [/energy symbol/i, 'energy', 'Reverse Énergie'],
     [/^(dusk|love|friend|quick|great|ultra|premier|heal|timer|nest|repeat|luxury|net|level|moon|fast|lure|heavy|dream|beast|safari|sport|park|dive|cherish) ball/i, 'ball', null],
     [/pok[eé]mon day/i, 'pday', 'Tampon Pokémon Day'], [/pre-?release/i, 'prerelease', 'Tampon avant-première'], [/\bstaff\b/i, 'staff', 'Tampon Staff'],
-    [/pok[eé]mon center/i, 'pcenter', 'Pokémon Center'], [/holiday calendar/i, 'event', 'Calendrier de l\'Avent'],
+    [/pok[eé]mon center/i, 'pcenter', 'Tampon (Pokémon Center)'], [/holiday calendar/i, 'event', 'Calendrier de l\'Avent'],
     [/\d+(st|nd|rd|th) (celebration|anniversary)/i, 'event', null],
     [/league|championship|regional|worlds|\bgym\b|stamp/i, 'event', null]
   ];
@@ -192,6 +192,7 @@ if (jp){
       const suf = [...p.name.matchAll(/\(([^)]+)\)/g)].map(m => m[1]).filter(s => !/^#?\d+$/.test(s));
       const kinds = suf.map(kindOf).filter(Boolean), pick = f => { const x = kinds.find(f); if (x){ kinds.splice(kinds.indexOf(x), 1); kinds.unshift(x); } };
       pick(x => /^Tampon \((GameStop|EB Games)/.test(x[1]));   // « (GameStop) (Cosmos Holo) » : le tampon distingue la version
+      if (/\[staff\]/i.test(p.name) && kinds[0]) kinds[0] = ['staff', `Staff (${kinds[0][1].replace(/^Tampon \(?|\)$/g, '')})`];   // « (Prerelease) [Staff] »
       // Relevé de Pokécardex (Aventures Ensemble, 28/12) : nom de l'extension imprimé sur la carte, tampon Play! Pokémon Prize Pack, année du calendrier
       for (const x of kinds){ const st = x[0] === 'event' && x[1].match(/^(.+?) stamp(ed)?$/i);
         if (st && Object.keys(byName).some(n => n === nkey(st[1]) || n === nkey(st[1]) + 's')) x[1] = 'Tampon (logo extension)';

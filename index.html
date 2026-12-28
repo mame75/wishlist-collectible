@@ -1498,7 +1498,10 @@ async function withRev(card){
   card.revImg = m[card.tpid] ? pcImg(m[card.tpid], 240) : null; card.revImgHi = m[card.tpid] ? pcImg(m[card.tpid], 1600) : null;
   return card;
 }
-const CUSTOM_IMG = { '2024sv-1': 'images/pokemon/2024sv-1.jpg' };
+const CUSTOM_IMG = { '2024sv-1': 'images/pokemon/2024sv-1.jpg',
+  'svp-190': 'https://cardtrader.com/uploads/blueprints/image/300049/show_pikachu-svp-190-no-stamp-sv-black-star-promos.jpg' };   // Pikachu 190 sans tampon
+// Carte de base reliée par TCGdex au produit d'une autre version (promos SVP, contrôlées avec Pokécardex) : [produit Cardmarket, produit TCGplayer] ; même liste dans find.mjs
+const BASE_CM = { 'svp-173': [805370, 610758], 'svp-190': [784938, null] };
 // Visuels absents de TCGdex (et de nos autres sources), repris de Dex : images/pokemon/<id>.webp
 'cel25cc-CC001 cel25cc-CC002 cel25cc-CC005 cel25cc-CC007 cel25cc-CC008 cel25cc-CC011 cel25cc-CC012 cel25cc-CC015 cel25cc-CC016 cel25cc-CC024 hgssp-HGSS18 mee-001 mee-002 mee-003 mee-004 mee-005 mee-006 mee-007 mee-008 mee-009 mee-010 mee-011 mee-012 mee-013 mee-014 mee-015 mee-016 sve-001 sve-002 sve-003 sve-004 sve-005 sve-006 sve-007 sve-008 sve-009 sve-010 sve-011 sve-012 sve-013 sve-014 sve-015 sve-016 sve-017 sve-018 sve-019 sve-020 sve-021 sve-022 sve-023 sve-024 swsh4.5sv-SV063 swsh4.5sv-SV064 swsh9tg-TG25 tk-dp-l-1 tk-dp-l-10 tk-dp-l-11 tk-dp-l-2 tk-dp-l-3 tk-dp-l-4 tk-dp-l-5 tk-dp-l-6 tk-dp-l-7 tk-dp-l-9 tk-dp-m-1 tk-dp-m-11 tk-dp-m-12 tk-dp-m-2 tk-dp-m-3 tk-dp-m-4 tk-dp-m-5 tk-dp-m-6 tk-dp-m-7 tk-dp-m-8 tk-dp-m-9 tk-sm-l-1 tk-sm-l-11 tk-sm-l-12 tk-sm-l-13 tk-sm-l-15 tk-sm-l-16 tk-sm-l-18 tk-sm-l-22 tk-sm-l-4 tk-sm-l-5 tk-sm-r-11 tk-sm-r-13 tk-sm-r-16 tk-sm-r-17 tk-sm-r-18 tk-sm-r-2 tk-sm-r-20 tk-sm-r-26 tk-sm-r-29 tk-sm-r-4 tk-sm-r-6 tk-xy-n-14 tk-xy-n-21 tk-xy-n-23 tk-xy-n-24 tk-xy-n-29 tk-xy-sy-23 tk-xy-sy-26 tk-xy-sy-28'.split(' ').forEach(id => { CUSTOM_IMG[id] = `images/pokemon/${id}.webp`; });
 const PAGE = 24;
@@ -1814,7 +1817,7 @@ const API = {
     const has = x => x.image || CUSTOM_IMG[x.id] ? 1 : 0;
     return list.filter(b => !isPocketCard(b.id)).map(b => ({id:b.id, name:b.name, image:b.image})).sort((a, b) => has(b) - has(a));
   },
-  pkmCard(id, lang){ return cached(`${/^dx:/.test(id) ? 'pdx11' : 'pc67'}:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
+  pkmCard(id, lang){ return cached(`${/^dx:/.test(id) ? 'pdx11' : 'pc68'}:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
   async _pkmCard(id, lang){
     if (/^dx:/.test(id)) return dexCard(id);
     const c = await this.getJSON(`https://api.tcgdex.net/v2/${lang}/cards/${encodeURIComponent(id)}`);
@@ -1984,6 +1987,8 @@ const API = {
           trend: { normal: g[0] && g[1] ? g[0] / g[1] - 1 : null, reverse: g[4] && g[5] ? g[4] / g[5] - 1 : null }, priceSrc: null });
       }
     }
+    if (BASE_CM[id] && lang !== 'ja'){ const [cm, tp] = BASE_CM[id], g = await cmpgOf('pkm', cm).catch(() => null);
+      Object.assign(card, { cmId: cm, cmShared: false, tpid: tp, priceSrc: null, prices: { normal: g ? g[0] ?? g[1] ?? null : null, reverse: null }, trend: { normal: g && g[0] && g[1] ? g[0] / g[1] - 1 : null, reverse: null } }); }
     return card;
   },
   /* --- Yu-Gi-Oh! : YGOPRODeck (prix Cardmarket en €) --- */
@@ -3883,8 +3888,8 @@ const VICON = {
   unl: '<svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 12c-1.3-1.6-2.4-2.3-3.4-2.3a2.3 2.3 0 000 4.6c1 0 2.1-.7 3.4-2.3zm0 0c1.3 1.6 2.4 2.3 3.4 2.3a2.3 2.3 0 000-4.6c-1 0-2.1.7-3.4 2.3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'
 };
 Object.assign(VICON, {
-  // Holo Cosmos : bulles du foil (demande d'Ivan, 28/12), au trait comme les autres icônes de version
-  cosmos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="8.6" cy="14.9" r="5.9" stroke-width="1.8"/><path d="M5.4 14.4a3.4 3.4 0 012.3-2.6" stroke-width="1.5"/><circle cx="17.4" cy="8.3" r="4.1" stroke-width="1.7"/><path d="M15.3 7.9a2.2 2.2 0 011.4-1.5" stroke-width="1.3"/><circle cx="9.3" cy="4.6" r="2.1" stroke-width="1.5"/><circle cx="18.7" cy="17.6" r="2.3" stroke-width="1.5"/><circle cx="3.6" cy="7.2" r="1.1" fill="currentColor" stroke="none"/></svg>',
+  // Holo Cosmos : petits ronds pleins, dans l'esprit de Pokécardex (demande d'Ivan, 28/12 ; bulles au trait essayées, trop « bulles d'eau »)
+  cosmos: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8.3" cy="14.7" r="4.7"/><circle cx="16.9" cy="8.1" r="3.4"/><circle cx="8.9" cy="5.4" r="2"/><circle cx="17" cy="17.4" r="2.4"/></svg>',
   confetti: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3.6" y="4" width="5.4" height="5.4" rx="1" transform="rotate(-14 6.3 6.7)"/><path d="M15.2 2.8l5.4 2.3-4.7 3.6z"/><path d="M10.2 10.4l5 .6-2 4.6z"/><rect x="16.6" y="12" width="4.4" height="4.4" rx=".9" transform="rotate(22 18.8 14.2)"/><path d="M3.4 14.6l4.6 1.2-3.4 3.6z"/><rect x="10.2" y="17.4" width="4" height="4" rx=".8" transform="rotate(-24 12.2 19.4)"/></svg>',
   cracked: '<svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="#B5D4F4"/><path d="M7 6l4 4-2 4 5 2-1 4M11 10l5-3M9 14l-2 3M14 16l3-1" stroke="#fff" stroke-width="1.1" fill="none" stroke-linejoin="round"/></svg>',
   pday: '<svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="13.5" r="5" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.4"/><path d="M12 10.7l.8 1.7 1.9.2-1.4 1.3.4 1.9-1.7-1-1.7 1 .4-1.9-1.4-1.3 1.9-.2z" fill="#BA7517"/></svg>',
@@ -3899,7 +3904,7 @@ Object.assign(VICON, {
 });
 // Icônes de version reprises de Dex (data/var) : normale, holo, reverse, Poké Ball, Master Ball, balls, tampons, 1re édition
 const VIMG = { normal: 'normal', holo: 'holo', reverse: 'reverseHolo', pokeball: 'pokeBallHolo', masterball: 'masterBallHolo', '1st': 'firstEdition',
-  pday: 'pokemonDay', pcenter: 'pokemonCenter', staff: 'stamped', prerelease: 'stamped', event: 'stamped', nonholo: 'normal' };
+  pday: 'pokemonDay', pcenter: 'pokemonCenter', staff: 'stamped', prerelease: 'stamped', event: 'stamped', nonholo: 'normal', alt: 'normal' };
 const VMONO = new Set(['normal', 'holo', 'reverseHolo', 'stamped', 'firstEdition']);
 const vIcon = x => { const l = x.label || ''; let f = /rocket/i.test(l) ? 'teamRocketHolo' : VIMG[x.kind || x.k];
   if (!f && x.kind === 'ball') f = /sombre|dusk/i.test(l) ? 'duskBallHolo' : /love/i.test(l) ? 'loveBallHolo' : /copain|friend/i.test(l) ? 'friendBallHolo' : /rapide|quick/i.test(l) ? 'quickBallHolo' : null;
@@ -3950,7 +3955,7 @@ const pcxVersOf = async c => { const sid = pkSid(c); if (!sid) return null;
   if (!(await PCXV)[sid]) return null;
   const m = await jsonOnce(_pcx, sid, `data/pcxvar/${encodeURIComponent(sid)}.json`);
   return m[pkNumKey(c)] || null; };
-const PCX_KIND = l => /tampon|staff|calendrier/i.test(l) ? 'event' : /non[- ]?holo/i.test(l) ? 'nonholo' : /cosmos/i.test(l) ? 'cosmos' : /reverse/i.test(l) ? 'reverse' : /confetti/i.test(l) ? 'confetti' : /^m[ée]tal/i.test(l) ? 'cmv' : /cracked/i.test(l) ? 'cracked' : /master ?ball/i.test(l) ? 'masterball' : /pok[ée] ?ball/i.test(l) ? 'pokeball' : 'event';
+const PCX_KIND = l => /pok[ée]mon center/i.test(l) ? 'pcenter' : /^(description|sans tampon)/i.test(l) ? 'alt' : /tampon|staff|calendrier/i.test(l) ? 'event' : /non[- ]?holo/i.test(l) ? 'nonholo' : /cosmos/i.test(l) ? 'cosmos' : /reverse/i.test(l) ? 'reverse' : /confetti/i.test(l) ? 'confetti' : /^m[ée]tal/i.test(l) ? 'cmv' : /cracked/i.test(l) ? 'cracked' : /master ?ball/i.test(l) ? 'masterball' : /pok[ée] ?ball/i.test(l) ? 'pokeball' : 'event';
 function pcxSpecs(c, specs, pcx){
   const pool = specs.slice(), out = [];
   for (const v of pcx){
@@ -4378,7 +4383,8 @@ const SET_MERGE = { '30th': ['30th-c'] };
 const MERGED_INTO = Object.fromEntries(Object.entries(SET_MERGE).flatMap(([t, l]) => l.map(x => [x, t])));
 const MERGED_NAME = { '30th-c': '30ᵉ Anniversaire' };
 // Noms et numéros de Pokécardex pour ces cartes (numéro d'origine : « Dracaufeu 4/102 »), dans l'ordre de Pokécardex
-const PCX_CARD = { '30th-c': {"014": ["Pikachu", "58/102"], "001": ["Dracaufeu", "4/102"], "005": ["Ondine", "18/132"], "015": ["Rondoudou d'Erika", "69/132"], "007": ["Farfuret", "25/111"], "024": ["Celebi Brillant", "106/105"], "029": ["Lugia", "149/147"], "002": ["Delcatty", "5/109"], "006": ["Tyranocif Obscur", "19/109"], "025": ["Cizayox ex", "108/115"], "003": ["Métalosse δ Espèces Delta", "11/113"], "022": ["Palkia Niv.X", "106/106"], "010": ["Créhelf", "43/146"], "011": ["Nostenfer G", "47/127"], "018": ["Ectoplasma", "94/102"], "019": ["Darkrai & Cresselia Légende", "99/102"], "020": ["Darkrai & Cresselia Légende", "100/102"], "021": ["N", "101/101"], "016": ["Rayquaza-EX", "85/124"], "004": ["Genesect-EX", "11/101"], "023": ["Méga Gardevoir-EX", "106/160"], "009": ["Amphinobi TURBO", "41/122"], "017": ["Solgaleo-GX", "89/149"], "013": ["Mouscoto-GX", "57/111"], "008": ["Pikachu et Zekrom-GX", "33/181"], "028": ["Zacian-V", "138/202"], "012": ["Raikou", "050/185"], "026": ["Mew-VMAX", "114/264"], "027": ["Arceus-VSTAR", "123/172"], "030": ["Magicarpe", "203/193"]} };
+const PCX_CARD = { svp: { '102': ['Mystherbe'], '213': ['Aligatueur'], '215': ['Salarsen ex'] },   // promos sorties seulement en anglais, noms de Pokécardex
+  '30th-c': {"014": ["Pikachu", "58/102"], "001": ["Dracaufeu", "4/102"], "005": ["Ondine", "18/132"], "015": ["Rondoudou d'Erika", "69/132"], "007": ["Farfuret", "25/111"], "024": ["Celebi Brillant", "106/105"], "029": ["Lugia", "149/147"], "002": ["Delcatty", "5/109"], "006": ["Tyranocif Obscur", "19/109"], "025": ["Cizayox ex", "108/115"], "003": ["Métalosse δ Espèces Delta", "11/113"], "022": ["Palkia Niv.X", "106/106"], "010": ["Créhelf", "43/146"], "011": ["Nostenfer G", "47/127"], "018": ["Ectoplasma", "94/102"], "019": ["Darkrai & Cresselia Légende", "99/102"], "020": ["Darkrai & Cresselia Légende", "100/102"], "021": ["N", "101/101"], "016": ["Rayquaza-EX", "85/124"], "004": ["Genesect-EX", "11/101"], "023": ["Méga Gardevoir-EX", "106/160"], "009": ["Amphinobi TURBO", "41/122"], "017": ["Solgaleo-GX", "89/149"], "013": ["Mouscoto-GX", "57/111"], "008": ["Pikachu et Zekrom-GX", "33/181"], "028": ["Zacian-V", "138/202"], "012": ["Raikou", "050/185"], "026": ["Mew-VMAX", "114/264"], "027": ["Arceus-VSTAR", "123/172"], "030": ["Magicarpe", "203/193"]} };
 const PCX_RAR = { '30th-c': 'Collection Classique' };   // TCGdex : « Sans Rareté » ; Pokécardex : « Secrète ». Même rareté que les rééditions du 25ᵉ anniversaire (26/12, choix d'Ivan)
 const PCX_ORDER = { '30th-c': ["014", "001", "005", "015", "007", "024", "029", "002", "006", "025", "003", "022", "010", "011", "018", "019", "020", "021", "016", "004", "023", "009", "017", "013", "008", "028", "012", "026", "027", "030"] };
 const BLOC_MOVE = { gym1: 'base', gym2: 'base', col1: 'hgss', np: 'ex', sve: 'nrj', mee: 'nrj', mfb: 'decks',
