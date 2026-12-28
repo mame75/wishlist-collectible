@@ -9,7 +9,7 @@ for c in p['c']:
     s, lid, fl = p['sets'][c[0]], str(c[1]), c[7]
     if not fl & 3: continue
     en = fl & 2 and (not fl & 1 or EN.match(s))
-    U.append(('en' if en else 'fr', p['path'][s], lid))
+    U.append(('en' if en else 'fr', p['path'][c[0]], lid))
 j = json.load(open('data/find/pkj.json'))
 U += [('ja', j['sets'][c[0]][2], str(c[1])) for c in j['c'] if len(c) > 8 and c[8] == 't']
 url = lambda u: f'https://assets.tcgdex.net/{u[0]}/{u[1]}/{urllib.parse.quote(u[2])}/low.webp'
