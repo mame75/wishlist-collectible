@@ -18,10 +18,11 @@ for (const l of ['fr', 'en', 'ja']){
   if (l !== 'ja'){ const L = await get(`${T}${l}/series`), D = {}; if (Array.isArray(L)) await pool(L.filter(s => s.id !== 'tcgp'), 6, async s => { const d = await get(`${T}${l}/series/${enc(s.id)}`); if (d) D[s.id] = { id: d.id, name: d.name, logo: d.logo, releaseDate: d.releaseDate, sets: (d.sets || []).map(brief) }; });
     const ok = Array.isArray(L) && L.filter(s => s.id !== 'tcgp').every(s => D[s.id]); if (!ok) console.log(l, 'séries incomplètes'); O.series[l] = ok ? { list: L.map(s => ({ id: s.id, name: s.name })), d: Object.fromEntries(L.filter(s => D[s.id]).map(s => [s.id, D[s.id]])) } : (old.series || {})[l]; }
   console.log(l, sets.length, 'extensions ·', Object.keys(O.heads[l]).length, 'en-têtes ·', n, 'cartes · non lues', bad); }
-// Promos Écarlate et Violet sorties seulement en anglais, absentes de la liste française (contrôlées avec Pokécardex, 28/12) : même liste dans find.mjs
-{ const rd = async l => JSON.parse(await readFile(`data/sets/${l}/svp.json`, 'utf8').catch(() => 'null')), f = await rd('fr'), e = await rd('en');
-  if (f && e){ for (const n of ['085', '102', '213', '214', '215']){ const c = e.cards.find(x => x.localId === n); if (c && !f.cards.some(x => x.id === c.id)) f.cards.push(c); }
-    f.cards.sort((a, b) => String(a.localId).localeCompare(String(b.localId), undefined, { numeric: true })); await writeFile('data/sets/fr/svp.json', JSON.stringify(f)); } }
+// Cartes sorties seulement en anglais ou absentes de TCGdex (data/pkmfix.json, contrôles avec Pokécardex, 28/12) : ajoutées à la liste française
+{ const F = JSON.parse(await readFile('data/pkmfix.json', 'utf8').catch(() => '{}')), rd = async (l, s) => JSON.parse(await readFile(`data/sets/${l}/${s}.json`, 'utf8').catch(() => 'null'));
+  for (const s of new Set([...Object.keys(F.en || {}), ...Object.keys(F.own || {})])){ const f = await rd('fr', s), e = await rd('en', s); if (!f) continue; const add = c => { if (c && !f.cards.some(x => x.id === c.id)) f.cards.push(c); };
+    for (const n of (F.en || {})[s] || []) add(((e || {}).cards || []).find(x => x.localId === n)); for (const x of (F.own || {})[s] || []) add({ id: `${s}-${x.lid}`, localId: x.lid, name: x.name });
+    f.cards.sort((a, b) => String(a.localId).localeCompare(String(b.localId), undefined, { numeric: true })); await writeFile(`data/sets/fr/${s}.json`, JSON.stringify(f)); } }
 const Y = await get('https://db.ygoprodeck.com/api/v7/cardsets.php'); if (Array.isArray(Y) && Y.length > 900) O.ygo = Y.map(x => [x.set_name, x.set_code, x.num_of_cards, x.tcg_date || '', x.set_image || 0]); else console.log('Yu-Gi-Oh! : liste incomplète, on garde la veille');
 console.log('Yu-Gi-Oh! :', O.ygo.length, 'extensions'); if (Y && Y[0]) console.log(JSON.stringify(Y[0]));
 await writeFile('data/sets/idx.json', JSON.stringify(O));

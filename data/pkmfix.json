@@ -1,0 +1,161 @@
+{
+"base": {
+"svp-173": [
+805370,
+610758
+],
+"svp-190": [
+784938,
+null
+],
+"mep-028": [
+850977,
+681244
+],
+"mep-055": [
+891870,
+709969
+],
+"mep-056": [
+891880,
+709970
+],
+"mep-057": [
+891888,
+709971
+],
+"mep-058": [
+891889,
+709972
+],
+"mep-059": [
+891890,
+709973
+],
+"mep-060": [
+891891,
+709974
+],
+"mep-061": [
+891892,
+709975
+],
+"mep-062": [
+891893,
+709976
+],
+"mep-063": [
+891894,
+709977
+],
+"mep-093": [
+894884,
+712963
+],
+"mep-111": [
+921287,
+730455
+],
+"mep-112": [
+921289,
+730453
+],
+"mep-113": [
+921291,
+730451
+],
+"mep-114": [
+921293,
+730130
+],
+"mep-117": [
+922655,
+731799
+],
+"mep-118": [
+921170,
+null
+],
+"mep-125": [
+927113,
+null
+],
+"mep-126": [
+927077,
+null
+],
+"mep-127": [
+926865,
+null
+],
+"mep-115": [
+923521,
+732591
+],
+"mep-116": [
+923539,
+731807
+],
+"mep-120": [
+903004,
+null
+]
+},
+"name": {
+"svp-102": "Mystherbe",
+"svp-213": "Aligatueur",
+"svp-215": "Salarsen ex"
+},
+"img": {
+"svp-190": "https://cardtrader.com/uploads/blueprints/image/300049/show_pikachu-svp-190-no-stamp-sv-black-star-promos.jpg",
+"mep-118": "https://cardtrader.com/uploads/blueprints/image/421351/show_421351-mega-rayquaza-ex-mep-118-mep-black-star-promos.webp",
+"mep-125": "https://cardtrader.com/uploads/blueprints/image/424948/show_424948-tynamo-mep-125-mep-black-star-promos.jpg",
+"mep-126": "https://cardtrader.com/uploads/blueprints/image/424947/show_424947-wimpod-mep-126-mep-black-star-promos.jpg",
+"mep-127": "https://cardtrader.com/uploads/blueprints/image/424130/show_424130-riolu-mep-127-mep-black-star-promos.jpg",
+"mep-120": "https://cardtrader.com/uploads/blueprints/image/417422/show_417422-celebratory-fanfare-mep-120-mep-black-star-promos.jpg"
+},
+"en": {
+"svp": [
+"085",
+"102",
+"213",
+"214",
+"215"
+],
+"mep": [
+"028",
+"093",
+"120"
+]
+},
+"own": {
+"mep": [
+{
+"lid": "118",
+"name": "Méga-Rayquaza ex",
+"en": "Mega Rayquaza ex"
+},
+{
+"lid": "125",
+"name": "Anchwatt",
+"en": "Tynamo",
+"types": [
+"Électrique"
+]
+},
+{
+"lid": "126",
+"name": "Sovkipou",
+"en": "Wimpod"
+},
+{
+"lid": "127",
+"name": "Riolu",
+"en": "Riolu",
+"types": [
+"Combat"
+]
+}
+]
+}
+}
