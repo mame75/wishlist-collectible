@@ -6718,6 +6718,7 @@ const fdGame = g => FD[g] ||= ({ pkm: fdPkm, ygo: fdYgo, pkmj: fdPkj, ygoj: fdYg
 const pkPrints = t => { const vs = pkVars(t), f = varFirst(t), P = vs.map(x => ({ r: null, p: x.price ?? null, ea: false, vk: x.k, img: x.img || null })), i = Math.max(0, vs.indexOf(vs.find(x => x.k === f.k)));
     if (P.every(x => x.p == null)) P[i].p = t.prices.normal; t._st = [i]; return P; };
 async function fdPkm(){
+  setIdx();   // nombre de cartes par extension : numéro complet sur la fiche ouverte tout de suite
   const [j, p, v, h] = await Promise.all([fdJson('pkm'), fdJson('pkm-p'), fdJson('pkm-v').catch(() => ({})), homeSets || getHomeSets()]); homeSets = h;
   for (let i = 0; i < 50 && !(Object.keys(RAR || {}).length && Object.keys(EN_SET_ID).length); i++) await new Promise(r => setTimeout(r, 100));   // noms et icônes de rareté
   const sets = Object.fromEntries(h.pkm.map((x, i) => [x.id, { ...x, i }])), pr = p.v === j.v ? p.p : [], V = v.v === j.v ? v : null, tiles = [];
