@@ -1673,7 +1673,8 @@ async function translateJa(name, dexIds){
 // Pokémon TCG Pocket (jeu mobile) : présent dans TCGdex, mais ce ne sont pas des cartes physiques → écarté partout
 const POCKET_SET = /^(A\d+[a-z]?|B\d+[a-z]?|P-[A-Z])$/;
 // Visuels français de TCGdex coupés à mi-hauteur (fichier tronqué), relevés le 09/12/2026 sur les 17 285 visuels français
-const CUT_IMG = new Set(['ecard2-8', 'ecard2-H21', 'ex2-8', 'ex4-12', 'ex11-38', 'pl1-25', 'pl2-RT5', 'pl3-17', 'xyp-XY176', 'sm1-44']);
+const CUT_IMG = new Set(['ecard2-8', 'ecard2-H21', 'ex2-8', 'ex4-12', 'ex11-38', 'pl1-25', 'pl2-RT5', 'pl3-17', 'xyp-XY176', 'xyp-XY15', 'sm1-44']);   // liste contrôlée le 28/12/2026 sur toutes les images (tâche « Visuels coupés », cutimg.py)
+const CUT_TP = { 'ecard2-H21': 88957 };   // coupées et sans scan anglais : photo TCGplayer, aussi dans les listes
 // Set de Base : scans Dex de l'édition illimitée (images/pokemon/base1/<n>.webp) et de quelques tirages (4th print, métal, Shadowless)
 const B1IMG = (n, v = '') => `images/pokemon/base1/${parseInt(n, 10)}${v}.webp`;
 const UNL_DEX = new Set(['base1', 'base2', 'base3', 'base5', 'gym1', 'gym2', 'neo1', 'neo2', 'neo3', 'neo4']);
@@ -6781,7 +6782,7 @@ async function fdPkm(){
     const id = `${sid}-${lid}`, en = (fl & 2) && (!(fl & 1) || EN_IMG_SET.test(sid) || CUT_IMG.has(id)), base = fl & 3 ? `https://assets.tcgdex.net/${en ? 'en' : 'fr'}/${j.path[s]}/${lid}` : '',
       own = CUSTOM_IMG[id] || (UNL_DEX.has(sid) && /^\d+$/.test(lid) ? `images/pokemon/${sid}/${+lid}.webp` : ''), px = (PCX_CARD[sid] || {})[lid] || [];
     tiles.push({ game: 'pkm', id, lang: fl & 8 ? 'en' : 'fr', name: PKFIX.name[id] || px[0] || pcxName(name), num: px[1] || lid, set: MERGED_NAME[sid] || x.name, rarity: j.rar[r] || PCX_RAR[sid] || '',
-      img: own || (base ? base + '/low.webp' : tp ? `${TCGP}${tp}_400w.jpg` : null), imgHi: own || (base ? base + '/high.webp' : null), baseImg: own && base ? base + '/low.webp' : null,
+      img: own || (CUT_TP[id] ? `${TCGP}${CUT_TP[id]}_400w.jpg` : base ? base + '/low.webp' : tp ? `${TCGP}${tp}_400w.jpg` : null), imgHi: own || (CUT_TP[id] ? `${TCGP}${CUT_TP[id]}_in_1000x1000.jpg` : base ? base + '/high.webp' : null), baseImg: own && base ? base + '/low.webp' : null,
       types: j.typ[t] ? j.typ[t].split('/') : null, category: j.cat[cat], illustrator: j.illus[il] || null, variants: fl & 4 ? { holo: true, normal: false, reverse: false } : undefined,
       prices: { normal: pr[i] || null, reverse: null }, _d: x.date || '', _s: x.i, _n: norm(px[0] || name), _k: i });
     if (V) fdVers(tiles[tiles.length - 1], V.c[i], V.s[i], sid, own); });
