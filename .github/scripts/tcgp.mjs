@@ -177,7 +177,7 @@ if (jp){
   const g3 = (await get(`${P3}/groups`)).results;
   const setOfGroup = g => byAbbr[String(g.abbreviation || '').toUpperCase()] || byName[nkey(String(g.name).replace(/^[A-Za-z0-9&.' ]+:\s*/, ''))] || byName[nkey(g.name)] || null;
   const base = {};   // « nom|numéro complet » → id TCGdex (cartes normales des extensions)
-  const specials = [];
+  const specials = [], raws = [];   // raws : noms complets des produits (data/probe/tcgraw/<extension>.json), pour contrôler les versions avec Pokécardex
   const q3 = g3.slice();
   await Promise.all(Array.from({ length: 4 }, async () => { while (q3.length){ const g = q3.shift();
     if (/world championship|trainer kit/i.test(g.name)) continue;
@@ -188,10 +188,15 @@ if (jp){
       if (!ex.Number) continue;
       const suf = [...p.name.matchAll(/\(([^)]+)\)/g)].map(m => m[1]).filter(s => !/^#?\d+$/.test(s));
       const kinds = suf.map(kindOf).filter(Boolean);
+      raws.push({ sid, name: baseName(p.name), num: String((p.name.match(/ - ([A-Z]*\d+\/[A-Z]*\d+)/i) || [])[1] || ex.Number).toLowerCase(), row: [p.productId, p.name, g.name, p.imageCount > 0 ? 1 : 0] });
       if (!kinds.length){ if (sid && !suf.length) base[`${baseName(p.name)}|${String(ex.Number).toLowerCase()}`] ||= sid; continue; }
       specials.push({ sid, name: baseName(p.name), num: String(ex.Number).toLowerCase(), nameNum: (p.name.match(/ - ([A-Z]*\d+\/[A-Z]*\d+)/i) || [])[1], kind: kinds[0], pid: p.productId, photo: p.imageCount > 0 ? 1 : 0 });
     }
   } }));
+  { const R = {}; for (const x of raws){ const sid = base[`${x.name}|${x.num}`] || x.sid; if (sid) ((R[sid] ||= {})[numKey(x.num)] ||= []).push(x.row); }
+    await rm('data/probe/tcgraw', { recursive: true, force: true }); await mkdir('data/probe/tcgraw', { recursive: true }); let n = 0;
+    for (const [sid, m] of Object.entries(R)){ for (const k of Object.keys(m)) if (m[k].length < 2 && !/\([^)]*[a-z]/i.test(m[k][0][1])) delete m[k]; if (Object.keys(m).length){ n++; await writeFile(`data/probe/tcgraw/${encodeURIComponent(sid)}.json`, JSON.stringify(m)); } }
+    console.log('noms complets :', n, 'extensions'); }
   const outv = {}; let linked = 0, lost = 0;
   for (const s of specials){
     const full = String(s.nameNum || s.num).toLowerCase();
