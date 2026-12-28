@@ -1185,13 +1185,17 @@ html.vfind{scrollbar-gutter:stable}html.vfind .topbar{display:none}html.vfind .p
 .fdh{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-bottom:24px}.fdh .ptitle{margin:0}
 .fdseg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--btn);box-shadow:var(--btn-sh)}
 .fdseg button{height:42px;padding:0 18px;border:0;border-radius:11px;background:none;color:var(--ink);font:700 15px/1 Manrope,system-ui,sans-serif;cursor:pointer}.fdseg button.on{background:#f3f4f6;color:#0a0b0e}
-.fdg{display:grid;grid-template-columns:clamp(340px,30vw,460px) minmax(0,1fr);gap:30px;align-items:start;padding-bottom:60px}
-#fdc{position:sticky;top:16px;max-height:calc(100vh - 32px);display:flex;flex-direction:column;border-radius:22px;background:#181b22;overflow:hidden}
+.fdg{display:grid;grid-template-columns:clamp(340px,30vw,460px) minmax(0,1fr);gap:30px;align-items:start;padding-bottom:16px}#fdr{padding-bottom:44px}
+/* La colonne s'arrête 28 px avant le bas de l'écran, même en haut de page (--ft : sa position, suivie par fdFit) */
+#fdc{position:sticky;top:16px;max-height:calc(100vh - var(--ft,116px) - 28px);display:flex;flex-direction:column;border-radius:22px;background:#181b22;overflow:hidden}
 #fdc .fbody{padding:8px 14px 24px 22px}#fdc .fhead,#fdc .ffoot{display:none}
 #fdc .fsec{padding:16px 0 8px}#fdc .fsec h4{font-size:16px;margin-bottom:12px}#fdc .fopts{gap:8px}
 #fdc .fopt{min-height:44px;padding:6px 13px;font-size:14.5px;gap:9px}#fdc .fi img,#fdc .fi svg{width:21px;height:21px}
 #fdc .fpr{margin-top:10px}#fdc .fpr .field{height:46px}#fdc .field.fq,#fdq{width:100%;height:46px;margin:0 0 10px;padding:0 16px;font-size:15px;font-weight:600;border-radius:13px}
-#fdc .fmore{margin-top:10px}
+/* Voir plus / Afficher moins (28/12, demande d'Ivan) : toute la largeur, en jaune, pour ne pas se confondre avec les choix ; « moins » reste visible en bas pendant qu'on parcourt la liste */
+#fdc .fmore{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;margin:6px 0 2px;padding:0 14px;border:0;border-radius:12px;background:#2c2a1f;color:var(--accent);font:700 14.5px/1 Manrope,system-ui,sans-serif;box-shadow:none;cursor:pointer;transition:background-color .15s}
+#fdc .fmore:hover{background:#39361f}#fdc .fmore:focus-visible{outline:2px solid var(--accent);outline-offset:2px}#fdc .fmore.less{position:sticky;bottom:14px;z-index:5;box-shadow:0 0 0 6px #181b22}#fdc .fbody.fadeb{--fade:#181b22}
+.chip>svg{flex:none;width:17px;height:17px}.tbar .chip{gap:8px}
 #fdc .fdn{position:relative;padding-top:14px}.fdn svg{position:absolute;left:16px;top:28px;color:#a9afbd;pointer-events:none}#fdc .fdn #fdq{margin:0;padding-left:46px}#fdq::placeholder{color:#a9afbd;opacity:.5}
 .fdcount{font-family:var(--disp);font-size:22px;font-weight:700;letter-spacing:-.01em}
 #fdr .fdf{display:none}#fdr .tbar{min-height:46px}
@@ -1351,7 +1355,7 @@ html.vshare header,html.vshare .topbar{display:none}html.vshare .panel{margin:va
 .cst{align-items:flex-start;justify-content:space-between}.cst .cg{height:42px;width:auto;max-width:60%;object-fit:contain;object-position:left}.cst p{margin:0;color:#a9afbd;font-size:15px}
 .cnum{display:flex;flex-wrap:wrap;gap:12px 30px;width:100%}.cnum>span{display:flex;flex-direction:column;gap:3px;min-width:0}.cnum b{font:700 clamp(25px,2vw,32px)/1.1 var(--disp);letter-spacing:-.02em;white-space:nowrap}.cnum small{font-size:13.5px;color:#a9afbd}.cnum .cs2{flex-basis:100%;margin-top:-4px;padding-top:11px;border-top:1px solid rgba(255,255,255,.08)}.wt{color:#7d8494}
 .ctop{position:relative;isolation:isolate;overflow:hidden;justify-content:space-between}.ctop .ctx{display:flex;flex-direction:column;gap:3px;width:52%;height:100%}.ctop .ctx small{font-size:13.5px;line-height:1.35;color:#d3d6de}.ctop .ctx b{margin-top:auto;font-size:17px;font-weight:700;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere}.ctop .ctx strong{margin-top:6px;font:700 24px/1.1 var(--disp);letter-spacing:-.02em;white-space:nowrap}
-.ctop .cim{position:absolute;right:20px;top:22px;width:40%;max-width:188px;aspect-ratio:63/88;border-radius:4.5%/3.2%;overflow:hidden;background:#262a33;transform:rotate(7deg);box-shadow:0 24px 40px -14px rgba(0,0,0,.85);transition:transform .2s}.ctop:hover .cim{transform:rotate(5deg) translateY(-5px)}.cim img{width:100%;height:100%;object-fit:cover;display:block}
+.ctop .cim{position:absolute;right:20px;top:22px;width:40%;max-width:188px;aspect-ratio:63/88;border-radius:4.5%/3.2%;overflow:hidden;background:#262a33;box-shadow:0 24px 40px -14px rgba(0,0,0,.85);transition:transform .2s}.ctop:hover .cim{transform:translateY(-5px)}.cim img{width:100%;height:100%;object-fit:cover;display:block}
 .cno{flex-direction:row;align-items:center;justify-content:space-between;gap:24px;padding:28px}.cno h2{font-size:19px}.cno p{margin:5px 0 0;max-width:62ch;color:#a9afbd;font-size:15px;line-height:1.5}.cgo{display:flex;flex-wrap:wrap;gap:10px}.cgo .btn,.cst .btn{height:44px}
 .hideas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.hideas button{display:flex;flex-direction:column;gap:3px;min-height:62px;justify-content:center;padding:10px 18px;border:0;border-radius:14px;background:#252933;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background-color .15s}.hideas button:hover{background:#2f3440}.hideas b{font-size:15px;font-weight:700}.hideas small{font-size:13px;color:#a9afbd}
 .hblk[data-k=first] p{margin:4px 0 0;color:#a9afbd;font-size:14.5px}.hblk[data-k=first] .btn{align-self:flex-start;margin-top:auto}
@@ -1373,6 +1377,8 @@ html.vshare header,html.vshare .topbar{display:none}html.vshare .panel{margin:va
 :is(#rgrid,#grid) .tcap{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:11px;min-width:0;text-align:left}
 :is(#rgrid,#grid) .tcap .cn{font-size:15px;font-weight:700;line-height:1.3;color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 :is(#rgrid,#grid) .tcap .cs{display:block;height:auto;max-width:100%;margin:0;font-size:13.5px;font-weight:500;line-height:1.35;color:#a9afbd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}:is(#rgrid,#grid) .tcap .cs:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+:is(#rgrid,#grid) .tcap .cs .sicon{display:inline-block;height:15px;width:auto;max-width:26px;margin:0 6px 0 0;vertical-align:-2.5px;object-fit:contain}
+:is(#rgrid,#grid) .tcap .cs .sabbr{display:inline-block;height:auto;min-width:0;margin:0 6px 0 0;padding:2.5px 4px;border-radius:4px;background:#2c313c;color:#d5d9e2;font:800 10px/1 Manrope,system-ui,sans-serif;letter-spacing:.02em;vertical-align:1px}
 :is(#rgrid,#grid).results.clean .tcap .tprice{display:flex;align-items:center;gap:8px;max-width:100%;margin:3px 0 0;padding:0}:is(#rgrid,#grid).results.clean .tcap .tprice b{font-size:17px;line-height:1.2}
 :is(#rgrid,#grid).results.clean .tcap .bdg{display:block;position:static;min-width:0;padding:4px 7px;border-radius:6px;background:#2c313c;color:#d5d9e2;font-size:11.5px;font-weight:700;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:none}
 :is(#rgrid:not(.setg),#grid) .tile .img{transition:transform .15s}:is(#rgrid:not(.setg),#grid) .tile:hover .img{transform:translateY(-3px)}
@@ -3858,10 +3864,16 @@ const fq = {};   // texte tapé dans « Chercher… »
 const fqApply = el => { const q = norm(el.value); fq[el.dataset.q] = el.value; el.nextElementSibling.querySelectorAll('.fopt').forEach(b => { b.hidden = !!q && !norm(b.textContent).includes(q); }); };
 // Barre au-dessus des cartes : marché ou nombre de cartes à gauche, tri et filtres à droite ; filtres actifs dessous
 const vmodeHTML = cur => `<div class="seg vmode" role="group" aria-label="Versions affichées">${[['stack', 'Une version', 'Chaque carte une fois par extension (ses autres raretés sont sur sa fiche)'], ['all', 'Toutes', 'Une case pour chaque rareté ou finition']].map(([m, t, h]) => `<button type="button" data-m="${m}" class="${cur === m ? 'on' : ''}" aria-pressed="${cur === m}" title="${h}">${VM_ICON[m]}<span>${t}</span></button>`).join('')}</div>`;
+// Icônes des boutons de marché : tous, TCG (globe, comme la ligne « Marché » de la fiche), OCG (torii)
+const MK_SVG = p => `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`,
+  MK_ALL = MK_SVG('<rect x="4" y="4" width="6.6" height="6.6" rx="1.6"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="1.6"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="1.6"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="1.6"/>'),
+  MK_TCG = MK_SVG('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'),
+  MK_OCG = MK_SVG('<path d="M3 4.5c2.8 1 5.8 1.5 9 1.5s6.200-.5 9-1.5M5 11h14M7.500 6v14M16.500 6v14M12 6v5"/>'),
+  MK_ICO = { all: MK_ALL, intl: MK_TCG, tcg: MK_TCG, asia: MK_OCG, ocg: MK_OCG };
 function toolbarHTML(set, n, tot){
   const how = sortOf(set), l = SORTS[set ? 'set' : 'q'], c = fCount(), mk = [['all', 'Tous'], ['intl', 'TCG'], ['asia', 'OCG']];
   const chips = [...Object.entries(xf.f).flatMap(([k, v]) => v.map(x => [k, x, (FL[k + '|' + x] || { t: x }).t])), ...(num(xf.min) != null || num(xf.max) != null ? [['price', '', num(xf.min) == null ? `Jusqu'à ${xf.max} €` : num(xf.max) == null ? `À partir de ${xf.min} €` : `${xf.min} à ${xf.max} €`]] : [])];
-  return `<div class="tbar"><div class="tl">${set ? `<b class="tn">${c ? `${n} sur ${tot} cartes` : `${tot} carte${tot > 1 ? 's' : ''}`}</b>` : `<div class="chips" role="group" aria-label="Marché">${mk.map(([v, t]) => `<button type="button" class="chip${xf.market === v ? ' on' : ''}" data-mk="${v}" aria-pressed="${xf.market === v}">${t}</button>`).join('')}</div>`}</div>
+  return `<div class="tbar"><div class="tl">${set ? `<b class="tn">${c ? `${n} sur ${tot} cartes` : `${tot} carte${tot > 1 ? 's' : ''}`}</b>` : `<div class="chips" role="group" aria-label="Marché">${mk.map(([v, t]) => `<button type="button" class="chip${xf.market === v ? ' on' : ''}" data-mk="${v}" aria-pressed="${xf.market === v}">${MK_ICO[v]}${t}</button>`).join('')}</div>`}</div>
       <div class="tr">${vmodeHTML(viewOf(set))}
       <div class="srt"><button type="button" class="tb" id="srtB" aria-haspopup="menu" aria-expanded="false" title="Trier les cartes">${ICO_S}<span>${l.find(x => x[0] === how)[1]}</span></button>
         <div class="srtm" role="menu" hidden>${l.map(([v, t]) => `<button type="button" role="menuitemradio" aria-checked="${v === how}" data-s="${v}">${t}</button>`).join('')}</div></div>
@@ -4352,8 +4364,10 @@ document.addEventListener('load', e => { const i = e.target; if (i.tagName !== '
 const verBdg = c => { const x = c._vk && pkVars(c).find(y => y.k === c._vk), p = c.yg && c.yg.prints[c.ygSel], t = p ? yRarAb(p) : x && (x.k !== pkVars(c)[0].k || x.k === '1st') ? x.label || VLABEL[x.k] : '';
   return t ? `<span class="bdg show ver" title="${esc(p ? rarTxt(p.rarity) + yEaTxt(p) : x.label || VLABEL[x.k])}">${esc(t)}</span>` : ''; };
 // Recherche (27/12, demande d'Ivan) : la carte seule, puis dessous son nom, son extension (cliquable) et son prix ; en vue « Toutes », la version à droite du prix
+// Petit symbole de l'extension devant son nom (28/12, demande d'Ivan) ; Yu-Gi-Oh! n'a pas de symboles : le sigle
+const capIcon = c => { const h = c.yg ? ygoAbbr((c.yg.prints[0] || {}).code, '') : c.game === 'pkm' ? symHTML(pkSid(c), c.set || '') : ''; return /^</.test(h) ? h.replace(/ title="[^"]*"/, '').replace(/ alt="[^"]*"/, ' alt=""') : ''; };
 const tileCap = (c, price, vers) => { const e = c.yg ? c.yg.set : c.set ? setTitle(c.set) : (c.prints || []).length === 1 ? c.prints[0].set || '' : '';
-  return `<div class="tcap"><span class="cn">${esc(c.name)}</span>${e ? `<span class="pic cs" role="button" title="Ouvrir l'extension ${esc(e)}">${esc(e)}</span>` : ''}<span class="tprice">${c.yg && c.yg.ocg && price == null ? '' : `<b>${eur(price)}</b>`}${vers ? verBdg(c) : ''}</span></div>`; };
+  return `<div class="tcap"><span class="cn">${esc(c.name)}</span>${e ? `<span class="pic cs" role="button" title="Ouvrir l'extension ${esc(e)}">${capIcon(c)}${esc(e)}</span>` : ''}<span class="tprice">${c.yg && c.yg.ocg && price == null ? '' : `<b>${eur(price)}</b>`}${vers ? verBdg(c) : ''}</span></div>`; };
 function resultTiles(cards, mk, sset, vers){
   return `<div class="results clean float${sset ? ' setg' : ''}" id="rgrid">${cards.map((c, i) => { const any = sset && hasCard(ownKey(sset.g, sset.x.name, c.id, ygCode(c)));
       const f = c.game === 'pkm' ? (c._vk && pkVars(c).find(x => x.k === c._vk)) || varFirst(c) : null; return `
@@ -4949,7 +4963,7 @@ function renderResults(msg){
   const popAt = sset && document.querySelector('#rgrid .tile:has(.vpop)'), popId = popAt && popAt.dataset.id;
   box.innerHTML = head + toolbarHTML(fset, shown.length, tiles.length < stotal && !allv ? stotal : tiles.length) + body;
   if (xPan) drawPanel(side, panelHTML(FT.opts, FT.wait ? -1 : shown.length, fset, fset && (need || s.eaLoading || busy.some(x => x !== 'illustrations étendues')) ? 'Chargement des cartes…' : '', !fset && (need || busy.some(x => x !== 'illustrations étendues'))));
-  bindFilters(box, side); if ($('#allB')) $('#allB').onclick = () => { fdReset(); fd.m = 'intl'; fd.g = state.findG = 'ygo'; fd.open = {}; fd.n = 0; fd.q = s.q; save(); goView('find'); window.scrollTo(0, 0); }; if ($('#reB')) $('#reB').onclick = () => runSearch(s.both); if ($('#othB')) $('#othB').onclick = () => { runSearch(true); window.scrollTo(0, 0); }; if ($('#fNone')) $('#fNone').onclick = () => { xfClear(); renderResults(); };
+  bindFilters(box, side); if ($('#allB')) $('#allB').onclick = () => { fdReset(); fd.m = 'intl'; fd.g = state.findG = 'ygo'; fd.open = {}; fd.more = {}; fd.n = 0; fd.q = s.q; save(); goView('find'); window.scrollTo(0, 0); }; if ($('#reB')) $('#reB').onclick = () => runSearch(s.both); if ($('#othB')) $('#othB').onclick = () => { runSearch(true); window.scrollTo(0, 0); }; if ($('#fNone')) $('#fNone').onclick = () => { xfClear(); renderResults(); };
   if ((allv || allQ) && $('#rgrid')){ $('#rgrid').classList.add('allv'); shown.forEach((c, i) => { if (c._vk){ const t = document.querySelector(`#rgrid .tile[data-r="${i}"]`); if (t) pickVar(t, c, c._vk); } }); fillYgo(shown); }
   else if (shown.length){ fillSpecials(shown, '#rgrid'); fillYgo(shown); }
   if (sset) document.querySelectorAll('#rgrid .tile').forEach(t => markOwned(t, shown[+t.dataset.r], sset));
@@ -5353,7 +5367,7 @@ async function openEditions(prints, selKey, onPick, nameEn, lang, owner, box){
     const curK = box ? (all.find(p => p.key === selKey) ? edCardKey(all.find(p => p.key === selKey)) : null) : null;
     const n = m => new Set(all.filter(p => m === 'all' || (m === 'ocg') === !!p.ocg).map(edCardKey).filter(k => k !== curK)).size;
     $('#edm').innerHTML = [['all','Toutes'],['tcg','TCG'],['ocg','OCG']].map(([m, l]) =>
-      `<button class="chip ${mkt===m?'on':''}" data-m="${m}">${l}<span>${m === 'ocg' && ocgState === 'loading' ? '…' : n(m)}</span></button>`).join('');
+      `<button class="chip ${mkt===m?'on':''}" data-m="${m}">${MK_ICO[m]}${l}<span>${m === 'ocg' && ocgState === 'loading' ? '…' : n(m)}</span></button>`).join('');
     $('#edinfo').textContent = box ? '' : ocgState === 'loading' ? 'Recherche des éditions japonaises sur Yugipedia…'
       : mkt === 'ocg' ? 'Éditions japonaises et scans : Yugipedia' : 'Une tuile par extension, de la plus récente à la plus ancienne · clique une rareté pour la voir';
   };
@@ -6035,7 +6049,7 @@ async function openPkmVersions(card, onPick, box){
     const q = ((q$('#pvq') || {}).value || '').trim().toLowerCase();
     const n = m => new Set(vs.filter(v => (m === 'all' || (m === 'ocg') === v.ocg) && !(box && v.id === card.id)).map(v => `${v.ocg ? 'J' : 'T'}|${v.set}|${String(v.localId || v.id).replace(/^0+(?=\d)/, '')}`)).size;
     q$('#pvm').innerHTML = [['all','Toutes'],['tcg','TCG'],['ocg','OCG']].map(([m, l]) =>
-      `<button class="chip ${mk === m ? 'on' : ''}" data-m="${m}">${l}<span>${n(m)}</span></button>`).join('');
+      `<button class="chip ${mk === m ? 'on' : ''}" data-m="${m}">${MK_ICO[m]}${l}<span>${n(m)}</span></button>`).join('');
     const rows = vs.filter(v => (mk === 'all' || (mk === 'ocg') === v.ocg) && (!q || `${v.set} ${v.localId} ${v.rarity || ''} ${v.name}`.toLowerCase().includes(q)));
     // Onglet Réimpressions de la fiche : visuels seuls, symbole de l'extension en bas à gauche (nom et rareté au survol)
     if (box) q$('#pvgrid').innerHTML = rows.filter(v => v.id !== card.id).map(v => `<button class="ed mini" data-i="${vs.indexOf(v)}" title="${esc(setTitle(v.set))}">
@@ -6183,7 +6197,7 @@ function bindCoverSet(){ const b = $('#cardPage #coverSet'); if (b && b.tagName 
 async function openCardSet(card, ygSet){
   if (!card) return;
   if (card.game === 'ygo'){ const name = ygSet && ysn(ygSet); if (!name) return;
-    if ((card.yg && card.yg.ocg) || (card.extraPrint && card.extraPrint.ocg && card.extraPrint.set === ygSet)){ closeModal('#cardScrim'); fdReset(); fd.g = state.findG = 'ygo'; fd.m = state.findM = 'jp'; save(); fd.open = {}; fd.n = 0; fd.f = { set: [ygSet] }; goView('find'); window.scrollTo(0, 0); return; }
+    if ((card.yg && card.yg.ocg) || (card.extraPrint && card.extraPrint.ocg && card.extraPrint.set === ygSet)){ closeModal('#cardScrim'); fdReset(); fd.g = state.findG = 'ygo'; fd.m = state.findM = 'jp'; save(); fd.open = {}; fd.more = {}; fd.n = 0; fd.f = { set: [ygSet] }; goView('find'); window.scrollTo(0, 0); return; }
     const h = homeSets || await getHomeSets().catch(() => null); if (h) homeSets = h;
     closeModal('#cardScrim'); openSet('ygo', ((h && h.ygo) || []).find(x => x.name === name) || { name }); return; }
   const sid = pkSid(card); if (!sid){ toast('Extension introuvable'); return; }
@@ -6873,9 +6887,9 @@ function renderFind(){
   const one = siteG() !== 'all'; if (one && fd.g !== siteG()){ if (fd.g) fdReset(); fd.g = siteG(); } fd.g ||= state.findG === 'ygo' ? 'ygo' : 'pkm'; fd.m ||= state.findM === 'jp' ? 'jp' : 'intl';
   $('#main').innerHTML = `<div class="fdh"><h1 class="ptitle">Recherche</h1>${one ? '' : `<div class="fdseg" role="group" aria-label="Jeu">${['pkm', 'ygo'].map(g => `<button type="button" data-g="${g}" class="${fd.g === g ? 'on' : ''}" aria-pressed="${fd.g === g}">${GAMES[g].label}</button>`).join('')}</div>`}<div class="fdseg" id="fdmk" role="group" aria-label="Marché">${[['intl', 'International'], ['jp', 'Japon']].map(([m, t]) => `<button type="button" data-m="${m}" class="${fd.m === m ? 'on' : ''}" aria-pressed="${fd.m === m}">${t}</button>`).join('')}</div></div>
     <div class="fdg"><aside id="fdc" aria-label="Filtres"><div class="fhead"><h3>Filtres</h3><button type="button" class="fclr" data-a="clear">Tout effacer</button><button type="button" class="fx" data-a="close" aria-label="Fermer les filtres"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-      <div class="fbody"></div><div class="ffoot"><button type="button" class="btn primary" data-a="close"></button></div></aside><section id="fdr" class="wgrid" aria-label="Cartes"></section></div>`;
-  $('#fdmk').onclick = e => { const b = e.target.closest('[data-m]'); if (!b || b.dataset.m === fd.m) return; fd.m = state.findM = b.dataset.m; save(); const q = fd.q; fdReset(); fd.q = q; fd.open = {}; fd.n = 0; renderFind(); $(`#fdmk [data-m="${fd.m}"]`).focus(); };   // le nom cherché est gardé
-  if (!one) $('#main .fdseg').onclick = e => { const b = e.target.closest('[data-g]'); if (!b || b.dataset.g === fd.g) return; fd.g = state.findG = b.dataset.g; save(); fdReset(); fd.open = {}; renderFind(); $(`#main .fdseg [data-g="${fd.g}"]`).focus(); };
+      <div class="fbody fadeb"></div><div class="ffoot"><button type="button" class="btn primary" data-a="close"></button></div></aside><section id="fdr" class="wgrid" aria-label="Cartes"></section></div>`;
+  $('#fdmk').onclick = e => { const b = e.target.closest('[data-m]'); if (!b || b.dataset.m === fd.m) return; fd.m = state.findM = b.dataset.m; save(); const q = fd.q; fdReset(); fd.q = q; fd.open = {}; fd.more = {}; fd.n = 0; renderFind(); $(`#fdmk [data-m="${fd.m}"]`).focus(); };   // le nom cherché est gardé
+  if (!one) $('#main .fdseg').onclick = e => { const b = e.target.closest('[data-g]'); if (!b || b.dataset.g === fd.g) return; fd.g = state.findG = b.dataset.g; save(); fdReset(); fd.open = {}; fd.more = {}; renderFind(); $(`#main .fdseg [data-g="${fd.g}"]`).focus(); };
   const g = fdK(), D = FD[g] && FD[g].d;
   if (D){ fdColumn(D); fdShow(D, fd.n); if (fd.y) window.scrollTo(0, fd.y); return; }
   $('#fdc .fbody').innerHTML = '<div class="fwait" style="padding-top:18px">Chargement des filtres…</div>'; $('#fdr').innerHTML = '<div class="status">Chargement de toutes les cartes…</div>';
@@ -6884,26 +6898,33 @@ function renderFind(){
 }
 // Colonne de filtres : construite une fois par jeu, ensuite seuls les états changent
 const fdOpt = (k, x) => { const d = FL[k + '|' + x] || { t: x, i: '' }, on = (fd.f[k] || []).includes(x); return `<button type="button" class="fopt${on ? ' on' : ''}" data-k="${k}" data-v="${esc(x)}" aria-pressed="${on}">${d.i ? `<span class="fi">${d.i}</span>` : ''}<span class="ft">${esc(d.t)}</span></button>`; };
-const FD_LONG = { set: 24, illus: 24 };
+const FD_LONG = { set: 24, illus: 24 }, FD_NOUN = { set: 'extensions', illus: 'illustrateurs' };
+const CHEV = d => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d > 0 ? 'M6 9.5l6 6 6-6' : 'M6 14.5l6-6 6 6'}"/></svg>`;
 function fdLong(D, k, q, all){ const l = D.opts[k], s = norm(q), on = fd.f[k] || [], m = s ? l.filter(x => norm((FL[k + '|' + x] || { t: x }).t).includes(s)).map(x => [x, nRank(norm((FL[k + '|' + x] || { t: x }).t), s)]).sort((a, b) => a[1] - b[1]).map(x => x[0]) : [...on, ...l.filter(x => !on.includes(x))], n = all ? m.length : FD_LONG[k];
-  return m.length ? m.slice(0, n).map(x => fdOpt(k, x)).join('') + (m.length > n ? `<button type="button" class="btn sm ghost fmore" data-more="${k}">Voir les ${m.length - n} autres</button>` : '') : '<span class="hint">Aucun résultat</span>'; }
+  return m.length ? m.slice(0, n).map(x => fdOpt(k, x)).join('') + (m.length > n ? `<button type="button" class="fmore" data-more="${k}">Voir les ${m.length - n} autres ${FD_NOUN[k]}${CHEV(1)}</button>` : all && m.length > FD_LONG[k] ? `<button type="button" class="fmore less" data-less="${k}">Afficher moins d'${FD_NOUN[k]}${CHEV(-1)}</button>` : '') : '<span class="hint">Aucun résultat</span>'; }
+// Hauteur de la colonne : elle commence plus bas en haut de page, puis se colle en haut de l'écran
+const fdFit = () => { const C = $('#fdc'), G = C && C.parentElement; if (!G || innerWidth <= 1000) return; const t = Math.max(16, Math.round(G.getBoundingClientRect().top)); if (C._ft !== t){ C._ft = t; C.style.setProperty('--ft', t + 'px'); } };
+addEventListener('scroll', fdFit, { passive: true }); addEventListener('resize', fdFit);
 function fdColumn(D){
+  fdFit();
   const C = $('#fdc'), B = C.querySelector('.fbody'), T = Object.fromEntries(FCATS.map(x => [x.k, x.t]));
   B.innerHTML = `<div class="fsec fdn"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.8"/><path d="M16.2 16.2L20.5 20.5"/></svg><input id="fdq" class="field" type="search" autocomplete="off" aria-label="Nom de la carte (facultatif)" placeholder="${D.g === 'ygo' ? 'Magicienne des ténèbres...' : 'Dracaufeu...'}" value="${esc(fd.q)}"></div>`
     + fdCats(D).map(k => { const h = `<h4>${fIcon(k)}${T[k]}</h4>`;
       if (k === 'price') return `<div class="fsec">${h}<div class="fopts">${FD_RNG.map(([a, b, t], i) => `<button type="button" class="fopt" data-r="${i}">${t}</button>`).join('')}</div><div class="fpr"><input class="field num" id="fdmin" inputmode="decimal" placeholder="Min" value="${esc(fd.min)}" aria-label="Prix minimum"><span>à</span><input class="field num" id="fdmax" inputmode="decimal" placeholder="Max" value="${esc(fd.max)}" aria-label="Prix maximum"></div></div>`;
       if (!D.opts[k].length) return ''; const long = !!FD_LONG[k], open = fd.open[k] ?? true;
-      return `<details class="fsec" data-k="${k}" ${open ? 'open' : ''}><summary>${h}</summary>${long ? `<input class="field fq" data-q="${k}" type="search" placeholder="Chercher…" aria-label="Chercher : ${T[k]}">` : ''}<div class="fopts" data-l="${k}">${long ? fdLong(D, k, '') : D.opts[k].map(x => fdOpt(k, x)).join('')}</div></details>`; }).join('');
+      return `<details class="fsec" data-k="${k}" ${open ? 'open' : ''}><summary>${h}</summary>${long ? `<input class="field fq" data-q="${k}" type="search" placeholder="Chercher…" aria-label="Chercher : ${T[k]}">` : ''}<div class="fopts" data-l="${k}">${long ? fdLong(D, k, '', (fd.more ||= {})[k]) : D.opts[k].map(x => fdOpt(k, x)).join('')}</div></details>`; }).join('');
   B.scrollTop = fd.sc; B.onscroll = () => { fd.sc = B.scrollTop; };
   B.querySelectorAll('details').forEach(d => d.ontoggle = () => { fd.open[d.dataset.k] = d.open; });
   const go = () => fdShow(D); let tm = 0; const later = () => { clearTimeout(tm); tm = setTimeout(go, 220); };
-  C.onclick = e => { const a = e.target.closest('[data-a]'), m = e.target.closest('[data-more]'), r = e.target.closest('[data-r]'), b = e.target.closest('[data-v]');
+  C.onclick = e => { const a = e.target.closest('[data-a]'), m = e.target.closest('[data-more],[data-less]'), r = e.target.closest('[data-r]'), b = e.target.closest('[data-v]');
     if (a){ if (a.dataset.a === 'clear') fdClear(D); else fdPan(false); return; }
-    if (m){ const box = m.parentElement; box.innerHTML = fdLong(D, m.dataset.more, box.previousElementSibling.value, true); fdPaint(D, fdLast); return; }
+    if (m){ const box = m.parentElement, k = m.dataset.more || m.dataset.less, all = (fd.more ||= {})[k] = !!m.dataset.more; box.innerHTML = fdLong(D, k, box.previousElementSibling.value, all); fdPaint(D, fdLast);
+      if (!all) B.scrollTop += box.closest('.fsec').getBoundingClientRect().top - B.getBoundingClientRect().top;   // liste repliée : retour au titre de la catégorie
+      const f = box.querySelector('.fmore'); if (f) f.focus({ preventScroll: true }); return; }
     if (r){ if (r.classList.contains('no')) return; const [x, y] = FD_RNG[+r.dataset.r], on = fd.min === x && fd.max === y; fd.min = on ? '' : x; fd.max = on ? '' : y; $('#fdmin').value = fd.min; $('#fdmax').value = fd.max; go(); return; }
     if (b && !b.classList.contains('no')){ fdToggle(b.dataset.k, b.dataset.v); go(); } };
   C.oninput = e => { const t = e.target; if (t.id === 'fdq'){ fd.q = t.value; later(); } else if (t.id === 'fdmin' || t.id === 'fdmax'){ fd[t.id.slice(2)] = t.value.trim(); later(); }
-    else if (t.dataset.q){ t.nextElementSibling.innerHTML = fdLong(D, t.dataset.q, t.value); fdPaint(D, fdLast); } };
+    else if (t.dataset.q){ t.nextElementSibling.innerHTML = fdLong(D, t.dataset.q, t.value, (fd.more ||= {})[t.dataset.q]); fdPaint(D, fdLast); } };
 }
 const fdClear = D => { fdReset(); ['#fdq', '#fdmin', '#fdmax'].forEach(x => { if ($(x)) $(x).value = ''; }); fdShow(D); };
 const fdPan = v => { document.documentElement.classList.toggle('fdopen', v); const x = v ? $('#fdc .fx') : $('#fdF'); if (x) x.focus({ preventScroll: true }); };
@@ -7327,7 +7348,7 @@ function hBlocks(){
 const H_IDEAS = [['pkm', 0], ['ygo', 0], ['pkm', 2], ['ygo', 2], ['pkm', 4], ['ygo', 4], ['pkm', 5], ['ygo', 5]];
 function hIdeas(){
   const el = $('#hideas'), one = siteG() !== 'all', ID = one ? [0, 1, 2, 3, 4, 5].map(i => [siteG(), i]) : H_IDEAS; if (!el || !setH(el, `<h2>Pas d'idée précise ?</h2><div class="hideas${one ? ' h3' : ''}">${ID.map(([g, i], k) => { const [t, s] = FD_IDEAS[g]()[i]; return `<button type="button" data-k="${k}"><b>${esc(t)}</b><small>${one ? esc(s) : GAMES[g].label + (/€/.test(s) ? ', ' + esc(s.toLowerCase()) : '')}</small></button>`; }).join('')}</div>`)) return;
-  el.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const [g, i] = ID[+b.dataset.k]; fd.m = 'intl'; fd.g = state.findG = g; save(); fdReset(); fd.open = {}; fd.n = 0; Object.assign(fd, JSON.parse(JSON.stringify({ f: {}, min: '', max: '', ...FD_IDEAS[g]()[i][2] }))); goView('find'); };
+  el.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const [g, i] = ID[+b.dataset.k]; fd.m = 'intl'; fd.g = state.findG = g; save(); fdReset(); fd.open = {}; fd.more = {}; fd.n = 0; Object.assign(fd, JSON.parse(JSON.stringify({ f: {}, min: '', max: '', ...FD_IDEAS[g]()[i][2] }))); goView('find'); };
 }
 // Valeur de la collection : liste de la page Recherche, chargée seulement s'il y a des cartes à compter
 const colGo = () => setTimeout(() => ['pkm', 'ygo'].forEach(g => colCalc(g)), 700);
@@ -7357,7 +7378,7 @@ function gamePaint(){
 }
 function setGame(g){
   const old = siteG(); state.game = g; save(); gamePaint(); if (g === old) return;
-  if (g !== 'all'){ if (fd.g !== g) fdReset(); fd.g = state.findG = g; fd.open = {}; }
+  if (g !== 'all'){ if (fd.g !== g) fdReset(); fd.g = state.findG = g; fd.open = {}; fd.more = {}; }
   setsGame = g === 'all' ? null : g; colG = g; colMore = {}; hSel = 0; hLuck = -1; if ($('#hm')) $('#hm').remove();
   // Résultats ou extension de l'autre jeu : on relance la recherche, ou on passe aux extensions du jeu choisi
   if (view === 'explore' && search.mode === 'query' && !search.isSet){ runSearch(); return; }
