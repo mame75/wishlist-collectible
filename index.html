@@ -3938,8 +3938,8 @@ Object.assign(VICON, {
 });
 // Icônes de version reprises de Dex (data/var) : normale, holo, reverse, Poké Ball, Master Ball, balls, tampons, 1re édition
 const VIMG = { normal: 'normal', holo: 'holo', reverse: 'reverseHolo', pokeball: 'pokeBallHolo', masterball: 'masterBallHolo', '1st': 'firstEdition',
-  pday: 'pokemonDay', pcenter: 'pokemonCenter', staff: 'stamped', prerelease: 'stamped', event: 'stamped', nonholo: 'normal', alt: 'normal', foil: 'holo' };
-const VMONO = new Set(['normal', 'holo', 'reverseHolo', 'stamped', 'firstEdition']);
+  pday: 'pokemonDay', pcenter: 'pokemonCenter', staff: 'stamped', prerelease: 'stamped', event: 'stamped', nonholo: 'nonHolo', alt: 'normal', foil: 'holo' };
+const VMONO = new Set(['normal', 'holo', 'nonHolo', 'reverseHolo', 'stamped', 'firstEdition']);
 const vIcon = x => { const l = x.label || ''; let f = /rocket/i.test(l) ? 'teamRocketHolo' : VIMG[x.kind || x.k];
   if (!f && x.kind === 'ball') f = /sombre|dusk/i.test(l) ? 'duskBallHolo' : /love/i.test(l) ? 'loveBallHolo' : /copain|friend/i.test(l) ? 'friendBallHolo' : /rapide|quick/i.test(l) ? 'quickBallHolo' : null;
   return f ? `<img class="vimg${VMONO.has(f) ? ' mono' : ''}" src="data/var/${f}.png" alt="">` : (VICON[x.kind || x.k] || ''); };
