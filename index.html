@@ -1756,8 +1756,8 @@ async function listKeep(C, url, h, b){
 }
 /* Extensions copiées chaque jour sur le site (28/12, accord d'Ivan ; data/sets, sets.mjs) : listes, séries et cartes de TCGdex, extensions de YGOPRODeck.
    Lues à la place de ces deux bases, sans rien changer au reste du code ; fichier absent = la base elle-même, comme avant */
-let SIDXP = null;
-const setIdx = () => SIDXP ||= listJson('sets/idx').catch(() => { SIDXP = null; return {}; });
+let SIDXP = null, SIDXV = null;
+const setIdx = () => SIDXP ||= listJson('sets/idx').then(x => SIDXV = x).catch(() => { SIDXP = null; return {}; });
 async function localAPI(url){
   let m;
   if (/\/cardsets\.php$/.test(url)){ const y = (await setIdx()).ygo; return y && y.length ? y.map(([a, b, c, d, e]) => ({ set_name: a, set_code: b, num_of_cards: c, tcg_date: d, ...(e ? { set_image: e } : {}) })) : undefined; }
@@ -3548,7 +3548,17 @@ async function findAsia(tok){
 }
 
 // Fiche complète d'une carte de la liste (produit Cardmarket, évolution…) ; base en panne : ce que la liste connaît déjà
-const fullCard = c => Promise.race([API.pkmCard(c.id, c.lang).catch(() => null), new Promise(r => setTimeout(r, 8000, null))]).then(x => x || { ...c, _loc: false });
+const fullCard = c => Promise.race([API.pkmCard(c.id, c.lang).catch(() => null), new Promise(r => setTimeout(r, 8000, null))]).then(x => x || locPage(c));
+// Carte de la liste au format de la fiche : grand visuel et numéro complet (« 006/165 »)
+const locPage = c => { const i = String(c.id).lastIndexOf('-'), lid = String(c.id).slice(i + 1), h = c.lang === 'ja' || c.num !== lid || /^[A-Za-z]+$/.test(lid) ? null : (((SIDXV || {}).heads || {})[c.lang === 'en' ? 'en' : 'fr'] || {})[String(c.id).slice(0, i)], n = h && h.cardCount && h.cardCount.official;
+  return { ...c, _loc: false, _vk: undefined, imgHi: c.imgHi && c.imgHi !== c.img ? c.imgHi : c.img ? hiRes(c.img).replace(/(assets\.tcgdex\.net\/.+)\/low\.webp$/, '$1/high.webp') : null, num: n ? `${c.num}/${n}` : c.num }; };
+// Fiche ouverte tout de suite avec ce que la liste connaît, puis complétée sur place (renderConfigure, _full) ; déjà prête (survol, carte déjà vue) : complète d'emblée (28/12, accord d'Ivan)
+async function openPk(c, vk, ok){
+  const tk = ++itemTok, P = fullCard(c); let x = await Promise.race([P, new Promise(r => setTimeout(r, 40, null))]); if (tk !== itemTok || !ok()) return;
+  if (x && vk && !/^(normal|holo|reverse|1st|unl)$/.test(vk)){ await loadSpecials(x).catch(() => []); if (tk !== itemTok || !ok()) return; }
+  if (!x) x = { ...locPage(c), spec: c.spec || [], _full: P };
+  renderConfigure(x, varPre(vk || (varFirst(x) || {}).k, x));
+}
 // Carte de la liste du site, prête pour une grille (rien à demander)
 const locCard = t => ({ ...t, _loc: true, _px: t._p[t._st[0]].p, spec: t.spec || [] });
 async function loadMore(market, tok){
@@ -4909,8 +4919,7 @@ function renderResults(msg){
   if (popId && !allv){ const t = [...document.querySelectorAll('#rgrid .tile')].find(x => x.dataset.id === popId); if (t) openVpop(t, shown[+t.dataset.r], sset); }
   box.querySelectorAll('.vmode button').forEach(b => b.onclick = () => { if (viewOf(fset) === b.dataset.m) return; (state.view ||= {})[fset ? 'set' : 'q'] = b.dataset.m; save(); renderResults(); });
   const openResult = async c => { if (c.yg){ openYgPrint(c); return; }
-    if (c._loc){ const tk = ++itemTok, x = await fullCard(c); if (tk !== itemTok || view !== 'explore') return;
-      if (c._vk && !/^(normal|holo|reverse|1st|unl)$/.test(c._vk)){ await loadSpecials(x).catch(() => []); if (tk !== itemTok) return; } renderConfigure(x, varPre(c._vk || (varFirst(x) || {}).k, x)); return; }
+    if (c._loc){ openPk(c, c._vk, () => view === 'explore'); return; }
     if (xf.market === 'asia' && c.game === 'ygo' && c.ocgPrints && c.ocgPrints.length){ renderConfigure(...ygoOcgOpen(c)); return; }
     renderConfigure(c.eaPick ? { ...c, ...(c.eaPick.ocg ? { lang:'ja' } : {}), extraPrint: c.eaPick, img: c.baseImg || c.img, imgHi: c.baseImgHi || c.imgHi } : c,
       c.eaPick ? { printKey: printKey(c.eaPick), printCode: c.eaPick.code } : null); };
@@ -4947,7 +4956,8 @@ function renderResults(msg){
   const openTop = async t => {
     const tk = ++itemTok, c0 = list.find(c => String(c.id) === String(t.id));
     if (sset.g === 'pkm'){
-      const c = c0 && c0._loc ? await fullCard(c0) : c0 || await API.pkmCard(t.id, t.lang || 'fr').catch(() => null) || await API.pkmCard(t.id, 'en').catch(() => null);
+      if (c0 && c0._loc){ openPk(c0, null, () => view === 'explore'); return; }
+      const c = c0 || await API.pkmCard(t.id, t.lang || 'fr').catch(() => null) || await API.pkmCard(t.id, 'en').catch(() => null);
       if (tk !== itemTok) return; if (!c){ toast('Carte indisponible pour le moment'); return; }
       renderConfigure(c, varPre((varFirst(c) || {}).k, c)); return; }
     if (!c0) return;
@@ -6116,7 +6126,7 @@ function cardTabsHTML(card, market, pre){
       <div class="cpane" data-p="det" ${cardTab === 'det' ? '' : 'hidden'}><dl class="kv">
         ${dt('mk', 'Marché')}<dd>${market === 'asia' || (card.extraPrint && card.extraPrint.ocg) ? 'OCG (Asie)' : 'TCG (international)'}</dd>
         ${card.set ? `${dt('set', 'Extension')}<dd class="icn">${symHTML(pkSid(card), card.set)}${esc(setTitle(card.set))}</dd>${dt('date', 'Sortie')}<dd id="cDate">—</dd>` : ''}
-        ${card.num ? `${dt('num', 'Numéro')}<dd>${esc(card.num)}</dd>` : ''}
+        ${card.num ? `${dt('num', 'Numéro')}<dd id="cNum">${esc(card.num)}</dd>` : ''}
         ${card.game === 'pkm' && card.types ? `${dt('type', card.types.length > 1 ? 'Types' : 'Type')}<dd class="icn types">${card.types.map(typeChip).join('')}</dd>` : ''}
         ${card.rarity ? `${dt('rar', 'Rareté')}<dd class="icn">${rarFull(card)}</dd>` : ''}
         ${card.game === 'pkm' && card.illustrator ? `${dt('art', 'Illustrateur')}<dd>${esc(card.illustrator)}</dd>` : ''}
@@ -6174,17 +6184,20 @@ function openCardPage(){
   if (!s.classList.contains('open')){ openModal('#cardScrim'); s.scrollTop = 0; }
   updateNav();
 }
+let cfgTok = 0;   // fiche affichée : une réponse arrivée après un changement de carte ou de version est ignorée
 function renderConfigure(card, pre){
-  pre = pre || {};
+  pre = pre || {}; const my = ++cfgTok;
   recAdd(card, pre);
   openCardPage(); cardTabRep = null;
   const orig = pre.orig || card;   // carte d'origine (avant version spéciale / édition) pour changer de version
-  card = { ...card, baseImg: card.baseImg || card.img, baseImgHi: card.baseImgHi || card.imgHi };
-  { const ua = getUserArt(card, pre.printKey || ''); if (ua) card = { ...card, img: ua, imgHi: ua, userImg: ua, printArt: true }; }
+  const full = orig._full || null; let upP = null;   // carte de la liste : la fiche complète arrive ensuite
   $('#cardTitle').textContent = '';
   const o = { variant: pre.variant || 'normal', graded: !!pre.graded, grader: pre.grader || 'PSA', grade: pre.grade || '10',
               priceGraded: pre.priceGraded ?? null, note: pre.note || '', printCode: pre.printCode || '', printKey: pre.printKey || '',
               cmLinkInput: pre.cmLink || '', edition: pre.edition || null };
+  const derive = card => {
+  card = { ...card, baseImg: card.baseImg || card.img, baseImgHi: card.baseImgHi || card.imgHi };
+  { const ua = getUserArt(card, pre.printKey || ''); if (ua) card = { ...card, img: ua, imgHi: ua, userImg: ua, printArt: true }; }
   // Version spéciale (Holo Cosmos, tampon…) : sa photo et son prix TCGplayer
   if (pre.special){ const s = pre.special;
     card = { ...card, special: { k: s.kind, label: s.label, pid: s.pid }, img: s.img || card.img, imgHi: s.imgHi || s.img || card.imgHi, printArt: !!s.img,
@@ -6196,6 +6209,8 @@ function renderConfigure(card, pre){
   // 1re édition = même produit, lien filtré « 1re édition », sans prix à part
   if ((card.editions || []).length > 1 && card.edPrices){ const ed = o.edition || card.editions[0];
     card = ed === '1st' ? { ...card, prices: { ...card.prices, normal: null }, priceSrc: null, trend: null, edition: ed, cmFirst: !!card.cmId } : { ...card, edition: ed }; }
+  return card; };
+  card = derive(card);
   const market = marketOf(card.game, card.lang);
   const langs = langChoices(card.game, card.lang);
   const srcLab = card.game === 'ygo' ? 'Cardmarket' : card.priceSrc === 'tcgp' ? 'TCGplayer' : card.priceSrc === 'cm7' ? 'Cardmarket · moy. 7 j (édition)' : 'Cardmarket · moy. 7 j';
@@ -6220,8 +6235,7 @@ function renderConfigure(card, pre){
     </div></div>`;
   if (pre.ro){ const a = $('#cfgCm'), z = $('#gBuy'), many = langsOf(pre.ro).length > 1, cp = () => { z.href = many ? a.href.replace(/([?&])language=\d+&?/, '$1').replace(/[?&]$/, '') : a.href; }; cp(); /* plusieurs langues acceptées : toutes les offres */ new MutationObserver(cp).observe(a, { attributes: true, attributeFilter: ['href'] }); }   // lien exact, dès qu'il est connu
   bindVersionFields();
-  if (card.game === 'pkm' && pre.special)
-    specialCmPid(card.cmId, orig, pre.special).then(async pid => { if (!$('#cfgCm')) return;
+  const spPrice = () => specialCmPid(card.cmId, orig, pre.special).then(async pid => { if (!$('#cfgCm')) return;
       if (!pid){ card.prices = { ...card.prices, normal: null }; setCmPrice(null); return; }
       card.cmId = card.cmPid = pid; card.cmShared = false; card.cmFirst = !!(pre.special && pre.special.first);
       $('#cfgCm').href = cmUrl({ ...card, variant: o.variant, printCode: o.printCode, printKey: o.printKey, cmLink: pre.cmLink });
@@ -6230,7 +6244,9 @@ function renderConfigure(card, pre){
       const g = await cmpgOf('pkm', pid).catch(() => null), v = g && (g[0] ?? g[4] ?? g[3]);
       card.prices = { ...card.prices, normal: v ?? null }; card.priceSrc = 'cm7';
       setCmPrice(v, g && g[0] != null && g[1] ? g[0] / g[1] - 1 : null); }).catch(() => setCmPrice(null));
-  if (card.game === 'pkm'){ const vc = { ...orig, base: orig };
+  if (card.game === 'pkm' && pre.special && !full) spPrice();
+  const vc = { ...orig, base: orig };
+  if (card.game === 'pkm'){
     bindVarChips(vc, { variant: o.variant, edition: o.edition || (card.editions || [])[0] || null, special: pre.special || null }, x => {
       const keep = readVersionFields({ ...o });
       renderConfigure(orig, { ...pre, orig, variant: x.k === 'reverse' ? 'reverse' : 'normal', edition: x.k === '1st' || x.k === 'unl' ? x.k : pre.edition || null,
@@ -6239,7 +6255,7 @@ function renderConfigure(card, pre){
   bindQty(chip => { if (card.game === 'pkm'){ if (/^tcgpj-/.test(card.id)) return null; const b = chip || $('#cvars .var.on'); return `pkm:${card.id}#${verKey(orig, b ? b.dataset.var : null)}`; }
     const p = findPrint(withExtra(card), chip ? chip.dataset.k : $('#cprint') ? $('#cprint').value : ''); return p && p.set && !p.link ? `${ownKey('ygo', p.set, card.id, slotOf(p))}#${yVerKey(p)}` : null; });
   // Pokémon : version de la carte (extension, numéro) et accès aux autres versions
-  if (card.game === 'pkm' && $('#repPanel')){
+  const startRep = () => {
     pkmReprints(card).then(vs => { const n = $('#cardTabs [data-t="rep"] .n'); if (n) n.textContent = new Set(vs.filter(v => v.id !== card.id).map(v => `${v.ocg ? 'J' : 'T'}|${v.set}|${String(v.localId || v.id).replace(/^0+(?=\d)/, '')}`)).size; }).catch(() => {});
     cardTabRep = () => openPkmVersions(card, async v => {
       const opts = readVersionFields(o);
@@ -6293,7 +6309,21 @@ function renderConfigure(card, pre){
       else toast('Version indisponible pour le moment');
     }, $('#repPanel'));
     if (cardTab === 'rep') cardTabRep();
-  }
+  };
+  if (card.game === 'pkm' && $('#repPanel')){
+    if (!full) startRep(); else { cardTabRep = () => { $('#repPanel').innerHTML = '<div class="status">Recherche des éditions…</div>'; }; if (cardTab === 'rep') cardTabRep(); } }
+  // Fiche complète arrivée : on complète sur place (lien et prix Cardmarket, évolution, numéro, réimpressions), sans redessiner ni toucher à ce qui est en cours de saisie
+  if (full) upP = full.then(async f => {
+    if (pre.special) await loadSpecials(f).catch(() => []);
+    if (my !== cfgTok || !$('#cfgCm') || !$('#cardScrim').classList.contains('open')) return;
+    Object.assign(orig, f, { _full: null }); Object.assign(vc, f, { _full: null }); if (pre.special) pre.special = (f.spec || []).find(x => x.k === pre.special.k) || pre.special;
+    const mine = card.userImg ? { img: card.img, imgHi: card.imgHi, userImg: card.userImg, printArt: true } : {}, was = card.imgHi; Object.assign(card, derive({ ...f }), mine, { _full: null });
+    $('#cfgCm').href = cmUrl({ ...card, variant: o.variant, printCode: o.printCode, printKey: o.printKey, cmLink: pre.cmLink });
+    if (pre.special) spPrice(); else setCmPrice(o.variant === 'reverse' && card.prices.reverse != null ? card.prices.reverse : card.priceSrc === 'tcgp' ? null : card.prices.normal, card.trend ? (o.variant === 'reverse' ? card.trend.reverse : card.trend.normal) : null);
+    if ($('#cNum') && card.num) $('#cNum').textContent = card.num; if ($('#cmHint')) $('#cmHint').textContent = cmHint(card, o.printKey || o.printCode, pre.cmLink);
+    if (card.imgHi && card.imgHi !== was){ const i = new Image(); i.referrerPolicy = 'no-referrer'; i.onload = () => { if (my === cfgTok) swapImg('#cardPage', card); }; i.src = card.imgHi; }
+    if ($('#repPanel')) startRep();
+  }).catch(() => {});
   // Choix de l'impression (Yu-Gi-Oh!) : lien Cardmarket et illustration suivent
   const showTp = async p => { const el = $('#tpTrend'); if (!el) return;
     const t = p ? await tpTrend(p).catch(() => null) : null;
@@ -6357,7 +6387,7 @@ function renderConfigure(card, pre){
     const next = c2 ? { ...c2, img: card.printArt ? card.img : (c2.img || card.img), imgHi: card.printArt ? card.imgHi : (c2.imgHi || card.imgHi),
                         printArt: card.printArt, baseImg: c2.img || card.baseImg, baseImgHi: c2.imgHi || card.baseImgHi, prints: c2.prints || card.prints,
                         extraPrint: card.extraPrint, userImg: card.userImg, cmImg: card.cmImg }
-                    : { ...card, lang, name: card.game === 'ygo' && lang === 'en' ? (card.nameEn || card.name) : card.name };
+                    : { ...card, _full: null, lang, name: card.game === 'ygo' && lang === 'en' ? (card.nameEn || card.name) : card.name };
     renderConfigure(next, { ...o, item: pre.item, ro: pre.ro, cmLink: withLang(pre.cmLink, lang) });
   };
   const curKey = () => ($('#cprint') ? $('#cprint').value : '') || '';
@@ -6374,7 +6404,8 @@ function renderConfigure(card, pre){
     state.items = state.items.filter(x => x !== it); closeModal('#cardScrim'); done();
     toastList('Retiré de', l.name, () => openList(l.id), () => { state.items = [...before, ...state.items.filter(x => !before.includes(x))]; done(); });
   };
-  if ($('#confirmAdd')) $('#confirmAdd').onclick = () => {
+  if ($('#confirmAdd')) $('#confirmAdd').onclick = async () => {
+    if (upP && orig._full){ const b = $('#confirmAdd'); b.disabled = true; await upP; if (my !== cfgTok || !b.isConnected) return; b.disabled = false; }   // la carte enregistrée est la carte complète
     const opts = readVersionFields(o);
     const chk = checkCmLink(opts.cmLinkInput ?? pre.cmLink ?? '', card.lang);
     if (!chk.ok){ toast('Ce lien ne ressemble pas à une fiche de carte Cardmarket'); $('#ccm').focus(); return; }
@@ -6873,10 +6904,7 @@ function fdShow(D, keep){
   m.onkeydown = e => { const l = [...m.children], i = l.indexOf(document.activeElement); if (e.key === 'Escape'){ e.stopPropagation(); shut(); sb.focus(); } else if (/^Arrow(Down|Up)$/.test(e.key)){ e.preventDefault(); l[(i + (e.key === 'ArrowDown' ? 1 : l.length - 1)) % l.length].focus(); } };
   if (!n) return;
   const open = async i => { while (fd.shown.length <= i && fd.shown.length < fd.list.length) fdMore(); const t = fd.shown[i]; if (!t) return; if (t.yg){ openYgPrint(t); return; }
-    const tk = ++itemTok, el = document.querySelector(`#rgrid .tile[data-r="${i}"]`); if (el) el.setAttribute('aria-busy', 'true');
-    const c = await fullCard({ ...t, spec: t.spec || [] }); if (el) el.removeAttribute('aria-busy'); if (tk !== itemTok || view !== 'find') return;
-    if (t._vk && !/^(normal|holo|reverse|1st|unl)$/.test(t._vk)){ await loadSpecials(c).catch(() => []); if (tk !== itemTok || view !== 'find') return; }
-    renderConfigure(c, varPre(t._vk || (varFirst(c) || {}).k, c)); };
+    openPk({ ...t, spec: t.spec || [] }, t._vk, () => view === 'find'); };
   $('#rgrid').onclick = e => { const el = e.target.closest('.tile'); if (!el) return; const i = +el.dataset.r, t = fd.shown[i];
     if (e.target.closest('.pic')){ openCardSet(t, t.yg ? t.yg.set : t.set); return; }
     setNav(fd.list.length, i, open); open(i); };
