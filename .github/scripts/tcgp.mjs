@@ -152,6 +152,8 @@ if (jp){
 {
   const P3 = 'https://tcgcsv.com/tcgplayer/3';
   const KINDS = [
+    [/ball league/i, 'event', s => `Tampon (${s})`], [/^game ?stop( (exclusive|promo))?$/i, 'event', 'Tampon (GameStop)'], [/^eb ?games( (exclusive|promo))?$/i, 'event', 'Tampon (EB Games)'],
+    [/^gym$/i, 'event', 'Tampon (Pokémon TCG Gym)'], [/^non[- ]?holo$/i, 'nonholo', 'Non Holo'],
     [/cosmos/i, 'cosmos', 'Holo Cosmos'], [/cracked ice/i, 'cracked', 'Holo Cracked Ice'],
     [/master ?ball/i, 'masterball', 'Reverse Master Ball'], [/^pok[eé] ?ball( pattern)?$/i, 'pokeball', 'Reverse Poké Ball'],
     [/energy symbol/i, 'energy', 'Reverse Énergie'],
@@ -161,7 +163,7 @@ if (jp){
     [/\d+(st|nd|rd|th) (celebration|anniversary)/i, 'event', null],
     [/league|championship|regional|worlds|\bgym\b|stamp/i, 'event', null]
   ];
-  const kindOf = s => { for (const [re, k, l] of KINDS) if (re.test(s)) return [k, l || s.replace(/^#\d+\s*/, '')]; return null; };
+  const kindOf = s => { for (const [re, k, l] of KINDS) if (re.test(s)) return [k, typeof l === 'function' ? l(s) : l || s.replace(/^#\d+\s*/, '')]; return null; };
   const nkey = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const numKey = s => String(s || '').split('/')[0].trim().toLowerCase().replace(/^([a-z]*)0+(\d)/, '$1$2');
   const baseName = s => nkey(String(s).replace(/\s*\([^)]*\)/g, '').replace(/\s+-\s+.*$/, ''));
@@ -187,10 +189,19 @@ if (jp){
       const ex = Object.fromEntries((p.extendedData || []).map(e => [e.name, e.value]));
       if (!ex.Number) continue;
       const suf = [...p.name.matchAll(/\(([^)]+)\)/g)].map(m => m[1]).filter(s => !/^#?\d+$/.test(s));
-      const kinds = suf.map(kindOf).filter(Boolean);
+      const kinds = suf.map(kindOf).filter(Boolean), pick = f => { const x = kinds.find(f); if (x){ kinds.splice(kinds.indexOf(x), 1); kinds.unshift(x); } };
+      pick(x => /^Tampon \((GameStop|EB Games)/.test(x[1]));   // « (GameStop) (Cosmos Holo) » : le tampon distingue la version
+      // Relevé de Pokécardex (Aventures Ensemble, 28/12) : nom de l'extension imprimé sur la carte, tampon Play! Pokémon Prize Pack, année du calendrier
+      for (const x of kinds){ const st = x[0] === 'event' && x[1].match(/^(.+?) stamp(ed)?$/i);
+        if (st && Object.keys(byName).some(n => n === nkey(st[1]) || n === nkey(st[1]) + 's')) x[1] = 'Tampon (logo extension)';
+        if (x[0] === 'cosmos' && /prize pack/i.test(g.name)) x[1] = 'Holo Cosmos (PPS)';
+        // calendriers sortis en septembre 2022, 2023, 2024 et 2025 : les numéros de produit TCGplayer se suivent
+        if (/^Calendrier/.test(x[1])){ const y = p.productId < 400000 ? 2022 : p.productId < 540000 ? 2023 : p.productId < 600000 ? 2024 : p.productId < 690000 ? 2025 : null; if (y) x[1] += ' ' + y; } }
+      // Decks à thème : la carte rare y est sans foil (« Noivern », groupe Deck Exclusives)
+      if (!kinds.length && !suf.length && /^deck exclusives$/i.test(g.name) ) kinds.push(['nonholo', 'Non Holo', 'sv']);
       raws.push({ sid, name: baseName(p.name), num: String((p.name.match(/ - ([A-Z]*\d+\/[A-Z]*\d+)/i) || [])[1] || ex.Number).toLowerCase(), row: [p.productId, p.name, g.name, p.imageCount > 0 ? 1 : 0] });
       if (!kinds.length){ if (sid && !suf.length) base[`${baseName(p.name)}|${String(ex.Number).toLowerCase()}`] ||= sid; continue; }
-      specials.push({ sid, name: baseName(p.name), num: String(ex.Number).toLowerCase(), nameNum: (p.name.match(/ - ([A-Z]*\d+\/[A-Z]*\d+)/i) || [])[1], kind: kinds[0], pid: p.productId, photo: p.imageCount > 0 ? 1 : 0 });
+      specials.push({ sid, name: baseName(p.name), num: String(ex.Number).toLowerCase(), nameNum: (p.name.match(/ - ([A-Z]*\d+\/[A-Z]*\d+)/i) || [])[1], kind: kinds[0], pid: p.productId, photo: p.imageCount > 0 ? 1 : 0, jumbo: /^jumbo cards$/i.test(g.name) });
     }
   } }));
   { const R = {}; for (const x of raws){ const sid = base[`${x.name}|${x.num}`] || x.sid; if (sid) ((R[sid] ||= {})[numKey(x.num)] ||= []).push(x.row); }
@@ -202,6 +213,7 @@ if (jp){
     const full = String(s.nameNum || s.num).toLowerCase();
     const sid = base[`${s.name}|${full}`] || (s.sid && base[`${s.name}|${s.num}`] === s.sid ? s.sid : null) || (!s.nameNum ? s.sid : null);
     if (!sid){ lost++; continue; }
+    if ((s.jumbo && sid !== 'jumbo') || (s.kind[2] === 'sv' && !/^(sv|me)\d/.test(sid))) continue;   // format géant ; « Non Holo » des decks : depuis Écarlate et Violet
     const k = numKey(full), list = ((outv[sid] ||= {})[k] ||= []);
     if (!list.some(x => x[2] === s.pid)){ list.push([s.kind[0], s.kind[1], s.pid, s.photo]); linked++; }
   }

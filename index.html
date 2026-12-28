@@ -2092,6 +2092,7 @@ const cmAddOf = async pid => { pid = Number(pid); if (!pid) return null; const b
 const PAT_RANK = { pokeball: 0, ball: 1, energy: 2, masterball: 3 };
 async function specialCmPid(cmId, base, special){
   if (!special) return null;
+  if (special.pid === 'holo') return cmId || null;   // Holo d'une carte qui existe aussi en Normale : même produit
   if (special.cmPid) return special.cmPid;   // tirage vendu à part chez Cardmarket (Shadowless, Métal…) : produit connu
   { const ct = special.pid ? await ctOf('pkm', special.pid) : null; if (ct) return ct; }   // CardTrader : exact
   if (!cmId) return null;
@@ -2100,7 +2101,7 @@ async function specialCmPid(cmId, base, special){
   // Versions déjà reliées par CardTrader : on retire leurs produits ; le reste se range dans l'ordre V1, V2…
   // (motifs Poké Ball → autres Balls → Énergie → Master Ball, puis les autres versions — Holo Cosmos, tampons — ajoutées plus tard)
   const specs = pkVars(base).filter(x => x.pid), known = new Set(), rest = [];
-  for (const x of specs){ const ct = await ctOf('pkm', x.pid); if (ct) known.add(ct); else rest.push(x); }
+  for (const x of specs){ if (x.pid === 'holo') continue; const ct = x.cmPid || await ctOf('pkm', x.pid); if (ct) known.add(ct); else rest.push(x); }
   const free = adds.filter(id => !known.has(id));
   rest.sort((a, b) => (PAT_RANK[a.kind] ?? 4) - (PAT_RANK[b.kind] ?? 4) || (a.price ?? 0) - (b.price ?? 0));
   if (rest.length !== free.length) return null;   // pas le même nombre de versions : on ne devine pas
@@ -2862,7 +2863,7 @@ async function computeMaster(x, briefs, onDone){
     { const v = c.prices && (c.prices.normal ?? c.prices.reverse); if (v > 0) vals.push({ id: c.id, name: c.name, img: (varFirst(c) || {}).img || c.img, lang: c.lang, price: v }); }
     // Versions relevées sur Pokécardex : même compte que les pastilles
     const pcx = await pcxVersOf(c);
-    if (pcx){ const more = pcx.filter(l => !(/reverse/i.test(l) && c.variants && c.variants.reverse)); tot += pkVars({ ...c, pcx, spec: more.map(l => ({ kind: PCX_KIND(l) })) }).length; return; }
+    if (pcx){ const more = pcx.map(pcxL).filter(l => !(PCX_KIND(l) === 'reverse' && c.variants && c.variants.reverse)); tot += pkVars({ ...c, pcx, spec: more.map(l => ({ kind: PCX_KIND(l) })) }).length; return; }
     // Carte d'une extension regroupée (30th-c dans 30th) : ses numéros ne sont pas ceux de l'extension ouverte
     const seen = new Set(); ((pkSid(c) === x.id && spec[pkNumKey(c)]) || []).forEach(([k, l]) => seen.add(k + '|' + specLabel(k, l)));
     const base = pkVars({ ...c, spec: [...seen].map(s => ({ kind: s.split('|')[0] })) }).length - seen.size;
@@ -3882,7 +3883,8 @@ const VICON = {
   unl: '<svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 12c-1.3-1.6-2.4-2.3-3.4-2.3a2.3 2.3 0 000 4.6c1 0 2.1-.7 3.4-2.3zm0 0c1.3 1.6 2.4 2.3 3.4 2.3a2.3 2.3 0 000-4.6c-1 0-2.1.7-3.4 2.3z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'
 };
 Object.assign(VICON, {
-  cosmos: '<svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="#26215C"/><circle cx="9" cy="7" r="1.1" fill="#FAC775"/><circle cx="15" cy="9" r="1.4" fill="#F1EFE8"/><circle cx="10.5" cy="13" r=".9" fill="#F1EFE8"/><circle cx="14.5" cy="16" r="1.2" fill="#FAC775"/><circle cx="8.5" cy="18" r=".8" fill="#F1EFE8"/></svg>',
+  // Holo Cosmos : bulles du foil (demande d'Ivan, 28/12), au trait comme les autres icônes de version
+  cosmos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="8.6" cy="14.9" r="5.9" stroke-width="1.8"/><path d="M5.4 14.4a3.4 3.4 0 012.3-2.6" stroke-width="1.5"/><circle cx="17.4" cy="8.3" r="4.1" stroke-width="1.7"/><path d="M15.3 7.9a2.2 2.2 0 011.4-1.5" stroke-width="1.3"/><circle cx="9.3" cy="4.6" r="2.1" stroke-width="1.5"/><circle cx="18.7" cy="17.6" r="2.3" stroke-width="1.5"/><circle cx="3.6" cy="7.2" r="1.1" fill="currentColor" stroke="none"/></svg>',
   cracked: '<svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="#B5D4F4"/><path d="M7 6l4 4-2 4 5 2-1 4M11 10l5-3M9 14l-2 3M14 16l3-1" stroke="#fff" stroke-width="1.1" fill="none" stroke-linejoin="round"/></svg>',
   pday: '<svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="13.5" r="5" fill="#FAEEDA" stroke="#BA7517" stroke-width="1.4"/><path d="M12 10.7l.8 1.7 1.9.2-1.4 1.3.4 1.9-1.7-1-1.7 1 .4-1.9-1.4-1.3 1.9-.2z" fill="#BA7517"/></svg>',
   prerelease: '<svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="7" y="10" width="10" height="6" rx="1.5" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.2"/><path d="M9.3 14.2v-2.4h1.1a.75.75 0 010 1.5H9.3M12.6 14.2v-2.4h1.1a.75.75 0 010 1.5h-1.1l1.2 .9" stroke="#0F6E56" stroke-width="1" fill="none" stroke-linecap="round"/></svg>',
@@ -3896,18 +3898,18 @@ Object.assign(VICON, {
 });
 // Icônes de version reprises de Dex (data/var) : normale, holo, reverse, Poké Ball, Master Ball, balls, tampons, 1re édition
 const VIMG = { normal: 'normal', holo: 'holo', reverse: 'reverseHolo', pokeball: 'pokeBallHolo', masterball: 'masterBallHolo', '1st': 'firstEdition',
-  pday: 'pokemonDay', pcenter: 'pokemonCenter', staff: 'stamped', prerelease: 'stamped', event: 'stamped' };
+  pday: 'pokemonDay', pcenter: 'pokemonCenter', staff: 'stamped', prerelease: 'stamped', event: 'stamped', nonholo: 'normal' };
 const VMONO = new Set(['normal', 'holo', 'reverseHolo', 'stamped', 'firstEdition']);
 const vIcon = x => { const l = x.label || ''; let f = /rocket/i.test(l) ? 'teamRocketHolo' : VIMG[x.kind || x.k];
   if (!f && x.kind === 'ball') f = /sombre|dusk/i.test(l) ? 'duskBallHolo' : /love/i.test(l) ? 'loveBallHolo' : /copain|friend/i.test(l) ? 'friendBallHolo' : /rapide|quick/i.test(l) ? 'quickBallHolo' : null;
   return f ? `<img class="vimg${VMONO.has(f) ? ' mono' : ''}" src="data/var/${f}.png" alt="">` : (VICON[x.kind || x.k] || ''); };
-const VLABEL = { normal: 'Normale', holo: 'Holo', reverse: 'Reverse', '1st': '1re édition', unl: 'Illimitée' };
+const VLABEL = { normal: 'Normale', holo: 'Holo', nonholo: 'Non Holo', reverse: 'Reverse', '1st': '1re édition', unl: 'Illimitée' };
 const BALL_FR = { dusk: 'Sombre Ball', love: 'Love Ball', friend: 'Copain Ball', quick: 'Rapide Ball', great: 'Super Ball', ultra: 'Hyper Ball', premier: 'Honor Ball',
   heal: 'Soin Ball', timer: 'Chrono Ball', nest: 'Faiblo Ball', repeat: 'Bis Ball', luxury: 'Luxe Ball', net: 'Filet Ball', level: 'Niveau Ball', moon: 'Lune Ball', fast: 'Speed Ball',
   lure: 'Appât Ball', heavy: 'Masse Ball', dream: 'Rêve Ball', beast: 'Ultra Ball', safari: 'Safari Ball', sport: 'Compét\'Ball', park: 'Parc Ball', dive: 'Scuba Ball', cherish: 'Mémoire Ball' };
 const specLabel = (k, l) => k === 'ball' ? 'Reverse ' + (BALL_FR[String(l).toLowerCase().split(' ')[0]] || l)
   : k === 'event' ? String(l).replace(/^Pokemon League$|^League Promo$/i, 'Tampon Ligue').replace(/Regional Championships?/i, 'Tampon Régionaux').replace(/(\w+) Stamped$/i, 'Tampon $1')
-    .replace(/(\d+)(st|nd|rd|th) (Celebration|Anniversary)/i, 'Tampon $1e anniversaire') : l;
+    .replace(/(\d+)(st|nd|rd|th) (Celebration|Anniversary)/i, 'Tampon ($1 ans)') : l;
 // Versions spéciales (data/tcgpv) et prix TCGplayer du jour (data/tcgpp), chargés à la demande
 let TCGPV = null;
 fetch('data/tcgpv.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : {}).then(j => { TCGPV = j || {}; }).catch(() => { TCGPV = {}; });
@@ -3921,19 +3923,25 @@ const pkNumKey = c => String(c.num || c.localId || String(c.id).split('-').pop()
 // Complète la carte avec ses versions spéciales (une seule par type et libellé, de préférence avec photo)
 async function loadSpecials(c){
   if (c.spec !== undefined || c.game !== 'pkm') return c.spec || [];
-  const sid = pkSid(c);
+  const sid = pkSid(c), pcx = await pcxVersOf(c);
+  // Relevé complet (chaque version avec son produit) : rien d'autre à chercher ; prix du guide Cardmarket du produit
+  if (pcx && (!pcx.length || pcx.some(Array.isArray))){ const sp = pcxSpecs(c, [], pcx);
+    await Promise.all(sp.map(async x => { const g = x.cmPid ? await cmpgOf('pkm', x.cmPid).catch(() => null) : null; x.price = g ? g[0] ?? g[4] ?? g[3] ?? null : null; }));
+    c.pcx = pcx; return c.spec = sp; }
   const list = sid && TCGPV && TCGPV[sid] ? ((await tcgpvSet(sid))[pkNumKey(c)] || []).slice().sort((a, b) => b[3] - a[3]) : [];
   const seen = new Set(), out = [];
   for (const [k, l, pid, photo] of list){ const lab = specLabel(k, l); if (seen.has(k + lab)) continue; seen.add(k + lab);
     out.push({ k: 's' + pid, kind: k, label: lab, pid, img: photo ? `${TCGP}${pid}_400w.jpg` : null, imgHi: photo ? `${TCGP}${pid}_in_1000x1000.jpg` : null, price: await tpPrice(pid) }); }
   out.push(...await cmFamilySpecs(c).catch(() => []));
-  const pcx = await pcxVersOf(c);
   if (pcx){ c.pcx = pcx; c.spec = pcxSpecs(c, out, pcx); return c.spec; }
   c.spec = out; return out;
 }
 // Versions relevées sur Pokécardex (data/pcxvar/<extension>.json : numéro → versions autres que « Standard »), la référence
 // d'Ivan : seules ces versions sont montrées ; les versions spéciales TCGplayer / Cardmarket leur servent de prix et de photo
 // (ex. 30ᵉ Anniversaire : « Zeraora (30th Celebration) » de TCGplayer = la Reverse de Pokécardex), les autres sont écartées.
+// Relevé complet (sv09, 28/12) : une version = [libellé, produit TCGplayer, produit Cardmarket, photo (1 : TCGplayer, sinon adresse, 0 : aucune), prix]
+// — montrée même sans produit ni photo ; « Holo Cosmos (PPS) » et « Calendrier de l'Avent » s'ajoutent à Pokécardex (demande d'Ivan).
+const pcxL = l => Array.isArray(l) ? l[0] : l;
 let PCXV = null;
 const _pcx = {};
 const pcxVersOf = async c => { const sid = pkSid(c); if (!sid) return null;
@@ -3941,11 +3949,13 @@ const pcxVersOf = async c => { const sid = pkSid(c); if (!sid) return null;
   if (!(await PCXV)[sid]) return null;
   const m = await jsonOnce(_pcx, sid, `data/pcxvar/${encodeURIComponent(sid)}.json`);
   return m[pkNumKey(c)] || null; };
-const PCX_KIND = l => /reverse/i.test(l) ? 'reverse' : /cosmos/i.test(l) ? 'cosmos' : /cracked/i.test(l) ? 'cracked' : /master ?ball/i.test(l) ? 'masterball' : /pok[ée] ?ball/i.test(l) ? 'pokeball' : 'event';
+const PCX_KIND = l => /tampon|staff|calendrier/i.test(l) ? 'event' : /non[- ]?holo/i.test(l) ? 'nonholo' : /reverse/i.test(l) ? 'reverse' : /cosmos/i.test(l) ? 'cosmos' : /cracked/i.test(l) ? 'cracked' : /master ?ball/i.test(l) ? 'masterball' : /pok[ée] ?ball/i.test(l) ? 'pokeball' : 'event';
 function pcxSpecs(c, specs, pcx){
   const pool = specs.slice(), out = [];
-  for (const lab of pcx){
-    const kind = PCX_KIND(lab);
+  for (const v of pcx){
+    const lab = pcxL(v), kind = PCX_KIND(lab);
+    if (v !== lab){ const [, tp, cm, im, pr] = v, k = tp ? 's' + tp : cm ? 'c' + cm : 'x' + norm(lab), T = im === 1 ? `${TCGP}${tp}` : null;
+      out.push({ k, kind, label: lab, pid: tp || k, cmPid: cm || null, img: T ? T + '_400w.jpg' : im || null, imgHi: T ? T + '_in_1000x1000.jpg' : im || null, price: pr || null }); continue; }
     if (kind === 'reverse' && c.variants && c.variants.reverse) continue;   // Reverse déjà connue de TCGdex
     // même type d'abord (Holo Cosmos ↔ Cosmos, « Quel est ton préféré » ↔ « What's Your Favorite »), sinon la version spéciale qui reste
     let i = pool.findIndex(x => x.kind === kind && (kind !== 'event' || !/favou?rite|pr[ée]f[ée]r/i.test(lab) || /favou?rite/i.test(x.label)));
@@ -3985,14 +3995,20 @@ function pkVars(c){
   if ((c.editions || []).length){
     c.editions.forEach(e => out.push({ k: e, price: c.edPrices ? c.edPrices[e] ?? null : (e === c.editions[0] ? c.prices.normal : null), img: c.edImgs && c.edImgs[e] ? c.edImgs[e].lo : null }));
   } else {
-    if (!v || v.normal || (!v.holo && !v.reverse)) out.push({ k: 'normal', price: c.prices.normal });   // carte seulement en Reverse (Southern Islands) : pas de Normale
+    let N = !v || v.normal || (!v.holo && !v.reverse), H = v && v.holo;   // carte seulement en Reverse (Southern Islands) : pas de Normale
+    // TCGdex note parfois normale ET holo. Depuis Écarlate et Violet, une carte n'a qu'une version de base : Normale pour les Communes et
+    // Peu Communes, Holo à partir de Rare ; l'autre est une version à part (Holo Cosmos, tampon, Non Holo des decks), donnée par les relevés
+    if (N && H && /^(sv|me)\d/.test(c.id)) /^(peu )?commune$|^(un)?common$/i.test(c.rarity || '') ? H = false : c.rarity ? N = false : 0;
+    if (N && H && (c.spec || []).some(s => s.kind === 'nonholo')) N = false;   // la version sans foil des decks a sa propre pastille
+    if (N) out.push({ k: 'normal', price: c.prices.normal });
     // TCGdex note « holo » des communes qui n'existent en holo qu'en Holo Cosmos (decks, coffrets) : la pastille Cosmos suffit
-    if (v && v.holo && !(v.normal && (c.spec || []).some(s => s.kind === 'cosmos'))){
+    if (H && !(N && (c.spec || []).some(s => s.kind === 'cosmos'))){
       // Carte qui n'existe qu'en holo (Ultra Rare, Illustration rare…) : la pastille porte le nom et l'icône de sa rareté
-      const own = !v.normal && c.rarity ? { label: rarLabel(c.rarity, rarCtx(c)), icon: rarIcon(c.rarity, rarCtx(c)) || null } : {};
-      out.push({ k: 'holo', price: v.normal ? null : c.prices.normal, ...own }); }
+      const own = !N && c.rarity ? { label: rarLabel(c.rarity, rarCtx(c)), icon: rarIcon(c.rarity, rarCtx(c)) || null } : {};
+      // Vraie Normale + vraie Holo (Wizards, POP…) : la Holo est une version à part, sur le même produit Cardmarket (sinon, un clic revenait à la Normale)
+      out.push({ k: 'holo', price: N ? null : c.prices.normal, ...(N ? { pid: 'holo', kind: 'holo', label: 'Holo', cmPid: c.cmId || null } : {}), ...own }); }
   }
-  if ((v ? v.reverse : c.prices.reverse != null) && !(c.pcx && !c.pcx.some(l => /reverse/i.test(l)))) out.push({ k: 'reverse', price: c.prices.reverse, img: c.revImg || null, imgHi: c.revImgHi || null });   // version connue même sans prix relevé
+  if ((v ? v.reverse : c.prices.reverse != null) && !(c.pcx && !c.pcx.some(l => PCX_KIND(pcxL(l)) === 'reverse'))) out.push({ k: 'reverse', price: c.prices.reverse, img: c.revImg || null, imgHi: c.revImgHi || null });   // version connue même sans prix relevé
   const all = out.concat(c.spec || []);
   // Une seule version (simple Normale) : la pastille porte la rareté de la carte (« C Commune ») plutôt que « Normale »
   if (all.length === 1 && (all[0].k === 'normal' || all[0].k === 'holo') && c.rarity){ const ctx = rarCtx(c), ic = rarIcon(c.rarity, ctx);
@@ -4007,7 +4023,7 @@ const varShort = l => String(l || '?').replace(/édition|print/gi, '').trim().sp
 async function verPrice(c, x){
   if (!x) return null;
   if (!x.pid) return x.k !== 'reverse' && c.priceSrc === 'tcgp' ? null : x.price ?? null;
-  if (x.kind === 'cmv' || (x.cmPid && x.price == null)) return x.price ?? null;
+  if (x.kind === 'cmv' || x.pid === 'holo' || (x.cmPid && x.price == null)) return x.price ?? null;
   const pid = await specialCmPid(c.cmId, c, x).catch(() => null), g = pid ? await cmpgOf('pkm', pid).catch(() => null) : null;
   return g ? g[0] ?? g[4] ?? g[3] ?? null : null;
 }
@@ -4042,7 +4058,7 @@ function pickVar(tile, c, k){
   const pb = tile.querySelector('.tprice>b'); if (pb) verPrice(c, x).then(p => { if (tile.dataset.var === k){ pb.textContent = eur(p); queueFit(); } });
 }
 const varPre = (k, c) => { if (!k) return null; if (k === 'reverse') return { variant: 'reverse' }; if (k === '1st' || k === 'unl') return { edition: k };
-  const s = c && (c.spec || []).find(x => x.k === k); return s ? { special: s } : null; };
+  const s = c && pkVars(c).find(x => x.k === k && x.pid); return s ? { special: s } : null; };
 /* Raretés dans la barre : celles qui tiennent sur une ligne, puis « +N » qui ouvre le volet (toutes les raretés).
    La version affichée reste toujours visible. Mesures groupées, une fois par image */
 let fitQ = 0;
@@ -6316,7 +6332,7 @@ function renderConfigure(card, pre){
   if (full) upP = full.then(async f => {
     if (pre.special) await loadSpecials(f).catch(() => []);
     if (my !== cfgTok || !$('#cfgCm') || !$('#cardScrim').classList.contains('open')) return;
-    Object.assign(orig, f, { _full: null }); Object.assign(vc, f, { _full: null }); if (pre.special) pre.special = (f.spec || []).find(x => x.k === pre.special.k) || pre.special;
+    Object.assign(orig, f, { _full: null }); Object.assign(vc, f, { _full: null }); if (pre.special) pre.special = pkVars(f).find(x => x.pid && x.k === pre.special.k) || pre.special;
     const mine = card.userImg ? { img: card.img, imgHi: card.imgHi, userImg: card.userImg, printArt: true } : {}, was = card.imgHi; Object.assign(card, derive({ ...f }), mine, { _full: null });
     $('#cfgCm').href = cmUrl({ ...card, variant: o.variant, printCode: o.printCode, printKey: o.printKey, cmLink: pre.cmLink });
     if (pre.special) spPrice(); else setCmPrice(o.variant === 'reverse' && card.prices.reverse != null ? card.prices.reverse : card.priceSrc === 'tcgp' ? null : card.prices.normal, card.trend ? (o.variant === 'reverse' ? card.trend.reverse : card.trend.normal) : null);
@@ -6451,8 +6467,8 @@ async function openItem(it, ro){
   else if (it.game === 'ygo' && it.printCode && !findPrint(card.prints || [], key || it.printCode)) card.extraPrint = { code: it.printCode, set: it.set, rarity: it.rarity };
   let special = null;
   if (it.special && it.game === 'pkm'){
-    const sp = (await loadSpecials(card).catch(() => [])) || [];
-    special = sp.find(x => String(x.pid) === String(it.special.pid))
+    await loadSpecials(card).catch(() => []);
+    special = pkVars(card).find(x => x.pid && String(x.pid) === String(it.special.pid))
       || { k: 's' + it.special.pid, kind: it.special.k, label: it.special.label, pid: it.special.pid, img: it.printArt ? it.img : null, imgHi: it.printArt ? it.imgHi : null, price: it.priceRaw }; }
   clearTimeout(wait);
   if (tk !== itemTok) return;   // autre carte demandée, ou fiche fermée, entre-temps
@@ -6464,7 +6480,7 @@ async function openItem(it, ro){
 async function itemPrice(it, c){
   if (it.game === 'ygo'){ const r = await ygCmOf(findPrint(withExtra(it), itemKey(it))).catch(() => null); return r ? r.price ?? null : it.priceSrc === 'cm7' ? it.priceRaw : null; }
   if (!it.special || !it.special.pid || !c) return undefined;
-  const x = ((await loadSpecials(c).catch(() => [])) || []).find(y => String(y.pid) === String(it.special.pid));
+  await loadSpecials(c).catch(() => []); const x = pkVars(c).find(y => y.pid && String(y.pid) === String(it.special.pid));
   return await verPrice(c, x || { kind: it.special.k, label: it.special.label, pid: it.special.pid }) ?? undefined;
 }
 async function refreshOne(it, full){
@@ -7080,7 +7096,7 @@ async function colCalc(g){
     await mapLimit(L, 6, async e => { const { t, v, pr } = e; let x = null;
       if (pr){ const c = String(pr.code || '').toUpperCase(), i = c.indexOf('-'), a = ((TR.p || {})[c.slice(0, i)] || {})[c.slice(i + 1)] || [], m = {}, z = norm(pr.rarity); for (let j = 0; j < a.length; j += 2) m[TR.rar[a[j]]] = a[j + 1];
         x = (pr.ea ? m[z + '|EA'] : m[z] ?? (pr.eaOnly ? m[z + '|EA'] : /shortprint$/.test(z) ? m.common : null)) ?? m['*'] ?? null; }
-      else if (/^s\d+$/.test(v)){ const w = pkVars(t).find(y => y.k === v), a = w && w.cmPid ? await cmpgOf('pkm', w.cmPid).catch(() => null) : null; if (a && a[0] && a[1]) x = Math.round((a[0] / a[1] - 1) * 100); }
+      else if (/^[scx]\d+$|^x/.test(v)){ const w = pkVars(t).find(y => y.k === v), a = w && w.cmPid ? await cmpgOf('pkm', w.cmPid).catch(() => null) : null; if (a && a[0] && a[1]) x = Math.round((a[0] / a[1] - 1) * 100); }
       else if (t.trend){ const a = t.trend[v === 'reverse' ? 'reverse' : 'normal']; if (a != null) x = Math.round(a * 100); }
       else { const sid = pkSid(t), a = (TR[sid] || {})[t.id.slice(sid.length + 1)]; x = Array.isArray(a) ? a[v === 'reverse' ? 1 : 0] : v === 'reverse' ? null : a ?? null; }
       e.tr = x; });
