@@ -99,12 +99,46 @@ null
 "mep-120": [
 903004,
 null
+],
+"swshp-SWSH074": [
+516369,
+227646
+],
+"swshp-SWSH075": [
+668172,
+282259
+],
+"swshp-SWSH177": [
+571388,
+247386
+],
+"swshp-SWSH178": [
+817865,
+278705
+],
+"swshp-SWSH303": [
+690365,
+485843
+],
+"swshp-SWSH304": [
+690366,
+485844
+],
+"swshp-SWSH305": [
+690367,
+485845
 ]
 },
 "name": {
 "svp-102": "Mystherbe",
 "svp-213": "Aligatueur",
-"svp-215": "Salarsen ex"
+"svp-215": "Salarsen ex",
+"swshp-SWSH075": "Special Delivery Dracaufeu",
+"swshp-SWSH177": "Special Delivery Keunotor",
+"swshp-SWSH303": "Bulbizarre",
+"swshp-SWSH304": "Arcanin",
+"swshp-SWSH305": "Amphinobi",
+"mep-028": "Celebratory Fanfare"
 },
 "img": {
 "svp-190": "https://cardtrader.com/uploads/blueprints/image/300049/show_pikachu-svp-190-no-stamp-sv-black-star-promos.jpg",
@@ -126,6 +160,14 @@ null
 "028",
 "093",
 "120"
+],
+"swshp": [
+"SWSH074",
+"SWSH075",
+"SWSH177",
+"SWSH303",
+"SWSH304",
+"SWSH305"
 ]
 },
 "own": {
