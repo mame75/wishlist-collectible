@@ -1577,10 +1577,12 @@ const b64d = str => decodeURIComponent(escape(atob(str.replace(/-/g,'+').replace
 /* ========= Stockage local ========= */
 let state = { owner:'', items:[] };
 function load(){ try { const s = JSON.parse(localStorage.getItem(STORE_KEY)); if (s && Array.isArray(s.items)) state = s; state.items.forEach(i => { if (/^30th-c-/.test(i.id || '')) i.rarity = 'Collection Classique'; });
-  // Galerie Galaroise réunie à Zénith Suprême (30/12) : nom des cartes de la wishlist, extension commencée de la page Collection
-  state.items.forEach(i => { if (/^swsh12\.5gg-/.test(i.id || '')) i.set = 'Zénith Suprême'; });
-  { const os = state.ownSets || {}, a = os['pkm:swsh12.5-'], b = os['pkm:swsh12.5gg-'];
-    if (b || a && a.x && a.x.n === 160){ delete os['pkm:swsh12.5gg-']; os['pkm:swsh12.5-'] = { g: 'pkm', x: { id: 'swsh12.5', name: 'Zénith Suprême', n: 230, img: 'https://assets.tcgdex.net/fr/swsh/swsh12.5/logo.png', card: false, date: '2023-01-20' } }; if (state.master) delete state.master['swsh12.5']; try { localStorage.removeItem('wlc.col2'); } catch(e){} } } } catch(e){}
+  // Galeries réunies à leur extension (30/12) : nom des cartes de la wishlist, extensions commencées de la page Collection
+  state.items.forEach(i => { const id = String(i.id || ''), n = MERGED_NAME[id.slice(0, id.lastIndexOf('-'))]; if (n && i.game !== 'ygo') i.set = n; });
+  for (const [id, [name, n, date, ser]] of Object.entries(MERGED_X)){ const os = state.ownSets || {}, k = `pkm:${id}-`, sub = `pkm:${SET_MERGE[id][0]}-`;
+    if (!os[sub] && !(os[k] && os[k].x && os[k].x.n < n)) continue;
+    delete os[sub]; os[k] = { g: 'pkm', x: { id, name, n, img: `https://assets.tcgdex.net/fr/${ser}/${id}/logo.png`, card: false, date } }; if (state.master) delete state.master[id];
+    try { localStorage.removeItem('wlc.col2'); } catch(e){} } } catch(e){}
   state.items.forEach(it => { if (it.linkPrint && !it.extraPrint) it.extraPrint = it.linkPrint; delete it.linkPrint; });
   // Photos collées avant leur rattachement aux versions : rangées dans la bibliothèque de photos
   state.arts = state.arts || {}; migrateOwned();
@@ -2972,7 +2974,7 @@ const masterHTML = (g, x) => { const t = masterTot(g, x); return t ? progHTML(ve
 // Valeur d'une extension (prix du marché du set complet, cartes les plus chères), gardée le temps de la visite
 const SETVAL = {};
 async function computeMaster(x, briefs, onDone){
-  const spec = TCGPV && TCGPV[x.id] ? await tcgpvSet(x.id) : {};
+  const specs = {}; for (const id of [x.id, ...(x.jp || x.lang === 'ja' ? [] : SET_MERGE[x.id] || [])]) specs[id] = TCGPV && TCGPV[id] ? await tcgpvSet(id) : {};
   let tot = 0; const vals = [], rar = {};
   SETVAL['pkm:' + x.id] ||= { busy: true };
   await mapLimit(briefs, 6, async b => { const c = b.t ? locCard(b.t) : b.lang === 'ja' ? await API.pkmCard(b.id, 'ja').catch(() => null) : await API.pkmCard(b.id, 'fr').catch(() => null) || await API.pkmCard(b.id, 'en').catch(() => null);
@@ -2982,8 +2984,8 @@ async function computeMaster(x, briefs, onDone){
     // Versions relevées sur Pokécardex : même compte que les pastilles
     const pcx = await pcxVersOf(c);
     if (pcx){ const more = pcx.map(pcxL).filter(l => !(PCX_KIND(l) === 'reverse' && c.variants && c.variants.reverse)); tot += pkVars({ ...c, pcx, spec: more.map(l => ({ kind: PCX_KIND(l) })) }).length; return; }
-    // Carte d'une extension regroupée (30th-c dans 30th) : ses numéros ne sont pas ceux de l'extension ouverte
-    const seen = new Set(); ((pkSid(c) === x.id && spec[pkNumKey(c)]) || []).forEach(([k, l]) => seen.add(k + '|' + specLabel(k, l)));
+    // Extensions regroupées : les versions spéciales sont cherchées dans l'extension d'origine de la carte
+    const seen = new Set(); ((specs[pkSid(c)] || {})[pkNumKey(c)] || []).forEach(([k, l]) => seen.add(k + '|' + specLabel(k, l)));
     const base = pkVars({ ...c, spec: [...seen].map(s => ({ kind: s.split('|')[0] })) }).length - seen.size;
     tot += base + seen.size; });
   SETVAL['pkm:' + x.id] = { tot: vals.reduce((t, v) => t + v.price, 0), n: vals.length, top: vals.sort((a, b) => b.price - a.price).slice(0, 10), rar: Object.values(rar).sort((a, b) => b.keys.length - a.keys.length) };
@@ -4513,9 +4515,13 @@ const SIDE_SERIES = ['mc', 'decks', 'tk', 'pop', 'nrj', 'misc'];
 // Extensions regroupées comme sur Pokécardex (22/12, choix d'Ivan) : la Collection Classique 30ᵉ Anniversaire (30th-c chez TCGdex)
 // fait partie de la 30ᵉ Anniversaire (191 cartes : 001–158, les 30 classiques, puis Mew R/G/B) ; plus de tuile à part
 // Zénith Suprême (30/12, demande d'Ivan) : la Galerie Galaroise (GG01 à GG70) après les 160 cartes, 230 en tout comme sur Pokécardex
-const SET_MERGE = { '30th': ['30th-c'], 'swsh12.5': ['swsh12.5gg'] };
+// Puis, sur son accord (30/12) : Galeries de Dresseurs, Coffres Étincelants et Collection Classique de Célébrations, mêmes nombres de cartes que Pokécardex
+const SET_MERGE = { '30th': ['30th-c'], 'swsh12.5': ['swsh12.5gg'], swsh9: ['swsh9tg'], swsh10: ['swsh10tg'], swsh11: ['swsh11tg'], swsh12: ['swsh12tg'], 'swsh4.5': ['swsh4.5sv'], sm115: ['sma'], cel25: ['cel25cc'] };
+// Extension d'accueil : [nom, nombre de cartes, sortie, série TCGdex], pour reprendre wishlist et collection déjà enregistrées
+const MERGED_X = { 'swsh12.5': ['Zénith Suprême', 230, '2023-01-20', 'swsh'], swsh9: ['Stars Étincelantes', 216, '2022-02-25', 'swsh'], swsh10: ['Astres Radieux', 246, '2022-05-27', 'swsh'], swsh11: ['Origine Perdue', 247, '2022-09-09', 'swsh'],
+  swsh12: ['Tempête Argentée', 245, '2022-11-11', 'swsh'], 'swsh4.5': ['Destinées Radieuses', 195, '2021-02-19', 'swsh'], sm115: ['Destinées Occultes', 163, '2019-08-23', 'sm'], cel25: ['Célébrations', 50, '2021-10-08', 'swsh'] };
 const MERGED_INTO = Object.fromEntries(Object.entries(SET_MERGE).flatMap(([t, l]) => l.map(x => [x, t])));
-const MERGED_NAME = { '30th-c': '30ᵉ Anniversaire', 'swsh12.5gg': 'Zénith Suprême' };
+const MERGED_NAME = { '30th-c': '30ᵉ Anniversaire', ...Object.fromEntries(Object.entries(MERGED_X).map(([k, v]) => [SET_MERGE[k][0], v[0]])) };
 // Noms et numéros de Pokécardex pour ces cartes (numéro d'origine : « Dracaufeu 4/102 »), dans l'ordre de Pokécardex
 const PCX_CARD = { '30th-c': {"014": ["Pikachu", "58/102"], "001": ["Dracaufeu", "4/102"], "005": ["Ondine", "18/132"], "015": ["Rondoudou d'Erika", "69/132"], "007": ["Farfuret", "25/111"], "024": ["Celebi Brillant", "106/105"], "029": ["Lugia", "149/147"], "002": ["Delcatty", "5/109"], "006": ["Tyranocif Obscur", "19/109"], "025": ["Cizayox ex", "108/115"], "003": ["Métalosse δ Espèces Delta", "11/113"], "022": ["Palkia Niv.X", "106/106"], "010": ["Créhelf", "43/146"], "011": ["Nostenfer G", "47/127"], "018": ["Ectoplasma", "94/102"], "019": ["Darkrai & Cresselia Légende", "99/102"], "020": ["Darkrai & Cresselia Légende", "100/102"], "021": ["N", "101/101"], "016": ["Rayquaza-EX", "85/124"], "004": ["Genesect-EX", "11/101"], "023": ["Méga Gardevoir-EX", "106/160"], "009": ["Amphinobi TURBO", "41/122"], "017": ["Solgaleo-GX", "89/149"], "013": ["Mouscoto-GX", "57/111"], "008": ["Pikachu et Zekrom-GX", "33/181"], "028": ["Zacian-V", "138/202"], "012": ["Raikou", "050/185"], "026": ["Mew-VMAX", "114/264"], "027": ["Arceus-VSTAR", "123/172"], "030": ["Magicarpe", "203/193"]} };
 const PCX_RAR = { '30th-c': 'Collection Classique' };   // TCGdex : « Sans Rareté » ; Pokécardex : « Secrète ». Même rareté que les rééditions du 25ᵉ anniversaire (26/12, choix d'Ivan)
@@ -4911,7 +4917,7 @@ async function openSet(g, x){
     for (const sub of SET_MERGE[x.id] || []){
       const e = await cached(`pset2:${sl === 'fr' ? '' : sl + ':'}${sub}`, () => API.getJSON(`https://api.tcgdex.net/v2/${sl}/sets/${encodeURIComponent(sub)}`)).catch(() => null);
       if (tok !== s.token) return;
-      const ord = PCX_ORDER[sub] || [], rk = b => { const i = ord.indexOf(String(b.id).split('-').pop()); return i < 0 ? 999 : i; };
+      const ord = PCX_ORDER[sub] || [], rk = b => { const i = ord.indexOf(String(b.id).split('-').pop()); return i < 0 ? 999 + (parseInt(String(b.id).split('-').pop().replace(/^\D+/, ''), 10) || 0) : i; };
       const add = ((e && e.cards) || []).map(b => ({ id: b.id, name: b.name, image: b.image, lang: sl })).sort((a, b) => rk(a) - rk(b));
       const L = s.groups[grp].briefs, i = L.findIndex(b => /^[A-Za-z]+$/.test(String(b.id).split('-').pop()));
       L.splice(i < 0 ? L.length : i, 0, ...add); }
