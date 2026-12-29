@@ -2145,8 +2145,14 @@ async function specialCmPid(cmId, base, special){
   const i = rest.findIndex(x => String(x.pid) === String(special.pid)); return i >= 0 ? free[i] : null;
 }
 const CMY = {};
+// Cartes japonaises : data/cmyj (cm-ygj.py, 29/12/2026, demande d'Ivan) → n° produit Cardmarket ; rien quand la rareté n'est pas reliée avec certitude
+const CMYJ = {};
+async function cmyJ(p){
+  const code = String(p.code).toUpperCase(), pre = code.split('-')[0], m = await jsonOnce(CMYJ, pre, `data/cmyj/${encodeURIComponent(pre)}.json`), cm = m[`${code}|${norm(p.rarity)}${p.ea ? '|EA' : ''}`]; if (!cm) return null;
+  const g = await cmpgOf('ygo', cm).catch(() => null) || []; return [g[0] ?? null, g[1] ?? null, g[2] ?? null, g[3] ?? null, cm];
+}
 async function cmyOf(p){
-  if (!p || !p.code || p.ocg || p.link) return null;
+  if (!p || !p.code || p.link) return null; if (p.ocg) return cmyJ(p);
   const code = String(p.code).toUpperCase(), pre = code.split('-')[0];
   if (yfs(p)){ const { cm } = yfs(p), g = cm ? await cmpgOf('ygo', cm).catch(() => null) : null; return cm ? [g ? g[0] : null, g ? g[1] : null, g ? g[2] : null, g ? g[3] : null, cm] : null; }
   const m = await jsonOnce(CMY, pre, `data/cmy/${encodeURIComponent(pre)}.json`);
@@ -2162,8 +2168,8 @@ const ctOf = async (game, tp) => { tp = Number(tp); if (!tp) return null; const 
   const m = await jsonOnce(CTM, f, `data/ct/${f}.json`); const v = m[tp]; return v && v.length ? v[0] : null; };
 // Yu-Gi-Oh! : produit Cardmarket exact d'une impression (code + rareté) et son prix (moyenne 7 j du guide Cardmarket)
 async function ygCmOf(p){
-  if (!p || !p.code || p.ocg || p.link) return null;
-  const code = String(p.code).toUpperCase(), k = `${code}|${norm(p.rarity)}`, tp = yfs(p) ? {} : await tcgpSet(code.split('-')[0]);
+  if (!p || !p.code || p.link) return null;
+  const code = String(p.code).toUpperCase(), k = `${code}|${norm(p.rarity)}`, tp = p.ocg || yfs(p) ? {} : await tcgpSet(code.split('-')[0]);
   for (const kk of p.ea ? [k + '|EA'] : p.eaOnly ? [k, k + '|EA'] : /shortprint$/.test(k) ? [k, `${code}|common`] : [k]){   // Short Print : vendue comme une Commune
     const cm = tp[kk] ? await ctOf('ygo', tp[kk]) : null;
     if (cm){ const g = await cmpgOf('ygo', cm).catch(() => null); return { pid: cm, price: g ? (g[0] ?? g[1] ?? g[3]) : null, trend: g && g[0] != null && g[1] ? g[0] / g[1] - 1 : null }; } }
@@ -2194,6 +2200,7 @@ function cmHint(c, key, link){
   if (link || c.game !== 'ygo') return '';
   const p = findPrint(withExtra(c), key);
   if (!p) return '';
+  if (p.ocg && c.cmY && c.cmY.k === key) return '';   // produit exact connu
   if (p.ocg || p.link) return `Cardmarket ne reconnaît pas les codes japonais : le lien ouvre la recherche par nom. Choisis « ${p.set} » dans les résultats — ou enregistre le lien exact avec le crayon à côté de « Voir sur Cardmarket ».`;
   if ((c.prints || []).filter(x => x.code === p.code).length > 1)
     return `Ce code existe en plusieurs raretés : Cardmarket ouvre la première version. Sur la fiche, choisis la ${p.rarity} dans les versions — ou enregistre le lien exact de cette version avec le crayon à côté de « Voir sur Cardmarket ».`;
@@ -4348,7 +4355,6 @@ function ygVarsHTML(e){
 }
 // Photo et prix d'une impression : scan Yugipedia (OCG) / photo TCGplayer, prix TCGplayer du jour
 async function ygPrintInfo(e, pr){
-  if (pr.ocg && pr.img) return { img: { img: pr.img, imgHi: hiRes(pr.img) }, price: null, cm: false, change: null };
   const img = pr.img ? { img: pr.img, imgHi: hiRes(pr.img) } : isPick(e, pr) && e.eaImg && e.eaImg.img ? e.eaImg : pr.ocg ? await pcYgoImg(pr).catch(() => null) : await tcgpImg(pr).catch(() => null);
   const t = pr.ocg ? null : await tpTrend(pr).catch(() => null);
   // Prix : moyenne Cardmarket 7 j du produit exact, comme sur la fiche ; TCGplayer seulement si le produit est inconnu
@@ -6482,7 +6488,7 @@ function renderConfigure(card, pre){
     if (!r){ if (p){ card.prices = { ...card.prices, normal: null }; setCmPrice(null);
       const t = p.ocg ? null : await tpTrend(p).catch(() => null); if (t && t.usd > 0 && ($('#cprint') ? $('#cprint').value : '') === key) setApprox(t.usd * FX); } return; }   // produit inconnu : pas de prix, plutôt que celui de la rareté précédente
     card.cmY = { k: key, pid: r.pid };
-    $('#cfgCm').href = cmUrl({ ...card, printCode: p.code, printKey: key, cmLink: pre.cmLink });
+    $('#cfgCm').href = cmUrl({ ...card, printCode: p.code, printKey: key, cmLink: pre.cmLink }); if (p.ocg && $('#cmHint')) $('#cmHint').textContent = cmHint(card, key, pre.cmLink);
     card.prices = { ...card.prices, normal: r.price ?? null }; setCmPrice(r.price, r.trend); };
   const picker = bindPrintPicker(withExtra(card), (key, p, fromLink) => {
     const prev = findPrint(withExtra(card), curKey0); curKey0 = key;
@@ -6841,10 +6847,10 @@ async function importFromCm(d){
    le filtrage se fait ici, sans appel aux bases. Les filtres restent à leur place ; un choix qui ne donnerait aucune carte est grisé. */
 const FD = {}, fd = { g: null, m: null, q: '', f: {}, min: '', max: '', n: 0, list: [], open: {}, sc: 0, y: 0, tok: 0 }, FD_PAGE = 48;
 const FD_CATS = { pkm: ['ptype', 'rar', 'price', 'cat', 'year', 'set', 'illus'], ygo: ['ykind', 'attr', 'ea', 'rar', 'price', 'race', 'lvl', 'year', 'set'] };
-const fdCats = D => D.noPrice ? ['only', ...FD_CATS[D.g].filter(k => k !== 'price')] : FD_CATS[D.g], fdSorts = D => D && D.noPrice ? FD_SORT.filter(x => x[0] !== 'up' && x[0] !== 'down') : FD_SORT;   // Yu-Gi-Oh! japonais : aucun prix connu
+const fdCats = D => D.only ? ['only', ...FD_CATS[D.g]] : FD_CATS[D.g];   // Yu-Gi-Oh! japonais : « Seulement au Japon »
 const FD_RNG = [['', '5', 'Moins de 5 €'], ['5', '20', '5 à 20 €'], ['20', '100', '20 à 100 €'], ['100', '', 'Plus de 100 €']];
 const FD_SORT = [['new', 'Plus récentes'], ['down', 'Prix décroissant'], ['up', 'Prix croissant'], ['rar', 'Rareté'], ['name', 'Nom']];
-const fdSort = () => { const v = (state.sort || {}).f; return fdSorts((FD[fdK()] || {}).d).some(x => x[0] === v) ? v : 'new'; };
+const fdSort = () => { const v = (state.sort || {}).f; return FD_SORT.some(x => x[0] === v) ? v : 'new'; };
 const fdOn = () => !!norm(fd.q) || num(fd.min) != null || num(fd.max) != null || Object.values(fd.f).some(l => l.length);
 const fdJson = f => listJson('find/' + f);
 const fdK = () => fd.g + (fd.m === 'jp' ? 'j' : '');   // liste affichée : pkm, ygo (international), pkmj, ygoj (Japon)
@@ -6911,14 +6917,14 @@ async function fdPkj(){
   return fdIndex('pkm', tiles, pkPrints, { jp: true });
 }
 async function fdYgj(){
-  const [j, D, dates] = await Promise.all([fdJson('ygj'), fdGame('ygo'), ocgDates()]), by = new Map(D.cards.map(c => [String(c.id), c])), U = 'https://images.ygoprodeck.com/images/', tiles = [], cards = [];
-  j.c.forEach(([id, prints, en, fr, ty, ra, at, lv]) => { let c = by.get(String(id));
+  const [j, px, D, dates] = await Promise.all([fdJson('ygj'), fdJson('ygj-p').catch(() => ({})), fdGame('ygo'), ocgDates()]), P = px.v === j.v ? px.p : [], by = new Map(D.cards.map(c => [String(c.id), c])), U = 'https://images.ygoprodeck.com/images/', tiles = [], cards = [];
+  j.c.forEach(([id, prints, en, fr, ty, ra, at, lv], n) => { const pr = P[n] || []; let c = by.get(String(id));
     if (!c){ if (!en) return; c = API.ygoNorm({ id, name: fr || en, name_en: en, type: j.type[ty], race: j.race[ra], attribute: j.attr[at], level: typeof lv === 'number' ? lv : null, linkval: typeof lv === 'string' ? +lv.slice(1) : 0,
       card_images: [{ image_url: `${U}cards/${id}.jpg`, image_url_small: `${U}cards_small/${id}.jpg` }], card_sets: [] }, 'fr'); if (!fr) c.noLocalName = true; c._only = true; }
-    const ocgPrints = prints.map(([s, code, r, f, ea]) => ({ code, set: j.sets[s], rarity: j.rar[r], ocg: true, ...(ea ? { ea: true } : {}), img: f ? `https://img.yugipedia.com/${f[0]}/${f.slice(0, 2)}/${encodeURIComponent(f.slice(2).replace(/ /g, '_'))}` : null }));
+    const ocgPrints = prints.map(([s, code, r, f, ea], i) => ({ code, set: j.sets[s], rarity: j.rar[r], ocg: true, _p: pr[i] || null, ...(ea ? { ea: true } : {}), img: f ? `https://img.yugipedia.com/${f[0]}/${f.slice(0, 2)}/${encodeURIComponent(f.slice(2).replace(/ /g, '_'))}` : null }));
     const nm = norm(c.name) + '|' + norm(c.nameEn || ''), k = { ...c, lang: 'fr', ocgPrints, eaPick: null }; cards.push(k);
     for (const t of expandYgo([k], 'asia')){ if (!t.yg) continue; t._d = dates[t.yg.set] || ''; t._s = 0; t._n = nm; t.yg.eaChecked = true; tiles.push(t); } });
-  return fdIndex('ygo', tiles, t => { const m = new Map(); t.yg.prints.forEach((x, i) => { const k = yVerKey(x); if (!m.has(k)) m.set(k, i); }); t._al = [...m.values()]; return t.yg.prints.map(x => ({ r: norm(x.rarity), p: null, ea: !!x.ea })); }, { jp: true, noPrice: true, cards });
+  return fdIndex('ygo', tiles, t => { const m = new Map(); t.yg.prints.forEach((x, i) => { const k = yVerKey(x); if (!m.has(k)) m.set(k, i); }); t._al = [...m.values()]; return t.yg.prints.map(x => ({ r: norm(x.rarity), p: x._p || null, ea: !!x.ea })); }, { jp: true, only: true, cards });
 }
 // Valeurs de chaque carte dans chaque catégorie, choix possibles (fixes) et ordre « plus récentes »
 function fdIndex(g, tiles, prints, more){
@@ -6964,7 +6970,7 @@ const FD_IDEAS = { pkm: () => [['Illustrations rares', 'Tous les prix', { f: { r
   ygo: () => [['Starlight Rare', 'Tous les prix', { f: { rar: ['starlightrare'] } }], ['Petits prix', 'Moins de 5 €', { max: '5' }], ['Sorties cette année', String(new Date().getFullYear()), { f: { year: [String(new Date().getFullYear())] } }],
     ['Attribut Ténèbres', 'Toutes les raretés', { f: { attr: ['dark'] } }], ['Idée cadeau', '5 à 20 €', { min: '5', max: '20' }], ['Pièces de collection', 'Plus de 100 €', { min: '100' }]] };
 const fdIdeas = D => { const Y = String(new Date().getFullYear()), I = FD_IDEAS[D.g](); return !D.jp ? I : D.g === 'pkm' ? [['Art Rare', 'Tous les prix', { f: { rar: D.opts.rar.filter(x => /illustration/i.test(x)) } }], ...I.slice(1)]
-  : [['Seulement au Japon', 'Pas encore sorties en international', { f: { only: ['only'] } }], ['Sorties cette année', Y, { f: { year: [Y] } }], ['Quarter Century Secret Rare', 'Toutes les années', { f: { rar: ['quartercenturysecretrare'] } }], ['Illustration étendue', 'Toutes les raretés', { f: { ea: ['ea'] } }], ['Grand Master Rare', 'Toutes les années', { f: { rar: ['grandmasterrare'] } }], ['Attribut Ténèbres', 'Toutes les raretés', { f: { attr: ['dark'] } }]]; };
+  : [['Seulement au Japon', 'Pas encore sorties en international', { f: { only: ['only'] } }], ['Sorties cette année', Y, { f: { year: [Y] } }], ['Quarter Century Secret Rare', 'Toutes les années', { f: { rar: ['quartercenturysecretrare'] } }], ['Illustration étendue', 'Toutes les raretés', { f: { ea: ['ea'] } }], ['Grand Master Rare', 'Toutes les années', { f: { rar: ['grandmasterrare'] } }], ['Idée cadeau', '5 à 20 €', { min: '5', max: '20' }]]; };
 const fdReset = () => { Object.assign(fd, { q: '', f: {}, min: '', max: '', sc: 0, y: 0 }); };
 const fdToggle = (k, v) => { const l = fd.f[k] || []; fd.f[k] = l.includes(v) ? l.filter(x => x !== v) : [...l, v]; };
 
@@ -7036,7 +7042,7 @@ function fdShow(D, keep){
   const all = fdAll(), un = all ? 'version' : 'carte';
   box.innerHTML = `<div class="fdbar"><b class="fdcount" aria-live="polite">${n ? `${n.toLocaleString('fr-FR')} ${un}${n > 1 ? 's' : ''}` : 'Aucune carte'}</b>
     <div class="fact">${chips.map(([k, v, t]) => `<button type="button" class="fchip" data-k="${k}" data-v="${esc(v)}" aria-label="Retirer le filtre ${esc(t)}">${esc(t)}${ICO_X}</button>`).join('')}<button type="button" class="fclr" data-a="clear">Tout effacer</button></div>
-    <div class="tr">${vmodeHTML(all ? 'all' : 'stack')}<div class="srt"><button type="button" class="tb" id="srtB" aria-haspopup="menu" aria-expanded="false" aria-label="Trier : ${FD_SORT.find(x => x[0] === how)[1]}" title="Trier les cartes">${ICO_S}<span>${FD_SORT.find(x => x[0] === how)[1]}</span></button><div class="srtm" role="menu" hidden>${fdSorts(D).map(([v, t]) => `<button type="button" role="menuitemradio" aria-checked="${v === how}" data-s="${v}">${t}</button>`).join('')}</div></div>${fb}</div></div>
+    <div class="tr">${vmodeHTML(all ? 'all' : 'stack')}<div class="srt"><button type="button" class="tb" id="srtB" aria-haspopup="menu" aria-expanded="false" aria-label="Trier : ${FD_SORT.find(x => x[0] === how)[1]}" title="Trier les cartes">${ICO_S}<span>${FD_SORT.find(x => x[0] === how)[1]}</span></button><div class="srtm" role="menu" hidden>${FD_SORT.map(([v, t]) => `<button type="button" role="menuitemradio" aria-checked="${v === how}" data-s="${v}">${t}</button>`).join('')}</div></div>${fb}</div></div>
     ${n ? `${resultTiles([], 'intl', null)}<div id="fdEnd" style="height:1px"></div>` : '<div class="status">Aucune carte avec ces filtres. Retire-en un pour élargir.</div>'}`;
   $('#fdF').onclick = () => fdPan(true);
   box.querySelector('.fact').onclick = e => { if (e.target.closest('[data-a]')){ fdClear(D); return; } const b = e.target.closest('.fchip'); if (!b) return;

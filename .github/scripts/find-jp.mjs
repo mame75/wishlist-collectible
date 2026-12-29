@@ -1,5 +1,5 @@
 // Cartes japonaises de la page « Recherche » (28/12/2026, demande d'Ivan), étape 2 : listes lues par le site → data/find
-//   pkj.json : cartes Pokémon japonaises (TCGdex + listes relevées sur Dex) · pkj-p.json : leurs prix · ygj.json : éditions OCG Yu-Gi-Oh! (Yugipedia, data/yp) · ygj-d.json : leurs dates de sortie
+//   pkj.json : cartes Pokémon japonaises (TCGdex + listes relevées sur Dex) · pkj-p.json : leurs prix · ygj.json : éditions OCG Yu-Gi-Oh! (Yugipedia, data/yp) · ygj-d.json : leurs dates de sortie · ygj-p.json : leurs prix
 //   data/jpn/<extension>.json : noms français des cartes que la traduction automatique laissait en japonais ou en anglais (Dresseurs, Énergies, « X de Y ») ; la fiche les lit aussi
 // Noms, visuels et raretés : mêmes règles que la fiche (_pkmCard, dexCard, ocgPrints) ; les fonctions de noms sont lues dans index.html pour rester identiques.
 import { readFile, writeFile, readdir, mkdir, rm } from 'node:fs/promises';
@@ -88,5 +88,9 @@ const CJK = /[\u3040-\u30ff\u3400-\u9fff]/, G = await dir('data/cmpg'), guide = 
     if (!out.length) continue; const tcg = (x.card_sets || []).length > 0; if (!tcg) only++;
     c.push([x.id, out.reverse(), ...(tcg ? [] : [x.name, frName.get(x.id) || 0, type(x.type), race(x.race), attr(x.attribute), x.linkval ? 'l' + x.linkval : x.level ?? 0])]); }
   await writeFile('data/find/ygj-d.json', JSON.stringify(Object.fromEntries(sets.list().filter(n => S.d[n]).map(n => [n, S.d[n]]))));
-  await writeFile('data/find/ygj.json', JSON.stringify({ sets: sets.list(), rar: rar.list(), type: type.list(), race: race.list(), attr: attr.list(), c }));
+  const body = { sets: sets.list(), rar: rar.list(), type: type.list(), race: race.list(), attr: attr.list(), c }, v = hash(JSON.stringify(body)); await writeFile('data/find/ygj.json', JSON.stringify({ v, ...body }));
+  // Prix Cardmarket (moyenne 7 jours, comme la fiche) de chaque édition reliée à son produit (data/cmyj, cm-ygj.py)
+  const CJ = Object.assign({}, ...Object.entries(await dir('data/cmyj')).filter(x => x[0] !== '_ct').map(x => x[1])); let nl = 0, nx = 0;
+  const p = c.map(x => x[1].map(([, code, r, , ea]) => { const cm = CJ[`${code.toUpperCase()}|${norm(body.rar[r])}${ea ? '|EA' : ''}`]; if (cm) nl++; const g = cm && (G[`ygo-${Math.floor(cm / 20000)}`] || {})[cm], q = g ? g[0] ?? g[1] ?? g[3] : 0; if (q > 0) nx++; return q > 0 ? r2(q) : 0; }));
+  await writeFile('data/find/ygj-p.json', JSON.stringify({ v, p })); console.log('Produits Cardmarket japonais', nl, '· prix', nx);
   console.log('Yu-Gi-Oh! OCG :', c.length, 'cartes ·', np, 'éditions ·', ni, 'scans · seulement au Japon', only); }
