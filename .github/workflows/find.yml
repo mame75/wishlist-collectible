@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['data/pcxvar.json', 'data/pcxvar/**', 'data/pkmfix.json', '.github/scripts/find.mjs', '.github/scripts/home.mjs', '.github/scripts/sets.mjs', '.github/scripts/ver.mjs', '.github/workflows/find.yml']
+    paths: ['data/pcxvar.json', 'data/pcxvar/**', 'data/pkmfix.json', 'data/yfrs.json', '.github/scripts/find.mjs', '.github/scripts/home.mjs', '.github/scripts/sets.mjs', '.github/scripts/ver.mjs', '.github/workflows/find.yml']
   schedule:
     - cron: '11 7 * * *'
 permissions:

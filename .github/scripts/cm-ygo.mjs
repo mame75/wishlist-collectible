@@ -18,6 +18,9 @@ const printsOf = {};
 for (const c of ygo.data || []) printsOf[norm(c.name)] = (c.card_sets || []).filter(s => !/^(new|reprint)$/i.test(s.set_rarity || ''))
   .map(s => ({ set: s.set_name, code: String(s.set_code).toUpperCase(), rarity: s.set_rarity }));
 // Extension Cardmarket → nom d'extension YGOPRODeck (majorité des cartes qu'elle contient)
+// Extensions Cardmarket des autres langues (LDD, LDB, PMT, SDF, LDI, decks DDY…) : leurs produits ne sont pas ceux des codes anglais (29/12/2026) ; les françaises passent par data/yfrs.json
+const OTHER = new Set([4410, 4411, 4413, 4416, 4417, 4418, 4419, 4420, 4421, 4422, 4424, 4425, 4426, 4427, 4429, 4430, 4431, 4432, 4435, 4436, 4437, 4438, 4442, 4443, 4444, 4445]);
+prods.products = prods.products.filter(p => !OTHER.has(p.idExpansion));
 const byExp = {};
 for (const p of prods.products) (byExp[p.idExpansion] ||= []).push(p);
 const expName = {};

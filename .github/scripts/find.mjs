@@ -94,6 +94,9 @@ try {
   const frName = new Map(((F && F.data) || []).map(c => [c.id, c.name])), norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
   const dec = n => String(n).replace(/&apos;|&#0?39;/g, "'").replace(/&amp;/g, '&'), sets = dict(), rar = dict(), type = dict(), race = dict(), attr = dict(), cards = [];
   const S = await dir('data/yp/s'), shard = s => { let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)) >>> 0; return h % 64; };
+  // Extensions françaises à sigle propre (LDD) : data/yfrs.json
+  const YF = await load('data/yfrs.json', {}), byId = new Map(A.data.map(c => [String(c.id), c]));
+  for (const s of Object.values(YF)) for (const [id, l] of Object.entries(s.c)){ const c = byId.get(id); if (c) (c.card_sets ||= []).push(...l.map(x => ({ set_name: s.name, set_code: x[0], set_rarity: x[1] }))); }
   for (const c of A.data){ if (!(c.card_sets || []).length) continue;
     const pr = c.card_sets.map(s => { const n = dec(s.set_name), L = /promotional card|prize card|subscription bonus/i.test(n) ? null : ((S[shard(`Set Card Lists:${n} (TCG-EN)`)] || {})[`Set Card Lists:${n} (TCG-EN)`] || {})[s.set_code], r = norm(s.set_rarity);
       const ea = L && (L[1] || []).includes(r) ? ((L[0] || []).includes(r) ? 2 : 1) : 0; return [sets(s.set_name), s.set_code, rar(s.set_rarity), ...(ea ? [ea] : [])]; });
@@ -112,6 +115,8 @@ try {
         if (ks.length === 1){ const g = cy[ks[0]]; p = best(g); ev = evo(g[0], g[1]); if (/\|(new|reprint|\d+)$/.test(ks[0])) key = '*'; else if (ks[0] !== k) p = null; }
         if (!(p > 0) && !(ks.length === 1 && ks[0] === k) && tx[k] && tx[k][0] > 0) { p = tx[k][0] * FX; ev = 0; } }
       if (!(p > 0)) continue; const o = (out[pre] ||= {}), c = code.slice(pre.length + 1); (o[c] ||= []).push(pr(key), r2(p)); n++; if (ev) ((evol[pre] ||= {})[c] ||= []).push(pr(key), ev); } }
+  for (const [ab, s] of Object.entries(YF)) for (const l of Object.values(s.c)) for (const [code, r, cm] of l){ const g = cm ? guide('ygo', cm) : null, p = best(g); if (!(p > 0)) continue; const c = code.slice(ab.length + 1), ev = evo(g[0], g[1]);
+    ((out[ab] ||= {})[c] ||= []).push(pr(norm(r)), r2(p)); n++; if (ev) ((evol[ab] ||= {})[c] ||= []).push(pr(norm(r)), ev); }
   await writeFile('data/find/ygo-p.json', JSON.stringify({ rar: pr.list(), p: out })); await writeFile('data/find/ygo-t.json', JSON.stringify({ rar: pr.list(), p: evol }));
   console.log('Yu-Gi-Oh! :', cards.length, 'cartes ·', n, 'prix · français', frName.size, '· FX', FX);
 } catch (e){ console.log('Yu-Gi-Oh! :', e); }
