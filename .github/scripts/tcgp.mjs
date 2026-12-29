@@ -15,6 +15,7 @@ const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const groups = (await get(`${BASE}/groups`)).results;
 const out = {};
 const grpPre = {};   // extension TCGplayer → { sigle : nombre de cartes } (pour les visuels d'extension)
+const alts = {};   // → data/tcgpalt.json, seulement les numéros à plusieurs produits
 let done = 0;
 const queue = groups.slice();
 await Promise.all(Array.from({ length: 4 }, async () => {
@@ -26,16 +27,18 @@ await Promise.all(Array.from({ length: 4 }, async () => {
       const ex = Object.fromEntries((p.extendedData || []).map(e => [e.name, e.value]));
       const code = String(ex.Number || '').trim().toUpperCase();
       { const pre = (code.match(/^([A-Z0-9]{2,6})-/) || [])[1]; if (pre){ const m = (grpPre[g.groupId] ||= {}); m[pre] = (m[pre] || 0) + 1; } }
-      if (!/^[A-Z0-9]+-[A-Z]{0,2}\d+[A-Z]?$/.test(code) || !ex.Rarity || !p.imageCount) continue;
+      if (!/^[A-Z0-9]+-[A-Z]{0,4}\d+[A-Z]?$/.test(code) || !ex.Rarity || !p.imageCount) continue;
       const key = `${code}|${norm(ex.Rarity)}${/extended art/i.test(p.name) ? '|EA' : ''}`;
       const pre = code.split('-')[0];
       (out[pre] ||= {});
       if (!(key in out[pre])) out[pre][key] = p.productId;
+      ((alts[pre] ||= {})[key] ||= []).push([p.productId, p.name, g.groupId]);   // même numéro et même rareté : couleurs (Duelist League), illustrations (Rarity Collection)
     }
     if (++done % 100 === 0) console.log(done, '/', groups.length);
   }
 }));
 await mkdir('data/tcgp', { recursive: true });
+await writeFile('data/tcgpalt.json', JSON.stringify(Object.fromEntries(Object.entries(alts).map(([p, m]) => [p, Object.fromEntries(Object.entries(m).filter(([, l]) => l.length > 1))]).filter(([, m]) => Object.keys(m).length).sort())));
 let changed = 0;
 for (const [pre, map] of Object.entries(out)){
   const sorted = Object.fromEntries(Object.entries(map).sort(([a], [b]) => a.localeCompare(b)));
