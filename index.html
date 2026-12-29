@@ -2838,8 +2838,9 @@ let SYM = {}, LOGO = {}, YGRP = { c: {}, n: {} };
 // Logos fournis par Ivan (29/12), déjà détourés : prioritaires, et sans passer par wlcCut (YCUT rempli d'avance, plus bas)
 const YLOGO = { MAMS: 'images/yugioh/logo-MAMS.webp', MAMO: 'images/yugioh/logo-MAMO.webp', RA05: 'images/yugioh/logo-RA05.webp',
   BETB: 'images/yugioh/logo-BETB.webp?2', BLZD: 'images/yugioh/logo-BLZD.webp?2',
-  LOB: 'images/yugioh/logo-LOB.webp?2', LDD: 'images/yugioh/logo-LOB.webp?2', MRD: 'images/yugioh/logo-MRD.webp', SRL: 'images/yugioh/logo-SRL.webp', MRL: 'images/yugioh/logo-MRL.webp', PSV: 'images/yugioh/logo-PSV.webp' };   // LDD : même logo que LOB, faute de logo français (Ivan, 29/12)
-const ygoSetImg = x => { if (YFS.some(s => s.name === x.name && !s.add)) return x.code === 'LDD' ? YLOGO.LDD : null;   // extension française : son propre visuel (SDP = aussi le deck Pegasus anglais)
+  LOB: 'images/yugioh/logo-LOB.webp?2', MRD: 'images/yugioh/logo-MRD.webp', SRL: 'images/yugioh/logo-SRL.webp', MRL: 'images/yugioh/logo-MRL.webp', PSV: 'images/yugioh/logo-PSV.webp' };
+const YFLOGO = { LDD: 'LOB', MDM: 'MRL', SDP: 'PSV' };   // extensions françaises : même logo que l'anglaise, faute de logo français (Ivan, 29/12)
+const ygoSetImg = x => { if (YFS.some(s => s.name === x.name && !s.add)) return YLOGO[YFLOGO[x.code]] || null;   // extension française : logo de l'anglaise si on l'a, sinon son propre visuel (SDP = aussi le deck Pegasus anglais)
   const cd = String(x.code || '').toUpperCase();
   if (YLOGO[cd] && !/25th Anniversary/.test(x.name || '')) return YLOGO[cd];   // la réédition du 25e anniversaire a le même sigle (LOB)
   const g = YGRP.c[cd] || YGRP.n[String(x.name || '').toLowerCase().replace(/[^a-z0-9]/g, '')];
