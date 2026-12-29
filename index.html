@@ -434,7 +434,7 @@ nav button.on{box-shadow:none;background:#23262e}
 .settile.yg .lg .lgi[src*="images/ygo/"]:not([src*="/sets/"]){max-height:86%;border-radius:3px}
 .settile.yg .lg .lgi.dk{filter:drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 0 9px rgba(255,255,255,.45))}
 /* Logos fournis dont la lueur ou le fond blanc a été retiré : ombre portée courte à la place (29/12) */
-.settile.yg .lg .lgi:is([src*="logo-BETB"],[src*="logo-BLZD"],[src*="logo-LOB"]){filter:drop-shadow(0 1px 1px rgba(0,0,0,.6)) drop-shadow(0 3px 5px rgba(0,0,0,.5))}
+.settile.yg .lg .lgi:is([src*="logo-BETB"],[src*="logo-BLZD"],[src*="logo-LOB"],[src*="logo-MRD"]){filter:drop-shadow(0 1px 1px rgba(0,0,0,.6)) drop-shadow(0 3px 5px rgba(0,0,0,.5))}
 .settile.yg .lg .lgbg[src*="logo-LOB"]{opacity:.3}   /* logo bleu : fond plus sombre pour qu'il ressorte */
 .settile.yg .lg .lgbg:not([src]){display:none}
 .settile .sinfo{flex:1;display:flex;flex-direction:column;gap:3px;padding:16px 18px 14px}
@@ -2838,7 +2838,7 @@ let SYM = {}, LOGO = {}, YGRP = { c: {}, n: {} };
 // Logos fournis par Ivan (29/12), déjà détourés : prioritaires, et sans passer par wlcCut (YCUT rempli d'avance, plus bas)
 const YLOGO = { MAMS: 'images/yugioh/logo-MAMS.webp', MAMO: 'images/yugioh/logo-MAMO.webp', RA05: 'images/yugioh/logo-RA05.webp',
   BETB: 'images/yugioh/logo-BETB.webp?2', BLZD: 'images/yugioh/logo-BLZD.webp?2',
-  LOB: 'images/yugioh/logo-LOB.webp?2', LDD: 'images/yugioh/logo-LOB.webp?2' };   // LDD : même logo que LOB, faute de logo français (Ivan, 29/12)
+  LOB: 'images/yugioh/logo-LOB.webp?2', LDD: 'images/yugioh/logo-LOB.webp?2', MRD: 'images/yugioh/logo-MRD.webp' };   // LDD : même logo que LOB, faute de logo français (Ivan, 29/12)
 const ygoSetImg = x => { if (YFS.some(s => s.name === x.name && !s.add)) return x.code === 'LDD' ? YLOGO.LDD : null;   // extension française : son propre visuel (SDP = aussi le deck Pegasus anglais)
   const cd = String(x.code || '').toUpperCase();
   if (YLOGO[cd] && !/25th Anniversary/.test(x.name || '')) return YLOGO[cd];   // la réédition du 25e anniversaire a le même sigle (LOB)
