@@ -75,9 +75,9 @@ try {
     // Produit exact d'après CardTrader, sinon celui de TCGdex ; un même produit donné à deux cartes de l'extension n'est juste que pour la première
     const ct = s[5] ? ((CT[Math.floor(s[5] / 20000)] || {})[s[5]] || [])[0] : 0; const fx = (FIX.base || {})[c.id] || []; let pid = fx[0] === -1 ? 0 : fx[0] || ct || s[4]; if (!ct && !fx[0] && pid){ if (pids[S + pid]) pid = 0; else pids[S + pid] = 1; }
     const g = guide('pkm', pid), p = g ? g[0] ?? g[1] ?? g[3] : null;
-    cards.push([sets(S), c.localId ?? c.id.slice(S.length + 1), (FIX.name || {})[c.id] || nrj(c.name), rar((FIX.rar || {})[S] || s[0]), typ(s[1]), cat(s[2]), illus(s[3]), im + (s[6] ? 4 : 0) + (c.lang === 'en' ? 8 : 0), ...(im ? [] : [fx[1] || s[5] || 0])]);
+    cards.push([sets(S), c.localId ?? c.id.slice(S.length + 1), (FIX.name || {})[c.id] || nrj(c.name), rar((FIX.rar || {})[S] || s[0]), typ(s[1]), cat(s[2]), illus(s[3]), im + (((FIX.var || {})[c.id] || 0) === 2 || s[6] ? 4 : 0) + (c.lang === 'en' ? 8 : 0), ...(im ? [] : [fx[1] || s[5] || 0])]);
     prices.push(p > 0 ? r2(p) : 0); enN.push((c.lang === 'fr' || (FIX.name || {})[c.id] || own.has(c.id)) && e && e.name && e.name !== ((FIX.name || {})[c.id] || c.name) ? e.name : 0);
-    const bits = /^ecard[23]-H\d+$/.test(c.id) ? 2 : s[7] || 0, rev = bits & 4 && g ? g[4] ?? g[5] : null; vers.push(rev > 0 ? [bits, r2(rev)] : bits);
+    const bits = (FIX.var || {})[c.id] || (/^ecard[23]-H\d+$/.test(c.id) ? 2 : s[7] || 0), rev = bits & 4 && g ? g[4] ?? g[5] : null; vers.push(rev > 0 ? [bits, r2(rev)] : bits);
     const e1 = g ? evo(g[0], g[1]) : 0, e2 = rev > 0 ? evo(g[4], g[5]) : 0; if (e1 || e2) (evol[S] ||= {})[c.localId ?? c.id.slice(S.length + 1)] = e2 ? [e1, e2] : e1;
     const x = V(S, String(c.localId ?? ''), pid); if (x) spec[cards.length - 1] = x; }
   const body = { sets: sets.list(), path: sets.list().map(s => path[s] || ''), rar: rar.list(), typ: typ.list(), cat: cat.list(), illus: illus.list(), c: cards }, v = hash(JSON.stringify(body));
