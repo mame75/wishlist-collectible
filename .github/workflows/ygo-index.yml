@@ -1,6 +1,11 @@
 name: Visuels Yugipedia
 on:
   workflow_dispatch:
+    inputs:
+      dates_only:
+        description: Seulement les dates et les noms français (rapide)
+        type: boolean
+        default: false
   schedule:
     - cron: '12 2 * * 0'
 permissions:
@@ -20,8 +25,10 @@ jobs:
       - run: node .github/scripts/ygo-dates.mjs
       - run: |
           git add data
-          git diff --cached --quiet || (git commit -q -m "Dates de sortie Yu-Gi-Oh! : mise à jour" && (git push -q || (git pull -q --rebase && git push -q)))
-      - run: node .github/scripts/ygo-index.mjs
-      - run: |
+          git diff --cached --quiet || (git commit -q -m "Dates de sortie et noms français Yu-Gi-Oh! : mise à jour" && (git push -q || (git pull -q --rebase && git push -q)))
+      - if: ${{ !inputs.dates_only }}
+        run: node .github/scripts/ygo-index.mjs
+      - if: ${{ !inputs.dates_only }}
+        run: |
           git add data/yp
           git diff --cached --quiet || (git commit -q -m "Visuels Yugipedia : mise à jour" && (git push -q || (git pull -q --rebase && git push -q)))
