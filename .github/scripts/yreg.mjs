@@ -9,8 +9,10 @@ const A25 = ' (25th Anniversary Edition)', LC = 'Legendary Collection', LC25 = L
 const SETS = [ ['LOB', 'Legend of Blue Eyes White Dragon', 1064, ['NA', 'EU', 'AU', 'EN']], ['MRD', 'Metal Raiders', 1016, ['NA', 'EU', 'EN']],
   // Magic Ruler = MRL (Amérique) et MRL-E (Europe) ; 3 produits en double chez Cardmarket. Spell Ruler = SRL (Amérique, 2e nom), SRL-G (allemand, non repris) et SRL-EN
   ['MRL', 'Magic Ruler', 1048, ['NA', 'EU'], { page: 'Spell Ruler', pick: l => l.length === 3 ? [l[0], l[2]] : l }],
-  ['SRL', 'Spell Ruler', 1250, ['NA', 'EN'], { code: { NA: c => c.replace(/^MRL-/, 'SRL-') }, pick: l => l.length === 3 ? [l[0], l[2]] : l }],
-  ['PSV', "Pharaoh's Servant", 1015, ['NA', 'EU', 'EN']], ['LON', 'Labyrinth of Nightmare', 1045, ['NA', 'EU', 'EN']], ['LOD', 'Legacy of Darkness', 1026, ['NA', 'EN']], ['DCR', 'Dark Crisis', 1023, ['NA', 'EN']], ['IOC', 'Invasion of Chaos', 1028, ['NA', 'EN']],
+  // SRL : 2e produit = mondial, 3e = allemand, déduit des ventes (le mondial se vend très peu), à confirmer avec une photo
+  ['SRL', 'Spell Ruler', 1250, ['NA', 'EN'], { code: { NA: c => c.replace(/^MRL-/, 'SRL-') }, pick: l => l.length === 3 ? [l[0], l[1]] : l }],
+  // Pharaoh's Servant : le mondial avant l'Europe (photos des Jinzo enregistrées par Ivan le 29/12 : 580383 = PSV-EN000, 580488 = PSV-E000)
+  ['PSV', "Pharaoh's Servant", 1015, ['NA', 'EU', 'EN'], { pick: l => l.length === 3 ? [l[0], l[2], l[1]] : l }], ['LON', 'Labyrinth of Nightmare', 1045, ['NA', 'EU', 'EN']], ['LOD', 'Legacy of Darkness', 1026, ['NA', 'EN']], ['DCR', 'Dark Crisis', 1023, ['NA', 'EN']], ['IOC', 'Invasion of Chaos', 1028, ['NA', 'EN']],
   ['SDY', 'Starter Deck: Yugi', 1051, ['NA', 'EU', 'AU']], ['SDK', 'Starter Deck: Kaiba', 1055, ['NA', 'EU', 'AU']],
   ...[['LOB', 'Legend of Blue Eyes White Dragon', 5339], ['MRD', 'Metal Raiders', 5340], ['SRL', 'Spell Ruler', 5341], ['PSV', "Pharaoh's Servant", 5342], ['DCR', 'Dark Crisis', 5343], ['IOC', 'Invasion of Chaos', 5344, '2023-04-20']].map(([ab, n, e, date]) => [ab, n + A25, e, ['25'], { date }]),
   ['LC01', LC, 1225, ['EN']],
