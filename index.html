@@ -1728,7 +1728,7 @@ const ysn = n => { n = yDec(n); return n.startsWith(LART) ? LART : SJ_RE.test(n)
 // Nom du produit d'origine d'une carte de ces séries, affiché dans « Extension » sur la fiche (26/12, demande d'Ivan) : « GX Tag Force 2 », « Phantom Darkness Sneak Peek », « ZEXAL Volume 3 »…
 const yOrig = p => !p || !p.from || !YSER.has(p.set) ? '' : yDec(p.from).replace(/^Yu-Gi-Oh! (?!at Home)/i, '').replace(/^Mattel Action Figure promotional cards: /i, 'Mattel ')
   .replace(/^(.+) collaboration cards?$/i, 'Collaboration $1').replace(/ (?:participation|promotional) cards?$/i, '').replace(/EFootball/, 'eFootball').replace(/\bvolume\b/, 'Volume');
-const ySetName = p => yOrig(p) || (p && p.set) || '';
+const ySetName = p => yOrig(p) || (p && yFr(p.set, p.ocg)) || '';
 // Case d'une carte dans une série : son numéro (jeux vidéo : PCK-001 et PCK-E001 sont le même)
 const slotOf = p => p.slot || p.code;
 // Séries regroupées : une carte y figure sous plusieurs numéros (Dragon Blanc : JMP-001, JUMP-EN068, JMPS-EN002…), donc une case par numéro
@@ -2739,7 +2739,7 @@ const setImg = (im, u) => { const t = ypTh(u), s = im.getAttribute('src'); if (s
 function imgBox(c, hi, badges){
   const src0 = hi ? c.imgHi : c.img, src = hi ? src0 : src0 && ypTh(src0);
   const fb0 = hi ? (c.baseImgHi || c.baseImg) : c.baseImg, fb = src !== src0 ? src0 : fb0;   // image de secours si celle-ci ne s'affiche pas
-  const info = [c.set, c.num || c.printCode].filter(Boolean).join(' · ');
+  const info = [setTitle(c.set), c.num || c.printCode].filter(Boolean).join(' · ');
   const fx = src && c.holo && (c.holo === src0 || c.holo === c.img) ? holoKind(c.holoR) : '';
   return `<div class="img${fx ? ' holo fx-' + fx : ''}${c.game === 'pkm' ? ' pk' : ''}${src ? '' : ' vno'}">${fx ? HOLO_LAYERS[fx] || '' : ''}
     ${src ? `<img src="${esc(src)}" alt="${hi ? esc(c.name) : ''}" ${hi ? '' : 'loading="lazy"'} referrerpolicy="no-referrer"
@@ -2929,7 +2929,13 @@ const jpSymCode = (sid, name) => {
   const c = (String(name || '').match(/^([A-Za-z0-9+-]+)(?::|\s+Promotional)/i) || [])[1];
   return c && SYMJP[jpKey(c)] || null;
 };
-const setTitle = name => String(name || '').replace(/^(?:[A-Za-z0-9+.-]+:)+\s+/, '');   // « CEL:CC: Célébrations… » → « Célébrations… »
+// Noms français des extensions Yu-Gi-Oh! (29/12/2026, demande d'Ivan ; Yugipedia → data/yfr.json) : à l'affichage seulement, le nom anglais reste la clé partout
+// (collection, listes, liens). [nom, préfixe des codes français]. Extension japonaise (ocg) : nom d'origine.
+let YFR = {}; const YFR_READY = fetch('data/yfr.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : {}).then(j => { YFR = j || {}; }).catch(() => {});
+function yFr(n, ocg){ return (!ocg && YFR[n] && YFR[n][0]) || n || ''; }
+// Sigle imprimé sur les cartes françaises quand il diffère : LOB → LDD, MRL → MDM…
+function yAb(code, n){ const m = /^(LOB|LON|MRL|SRL|PSV|SD[JKPY])$/.test(code) && YFR[n] && /^([A-Z0-9]+)-F/.exec(YFR[n][1] || ''); return m ? m[1] : code; }
+const setTitle = name => yFr(String(name || '').replace(/^(?:[A-Za-z0-9+.-]+:)+\s+/, ''));   // « CEL:CC: Célébrations… » → « Célébrations… »
 // Extension japonaise équivalente à une extension TCG (même nom, ou mêmes cartes) : symbole de l'extension TCG, « <nom> JP » au survol
 const OCG_EQ = { pmcg1: 'base1', pmcg2: 'base2', pmcg3: 'base3', pmcg4: 'base5', pmcg5: 'gym1', pmcg6: 'gym2' };
 let EN_SET_ID = {};   // nom anglais normalisé → identifiant de l'extension TCG
@@ -2947,7 +2953,7 @@ const symHTML = (sid, name) => {
 const setLabel = (sid, name) => symHTML(sid, name) || esc(name || '');
 // Yu-Gi-Oh! : pas d'icônes d'extension, on affiche le sigle du code d'impression (« MAMS-EN050 » → MAMS), nom complet en infobulle
 const ygoAbbr = (code, name) => { const a = (String(code || '').match(/^([A-Z0-9]{2,6})-/i) || [])[1];
-  return a ? `<span class="sabbr" title="${esc(setTitle(name))}">${esc(a.toUpperCase())}</span>` : esc(name || ''); };
+  return a ? `<span class="sabbr" title="${esc(setTitle(name))}">${esc(yAb(a.toUpperCase(), name))}</span>` : esc(yFr(name)); };
 
 /* ========= Raretés Pokémon : nom français corrigé et icône (Poképédia, page « Rareté », data/rar) =========
    TCGdex mélange les noms (anglais / français) et a des erreurs connues : « Magnifique rare » y désigne en réalité
@@ -3114,7 +3120,7 @@ function applyFilters(items, skip){
     if (skip !== 'game' && filters.game !== 'all' && it.game !== filters.game) return false;
     if (skip !== 'market' && filters.market !== 'all' && itemMarket(it) !== filters.market) return false;
     if (skip !== 'cond' && filters.cond !== 'all' && (filters.cond === 'graded') !== !!it.graded) return false;
-    if (q && !(`${it.name} ${it.nameJa || ''} ${it.set} ${it.num} ${it.printCode}`.toLowerCase().includes(q))) return false;
+    if (q && !(`${it.name} ${it.nameJa || ''} ${it.set} ${setTitle(it.set)} ${it.num} ${it.printCode}`.toLowerCase().includes(q))) return false;
     const p = shownPrice(it);
     if (min != null && (p == null || p < min)) return false;
     if (max != null && (p == null || p > max)) return false;
@@ -3741,7 +3747,7 @@ function tileVals(c, set, allv){
   if (set){
     const own = allv ? !!owned()[ownFull(set, c, c.yg ? c.ygSel : c._vk)] : hasCard(ownKey(set.g, set.x.name, c.id, ygCode(c)));
     put('own', own ? 'own' : 'miss', own ? 'Possédées' : 'Manquantes'); if (inWish(c)) put('wish', 'wish', 'Dans ma wishlist');
-  } else { put('game', c.game, (GAMES[c.game] || {}).label); put('set', c.yg ? c.yg.set : c.game === 'pkm' ? setTitle(c.set) : c.set); put('year', tileDate(c).slice(0, 4)); }
+  } else { put('game', c.game, (GAMES[c.game] || {}).label); put('set', c.yg ? c.yg.set : c.game === 'pkm' ? setTitle(c.set) : c.set, c.yg ? yFr(c.yg.set, c.yg.ocg) : ''); put('year', tileDate(c).slice(0, 4)); }
   if (c.game === 'pkm'){
     const cx = rarCtx(c); const rl = rarLabel(c.rarity, cx), ri = !set && RAR_SAME[rl] || rl; if (rarKey(c.rarity, cx)) put('rar', ri, ri, rarIcon(c.rarity, cx), pkRarRank(c));
     put('cat', catKey(c.category)); (c.types || []).forEach(t => { const k = typeKey(t); if (k) put('ptype', k, PK_TYPES[k], `<img src="data/type/pkm/${k}.png" alt="">`); });
@@ -4389,8 +4395,8 @@ const verBdg = c => { const x = c._vk && pkVars(c).find(y => y.k === c._vk), p =
   return t ? `<span class="bdg show ver" title="${esc(p ? rarTxt(p.rarity) + yEaTxt(p) : x.label || VLABEL[x.k])}">${esc(t)}</span>` : ''; };
 // Recherche (27/12, demande d'Ivan) : la carte seule, puis dessous son nom, son extension (cliquable) et son prix ; en vue « Toutes », la version à droite du prix
 // Petit symbole de l'extension devant son nom (28/12, demande d'Ivan) ; Yu-Gi-Oh! n'a pas de symboles : le sigle
-const capIcon = c => { const h = c.yg ? ygoAbbr((c.yg.prints[0] || {}).code, '') : c.game === 'pkm' ? symHTML(pkSid(c), c.set || '') : ''; return /^</.test(h) ? h.replace(/ title="[^"]*"/, '').replace(/ alt="[^"]*"/, ' alt=""') : ''; };
-const tileCap = (c, price, vers) => { const e = c.yg ? c.yg.set : c.set ? setTitle(c.set) : (c.prints || []).length === 1 ? c.prints[0].set || '' : '';
+const capIcon = c => { const h = c.yg ? ygoAbbr((c.yg.prints[0] || {}).code, c.yg.set) : c.game === 'pkm' ? symHTML(pkSid(c), c.set || '') : ''; return /^</.test(h) ? h.replace(/ title="[^"]*"/, '').replace(/ alt="[^"]*"/, ' alt=""') : ''; };
+const tileCap = (c, price, vers) => { const e = c.yg ? yFr(c.yg.set, c.yg.ocg) : c.set ? setTitle(c.set) : (c.prints || []).length === 1 ? yFr(c.prints[0].set, c.prints[0].ocg) : '';
   return `<div class="tcap"><span class="cn">${esc(c.name)}</span>${e ? `<span class="pic cs" role="button" aria-label="Ouvrir l'extension ${esc(e)}">${capIcon(c)}${esc(e)}</span>` : ''}<span class="tprice">${c.yg && c.yg.ocg && price == null ? '' : `<b>${eur(price)}</b>`}${vers ? verBdg(c) : ''}</span></div>`; };
 function resultTiles(cards, mk, sset, vers){
   return `<div class="results clean float${sset ? ' setg' : ''}" id="rgrid">${cards.map((c, i) => { const any = sset && hasCard(ownKey(sset.g, sset.x.name, c.id, ygCode(c)));
@@ -4402,7 +4408,7 @@ function resultTiles(cards, mk, sset, vers){
           (marketOf(c.game, c.lang) === 'asia' ? `<span class="bdg">${esc(langLabel(c.game, c.lang))}</span>` : '')
           + (c.game === 'ygo' && c.ocgPrints && c.ocgPrints.length && !(c.prints || []).length ? '<span class="bdg">OCG</span>' : '')))}
         ${sset ? '' : tileCap(c, c._px !== undefined ? c._px : c.priceSrc === 'tcgp' || (f && f.pid) ? null : f ? f.price : c.prices.normal, vers)}
-        ${sset ? `<div><div class="tname">${esc(c.name)}</div><div class="tsub">${c.yg ? ygoAbbr((c.yg.prints[0] || {}).code, c.yg.set) + `<span class="ysn">${esc(c.yg.set)}</span>` : c.game === 'pkm' ? setLabel(pkSid(c), c.setAb && c.set && !c.set.startsWith(c.setAb) ? `${c.setAb}: ${c.set}` : (c.set || '')) + (c.rarity ? rarIcon(c.rarity, rarCtx(c)) : '') : (c.prints || []).length === 1 && c.prints[0].code ? ygoAbbr(c.prints[0].code, c.prints[0].set || c.set) : esc(c.set || (c.prints ? c.prints.length + ' impression(s)' : ''))}</div></div>
+        ${sset ? `<div><div class="tname">${esc(c.name)}</div><div class="tsub">${c.yg ? ygoAbbr((c.yg.prints[0] || {}).code, c.yg.set) + `<span class="ysn">${esc(yFr(c.yg.set, c.yg.ocg))}</span>` : c.game === 'pkm' ? setLabel(pkSid(c), c.setAb && c.set && !c.set.startsWith(c.setAb) ? `${c.setAb}: ${c.set}` : (c.set || '')) + (c.rarity ? rarIcon(c.rarity, rarCtx(c)) : '') : (c.prints || []).length === 1 && c.prints[0].code ? ygoAbbr(c.prints[0].code, c.prints[0].set || c.set) : esc(c.set || (c.prints ? c.prints.length + ' impression(s)' : ''))}</div></div>
         <div class="tprice">${(c.game === 'pkm' ? varsHTML(c) : c.yg ? ygVarsHTML(c) : '') || '<div class="vars"><span class="var on" role="button" data-var="" title="Je l\'ai">✓</span></div>'}</div>` : ''}
       </button>`; }).join('')}
     </div>`;
@@ -4503,7 +4509,7 @@ async function getHomeSets(){
   for (const [sub, main] of Object.entries(LOGO_OF)){ const a = allSets.find(x => x.id === sub), b = allSets.find(x => x.id === main);
     if (a && b && !a.img && !LOGO[a.id]) a.img = LOGO[b.id] && (b.card || !b.img) ? `data/logo/${b.id}.png` : b.img; }
   // Yu-Gi-Oh! : toutes les extensions sorties ; nombre de cartes différentes et carte de couverture : data/ygsets.json (refait chaque jour)
-  const yinfo = await ygInfo();
+  const yinfo = await ygInfo(); await YFR_READY;
   const yr = (ys || []).filter(x => x.date <= today).map(x => { const i = yinfo[x.name] || [], y = { ...x, n: i[0] || x.n, img: ygImg(x.img), cover: i[1] ? ygImg(`https://images.ygoprodeck.com/images/cards/${i[1]}.jpg`) : '' }; return { ...y, cat: ygoCat(y) }; });
   return { blocs, pkm: blocs.flatMap(s => s.sets), ygo: yr };
 }
@@ -4664,12 +4670,12 @@ function setTileHTML(g, x, k){
   const cut = g === 'ygo' ? YCUT[src] : null;
   const cov = g === 'ygo' && x.cover || '';   // aucun visuel d'extension : une carte de l'extension
   const fb = g === 'pkm' ? enAlt(src) : solo ? alt : yimg ? alt : cov || null;   // logo français introuvable : logo anglais
-  const sym = g === 'pkm' ? symHTML(x.id, x.name) : x.code ? `<span class="sabbr">${esc(x.code)}</span>` : '';
+  const sym = g === 'pkm' ? symHTML(x.id, x.name) : x.code ? `<span class="sabbr">${esc(yAb(x.code, x.name))}</span>` : '';
   const own = ownCount(g, x), mt = masterTot(g, x), pc = x.n ? Math.min(100, own / x.n * 100) : 0;
   return `<button class="settile${g === 'ygo' ? ' yg' : ''}" data-g="${g}" data-k="${esc(k)}">
       <div class="lg">${src ? `${g === 'pkm' ? `<img class="lgbg" src="${esc(src)}" alt="" aria-hidden="true" loading="lazy"${fb ? ` data-fb="${esc(fb)}"` : ''} onerror="if(this.dataset.fb){this.src=this.dataset.fb;delete this.dataset.fb}else this.remove()">` : ''}${g === 'ygo' ? `<img class="lgbg" alt="" aria-hidden="true"${cut ? ` src="${esc(cut.u)}"` : ''}>` : ''}<img class="lgi${g !== 'ygo' ? '' : cut ? cut.dk ? ' dk' : '' : ' wait' + (yimg ? '' : ' ph')}" src="${esc(cut ? cut.u : src)}" alt="" loading="lazy" referrerpolicy="no-referrer"${yimg && !cut ? ' crossorigin="anonymous"' : ''}${g === 'ygo' && !cut ? ' onload="wlcCut(this)"' : ''}${fb ? ` data-fb="${esc(fb)}"` : ''}${yimg && cov ? ` data-fb2="${esc(cov)}"` : ''} onerror="if(this.dataset.fb){this.removeAttribute('crossorigin');this.classList.add('ph');this.src=this.dataset.fb;delete this.dataset.fb}else if(this.dataset.fb2){this.src=this.dataset.fb2;delete this.dataset.fb2}else{const b=this.previousElementSibling;if(b&&b.classList.contains('lgbg'))b.remove();this.remove()}">` : g === 'pkm' ? sym : ''}</div>
       <div class="sinfo">
-        <div class="tname" title="${esc(x.name)}">${esc(x.name)}</div>
+        <div class="tname" title="${esc(g === 'ygo' ? yFr(x.name) : x.name)}">${esc(g === 'ygo' ? yFr(x.name) : x.name)}</div>
         <div class="tsub">${yearsOf(x) || dFr(x.date, 'short')}</div>
         <div class="sfoot"><div class="sbar"><div class="prog ${x.n && own >= x.n ? 'full' : ''}"><i style="width:${pc}%"></i></div>
           <span class="scount">${x.empty ? 'Liste des cartes pas encore disponible' : own ? `<b>${own}</b> sur ${x.n || '?'}` : `${x.n || '?'} carte${x.n > 1 ? 's' : ''}`}${mt && mt > (x.n || 0) ? ` · <i title="Master set : toutes les versions">${verCount(g, x)} / ${mt} versions</i>` : ''}</span></div>${sym ? `<span class="ssym">${sym}</span>` : ''}</div>
@@ -4794,7 +4800,7 @@ async function ygSetLocal(name){
 async function openSet(g, x){
   if (g === 'pkm' && MERGED_INTO[x.id]){ const t = MERGED_INTO[x.id]; x = ((homeSets && homeSets.pkm) || []).find(y => y.id === t) || { id: t, name: MERGED_NAME[x.id] || t }; }
   const s = search, tok = ++s.token;
-  resetResults(s); s.mode = 'query'; s.q = ''; s.label = x.name; s.isSet = true; s.set = { g, x };
+  resetResults(s); s.mode = 'query'; s.q = ''; s.label = g === 'ygo' ? yFr(x.name) : x.name; s.isSet = true; s.set = { g, x };
   xf = { ...xf, game: g, market: 'all', autoGame: true }; xfClear(); xPan = false;   // filtres remis à zéro à chaque extension, tri gardé (25/12, choix d'Ivan)
   view = 'explore'; render();
   window.scrollTo(0, 0);
@@ -5242,7 +5248,7 @@ function printSummary(prints, key){
   if (!p) return `<b>Peu importe l'impression</b><span>Choisis une édition pour avoir la bonne illustration</span>`;
   const yr = yDate(ygoDates, p).slice(0, 4);
   const bits = p.link ? [p.rarity, 'édition reprise du lien Cardmarket (absente de la base)'] : [p.code, rarityLabel(p), p.ocg ? 'OCG' : yr];
-  return `<b>${esc(p.set)}</b><span>${esc(bits.filter(Boolean).join(' · '))}</span>`;
+  return `<b>${esc(yFr(p.set, p.ocg))}</b><span>${esc(bits.filter(Boolean).join(' · '))}</span>`;
 }
 function bindPrintPicker(prints, onPick, nameEn, getLang, owner){
   if (!$('#cprint') || (!$('#ppOpen') && !$('#repPanel'))) return;   // Pokémon : pas de choix d'impression
@@ -5256,7 +5262,7 @@ function bindPrintPicker(prints, onPick, nameEn, getLang, owner){
       if (p && p.ocg){ el.textContent = '—'; ocgDates().then(d => { if (el.isConnected && findPrint(list, $('#cprint').value) === p) el.textContent = frDate(d[p.set]); }); } else {
       fill(); if (!ygoDates && p && p.set) getYgoDates().then(fill).catch(() => {}); } }
     if ($('#ygRar')) $('#ygRar').textContent = p ? rarityLabel(p) + (!p.ea && p.eaOnly ? ' · illustration étendue' : '') : '—';
-    { const cv = document.querySelector('#cardPage #coverSet'); if (cv && $('#ygSet') && p && p.set){ cv.outerHTML = `<button type="button" class="coverset" id="coverSet" title="Voir l'extension" data-set="${esc(p.set)}">${esc(p.set)}${ICON_GO}</button>`; bindCoverSet(); } }
+    { const cv = document.querySelector('#cardPage #coverSet'); if (cv && $('#ygSet') && p && p.set){ cv.outerHTML = `<button type="button" class="coverset" id="coverSet" title="Voir l'extension" data-set="${esc(p.set)}">${esc(yFr(p.set, p.ocg))}${ICON_GO}</button>`; bindCoverSet(); } }
     drawEa(); drawRar(); };
   // Raretés de l'extension de l'impression choisie (et ses illustrations étendues), en pastilles
   let eaPool = [];
@@ -5399,7 +5405,7 @@ async function openEditions(prints, selKey, onPick, nameEn, lang, owner, box){
     chips();
     const q = (($('#edq') || {}).value || '').trim().toLowerCase();
     // TCG d'abord puis OCG ; dans chaque bloc du plus rare au moins rare ; à rareté égale : version normale puis étendue, et la plus récente d'abord
-    const rows0 = all.filter(p => (mkt === 'all' || (mkt === 'ocg') === !!p.ocg) && (!q || `${p.set} ${p.code} ${p.rarity} ${p.yr}`.toLowerCase().includes(q)));
+    const rows0 = all.filter(p => (mkt === 'all' || (mkt === 'ocg') === !!p.ocg) && (!q || `${p.set} ${yFr(p.set)} ${p.code} ${p.rarity} ${p.yr}`.toLowerCase().includes(q)));
     // Une tuile par extension (TCG puis OCG, de la plus récente à la plus ancienne), ses raretés en pastilles
     const gmap = new Map();
     rows0.forEach(p => { const k = edCardKey(p); if (!gmap.has(k)) gmap.set(k, []); gmap.get(k).push(p); });
@@ -5417,7 +5423,7 @@ async function openEditions(prints, selKey, onPick, nameEn, lang, owner, box){
     $('#edgrid').innerHTML = ''
       + rows.map(p => `<button class="ed ${groups[p._g].some(x => x.key === selKey) ? 'on' : ''}" data-k="${esc(p.key)}" data-g="${p._g}" data-code="${esc(p.code)}">
           ${imgBox({ name: p.set, set: p.code, img: p.img || (arts[p.code] && arts[p.code].img), holo: p.holo, holoR: p.rarity }, false, (p.ocg ? '<span class="bdg">OCG</span>' : '') + (p.user ? '<span class="bdg grade">Ta photo</span>' : ''))}
-          <div><div class="st">${p.code ? ygoAbbr(p.code, p.set) : ''}${esc(p.set)}</div><div class="mt">${esc(p.link ? 'Lien Cardmarket' : p.code)}${p.yr ? ' · ' + p.yr : ''}</div><div class="rr">${esc(rarityLabel(p))}</div>
+          <div><div class="st">${p.code ? ygoAbbr(p.code, p.set) : ''}${esc(yFr(p.set, p.ocg))}</div><div class="mt">${esc(p.link ? 'Lien Cardmarket' : p.code)}${p.yr ? ' · ' + p.yr : ''}</div><div class="rr">${esc(rarityLabel(p))}</div>
             ${p._n ? `<div class="vars">${groups[p._g].map((x, j) => `<span class="var txt ${x === p ? 'on' : ''}" role="button" data-j="${j}" title="${esc(x.code)} · ${esc(x.rarity)}${yEaTxt(x)}">${yChipH(groups[p._g], x)}</span>`).join('')}</div>` : ''}</div>
         </button>`).join('')
       + (rows.length ? '' : '<div class="status" style="grid-column:1/-1">Aucune édition ne correspond.</div>');
@@ -6943,7 +6949,7 @@ function renderFind(){
 const fdOpt = (k, x) => { const d = FL[k + '|' + x] || { t: x, i: '' }, on = (fd.f[k] || []).includes(x); return `<button type="button" class="fopt${on ? ' on' : ''}" data-k="${k}" data-v="${esc(x)}" aria-pressed="${on}">${d.i ? `<span class="fi">${d.i}</span>` : ''}<span class="ft">${esc(d.t)}</span></button>`; };
 const FD_LONG = { set: 24, illus: 24 }, FD_NOUN = { set: 'extensions', illus: 'illustrateurs' };
 const CHEV = d => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d > 0 ? 'M6 9.5l6 6 6-6' : 'M6 14.5l6-6 6 6'}"/></svg>`;
-function fdLong(D, k, q, all){ const l = D.opts[k], s = norm(q), on = fd.f[k] || [], m = s ? l.filter(x => norm((FL[k + '|' + x] || { t: x }).t).includes(s)).map(x => [x, nRank(norm((FL[k + '|' + x] || { t: x }).t), s)]).sort((a, b) => a[1] - b[1]).map(x => x[0]) : [...on, ...l.filter(x => !on.includes(x))], n = all ? m.length : FD_LONG[k];
+function fdLong(D, k, q, all){ const l = D.opts[k], s = norm(q), on = fd.f[k] || [], m = s ? l.filter(x => norm((FL[k + '|' + x] || { t: x }).t).includes(s) || (k === 'set' && norm(x).includes(s))).map(x => [x, nRank(norm((FL[k + '|' + x] || { t: x }).t), s)]).sort((a, b) => a[1] - b[1]).map(x => x[0]) : [...on, ...l.filter(x => !on.includes(x))], n = all ? m.length : FD_LONG[k];
   return m.length ? m.slice(0, n).map(x => fdOpt(k, x)).join('') + (m.length > n ? `<button type="button" class="fmore" data-more="${k}">Voir les ${m.length - n} autres ${FD_NOUN[k]}${CHEV(1)}</button>` : all && m.length > FD_LONG[k] ? `<button type="button" class="fmore less" data-less="${k}">Afficher moins d'${FD_NOUN[k]}${CHEV(-1)}</button>` : '') : '<span class="hint">Aucun résultat</span>'; }
 // Hauteur de la colonne : elle commence plus bas en haut de page, puis se colle en haut de l'écran
 const fdFit = () => { const C = $('#fdc'), G = C && C.parentElement; if (!G || innerWidth <= 1000) return; const t = Math.max(16, Math.round(G.getBoundingClientRect().top)); if (C._ft !== t){ C._ft = t; C.style.setProperty('--ft', t + 'px'); } };
@@ -7117,8 +7123,8 @@ function hHero(){
   const big = s => s.top.find(c => /^illustration/i.test(c.rarity || '')) || s.top[0], nm = (s, c) => `${esc(s.g === 'pkm' ? pcxName(c.name) : c.name)}, ${eur(c.price)}`;   // la plus chère, illustration pleine carte d'abord
   const im = (c, i, hd) => { const h = hd ? hBigImg(c) : hImg(c.img, true, c); return i === hSel ? h : h.replace('<img src=', '<img data-src='); };   // les autres visuels arrivent juste après
   if (!setH(el, `<div class="hslides">${l.map((s, i) => { const x = s.x, own = ownCount(s.g, x); return `<div class="hslide" role="group" aria-label="${i + 1} sur ${l.length}"><div class="hbg" aria-hidden="true">${im(big(s), i)}</div><button type="button" class="hbig" style="${(m => `--a:${m[0]}deg;--f:${m[1]}%;--t:${m[2]}%`)(H_MOVE[i % H_MOVE.length])}" data-g="${s.g}" data-s="${i}" title="${nm(s, big(s))}" aria-label="${nm(s, big(s))}">${im(big(s), i, true)}</button>
-    <div class="hhm"><div class="hht"><p>${GAMES[s.g].label}, sortie le ${dFr(x.date)}</p><h2 class="hname">${esc(x.name)}</h2><p>${own ? `${own} sur ${nCards(x.n)} dans ta collection` : nCards(x.n)}</p><button type="button" class="btn primary" data-go="${i}">Voir l'extension</button></div></div></div>`; }).join('')}</div>
-    ${l.length > 1 ? `<button type="button" class="harr l" aria-label="Extension précédente">${ARR(-1)}</button><button type="button" class="harr r" aria-label="Extension suivante">${ARR(1)}</button>` : ''}${cDots(l.length, i => esc(l[i].x.name))}`)) return;
+    <div class="hhm"><div class="hht"><p>${GAMES[s.g].label}, sortie le ${dFr(x.date)}</p><h2 class="hname">${esc(s.g === 'ygo' ? yFr(x.name) : x.name)}</h2><p>${own ? `${own} sur ${nCards(x.n)} dans ta collection` : nCards(x.n)}</p><button type="button" class="btn primary" data-go="${i}">Voir l'extension</button></div></div></div>`; }).join('')}</div>
+    ${l.length > 1 ? `<button type="button" class="harr l" aria-label="Extension précédente">${ARR(-1)}</button><button type="button" class="harr r" aria-label="Extension suivante">${ARR(1)}</button>` : ''}${cDots(l.length, i => esc(l[i].g === 'ygo' ? yFr(l[i].x.name) : l[i].x.name))}`)) return;
   const S = [...el.querySelectorAll('.hslide')], fill = q => q.querySelectorAll('img[data-src]').forEach(i => { i.src = i.dataset.src; i.removeAttribute('data-src'); });
   carousel(el, S, hSel, i => { hSel = i; fill(S[i]); const b = S[i].querySelector('.hbig'); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; });   // le mouvement repart du début à chaque passage
   setTimeout(() => S.forEach(fill), 1500);
@@ -7209,7 +7215,7 @@ function hCol(){
     return `<button type="button" class="hblk cst${c && !t ? ' wide' : ''}" data-k="${g}" data-col="${g}">${logo(g)}<span class="cnum"><span><b>${nf(n.n)}</b><small>carte${n.n > 1 ? 's' : ''}</small></span><span><b${c ? '' : ' class="wt"'}>${!c ? '…' : c.err ? '—' : eur(c.val)}</b><small>valeur estimée</small></span>${sub ? `<small class="cs2">${sub}</small>` : ''}</span></button>`
       + (c && !t ? '' : `<button type="button" class="hblk ctop" data-k="t${g}" data-top="${g}"${t ? '' : ' disabled'}>${t ? `<span class="cbg" aria-hidden="true">${hImg(t.img, true, t)}</span><span class="ctx"><small>Ta plus chère</small><b>${esc(t.name)}</b><small>${esc(setTitle(t.set))}${t.lab ? `<br>${esc(t.lab)}` : ''}</small><strong>${eur(t.price)}</strong></span><span class="cim">${hImg(t.img, true, t)}</span>` : '<span class="ctx"><small>Ta plus chère</small><b class="wt">…</b></span>'}</button>`); };
   const html = `<div class="hsh"><h2>Ta collection</h2><button type="button" class="hmore" data-col="${siteG()}">Tout voir</button></div><div class="hcg${pr.length ? '' : ' np'}${one1 ? ' o1' : ''}">${GG.map(one).join('')}${pr.length ? `<div class="hblk" data-k="prog">${hHead('Extensions les plus avancées', "Ce qu'il te manque pour les finir")}<div class="hlist">${pr.map((o, i) => { const pc = Math.floor(o.own / o.x.n * 100), m = o.x.n - o.own, c = ((COL[o.g] || {}).cost || {})[progSid(o)];
-    return `<button type="button" class="hpr" data-pr="${i}"><span><b>${esc(o.x.name)}</b><b>${pc} %</b></span><i style="--p:${Math.max(1, pc)}%"></i><small>${m} carte${m > 1 ? 's' : ''} manquante${m > 1 ? 's' : ''}${c ? `, environ ${eur(c)}` : ''}</small></button>`; }).join('')}</div></div>` : ''}</div>`;
+    return `<button type="button" class="hpr" data-pr="${i}"><span><b>${esc(o.g === 'ygo' ? yFr(o.x.name) : o.x.name)}</b><b>${pc} %</b></span><i style="--p:${Math.max(1, pc)}%"></i><small>${m} carte${m > 1 ? 's' : ''} manquante${m > 1 ? 's' : ''}${c ? `, environ ${eur(c)}` : ''}</small></button>`; }).join('')}</div></div>` : ''}</div>`;
   if (setH(el, html)) el.onclick = click;
   el._p = pr;
   function click(e){ const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
@@ -7301,7 +7307,7 @@ function renderCol(){
     HS = bars('set', 'Par extension', 'Valeur de tes cartes', S, x => `<button type="button" class="cb" data-cs="${esc(ownPrefix(x[0], x[0] === 'pkm' ? { id: x[1] } : { name: x[1] }))}"><span class="cbn"><b>${esc(x[2])}</b></span><i style="--p:${(x[4] / ms * 100).toFixed(1)}%"></i><span class="cbv"><b>${eur(x[4])}</b><small>${nCards(x[3])}</small></span></button>`);
   setH(C$, HR || HS ? `<div class="cgc${HR && HS ? '' : ' one'}">${HR}${HS}</div>` : '');
   // Extensions commencées
-  const pc = o => o.own / (o.x.n || 1), so = state.colSort || 'prog', SO = { prog: (x, y) => (pc(y) >= 1 ? 0 : pc(y)) - (pc(x) >= 1 ? 0 : pc(x)) || pc(y) - pc(x), val: (x, y) => y.val - x.val, date: (x, y) => String(y.x.date || '').localeCompare(String(x.x.date || '')), name: (x, y) => x.x.name.localeCompare(y.x.name, 'fr') };
+  const pc = o => o.own / (o.x.n || 1), so = state.colSort || 'prog', SO = { prog: (x, y) => (pc(y) >= 1 ? 0 : pc(y)) - (pc(x) >= 1 ? 0 : pc(x)) || pc(y) - pc(x), val: (x, y) => y.val - x.val, date: (x, y) => String(y.x.date || '').localeCompare(String(x.x.date || '')), name: (x, y) => setTitle(x.x.name).localeCompare(setTitle(y.x.name), 'fr') };
   mine.sort(SO[so] || SO.prog);
   setH($('#colD'), mine.length ? `<div class="hsh"><h2>Tes extensions</h2><select class="field" id="colSort" aria-label="Trier les extensions"><option value="prog">Les plus avancées</option><option value="val">Plus grande valeur</option><option value="date">Plus récentes</option><option value="name">Nom A→Z</option></select></div><div class="sets" id="colSets">${mine.map(o => setTileHTML(o.g, o.x, o.k)).join('')}</div>` : '');
   if ($('#colSort')){ $('#colSort').value = so; $('#colSort').onchange = e => { state.colSort = e.target.value; save(); renderCol(); }; }
@@ -7342,7 +7348,7 @@ function hRank(dir){
 const nextList = () => { const td = new Date().toISOString().slice(0, 10); return ((HOME || {}).next || []).filter(x => x.date > td); };
 const nextIn = d => { const n = Math.round((new Date(d) - new Date(new Date().toISOString().slice(0, 10))) / 864e5); return n === 1 ? 'demain' : `dans ${n} jours`; };
 function hNext(){
-  const all = nextList().filter(x => gOn(x.g)).sort((a, b) => a.date.localeCompare(b.date)), row = x => { const d = new Date(x.date); return `<button type="button" class="hnx" data-nx="${esc(x.k)}"><span class="d"><b>${d.getUTCDate()}</b><small>${d.toLocaleDateString('fr-FR', { month: 'short', timeZone: 'UTC' })}</small></span><span class="t"><b>${esc(x.name)}</b><small>${GAMES[x.g].label}, ${nextIn(x.date)}</small></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`; };
+  const all = nextList().filter(x => gOn(x.g)).sort((a, b) => a.date.localeCompare(b.date)), row = x => { const d = new Date(x.date); return `<button type="button" class="hnx" data-nx="${esc(x.k)}"><span class="d"><b>${d.getUTCDate()}</b><small>${d.toLocaleDateString('fr-FR', { month: 'short', timeZone: 'UTC' })}</small></span><span class="t"><b>${esc(x.g === 'ygo' ? yFr(x.name, x.jp) : x.name)}</b><small>${GAMES[x.g].label}, ${nextIn(x.date)}</small></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`; };
   const G = [['International', all.filter(x => !x.jp).slice(0, 4)], ['Japon (OCG)', all.filter(x => x.jp).slice(0, 4)]].filter(g => g[1].length); if (!G.length) return null;
   return { k: 'next', h: hHead('Prochaines sorties', 'Les extensions annoncées') + `<div class="hnc">${G.map(([t, l]) => `<div><h3>${t}</h3>${l.map(row).join('')}</div>`).join('')}</div>` };
 }
@@ -7355,7 +7361,7 @@ function renderNext(){
   $('#main').innerHTML = `<div class="nxp"><div class="nxt"><button type="button" class="btn ghost backsq" id="nxBack" aria-label="Retour à la Home" title="Retour à la Home">${ARR(-1)}</button><span>Prochaines sorties</span></div>
     <section class="hhero" aria-label="${esc(x.name)}"><div class="hslides"><div class="hslide"><div class="hbg" aria-hidden="true">${hImg(one ? img(one) : x.pic || (P.length ? pi(P[0]) : ''), true)}</div>
       ${one ? `<button type="button" class="hbig" data-c="${C.indexOf(one)}" aria-label="${esc(one.name)}">${hImg(img(one), true)}</button>` : x.pic ? `<div class="nxbox p">${hImg(x.pic, true)}</div>` : P.length ? `<div class="nxbox">${hImg(pi(P[0]), true)}</div>` : ''}
-      <div class="hhm"><div class="hht"><p>${GAMES[x.g].label}, ${nextIn(x.date)}</p><h1 class="hname" style="margin:0;font-family:var(--disp)">${esc(x.name)}</h1><div class="nxd">${facts.map(f => `<span>${f}</span>`).join('')}</div>${x.from ? `<button type="button" class="btn primary" id="nxFrom">Voir les cartes japonaises</button>` : ''}</div></div></div></div></section>
+      <div class="hhm"><div class="hht"><p>${GAMES[x.g].label}, ${nextIn(x.date)}</p><h1 class="hname" style="margin:0;font-family:var(--disp)">${esc(x.g === 'ygo' ? yFr(x.name, x.jp) : x.name)}</h1><div class="nxd">${facts.map(f => `<span>${f}</span>`).join('')}</div>${x.from ? `<button type="button" class="btn primary" id="nxFrom">Voir les cartes japonaises</button>` : ''}</div></div></div></div></section>
     ${x.from ? `<p class="hint">Cette extension reprend l'extension japonaise ${esc(x.fromName)}, déjà sortie : la plupart de ses cartes sont donc déjà visibles.</p>` : ''}
     ${(x.poke || []).length ? `<section class="hsec"><h2>Pokémon annoncés</h2><div class="nxk">${x.poke.map(p => `<span>${esc(p)}</span>`).join('')}</div></section>` : ''}
     <section class="hsec"><h2>Cartes dévoilées</h2>${n ? `<div class="nxg" id="nxCards">${C.map((c, i) => `<button type="button" class="nxc" data-c="${i}"><span class="ci${img(c) ? '' : ' no'}">${img(c) ? hImg(img(c)) : 'Visuel à venir'}</span><span><b>${esc(c.game === 'pkm' ? pcxName(c.name) : c.name)}</b><br><small>${esc(c.number)}</small></span></button>`).join('')}</div>` : '<p class="hint">Aucune carte pour l\'instant dans nos sources. Cette page se complète toute seule, chaque jour.</p>'}</section>
