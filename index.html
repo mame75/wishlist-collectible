@@ -4943,6 +4943,8 @@ function renderResults(msg){
     Promise.all(YREGS.has(sset.x.name) ? [{}, {}] : [all(tcgpxSet), all(tcgpSet)]).then(async ([m, tp]) => { const agg = {};
       // Toutes les impressions connues : celles cotées par TCGplayer, et celles que seul Cardmarket cote (Grand Master Rare…)
       await mapLimit([...new Set([...Object.keys(m || {}), ...Object.keys(tp || {})])].map(k => [k, (m || {})[k]]), 8, async ([k, v]) => { const code = k.split('|')[0], c = byCode[code]; if (!c) return;
+        // Même numéro dans une réédition (LC01-EN001 de 2010 et de 2023) : seulement les raretés de cette extension
+        { const same = (c.prints || []).filter(p => String(p.code).toUpperCase() === code); if (same.some(p => p.set !== sset.x.name) && !same.some(p => p.set === sset.x.name && (norm(p.rarity) === k.split('|')[1] || (/shortprint$/.test(norm(p.rarity)) && k.split('|')[1] === 'common')))) return; }
         let cm = tp && tp[k] ? await ctOf('ygo', tp[k]).catch(() => null) : null, g = cm ? await cmpgOf('ygo', cm).catch(() => null) : null;
         if (!cm){ const [, rk, ea] = k.split('|'), here = (c.prints || []).filter(p => String(p.code).toUpperCase() === code), pr = here.find(p => norm(p.rarity) === rk && !!p.ea === !!ea) || (here.length === 1 && !ea ? here[0] : null); g = pr ? await cmyOf(pr).catch(() => null) : null; if (g) cm = g[4] || true; }   // produit relié par son code, comme sur la fiche
         const pc = g ? (g[0] ?? g[1] ?? g[3]) : null, p = pc > 0 ? pc : !cm && v && v[0] > 0 ? v[0] * FX : null; if (!p) return;   // produit Cardmarket connu mais sans vente récente : pas de prix, comme sur la fiche
