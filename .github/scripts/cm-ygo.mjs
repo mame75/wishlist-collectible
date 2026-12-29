@@ -23,10 +23,12 @@ const OTHER = new Set([4410, 4411, 4413, 4416, 4417, 4418, 4419, 4420, 4421, 442
 prods.products = prods.products.filter(p => !OTHER.has(p.idExpansion));
 const byExp = {};
 for (const p of prods.products) (byExp[p.idExpansion] ||= []).push(p);
-const expName = {}, expSim = {}, setNames = {}; for (const [n, l] of Object.entries(printsOf)) for (const x of l) (setNames[x.set] ||= new Set()).add(n);
+// Movie Pack 2016 : éditions Ultra, Gold et Secret dans une seule extension chez Cardmarket
+const fam = s => s.replace(/(Dark Side of Dimensions Movie Pack)(?:: Gold Edition| Secret Edition)$/, '$1');
+const expName = {}, expSim = {}, setNames = {}; for (const [n, l] of Object.entries(printsOf)) for (const x of l) (setNames[fam(x.set)] ||= new Set()).add(n);
 for (const [id, list] of Object.entries(byExp)){
   const tally = {};
-  for (const n of new Set(list.map(p => norm(p.name)))) new Set((printsOf[n] || []).map(x => x.set)).forEach(s => { tally[s] = (tally[s] || 0) + 1; });   // chaque carte une fois, même en plusieurs versions
+  for (const n of new Set(list.map(p => norm(p.name)))) new Set((printsOf[n] || []).map(x => fam(x.set))).forEach(s => { tally[s] = (tally[s] || 0) + 1; });   // chaque carte une fois, même en plusieurs versions
   // La plus ressemblante, et non celle qui contient le plus de cartes : toutes celles de Rise of Destiny sont aussi dans Dark Revelation Volume 2 (29/12/2026)
   const own = new Set(list.map(p => norm(p.name))), sim = (n, k) => k / (own.size + setNames[n].size - k);
   const best = Object.entries(tally).filter(([, k]) => k >= Math.max(2, own.size * 0.5)).map(([n, k]) => [n, sim(n, k)]).sort((a, b) => b[1] - a[1] || a[0].length - b[0].length)[0];
