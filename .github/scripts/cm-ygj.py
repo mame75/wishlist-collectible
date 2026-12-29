@@ -58,9 +58,9 @@ O = O or {int(k): v for k, v in (json.load(open('data/cmyj/_ct.json')) if os.pat
 
 # ---- Éditions japonaises : galeries Yugipedia (mêmes lignes que ocgPrints dans index.html)
 RK = {'c': 10, 'common': 10, 'sfr': 11, 'nr': 12, 'kcc': 14, 'npr': 15, 'dnpr': 15, 'dnrpr': 16, 'r': 20, 'rpr': 21, 'drpr': 22, 'kcr': 23, 'sr': 30, 'spr': 32, 'dspr': 33, 'mlr': 34, 'mr': 34, 'mlsr': 35, 'ur': 40, 'urblue': 41, 'upr': 42, 'dupr': 43, 'kcur': 44, 'mlur': 45, 'gur': 46, 'mlgr': 47, 'pgr': 48,
-      'ultscr': 54, 'uscr': 54, 'scr': 55, 'scrred': 56, 'dscpr': 56, 'scrblue': 56.5, 'scpr': 57, 'mlscr': 58, 'gscr': 59, 'exscr': 60, 'escr': 60, 'escpr': 61, 'cr': 62, 'utr': 66, '20scr': 80, '20 scr': 80, 'pscr': 85, 'qcscr': 90, 'hgpr': 95, 'hgr': 96, 'gr': 97, 'gmr': 99, '10000scr': 99.5}
+      'ultscr': 54, 'uscr': 54, 'scr': 55, 'scrred': 56, 'dscpr': 56, 'scrblue': 56.5, 'scpr': 57, 'mlscr': 58, 'gscr': 59, 'cr': 62, 'utr': 66, 'exscr': 67, 'escr': 67, 'escpr': 68, '20scr': 80, '20 scr': 80, 'pscr': 85, 'qcscr': 90, 'hgpr': 95, 'hgr': 96, 'gr': 97, 'gmr': 99, '10000scr': 99.5}
 AR = {'': 0, 'EA': .3, 'OriginalLayout': .1, 'MangaStyle-Monochrome': .15, 'MangaStyle-Color': .16, 'AA': .2, 'AA2': .21, 'AA3': .22, 'AA4': .23}
-ALT = re.compile(r'^(AA\d?|S[2-9]|Logo|MangaStyle-(?:Monochrome|Color)|OriginalLayout|Ver[AB]|Blue|Pink|Orange|Yellow|Purple|Green)$')
+ALT = re.compile(r'^(AA\d?|S[1-9]|Logo|MangaStyle-(?:Monochrome|Color)|OriginalLayout|Ver[AB]|Blue|Pink|Orange|Yellow|Purple|Green)$')
 src = open('index.html').read(); m = re.search(r"const YP_RARITY = \{(.*?)\};", src, re.S)[1]
 YR = {(a or b).lower(): (c or d) for a, b, c, d in re.findall(r"(?:'([^']+)'|([A-Za-z0-9]+)):(?:'([^']*)'|\"([^\"]*)\")", m)}
 Q = collections.defaultdict(lambda: collections.defaultdict(list)); NM = {}; WHO = collections.defaultdict(set); FULL = {}
@@ -110,13 +110,16 @@ Q = {**Q, **sub}
 LV = {'c': 0, 'common': 0, 'nr': .3, 'npr': 1.2, 'sfr': .8, 'dnpr': .6, 'r': .6, 'rpr': 1.6, 'drpr': 1.2, 'kcc': .8, 'sr': 1.2, 'spr': 1.8, 'dspr': 2, 'mlr': 1.2, 'kcr': 1.5, 'mlsr': 2.2, 'ur': 1.9, 'dupr': 2.6, 'upr': 2.3, 'gur': 1.8, 'mlgr': 3, 'pgr': 2.6, 'ultscr': 3.3, 'scr': 3, 'dscpr': 3.2, 'scpr': 3.2, 'mlscr': 3.4,
       'gscr': 2.6, 'exscr': 3.4, 'escr': 3.4, 'escpr': 3.6, 'cr': 3.1, 'utr': 3.1, 'hgr': 4.6, 'gr': 4.6, '20scr': 4.4, 'pscr': 4.7, 'qcscr': 4.5, 'gmr': 8, '10000scr': 9, 'uscr': 3.3, 'scrred': 3.6, 'scrblue': 4, '20 scr': 4.4, 'kcur': 2.4, 'mlur': 2.6}
 lv = lambda k: LV.get(k[0], 2) + ((1.5 if k[0] == 'ur' else .9) if k[1] == 'EA' else .7 if k[1] == 'AA' else .4 if k[1] else 0)
-def ck(k):   # rang habituel de création
-    b = RK.get(k[0], 50); return (max(b, 55) + .5 if b < 60 else b + .3) if k[1] == 'EA' else b + AR.get(k[1], .25) if k[1] else b
+def ck(k):   # rang habituel de création (Collector's et Ultimate alternatives : ajoutées après les autres, RC04)
+    b = RK.get(k[0], 50) + (30 if k[1] == 'AA' and k[0] in ('cr', 'utr') else 0); return (max(b, 55) + .5 if b < 60 else b + .3) if k[1] == 'EA' else b + AR.get(k[1], .25) if k[1] else b
 kk = lambda x: (x[1], x[2])
 def pr(q):
     g = G.get(str(q)) or [None] * 4; v = [x for x in (g[1], g[0], g[3]) if x]; return st.median(v) if v else g[2] or None
 CTR = {'Super Rare': 'sr', 'Ultra Rare': 'ur', 'Secret Rare': 'scr', 'Ultimate Rare': 'utr', 'Starlight Rare': 'pscr', 'Secret Parallel Rare': 'pscr', 'Holographic Rare': 'hgr', 'Collectors Rare': 'cr', "Collector's Rare": 'cr', 'Common': 'c', 'Rare': 'r', 'Serial Numbered': 'gmr', 'Grand Master Rare': 'gmr', 'Grand Master Rare | Serial Numbered': 'gmr', 'Platinum Secret Rare': 'pscr'}
+# Lava Golem (RC04) : produits créés dans le désordre, raretés lues sur la page Cardmarket de l'extension (Ivan, 29/12/2026)
+VER = {697765: 'sr', 697772: 'scr', 697770: 'cr', 697768: 'utr', 697774: 'escr', 697776: 'qcscr'}
 def ctkey(q):
+    if q in VER: return (VER[q], '')
     t = O.get(q)
     if not t: return None
     v = t[2].strip()
@@ -128,7 +131,7 @@ def cost(o, px, off):
     v = [(math.log(p), lv(k) + off.get(k, 0)) for k, p in zip(o, px) if p]
     if len(v) < 2: return 0
     m = sum(a - b for a, b in v) / len(v); return sum(min(abs(a - b - m), 2.2) ** 1.3 for a, b in v)
-SAFE = lambda a, b: ck(a) < ck(b) and (ck(a) <= 55 or b[0] == 'hgr' or a[0] == b[0]) and not (a[0] in ('utr', 'cr', 'escr') and b[0] in ('utr', 'cr', 'escr'))
+SAFE = lambda a, b: ck(a) < ck(b) and (ck(a) <= 55 or b[0] == 'hgr' or a[0] == b[0] or a[0] in ('utr', 'cr') and b[0] in ('utr', 'escr') and not a[1] and not b[1])   # Collector's, Ultimate, Extra Secret : page Cardmarket de RC04 (Ivan, 29/12/2026)
 def solve(items, e):
     by, out, why, rows = collections.defaultdict(list), {}, collections.Counter(), []
     for p in E[e]: by[nz(p[1])].append(p[0])
@@ -175,9 +178,13 @@ def solve(items, e):
             t = [b if k == a else a if k == b else k for k in od]
             if total(t) - cur < max(2, .12 * both): amb.append((a, b))
     for l, ps, px, ks, n in rows:
-        t = [k for k in od if k in ks]; a, b = cost(t, px, off), cost(t[::-1], px, off) + pen; u = t[::-1] if b < a else t; x1 = {kk(x): x for x in l}
+        t = [k for k in od if k in ks]; a, b = cost(t, px, off), cost(t[::-1], px, off) + pen; two = {r for r, z in ks if z and z != 'EA' and sum(1 for k in ks if k[0] == r and k[1] and k[1] != 'EA') > 1}   # deux illustrations alternatives dans la même rareté : rien ne dit laquelle est laquelle
+        c = [ctkey(q) for q in ps]   # sens donné par la rareté CardTrader
+        if all(c): same = lambda o: all(x[0] == k[0] for x, k in zip(c, o)); a, b = (a, a + 9) if same(t) and not same(t[::-1]) else (b + 9, b) if same(t[::-1]) and not same(t) else (a, b)
+        u = t[::-1] if b < a else t; x1 = {kk(x): x for x in l}
         for i, (k, q) in enumerate(zip(u, ps)):
-            if any(k in z and set(z) <= ks for z in amb): why['raretés indiscernables'] += 1
+            if k[0] in two and k[1]: why['illustrations indiscernables'] += 1
+            elif any(k in z and set(z) <= ks for z in amb): why['raretés indiscernables'] += 1
             elif abs(a - b) < 1 and t[::-1][i] != t[i]: why['sens indécis'] += 1
             else: out[x1[k], n] = q; why['à l’envers' if b < a else 'dans l’ordre'] += 1
     return out, why, amb
