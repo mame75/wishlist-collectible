@@ -2814,7 +2814,7 @@ let SYM = {}, LOGO = {}, YGRP = { c: {}, n: {} };
 // Visuel d'une extension Yu-Gi-Oh! : image publique de Collectr, rangée sous le numéro d'extension TCGplayer
 // Logos fournis par Ivan (29/12), déjà détourés : prioritaires, et sans passer par wlcCut (YCUT rempli d'avance, plus bas)
 const YLOGO = { MAMS: 'images/yugioh/logo-MAMS.webp', MAMO: 'images/yugioh/logo-MAMO.webp', RA05: 'images/yugioh/logo-RA05.webp',
-  BETB: 'images/yugioh/logo-BETB.webp' };
+  BETB: 'images/yugioh/logo-BETB.webp', BLZD: 'images/yugioh/logo-BLZD.webp' };
 const ygoSetImg = x => { const cd = String(x.code || '').toUpperCase();
   if (YLOGO[cd]) return YLOGO[cd];
   const g = YGRP.c[cd] || YGRP.n[String(x.name || '').toLowerCase().replace(/[^a-z0-9]/g, '')];
