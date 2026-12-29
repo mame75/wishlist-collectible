@@ -1,8 +1,0 @@
-// CardTrader : tirage (nom d'extension, version, numéro) des produits Cardmarket des anciennes extensions. Seuls des champs publics sont affichés
-import { readFile } from 'node:fs/promises';
-const T = process.env.CT_TOKEN; if (!T) process.exit(0); const W = new Set(JSON.parse(await readFile('.github/scripts/reg-probe.json', 'utf8'))), sleep = ms => new Promise(r => setTimeout(r, ms));
-const get = async p => { for (let k = 0; k < 4; k++){ const r = await fetch('https://api.cardtrader.com/api/v2' + p, { headers: { Authorization: `Bearer ${T}` } }); if (r.status === 429){ await sleep(5000 * (k + 1)); continue; } return r.ok ? r.json() : null; } return null; };
-const g = await get('/games'), y = (g.array || g).find(x => /yu.?gi/i.test(x.name)), L = (await get('/expansions')).filter(e => e.game_id === y.id && /legend of blue|metal raid|magic ruler|spell ruler|pharaoh.?s servant|labyrinth of night|legacy of dark|dark crisis|invasion of chaos|starter deck.*(yugi|kaiba)|yugi.*starter|kaiba.*starter/i.test(e.name));
-console.log('@@ ' + L.map(e => e.id + ' ' + e.name + ' ' + e.code).join(' | '));
-for (const e of L){ const b = (await get(`/blueprints/export?expansion_id=${e.id}`)) || [], o = []; let n = 0; for (const x of b) for (const c of x.card_market_ids || []) if (W.has(c)){ n++; o.push([c, (x.fixed_properties || {}).collector_number || '', x.version || '', x.tcg_player_id || ''].join('~')); }
-  console.log(`@@ ${e.name} : ${b.length} fiches, ${n} produits`); for (let i = 0; i < o.length; i += 80) console.log('@#' + e.id + '|' + o.slice(i, i + 80).join('|')); await sleep(300); }
