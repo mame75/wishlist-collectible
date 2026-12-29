@@ -1,6 +1,8 @@
 name: Extensions françaises Yu-Gi-Oh!
 on:
   workflow_dispatch:
+    inputs:
+      test: { description: 'Essai sans rien écrire', type: boolean, default: false }
 permissions:
   contents: write
 jobs:
@@ -12,6 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: node .github/scripts/yfrs.mjs
+        env: { TEST: "${{ inputs.test && '1' || '' }}" }
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
