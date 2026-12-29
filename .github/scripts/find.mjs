@@ -117,6 +117,9 @@ try {
       if (!(p > 0)) continue; const o = (out[pre] ||= {}), c = code.slice(pre.length + 1); (o[c] ||= []).push(pr(key), r2(p)); n++; if (ev) ((evol[pre] ||= {})[c] ||= []).push(pr(key), ev); } }
   for (const [ab, s] of Object.entries(YF)) for (const l of Object.values(s.c)) for (const [code, r, cm] of l){ const g = cm ? guide('ygo', cm) : null, p = best(g); if (!(p > 0)) continue; const c = code.slice(ab.length + 1), ev = evo(g[0], g[1]);
     ((out[ab] ||= {})[c] ||= []).push(pr(norm(r)), r2(p)); n++; if (ev) ((evol[ab] ||= {})[c] ||= []).push(pr(norm(r)), ev); }
+  // Tirages d'une même extension (LOB, data/yreg.json) : sous « LOB~ », car LOB-EN005 existe aussi dans la réédition du 25e anniversaire
+  for (const s of Object.values(await load('data/yreg.json', {}))) for (const l of Object.values(s.c)) for (const [code, r, cm] of l){ const g = cm ? guide('ygo', cm) : null, p = best(g); if (!(p > 0)) continue; const c = code.slice(s.ab.length + 1), ev = evo(g[0], g[1]), ab = s.ab + '~';
+    ((out[ab] ||= {})[c] ||= []).push(pr(norm(r)), r2(p)); n++; if (ev) ((evol[ab] ||= {})[c] ||= []).push(pr(norm(r)), ev); }
   await writeFile('data/find/ygo-p.json', JSON.stringify({ rar: pr.list(), p: out })); await writeFile('data/find/ygo-t.json', JSON.stringify({ rar: pr.list(), p: evol }));
   console.log('Yu-Gi-Oh! :', cards.length, 'cartes ·', n, 'prix · français', frName.size, '· FX', FX);
 } catch (e){ console.log('Yu-Gi-Oh! :', e); }

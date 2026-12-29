@@ -1,10 +1,11 @@
 // Tirages d'une même extension anglaise, vendus à part par Cardmarket (29/12/2026, demande d'Ivan) : LOB-005 Amérique du Nord, LOB-E003 Europe, LOB-A005 Océanie, LOB-EN005 anglais mondial.
-// → data/yreg.json : { nom de l'extension: { ab, c: { id YGOPRODeck: [[code, rareté, produit Cardmarket, scan Yugipedia, région]] } } }, dans l'ordre NA, EU, AU, EN
+// → data/yreg.json : { nom de l'extension: { ab, d (dates), c: { id YGOPRODeck: [[code, rareté, produit Cardmarket, scan Yugipedia, région]] } } }, dans l'ordre NA, EU, AU, EN
 // Numéros et raretés : listes Yugipedia « Set Card Lists:… (TCG-NA) »… ; produits : catalogue public de Cardmarket. À lancer à la main (listes figées).
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 const UA = 'WishlistCollectible/1.0 (https://github.com/mame75/wishlist-collectible)', wait = ms => new Promise(r => setTimeout(r, ms));
 const SETS = [['LOB', 'Legend of Blue Eyes White Dragon', 1064]], REG = ['NA', 'EU', 'AU', 'EN'];
+const DATES = { LOB: { NA: '2002-03-08', EU: '2002-12', AU: '2003-09', EN: '2004-12-01' } }; // Yugipedia, page de l'extension
 const RAR = { c: 'Common', r: 'Rare', sr: 'Super Rare', ur: 'Ultra Rare', scr: 'Secret Rare', sp: 'Short Print', ssp: 'Super Short Print', utr: 'Ultimate Rare', n: 'Common' };
 const ALIAS = { mariethefallenone: 'darklordmarie' }, norm0 = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\(.*?\)$/, '').replace(/[^a-z0-9]/g, ''), norm = s => ALIAS[norm0(s)] || norm0(s);
 const api = async p => { const r = await fetch('https://yugipedia.com/api.php', { method: 'POST', headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', redirects: '1', ...p }) });
@@ -27,7 +28,7 @@ for (const [ab, name, exp] of SETS){
   // Scans en ligne
   const RX = REG.map(r => new RegExp(`-${ab}-${r}-(?!.*(?:25th|-NC\\b|artwork|-OP\\b|-VG\\b))`)), fs = [...new Set(Object.values(by).flatMap(x => ((G[names.get(ids.get(norm(x.n)))] || {}).f || []).filter(f => RX.some(r => r.test(f)))))], on = new Set();
   for (let i = 0; i < fs.length; i += 50) ((await api({ prop: 'imageinfo', iiprop: 'url', titles: fs.slice(i, i + 50).map(f => 'File:' + f.slice(2)).join('|') })).pages || []).forEach(p => { if (p.imageinfo) on.add(key(p.title)); });
-  const S = out[name] = { ab, c: {} }, noS = {}, noId = []; let nb = 0;
+  const S = out[name] = { ab, d: DATES[ab], c: {} }, noS = {}, noId = []; let nb = 0;
   for (const x of Object.values(by)){ const id = ids.get(norm(x.n)); if (!id){ noId.push(x.n); continue; } const f = ((G[names.get(id)] || {}).f || []).filter(y => on.has(key(y.slice(2))));
     const l = prod[norm(x.n)] || []; x.l.sort((a, b) => a[0] - b[0]).forEach(([k, code, rr], i) => { const im = f.filter(y => RX[k].test(y)).sort((a, b) => /-1E\b/.test(b) - /-1E\b/.test(a))[0] || 0; if (!im) noS[REG[k]] = (noS[REG[k]] || 0) + 1;
       for (const r of rr){ (S.c[id] ||= []).push([code, RAR[r.toLowerCase()] || r, x.cm ? l[i] : 0, im, REG[k]]); nb++; } }); }
