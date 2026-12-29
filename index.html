@@ -2383,8 +2383,9 @@ const YFIX_READY = Promise.all([fetch('data/yfix.json?h=' + Math.floor(Date.now(
   fetch('data/yreg.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : {}).then(j => { for (const [set, s] of Object.entries(j)){ YREGS.add(set);
     // Réédition absente de YGOPRODeck (Invasion of Chaos, 25e anniversaire) : ajoutée à la liste des extensions
     if (s.date) YFS.push({ name: set, code: s.ab, n: Object.keys(s.c).length, date: s.date, img: null, add: true });
-    for (const [id, l] of Object.entries(s.c)) for (const [code, rarity, cm, im, g] of l){ YFSC[code + '|' + set + (set.startsWith('Legendary Collection:') ? '|' + rarity : '')] = { cm, img: ypUrl(im), rg: s.one ? '' : YRG[g], d: (s.d || {})[g] || '', eng: g, sfx: g === '25' ? '|25' : g === 'EN' && !s.one ? '|2004' : '', old: !s.one || !!s.en };   // en : extension vendue seulement en anglais (Speed Duel: Battle City Finals)
-      (YREGP[id] ||= []).push({ code, set, rarity, reg: g, px: s.px, ...(g === l[0][4] ? {} : { no: code }) }); } } }).catch(() => {})]);
+    for (const [id, l] of Object.entries(s.c)) for (const [code, rarity, cm, im, g] of l){ YFSC[code + '|' + set + (s.en || set.startsWith('Legendary Collection:') ? '|' + rarity : '')] = { cm, img: ypUrl(im), rg: s.one ? '' : YRG[g], d: (s.d || {})[g] || '', eng: g, sfx: g === '25' ? '|25' : g === 'EN' && !s.one ? '|2004' : '', old: !s.one || !!s.en };   // en : extension vendue seulement en anglais (Speed Duel: Battle City Finals)
+      (YREGP[id] ||= []).push({ code, set, rarity, reg: g, px: s.px, ...(g === l[0][4] && l.find(x => x[1] === rarity && x[4] === g)[0] === code ? {} : { no: code }) });   // même carte sous deux numéros dans un coffret (Speed Duel) : deux versions
+     } } }).catch(() => {})]);
 // Couleurs (Duelist League, Legendary Duelists: Season…) et illustrations (Rarity Collection) d'un même numéro et d'une même rareté : une version chacune, avec son produit et sa photo
 // (data/yalt.json, yalt.mjs ; 29/12/2026, contrôle de la Magicienne des Ténèbres demandé par Ivan). La première garde la clé simple (cartes déjà cochées)
 const YALT = {}, yAlt = p => { if (!p || p.ea || p.ocg || p.link || !p.code) return null; const l = YALT[String(p.code).toUpperCase() + '|' + norm(p.rarity)]; return l ? l[p.alt || ''] || null : null; };
