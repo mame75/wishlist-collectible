@@ -1740,7 +1740,7 @@ const codeRank = code => { const m = String(code || '').toUpperCase().match(/^([
 // Impressions absentes de YGOPRODeck : Obélisque « original » du Shonen Jump (JMP-EN004, connu de TCGplayer et Yugipedia)
 // Même carte, même rareté, deux vrais numéros dans l'extension (MAMS-EN100 et EN125, decks réunis en coffret…) : chaque numéro est une version du Master set.
 // Codes régionaux du même numéro (MRD-098, MRD-E098, MRD-EN098) : une seule version. Le premier numéro garde la clé simple (collection déjà cochée).
-const YNO_BAD = new Set(['45236142|BLCR-EN016', '46358784|BLCR-EN013', '71620241|BLCR-EN015', '72843899|BLCR-EN012', '24508238|SGX3-ENE10', '94820406|SGX3-ENA11', '78060096|SGX3-ENI25',
+const YNO_BAD = new Set(['38033121|GTP2-EN177', '65192027|GTP2-EN178', '70902743|GTP2-EN182', '45236142|BLCR-EN016', '46358784|BLCR-EN013', '71620241|BLCR-EN015', '72843899|BLCR-EN012', '24508238|SGX3-ENE10', '94820406|SGX3-ENA11', '78060096|SGX3-ENI25',
   '98585345|MF03-EN0??']);   // Mattel série 3 : pas de Kuriboh Ailé LV10 (signalé par Ivan le 26/12)   // numéro d'une autre carte (erreurs YGOPRODeck, vérifiées sur Yugipedia le 25/12/2026)
 function markNo(prints){
   const sl = {}; prints.forEach(p => { if (p.set === YGAME) (sl[String(p.code).replace(/-(?:EN|E)(?=\d)/, '-')] ||= []).push(p); });
@@ -2152,7 +2152,7 @@ async function cmyOf(p){
   const m = await jsonOnce(CMY, pre, `data/cmy/${encodeURIComponent(pre)}.json`);
   const k = `${code}|${norm(p.rarity)}`;
   // Appariement par prix seulement fiable quand le code n'existe qu'en une version chez Cardmarket
-  const ks = Object.keys(m).filter(x => x.startsWith(code + '|')); if (ks.length > 1) return null;
+  const ks = Object.keys(m).filter(x => x.startsWith(code + '|')); if (ks.length > 1) return !p.ea && m[k] && m[k][5] ? m[k] : null;   // [5] : versions reliées avec certitude (Speed Duel: Streets of Battle City, 29/12)
   if (ks.length && !p.ea && /\|(new|reprint|\d+)$/.test(ks[0])) return m[ks[0]];   // mention de la liste (« New », « 2 »…) à la place de la rareté : code unique, même carte
   return (p.ea ? m[k + '|EA'] : m[k] || (p.eaOnly ? m[k + '|EA'] : null)) || null;
 }
@@ -2659,7 +2659,7 @@ const sameBase = (a, b) => !!a && !!b && a.code === b.code && sameRarity(a.rarit
 
 async function ocgPrints(nameEn){
   if (!nameEn) return [];
-  return cached(`yp9:${nameEn}`, async () => {
+  return cached(`yp10:${nameEn}`, async () => {
     const g = await ygoGallery(nameEn); if (!g) return null;
     const text = g.text, files = g.files;
     const out = [], seen = new Set();
@@ -2668,15 +2668,15 @@ async function ocgPrints(nameEn){
       // Seulement les vraies cartes OCG : pas Rush Duel ni les cartes d'anime, de manga ou de jeux vidéo (sections « type=… »)
       if (!/^JP\|\s*\n/.test(block)) return;
       block.split('\n}}')[0].split('\n').slice(1).forEach(line => {
-        const parts = line.split('//')[0].split(';').map(s => s.trim());
+        const l0 = line.split('//')[0].replace(/\s*::RP\s*$/, ''), parts = l0.split(';').map(s => s.trim());   // « ::RP » : vraie carte dont le seul scan porte « Replica » (Duelist Pack: Battle City, Premium Pack 4…)
         // « ::OP » = cartes « Official Proxy » (démonstration), pas des cartes à collectionner
-        if (parts.length < 3 || !parts[0] || /^RD\//i.test(parts[0]) || /::/.test(line.split('//')[0])) return;
-        const [code, set, abbr] = parts, rarity = YP_RARITY[abbr] || abbr, ea = parts.slice(3).includes('EA');
+        if (parts.length < 3 || !parts[0] || /^RD\//i.test(parts[0]) || /::/.test(l0)) return;
+        const [code, set, abbr] = parts, rarity = YP_RARITY[abbr] || abbr, ea = parts.slice(3).includes('EA'), alt = parts.slice(3).find(x => /^[A-Z]$/.test(x));   // B, C : lettre du scan quand un coffret a plusieurs decks
         const key = `${code}|${rarity}${ea ? '|EA' : ''}`;
         if (seen.has(key)) return; seen.add(key);
         const prefix = code.split('-')[0];
         const file = files.filter(f => f.includes(`-${prefix}-JP-${abbr}`) && !/artwork|-NC\b/i.test(f) && (ea ? /-EA\b/.test(f) : !/-EA\b/.test(f)))
-          .sort((a, b) => a.length - b.length)[0] || null;
+          .sort((a, b) => (alt ? new RegExp(`-${alt}\\.`).test(b) - new RegExp(`-${alt}\\.`).test(a) : 0) || a.length - b.length)[0] || null;
         out.push({ code, set, rarity, ocg:true, ea, file });
       });
     });

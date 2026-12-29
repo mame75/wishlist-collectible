@@ -30,6 +30,14 @@ for (const [id, list] of Object.entries(byExp)){
   const best = Object.entries(tally).sort((a, b) => b[1] - a[1])[0];
   if (best && best[1] >= Math.max(2, list.length * 0.5)) expName[id] = best[0];
 }
+// Deux extensions Cardmarket pour un même nom (Legendary Decks II et la petite « 7-Eleven Collaboration », dont toutes les cartes y sont aussi) : seule la plus ressemblante est gardée (29/12/2026)
+const setNames = {}; for (const [n, l] of Object.entries(printsOf)) for (const x of l) (setNames[x.set] ||= new Set()).add(n);
+{ const by = {}, sim = id => { const a = new Set(byExp[id].map(p => norm(p.name))), b = setNames[expName[id]]; const i = [...a].filter(n => b.has(n)).length; return i / (a.size + b.size - i); };
+  for (const [id, n] of Object.entries(expName)) (by[n] ||= []).push(id);
+  const drop = []; for (const [n, l] of Object.entries(by)) if (l.length > 1){ const s = l.map(id => [id, sim(id)]).sort((a, b) => b[1] - a[1]); for (const [id, v] of s.slice(1)) if (v < s[0][1] * 0.6){ delete expName[id]; drop.push(`${n} ${id} ${v.toFixed(2)}/${s[0][1].toFixed(2)}`); } }
+  console.log('extensions en double écartées', drop.length, drop.join(' | ')); }
+// Cartes d'une « Special Edition », ou des éditions Gold et Secret du Movie Pack : rangées par Cardmarket dans l'extension elle-même
+const variantOf = (s, b) => s === b + ': Special Edition' || s === b + ' Special Edition' || /Dark Side of Dimensions Movie Pack$/.test(b) && (s === b + ': Gold Edition' || s === b + ' Secret Edition');
 // Promos : une extension Cardmarket réunit plusieurs produits YGOPRODeck (tomes de manga, jeux vidéo…) ; mêmes séries que YSERIES dans index.html
 const dec = n => String(n || '').replace(/&apos;|&#0?39;/g, "'").replace(/&amp;/g, '&');
 const SER = [['mangas', /^Yu-Gi-Oh! .*\bvolume \d+ promotional card/i], ['jeux', /^Yu-Gi-Oh! (?!GX Card Almanac).*(?:promotional cards|Limited Collector's Edition)$/i], ['mattel', /^Mattel Action Figure/i],
@@ -49,7 +57,7 @@ for (const [id, list] of Object.entries(byExp)){ const names = [...new Set(list.
   if (b && !own) expPre[id] = b[0]; else if (!own && m.n >= Math.max(2, names.length * 0.99)) expSer[id] = 'mangas'; }
 const isSP = x => /sneak peek participation|premiere! promotional/i.test(x.set);
 // Avant-premières : chez Cardmarket, la carte est dans l'extension elle-même
-const inExp = (id, x) => expPre[id] ? !!ser(x.set) && pfx(x.code) === expPre[id] : expSer[id] ? ser(x.set) === expSer[id] : expName[id] ? x.set === expName[id] || x.set === expName[id] + ' Sneak Peek Participation Card' || x.set === expName[id] + ' Premiere! promotional card' : false;
+const inExp = (id, x) => expPre[id] ? !!ser(x.set) && pfx(x.code) === expPre[id] : expSer[id] ? ser(x.set) === expSer[id] : expName[id] ? x.set === expName[id] || x.set === expName[id] + ' Sneak Peek Participation Card' || x.set === expName[id] + ' Premiere! promotional card' || variantOf(x.set, expName[id]) : false;
 // Reliés à la main (extension « fourre-tout » 1365 de Cardmarket : collaborations, cartes à gagner), vérifiés le 26/12/2026
 const MAN = { 103222: 'MF01-EN001|normalparallelrare', 690827: 'ADC1-EN001|prismaticsecretrare', 848906: 'NKC1-EN001|prismaticsecretrare', 845882: 'NKC1-EN002|prismaticsecretrare', 909790: 'CRC1-EN001|normalparallelrare', 851658: 'EFC1-EN001|normalparallelrare',
   851659: 'EFC1-ENTKN|normalparallelrare', 567443: 'SBPR-EN001|secretrare', 567444: 'SBPR-EN002|secretrare', 580609: 'SBPR-EN003|secretrare', 607662: 'SBPR-EN004|secretrare' };
@@ -69,8 +77,9 @@ const RANK = [[/10000/, 100], [/grandmaster/, 95], [/quartercentury/, 90], [/sta
 const rank = k => { const [, r, ea] = k.split('|'); const hit = RANK.find(([re]) => re.test(r)); return (hit ? hit[1] : 25) + (ea ? 0.5 : 0); };
 const out = {}, stats = { products: prods.products.length, expansions: Object.keys(byExp).length, mappedExp: Object.keys(expName).length, exact: 0, paired: 0, skipped: 0 };
 // Toujours le n° de produit (lien exact vers la fiche Cardmarket), même sans prix au guide
-const put = (code, key, p) => { const g = price[p.idProduct] || {};
-  const pre = code.split('-')[0]; (out[pre] ||= {})[key] = [g.avg7 ?? null, g.avg30 ?? null, g.low ?? null, g.trend ?? null, p.idProduct]; };
+const put = (code, key, p, sure) => {   // sure : code à plusieurs raretés, mais reliées avec certitude (lu par cmyOf et find.mjs)
+  const g = price[p.idProduct] || {};
+  const pre = code.split('-')[0]; (out[pre] ||= {})[key] = [g.avg7 ?? null, g.avg30 ?? null, g.low ?? null, g.trend ?? null, p.idProduct, ...(sure ? [1] : [])]; };
 // Prix TCGplayer du jour de chaque impression (data/tcgpx) : meilleur indice que la rareté pour apparier les versions
 const tpx = {};
 for (const f of await readdir('data/tcgpx').catch(() => [])){ const m = JSON.parse(await readFile('data/tcgpx/' + f, 'utf8').catch(() => '{}')); for (const [k, v] of Object.entries(m)) tpx[k] = v && v[0]; }
@@ -93,6 +102,15 @@ for (const [id, list] of Object.entries(byExp)){
     if (ps.length === 1 && prints.length && new Set(prints.map(x => reg(x.code) + '|' + norm(x.rarity))).size === 1){ prints.forEach(x => put(x.code, `${x.code}|${norm(x.rarity)}`, ps[0])); stats.exact++; continue; }
     const all = [...new Map(prints.map(x => [`${x.code}|${norm(x.rarity)}`, x])).entries()].map(([key, x]) => ({ ...x, key }));
     const cands = tpKeys.length === ps.length ? tpKeys : (expPre[id] || expSer[id] || ser(expName[id])) && all.length === ps.length && new Set(all.map(x => reg(x.code) + norm(x.rarity))).size === all.length ? all : null;
+    // Movie Pack 2016 : Ultra (juillet 2016), Gold (2017), Secret (2020), produits créés dans cet ordre (vérifié sur la Magicienne des Ténèbres, page d'Ivan)
+    if (!cands && /Dark Side of Dimensions Movie Pack$/.test(expName[id]) && all.length === ps.length && ps.length <= 3){ const o = x => /-ENG/.test(x.code) ? 1 : /-ENS/.test(x.code) ? 2 : 0;
+      const a = [...all].sort((x, y) => o(x) - o(y)), b = [...ps].sort((x, y) => x.idProduct - y.idProduct); a.forEach((x, i) => put(x.code, x.key, b[i])); stats.movie = (stats.movie || 0) + a.length; continue; }
+    // Autant de versions que d'impressions, extension absente de TCGplayer : raretés rangées par prix si l'écart est net, puis même rareté par numéro (YGLD-ENA04 / ENC10 : produits créés dans l'ordre des codes)
+    if (!cands && all.length === ps.length && ps.length <= 4 && !all.some(x => tpBy[x.code])){ const g = {}; all.forEach(x => (g[rank(x.key)] ||= []).push(x));
+      const rk = Object.keys(g).map(Number).sort((a, b) => b - a), q = [...ps].sort((a, b) => cmVal(b.idProduct) - cmVal(a.idProduct)); let i = 0, ok = q.every(p => cmVal(p.idProduct) > 0) || rk.length === 1; const plan = [];
+      for (const r of rk){ const l = g[r].sort((a, b) => a.code < b.code ? -1 : 1), part = q.slice(i, i + l.length).sort((a, b) => a.idProduct - b.idProduct); if (new Set(l.map(x => x.code)).size !== l.length) ok = false;
+        i += l.length; if (i < q.length && Math.min(...part.map(p => cmVal(p.idProduct))) < cmVal(q[i].idProduct) * 1.4) ok = false; l.forEach((x, j) => plan.push([x, part[j]])); }
+      if (ok){ plan.forEach(([x, p]) => put(x.code, x.key, p, 1)); stats.byRank = (stats.byRank || 0) + ps.length; continue; } }
     if (!cands){ stats.skipped += ps.length; continue; }
     const byCm = [...ps].sort((a, b) => cmVal(b.idProduct) - cmVal(a.idProduct) || a.idProduct - b.idProduct);
     // Prix TCGplayer connus pour toutes les impressions : on apparie par prix ; sinon par rang de rareté

@@ -81,9 +81,9 @@ const CJK = /[\u3040-\u30ff\u3400-\u9fff]/, G = await dir('data/cmpg'), guide = 
   const frName = new Map(((F && F.data) || []).map(x => [x.id, x.name])), C = Object.assign({}, ...Object.values(await dir('data/yp/c'))), sets = dict(), rar = dict(), type = dict(), race = dict(), attr = dict(), c = []; let np = 0, ni = 0, only = 0; const today = new Date().toISOString().slice(0, 10);
   for (const x of A.data){ const g = C[x.name]; if (!g || !g.t) continue; const out = [], seen = new Set(), files = g.f || [];
     g.t.split('{{Card gallery|region=').slice(1).forEach(b => { if (!/^JP\|\s*\n/.test(b)) return;
-      b.split('\n}}')[0].split('\n').slice(1).forEach(line => { const l0 = line.split('//')[0], q = l0.split(';').map(s => s.trim()); if (q.length < 3 || !q[0] || /^RD\//i.test(q[0]) || /::/.test(l0)) return;
-        const [code, set, ab] = q, ea = q.slice(3).includes('EA'), k = `${code}|${ab}|${ea}`; if (seen.has(k) || (S.d[set] || '') > today) return; seen.add(k);
-        const pre = code.split('-')[0], f = files.filter(z => z.includes(`-${pre}-JP-${ab}`) && !/artwork|-NC\b/i.test(z) && (ea ? /-EA\b/.test(z) : !/-EA\b/.test(z))).sort((a, b) => a.length - b.length)[0] || 0;
+      b.split('\n}}')[0].split('\n').slice(1).forEach(line => { const l0 = line.split('//')[0].replace(/\s*::RP\s*$/, ''), q = l0.split(';').map(s => s.trim()); if (q.length < 3 || !q[0] || /^RD\//i.test(q[0]) || /::/.test(l0)) return;
+        const [code, set, ab] = q, ea = q.slice(3).includes('EA'), alt = q.slice(3).find(z => /^[A-Z]$/.test(z)), k = `${code}|${ab}|${ea}`; if (seen.has(k) || (S.d[set] || '') > today) return; seen.add(k);
+        const pre = code.split('-')[0], f = files.filter(z => z.includes(`-${pre}-JP-${ab}`) && !/artwork|-NC\b/i.test(z) && (ea ? /-EA\b/.test(z) : !/-EA\b/.test(z))).sort((a, b) => (alt ? new RegExp(`-${alt}\\.`).test(b) - new RegExp(`-${alt}\\.`).test(a) : 0) || a.length - b.length)[0] || 0;
         out.push([sets(set), code, rar(X.YP_RARITY[ab] || ab), f, ...(ea ? [1] : [])]); np++; if (f) ni++; }); });
     if (!out.length) continue; const tcg = (x.card_sets || []).length > 0; if (!tcg) only++;
     c.push([x.id, out.reverse(), ...(tcg ? [] : [x.name, frName.get(x.id) || 0, type(x.type), race(x.race), attr(x.attribute), x.linkval ? 'l' + x.linkval : x.level ?? 0])]); }
