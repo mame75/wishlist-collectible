@@ -66,7 +66,8 @@ const isSP = x => /sneak peek participation|premiere! promotional/i.test(x.set);
 // Avant-premières : chez Cardmarket, la carte est dans l'extension elle-même
 const inExp = (id, x) => expPre[id] ? !!ser(x.set) && pfx(x.code) === expPre[id] : expSer[id] ? ser(x.set) === expSer[id] : expName[id] ? x.set === expName[id] || x.set === expName[id] + ' Sneak Peek Participation Card' || x.set === expName[id] + ' Premiere! promotional card' || variantOf(x.set, expName[id]) : false;
 // Reliés à la main (extension « fourre-tout » 1365 de Cardmarket : collaborations, cartes à gagner), vérifiés le 26/12/2026
-const MAN = { 103222: 'MF01-EN001|normalparallelrare', 690827: 'ADC1-EN001|prismaticsecretrare', 848906: 'NKC1-EN001|prismaticsecretrare', 845882: 'NKC1-EN002|prismaticsecretrare', 909790: 'CRC1-EN001|normalparallelrare', 851658: 'EFC1-EN001|normalparallelrare',
+const MAN = { 250339: 'WC09-EN001|ultrarare', 294572: 'WC09-EN001|superrare', 246731: 'TF05-EN001|ultrarare', 294579: 'TF05-EN001|superrare', 246732: 'TF05-EN002|ultrarare', 294580: 'TF05-EN002|superrare',
+  103222: 'MF01-EN001|normalparallelrare', 690827: 'ADC1-EN001|prismaticsecretrare', 848906: 'NKC1-EN001|prismaticsecretrare', 845882: 'NKC1-EN002|prismaticsecretrare', 909790: 'CRC1-EN001|normalparallelrare', 851658: 'EFC1-EN001|normalparallelrare',
   851659: 'EFC1-ENTKN|normalparallelrare', 567443: 'SBPR-EN001|secretrare', 567444: 'SBPR-EN002|secretrare', 580609: 'SBPR-EN003|secretrare', 607662: 'SBPR-EN004|secretrare' };
 // Même numéro, codes régionaux différents (PCK-001, PCK-E001)
 const reg = c => c.replace(/-(?:EN|E)(?=\d)/, '-');
