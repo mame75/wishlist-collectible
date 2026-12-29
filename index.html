@@ -4304,6 +4304,7 @@ const YRIC = { quartercenturysecretrare: 'data/rar/ygo-qcsr.png' };
 const yChipH = (list, x) => { const ic = YRIC[norm(x.rarity)]; if (!ic) return esc(yChip(list, x));
   const rest = yChip(list, x).replace(/^[^\s·]+/, '');
   return `<img class="yric" src="${ic}" alt="${esc(yRarAb(x))}">${esc(rest)}`; };
+const yRarH = x => { const ic = YRIC[norm(x.rarity)]; return ic ? `<img class="yric" src="${ic}" alt="${esc(yRarAb(x))}">` : esc(yRarAb(x)); };   // rareté seule : logo 25e aussi pour les illustrations alternatives (29/12, demande d'Ivan)
 const rarTxt = r => String(r || '').replace(/^PLatinum/, 'Platinum');   // faute de casse de YGOPRODeck
 // Taille du sigle selon sa longueur, pour tenir dans le même carré (au-delà : bouton élargi)
 const yChipCls = (list, x) => { const n = yChip(list, x).length, ic = YRIC[norm(x.rarity)]; return ic ? (/[\s·]/.test(yChip(list, x)) ? ' lw' : '') : n <= 3 ? '' : n === 4 ? ' l4' : n <= 5 ? ' l5' : ' lw'; };
@@ -5336,7 +5337,7 @@ function bindPrintPicker(prints, onPick, nameEn, getLang, owner){
       same.sort((a, b) => (!!a.ocg - !!b.ocg) * (cur.ocg ? -1 : 1) || rarityRank(a.rarity) - rarityRank(b.rarity) || (!!(a.ea || a.eaOnly) - !!(b.ea || b.eaOnly)) || (cur.ocg ? oaCmp(a, b) : 0));
       const ck = printKey(findPrint(list, $('#cprint').value) || cur);
       { const cp = findPrint(list, $('#cprint').value); if (cp && $('#ygRar')) $('#ygRar').textContent = rarityLabel(cp) + (!cp.ea && cp.eaOnly ? ' · illustration étendue' : ''); }
-      const chip = x => `<button type="button" class="var txt ${printKey(x) === ck ? 'on' : ''}" data-k="${esc(printKey(x))}">${yReg(x) ? esc(yRarAb(x)) : yChipH(same.filter(y => !!y.ocg === !!x.ocg), x)} <small>${esc(yReg(x) || rarTxt(x.rarity))}${x.ea || x.eaOnly ? ' · étendue' : ''}</small></button>`;
+      const chip = x => `<button type="button" class="var txt ${printKey(x) === ck ? 'on' : ''}" data-k="${esc(printKey(x))}"${yReg(x) ? ` title="${esc(rarTxt(x.rarity) + yRg(x))}"` : ''}>${yReg(x) ? yRarH(x) : yChipH(same.filter(y => !!y.ocg === !!x.ocg), x)} <small>${esc(yReg(x) || rarTxt(x.rarity))}${x.ea || x.eaOnly ? ' · étendue' : ''}</small></button>`;
       const mine = same.filter(x => !!x.ocg === !!cur.ocg), other = same.filter(x => !!x.ocg !== !!cur.ocg);
       $('#ygvars').style.display = same.length ? '' : 'none';   // même une seule rareté : sa pastille, comme pour Pokémon
       { const pp = $('#ygvars').closest('.pp'); if (pp) pp.style.display = same.length ? '' : 'none'; }
