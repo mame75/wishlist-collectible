@@ -2450,8 +2450,8 @@ async function ygoGallery(nameEn){
   const g = await ypData('c', 512, nameEn);
   if (g === 0) return { text: '', files: [] };
   if (g) return { text: g.t, files: g.f.map(x => { const f = x.slice(2); YPF[f] = x.slice(0, 2); return f; }) };
-  return cached(`yg2:${nameEn}`, async () => {
-    const page = 'Card_Gallery:' + nameEn.replace(/ /g, '_');
+  return cached(`yg3:${nameEn}`, async () => {
+    const page = 'Card_Gallery:' + nameEn.replace(/\s*#(?=\d)/g, ' ').replace(/ /g, '_');   // « Jinzo #7 » : page « Jinzo 7 »
     const j = await yp(`action=parse&page=${encodeURIComponent(page)}&prop=wikitext|images&redirects=1&format=json&origin=*`); if (!j) return null;
     if (!j.parse) return { text:'', files:[] };
     return { text: j.parse.wikitext['*'] || '', files: (j.parse.images || []).map(f => f.replace(/_/g, ' ')) };

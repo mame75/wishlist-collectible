@@ -27,24 +27,25 @@ const names = [...new Set([...all.map(c => c.name), 'NEYMAR JR'])];   // + carte
 const REG = 'EN|NA|EU|AU|FR|FC|DE|IT|SP|PT|JP', isReg = new RegExp(`-(?:${REG})-`);
 const path = f => createHash('md5').update(f.replace(/ /g, '_')).digest('hex').slice(0, 2);
 const resolve = js => { const m = {}; js.forEach(j => [...(j.query?.normalized || []), ...(j.query?.redirects || [])].forEach(x => { m[x.from] = x.to; })); return t => { for (let i = 0; i < 4 && m[t]; i++) t = m[t]; return t; }; };
-const P = 'Card Gallery:', week = Math.floor(Date.now() / 6048e5) % 4;
+// « # » est interdit dans un titre de page (« Jinzo #7 » ouvrait la galerie de Jinzo) : Yugipedia écrit « Jinzo 7 » (29/12/2026)
+const T = n => 'Card Gallery:' + n.replace(/\s*#(?=\d)/g, ' '), week = Math.floor(Date.now() / 6048e5) % 4;
 // 1. Pages nouvelles ou modifiées
 const todo = [], known = names.filter(n => rev[n] !== undefined), fresh = names.filter(n => rev[n] === undefined);
-for (const l of chunk(known, 50)){ const js = await full({ titles: l.map(n => P + n).join('|'), prop: 'info', redirects: '1' }); if (!js) break;
+for (const l of chunk(known, 50)){ const js = await full({ titles: l.map(n => T(n)).join('|'), prop: 'info', redirects: '1' }); if (!js) break;
   const go = resolve(js), pg = Object.fromEntries(js.flatMap(j => j.query?.pages || []).map(p => [p.title, p]));
-  l.forEach(n => { const p = pg[go(P + n)], r = p && !p.missing ? p.lastrevid : 0; if (r !== Math.abs(rev[n]) || (rev[n] < 0 && shard(n, 4) === week)) todo.push(n); }); }   // négatif : il manquait un scan annoncé, revérifié une fois par mois
+  l.forEach(n => { const p = pg[go(T(n))], r = p && !p.missing ? p.lastrevid : 0; if (r !== Math.abs(rev[n]) || (rev[n] < 0 && shard(n, 4) === week)) todo.push(n); }); }   // négatif : il manquait un scan annoncé, revérifié une fois par mois
 todo.push(...fresh); console.log('à lire', todo.length, '(nouvelles', fresh.length + ')');
 // 2. Galeries : texte, puis fichiers réellement en ligne
 let done = 0;
 const save = async () => { await Promise.all(C.map((o, i) => writeFile(`data/yp/c/${i}.json`, JSON.stringify(o)))); await Promise.all(S.map((o, i) => writeFile(`data/yp/s/${i}.json`, JSON.stringify(o)))); await writeFile('data/yp/rev.json', JSON.stringify(rev)); };
 for (const l of chunk(todo, 50)){
-  const js = await full({ titles: l.map(n => P + n).join('|'), prop: 'revisions|images', rvprop: 'content|ids', rvslots: 'main', imlimit: '500', redirects: '1' }); if (!js) break;
+  const js = await full({ titles: l.map(n => T(n)).join('|'), prop: 'revisions|images', rvprop: 'content|ids', rvslots: 'main', imlimit: '500', redirects: '1' }); if (!js) break;
   const go = resolve(js), pg = {};
   js.flatMap(j => j.query?.pages || []).forEach(p => { const o = pg[p.title] ||= { files: [] }; if (p.missing) o.missing = true; if (p.revisions){ o.text = p.revisions[0].slots.main.content || ''; o.rev = p.revisions[0].revid; } (p.images || []).forEach(i => o.files.push(i.title.replace(/^File:/, ''))); });
   const has = Object.keys(pg).filter(t => pg[t].files.length), gone = new Set();
   if (has.length){ const g = await full({ titles: has.join('|'), generator: 'images', gimlimit: '500', prop: 'info' }); if (!g) break;
     g.flatMap(j => j.query?.pages || []).forEach(p => { if (p.missing && !p.known) gone.add(p.title.replace(/^File:/, '')); }); }
-  for (const n of l){ const p = pg[go(P + n)], i = shard(n, NC); if (!p) continue;
+  for (const n of l){ const p = pg[go(T(n))], i = shard(n, NC); if (!p) continue;
     if (p.missing || !p.text){ C[i][n] = 0; rev[n] = 0; continue; }
     const text = p.text.split('{{Card gallery|region=').slice(1).filter(b => new RegExp(`^(?:${REG})\\|\\s*\\n`).test(b))
       .map(b => '{{Card gallery|region=' + b.split('\n}}')[0].split('\n').map(x => x.split('//')[0].trim()).filter(Boolean).join('\n') + '\n}}').join('\n').replace(/region=(\w+)\|\n/g, 'region=$1|\n');
