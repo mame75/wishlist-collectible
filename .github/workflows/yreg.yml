@@ -15,6 +15,7 @@ jobs:
         with: { node-version: 20 }
       - if: ${{ inputs.test }}
         run: node .github/scripts/reg-probe.mjs
+        env: { CT_TOKEN: "${{ secrets.CARDTRADER_TOKEN }}" }
       - if: ${{ !inputs.test }}
         run: node .github/scripts/yreg.mjs
 
