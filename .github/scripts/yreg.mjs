@@ -7,8 +7,10 @@ const UA = 'WishlistCollectible/1.0 (https://github.com/mame75/wishlist-collecti
 const A25 = ' (25th Anniversary Edition)', LC = 'Legendary Collection', LC25 = LC + ': 25th Anniversary Edition';
 // sigle, extension, extension Cardmarket, tirages (dans l'ordre des n° de produit), options
 const SETS = [ ['LOB', 'Legend of Blue Eyes White Dragon', 1064, ['NA', 'EU', 'AU', 'EN']], ['MRD', 'Metal Raiders', 1016, ['NA', 'EU', 'EN']],
-  // Magic Ruler = MRL (Amérique) et MRL-E (Europe) ; 3 produits en double chez Cardmarket. Spell Ruler = SRL (Amérique, 2e nom), SRL-G (allemand, non repris) et SRL-EN
-  ['MRL', 'Magic Ruler', 1048, ['NA', 'EU'], { page: 'Spell Ruler', pick: l => l.length === 3 ? [l[0], l[2]] : l }],
+  // Magic Ruler = MRL (Amérique) et MRL-E (Europe) . L'ancien produit est l'Europe (28 photos de la page enregistrée par Ivan le 29/12 : 102238 = MRL-E000, 579737 = MRL-000) ;
+  // 3 cartes ont en plus un très vieux produit sans aucune offre (106089, 103565, 105495), écarté : 238 produits au catalogue, 235 en vente.
+  // Spell Ruler = SRL (Amérique, 2e nom), SRL-G (allemand, non repris) et SRL-EN
+  ['MRL', 'Magic Ruler', 1048, ['NA', 'EU'], { page: 'Spell Ruler', pick: l => l.length === 3 ? [l[2], l[1]] : l.length === 2 ? [l[1], l[0]] : l }],
   // SRL : l'ancien produit est le mondial (photos des Dragon Toon aux Yeux Bleus enregistrées par Ivan le 29/12 : 245067 = SRL-EN000, 579845 = SRL-000, 579949 = SRL-G000)
   ['SRL', 'Spell Ruler', 1250, ['NA', 'EN'], { code: { NA: c => c.replace(/^MRL-/, 'SRL-') }, pick: l => l.length === 3 ? [l[1], l[0]] : l }],
   // Pharaoh's Servant : le mondial avant l'Europe (photos des Jinzo enregistrées par Ivan le 29/12 : 580383 = PSV-EN000, 580488 = PSV-E000)
