@@ -75,6 +75,11 @@ for n, v in dirj('data/yp/c/*.json').items():
             WHO[NM[k]].add(norm(n)); l = Q[q[0].split('-')[0]][nz(n)]; FULL[nz(n)] = norm(n)
             if k not in l: l.append(k)
 
+# Versions absentes de Yugipedia, ajoutées à la main (OCGX dans index.html)
+for n, L in json.loads(re.search(r'const OCGX = (\{.*\});', src)[1]).items():
+    for code, _, ab, va, _ in L:
+        k = (code, ab.lower(), va); NM[k] = f"{code}|{norm(YR.get(ab.lower(), ab))}|{va}"; WHO[NM[k]].add(norm(n)); FULL[nz(n)] = norm(n); l = Q[code.split('-')[0]][nz(n)]
+        if k not in l: l.append(k)
 CARDS = collections.defaultdict(set)
 for k, w in WHO.items(): CARDS[k.split('|')[0]] |= w
 

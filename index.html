@@ -2674,9 +2674,11 @@ function rememberLink(url, key){ const id = linkId(url); if (!id || !key) return
 const linkedKey = url => { const id = linkId(url); return id && state.linkMap ? state.linkMap[id] || null : null; };
 const sameBase = (a, b) => !!a && !!b && a.code === b.code && sameRarity(a.rarity, b.rarity) && !a.link && !b.link;
 
+// Versions japonaises vendues sur Cardmarket mais absentes de Yugipedia (pages QCAC d'Ivan, 29/12/2026) ; visuel : autre scan de la même illustration. Lu aussi par find-jp.mjs et cm-ygj.py (JSON, sur une ligne)
+const OCGX = {"Dark Magician":[["QCAC-JP018","Quarter Century Art Collection","ScR","AA","25DarkMagician-15AY-JP-UR-C.png"],["QCAC-JP018","Quarter Century Art Collection","QCScR","AA","25DarkMagician-15AY-JP-UR-C.png"],["QCAC-JP018","Quarter Century Art Collection","ScR","AA2","1fDarkMagician-RA04-EN-QCScR-1E-AA.png"],["QCAC-JP018","Quarter Century Art Collection","QCScR","AA2","1fDarkMagician-RA04-EN-QCScR-1E-AA.png"]],"Red-Eyes Black Dragon":[["QCAC-JP022","Quarter Century Art Collection","ScR","AA3","d7RedEyesBlackDragon-QCAC-JP-QCScR-AA2.png"]]};
 async function ocgPrints(nameEn){
   if (!nameEn) return [];
-  return cached(`yp12:${nameEn}`, async () => {
+  return cached(`yp13:${nameEn}`, async () => {
     const g = await ygoGallery(nameEn); if (!g) return null;
     const text = g.text, files = g.files;
     const out = [], seen = new Set();
@@ -2698,6 +2700,7 @@ async function ocgPrints(nameEn){
         out.push({ code, set, rarity, ocg:true, ea, va, file });
       });
     });
+    for (const [code, set, abbr, va, f] of OCGX[nameEn] || []){ const rarity = YP_RARITY[abbr] || abbr, k = `${code}|${rarity}|${va}`; if (seen.has(k)) continue; seen.add(k); const file = f.slice(2); YPF[file] = f.slice(0, 2); out.push({ code, set, rarity, ocg:true, ea:false, va, file }); }
     out.forEach(p => { if (p.va && !out.some(q => q !== p && q.code === p.code && q.rarity === p.rarity && !q.ea)) p.va = ''; });   // seule version de cette rareté : rien à distinguer
     const urls = await fileUrls([...new Set(out.map(p => p.file).filter(Boolean))]);
     return out.reverse().map(p => ({ code:p.code, set:p.set, rarity:p.rarity, ocg:true, cn: norm(nameEn), ...(p.ea ? { ea:true } : {}), ...(p.va ? { alt:p.va, no:p.va } : {}), img: p.file ? urls[p.file] || null : null }));

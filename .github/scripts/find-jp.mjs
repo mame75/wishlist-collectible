@@ -77,6 +77,7 @@ const CJK = /[\u3040-\u30ff\u3400-\u9fff]/, G = await dir('data/cmpg'), guide = 
 
 // Illustrations alternatives et anciennes maquettes : mêmes versions que OALT dans index.html (29/12/2026, demande d'Ivan)
 const VA = /^(?:AA[2-6]?|MangaStyle-(?:Monochrome|Color)|OriginalLayout|S[13])$/, VF = /-(?:AA\d?|MangaStyle-\w+|OriginalLayout|S\d)\./;
+const OCGX = JSON.parse((/const OCGX = (\{.*\});/.exec(H) || [, '{}'])[1]);   // versions absentes de Yugipedia, ajoutées à la main
 /* ---- Yu-Gi-Oh! OCG : mêmes lignes et mêmes fichiers que ocgPrints ---- */
 { const get = async u => { for (let i = 0; i < 4; i++){ try { const r = await fetch(u); if (r.ok) return await r.json(); } catch {} await new Promise(r => setTimeout(r, 2000 * (i + 1))); } return null; };
   const Y = 'https://db.ygoprodeck.com/api/v7/cardinfo.php', A = await get(Y), F = await get(Y + '?language=fr'); if (!A || !A.data || A.data.length < 10000) throw new Error('liste YGOPRODeck incomplète');
@@ -88,6 +89,7 @@ const VA = /^(?:AA[2-6]?|MangaStyle-(?:Monochrome|Color)|OriginalLayout|S[13])$/
         const pre = code.split('-')[0], mine = va ? files.filter(z => z.includes(`-${pre}-JP-${ab}-${va}.`)) : []; if (va && !mine.length && /^S\d/.test(va)) mine.push(...files.filter(z => z.includes(`-${pre}-JP-${ab}.`)));
         const f = (va ? mine : files.filter(z => z.includes(`-${pre}-JP-${ab}`) && !/artwork|-NC\b/i.test(z) && !VF.test(z) && (ea ? /-EA\b/.test(z) : !/-EA\b/.test(z)))).sort((a, b) => (alt ? new RegExp(`-${alt}\\.`).test(b) - new RegExp(`-${alt}\\.`).test(a) : 0) || a.length - b.length)[0] || 0;
         out.push([sets(set), code, rar(X.YP_RARITY[ab] || ab), f, ...(ea ? [1] : va ? [0, va] : [])]); np++; if (f) ni++; }); });
+    for (const [code, set, ab, va, f] of OCGX[x.name] || []){ const k = `${code}|${ab}|false|${va}`; if (seen.has(k) || (S.d[set] || '') > today) continue; seen.add(k); out.push([sets(set), code, rar(X.YP_RARITY[ab] || ab), f, 0, va]); np++; ni++; }
     out.forEach(p => { if (p[5] && !out.some(q => q !== p && q[1] === p[1] && q[2] === p[2] && !q[4])) p.length = 4; });   // seule version de cette rareté
     if (!out.length) continue; const tcg = (x.card_sets || []).length > 0; if (!tcg) only++;
     c.push([x.id, out.reverse(), ...(tcg ? [] : [x.name, frName.get(x.id) || 0, type(x.type), race(x.race), attr(x.attribute), x.linkval ? 'l' + x.linkval : x.level ?? 0])]); }
