@@ -1,6 +1,6 @@
 // Symboles d'extension Pokémon (Poképédia, « Symbole <Série> <Extension> JCC.png »), téléchargés dans data/sym/<id TCGdex>.png
 // et index data/sym.json { "<id TCGdex>": 1 }. Rapprochement par le nom français de l'extension (TCGdex).
-import { copyFile, writeFile, mkdir } from 'node:fs/promises';
+import { copyFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 const UA = { 'user-agent': 'wishlist-collectible (github.com/mame75/wishlist-collectible)' };
 const API = 'https://www.pokepedia.fr/api.php?format=json&';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -117,6 +117,8 @@ for (const s of sets){
   if (logos[s.id] || !twin || !logos[twin]) continue;
   await copyFile(`data/logo/${twin}.png`, `data/logo/${s.id}.png`); logos[s.id] = 1;
 }
+// Garder les visuels déjà dans le dossier (repris de Dex ou ajoutés à la main) : l'index les oubliait à chaque passage
+for (const f of await readdir('data/logo')) if (/\.png$/.test(f) && f !== 'promo.png') logos[f.slice(0, -4)] = 1;
 await writeFile('data/logo.json', JSON.stringify(logos));
 console.log(`Logos Poképédia (extensions sans logo TCGdex) : ${Object.keys(logos).length}`);
 for (const [c, p] of Object.entries(PARENT)) if (!out[c] && out[p]){

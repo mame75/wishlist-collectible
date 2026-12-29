@@ -441,6 +441,7 @@ nav button.on{box-shadow:none;background:#23262e}
 .settile.yg .lg .lgbg:not([src]){display:none}
 .settile.lgtop{flex-direction:column}.settile.lgtop .lg{flex:0 0 116px;width:100%}   /* logo au-dessus, infos dessous */
 .settile.lgtop .lg .lgi{max-width:86%;max-height:74%}
+.settile.lgtop .lg .lgi[src*="jp-logo/"]{max-width:74%;max-height:72%}.settile.lgtop .lg .lgi[src*="data/logo/20"]{max-width:92%;max-height:86%;border-radius:8px}   /* logos japonais détourés au plus près ; affiches McDonald's */
 .settile.lgtop .sinfo{position:relative;padding:14px 18px 15px}.settile.lgtop .tname{padding-right:66px}
 .settile.lgtop .ssym{position:absolute;top:15px;right:18px;padding:0}   /* sigle en haut à droite */
 .settile.lgtop .sfoot,.settile.lgtop .sfoot:has(.scount i){padding-top:11px}.settile.lgtop .sfoot .sbar,.settile.lgtop .sfoot:has(.scount i) .sbar{gap:8px}.settile.lgtop .scount{line-height:1.25}
@@ -4722,7 +4723,7 @@ const PROMO_SET = x => /promo/i.test(x.name || '') || /^(svp|swshp|smp|xyp|bwp|h
 const enAlt = u => /assets\.tcgdex\.net\/(fr|de|it|es)\//.test(u || '') ? u.replace(/assets\.tcgdex\.net\/(fr|de|it|es)\//, 'assets.tcgdex.net/en/') : null;
 // Logo d'une extension Pokémon (même choix que sa tuile)
 // (Ténèbres Embrasées : le logo français de TCGdex a un fond blanc, on prend l'anglais)
-const pkmSetLogo = x => x.id === 'swsh3' ? 'https://assets.tcgdex.net/en/swsh/swsh3/logo.png' : x.jlogo ? x.img : PROMO_SET(x) || x.id === 'jumbo' ? 'data/logo/promo.png' : (x.card || !x.img) && LOGO[x.id] ? `data/logo/${x.id}.png` : x.img;
+const pkmSetLogo = x => x.id === 'swsh3' ? 'https://assets.tcgdex.net/en/swsh/swsh3/logo.png' : x.jlogo ? x.img : PROMO_SET(x) || x.id === 'jumbo' ? 'data/logo/promo.png' : /^(mfb|ex5\.5|bog)$/.test(x.id) && !x.img ? 'data/logo/base1.png' : (x.card || !x.img) && LOGO[x.id] ? `data/logo/${x.id}.png` : x.img;
 // Barre d'une série : halo aux couleurs de ses dernières extensions, marqué à gauche puis estompé vers la droite (23/12, idée d'Ivan ; logos essayés puis retirés)
 function blocLogos(s){
   const seen = new Set(), l = s.sets.filter(x => !PROMO_SET(x) && x.id !== 'jumbo').map(x => [pkmSetLogo(x), x.card && !LOGO[x.id]]).filter(([u, card]) => u && !card && !seen.has(u) && seen.add(u)).slice(0, 2).map(x => x[0]);
@@ -4732,7 +4733,7 @@ function blocLogos(s){
 }
 // Série étalée sur plusieurs années : « 2002 – 2020 » au lieu d'une date
 const yearsOf = x => x.date0 && x.date && x.date0.slice(0, 4) !== x.date.slice(0, 4) ? `${x.date0.slice(0, 4)} – ${x.date.slice(0, 4)}` : '';
-// Logo sur toute la largeur, infos dessous (29/12, demande d'Ivan) : toutes les extensions Yu-Gi-Oh!
+// Logo sur toute la largeur, infos dessous (29/12, demande d'Ivan) : toutes les extensions, Yu-Gi-Oh! et Pokémon
 // Logos sur une seule ligne pour ce format
 const YWIDE = Object.fromEntries(['DCR', 'MRL', 'LOD', 'MRD', 'SRL', 'PSV'].map(c => [YLOGO[c], `images/yugioh/logo-${c}-w.webp`])); Object.values(YWIDE).forEach(u => { YCUT[u] = { u, dk: false }; });
 // Extension sans logo, en bandeau. Clé : nom de l'extension ou sigle (« 25 » à la fin : réédition du 25e anniversaire). Photo : n° de produit TCGplayer, scan Yugipedia ou image du site
@@ -4754,7 +4755,7 @@ function setTileHTML(g, x, k){
   const sym = g === 'pkm' ? symHTML(x.id, x.name) : x.code ? `<span class="sabbr">${esc(yAb(x.code, x.name))}</span>` : '';
   const own = ownCount(g, x), mt = masterTot(g, x), pc = x.n ? Math.min(100, own / x.n * 100) : 0;
   const band = wide && (yBand(x) || (/^images\/ygo\/\d\d\//.test(src || '') ? [src, 134, 50, 37, 1] : null));   // une carte seulement : son illustration en grand
-  return `<button class="settile${g === 'ygo' ? ' yg' : ''}${wide ? ' lgtop' : ''}" data-g="${g}" data-k="${esc(k)}">
+  return `<button class="settile${g === 'ygo' ? ' yg' : ''} lgtop" data-g="${g}" data-k="${esc(k)}">
       <div class="lg${band ? band[0] === 'r' ? ' brow' : band[0] === 's' || band[4] ? ' band art' : ' band' : ''}">${band ? bandHTML(band, alt) : src ? `${g === 'pkm' ? `<img class="lgbg" src="${esc(src)}" alt="" aria-hidden="true" loading="lazy"${fb ? ` data-fb="${esc(fb)}"` : ''} onerror="if(this.dataset.fb){this.src=this.dataset.fb;delete this.dataset.fb}else this.remove()">` : ''}${g === 'ygo' ? `<img class="lgbg" alt="" aria-hidden="true"${cut ? ` src="${esc(cut.u)}"` : ''}>` : ''}<img class="lgi${g !== 'ygo' ? '' : cut ? cut.dk ? ' dk' : '' : ' wait' + (yimg ? '' : ' ph')}" src="${esc(cut ? cut.u : src)}" alt="" loading="lazy" referrerpolicy="no-referrer"${yimg && !cut ? ' crossorigin="anonymous"' : ''}${g === 'ygo' && !cut ? ' onload="wlcCut(this)"' : ''}${fb ? ` data-fb="${esc(fb)}"` : ''}${yimg && cov ? ` data-fb2="${esc(cov)}"` : ''} onerror="if(this.dataset.fb){this.removeAttribute('crossorigin');this.classList.add('ph');this.src=this.dataset.fb;delete this.dataset.fb}else if(this.dataset.fb2){this.src=this.dataset.fb2;delete this.dataset.fb2}else{const b=this.previousElementSibling;if(b&&b.classList.contains('lgbg'))b.remove();this.remove()}">` : g === 'pkm' ? sym : ''}</div>
       <div class="sinfo">
         <div class="tname" title="${esc(g === 'ygo' ? yFr(x.name) : x.name)}">${esc(g === 'ygo' ? yFr(x.name) : x.name)}</div>
