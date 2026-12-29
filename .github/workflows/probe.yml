@@ -5,7 +5,7 @@ on:
     - cron: '17 6 * * 2'
   push:
     branches: [main]
-    paths: ['.github/scripts/probe-cm.mjs', '.github/scripts/cm-ygo.mjs']
+    paths: ['.github/scripts/probe-cm.mjs', '.github/scripts/cm-ygo.mjs', '.github/scripts/yalt.mjs']
 permissions:
   contents: write
 jobs:
@@ -16,8 +16,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: node .github/scripts/cm-ygo.mjs
+      - run: node .github/scripts/yalt.mjs
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
-          git add data/probe data/cmy
+          git add data/probe data/cmy data/yalt.json
           git diff --cached --quiet || (git commit -m "Sonde Cardmarket : résultat" && (git push || (git pull --rebase && git push)))
