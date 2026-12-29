@@ -5,7 +5,7 @@ const UA = 'WishlistCollectible/1.0 (https://github.com/mame75/wishlist-collecti
 const dec = n => String(n).replace(/&apos;|&#0?39;/g, "'").replace(/&amp;/g, '&');
 const SKIP = new Set(['yu-gi-oh! advent calendar']);   // page d'un autre calendrier (2011)
 const sets = await (await fetch('https://db.ygoprodeck.com/api/v7/cardsets.php', { headers: { 'User-Agent': UA } })).json();
-const names = [...new Map(sets.map(s => [dec(s.set_name), s.tcg_date || ''])).entries()].filter(([n]) => !/[[\]{}|#<>]/.test(n) && !SKIP.has(n.toLowerCase()));
+const names = [...new Map([...sets.map(s => [dec(s.set_name), s.tcg_date || '']), ['Invasion of Chaos (25th Anniversary Edition)', '2023-04-20']]).entries()].filter(([n]) => !/[[\]{}|#<>]/.test(n) && !SKIP.has(n.toLowerCase()));
 const MON = 'january february march april may june july august september october november december'.split(' ');
 const iso = t => { t = t.replace(/<.*/, '').replace(/[[\]{}]/g, '').trim().toLowerCase(); const p = n => String(n).padStart(2, '0'); let m;
   if ((m = t.match(/^([a-z]+) (\d{1,2}),? (\d{4})$/)) && MON.includes(m[1])) return `${m[3]}-${p(MON.indexOf(m[1]) + 1)}-${p(m[2])}`;

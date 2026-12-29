@@ -99,6 +99,9 @@ try {
   for (const s of Object.values(YF)) for (const [id, l] of Object.entries(s.c)){ const c = byId.get(id); if (c) (c.card_sets ||= []).push(...l.map(x => ({ set_name: s.name, set_code: x[0], set_rarity: x[1] }))); }
   // Cartes oubliées par YGOPRODeck dans une extension (Duelist's Advance…) : data/ymiss.json
   for (const [n, s] of Object.entries(await load('data/ymiss.json', {}))) for (const [id, l] of Object.entries(s)){ const c = byId.get(id); if (c) for (const x of l) if (!(c.card_sets || []).some(q => dec(q.set_name) === n && q.set_code === x[0] && q.set_rarity === x[1])) (c.card_sets ||= []).push({ set_name: n, set_code: x[0], set_rarity: x[1] }); }
+  // Tirages régionaux et rééditions du 25e anniversaire (data/yreg.json) : remplacent les numéros de YGOPRODeck dans ces extensions
+  const YR = await load('data/yreg.json', {}); for (const c of A.data) if (c.card_sets) c.card_sets = c.card_sets.filter(s => !YR[dec(s.set_name)]);
+  for (const [n, s] of Object.entries(YR)) for (const [id, l] of Object.entries(s.c)){ const c = byId.get(id); if (c) (c.card_sets ||= []).push(...l.map(x => ({ set_name: n, set_code: x[0], set_rarity: x[1] }))); }
   for (const c of A.data){ if (!(c.card_sets || []).length) continue;
     const pr = c.card_sets.map(s => { const n = dec(s.set_name), L = /promotional card|prize card|subscription bonus/i.test(n) ? null : ((S[shard(`Set Card Lists:${n} (TCG-EN)`)] || {})[`Set Card Lists:${n} (TCG-EN)`] || {})[s.set_code], r = norm(s.set_rarity);
       const ea = L && (L[1] || []).includes(r) ? ((L[0] || []).includes(r) ? 2 : 1) : 0; return [sets(s.set_name), s.set_code, rar(s.set_rarity), ...(ea ? [ea] : [])]; });
@@ -119,8 +122,8 @@ try {
       if (!(p > 0)) continue; const o = (out[pre] ||= {}), c = code.slice(pre.length + 1); (o[c] ||= []).push(pr(key), r2(p)); n++; if (ev) ((evol[pre] ||= {})[c] ||= []).push(pr(key), ev); } }
   for (const [ab, s] of Object.entries(YF)) for (const l of Object.values(s.c)) for (const [code, r, cm] of l){ const g = cm ? guide('ygo', cm) : null, p = best(g); if (!(p > 0)) continue; const c = code.slice(ab.length + 1), ev = evo(g[0], g[1]);
     ((out[ab] ||= {})[c] ||= []).push(pr(norm(r)), r2(p)); n++; if (ev) ((evol[ab] ||= {})[c] ||= []).push(pr(norm(r)), ev); }
-  // Tirages d'une même extension (LOB, data/yreg.json) : sous « LOB~ », car LOB-EN005 existe aussi dans la réédition du 25e anniversaire
-  for (const s of Object.values(await load('data/yreg.json', {}))) for (const l of Object.values(s.c)) for (const [code, r, cm] of l){ const g = cm ? guide('ygo', cm) : null, p = best(g); if (!(p > 0)) continue; const c = code.slice(s.ab.length + 1), ev = evo(g[0], g[1]), ab = s.ab + '~';
+  // Tirages d'une même extension et rééditions (data/yreg.json) : prix sous « LOB~ » et « LOB~25 », car LOB-EN005 existe dans les deux
+  for (const s of Object.values(YR)) for (const l of Object.values(s.c)) for (const [code, r, cm] of l){ const g = cm ? guide('ygo', cm) : null, p = best(g); if (!(p > 0)) continue; const c = code.slice(s.ab.length + 1), ev = evo(g[0], g[1]), ab = s.px;
     ((out[ab] ||= {})[c] ||= []).push(pr(norm(r)), r2(p)); n++; if (ev) ((evol[ab] ||= {})[c] ||= []).push(pr(norm(r)), ev); }
   await writeFile('data/find/ygo-p.json', JSON.stringify({ rar: pr.list(), p: out })); await writeFile('data/find/ygo-t.json', JSON.stringify({ rar: pr.list(), p: evol }));
   console.log('Yu-Gi-Oh! :', cards.length, 'cartes ·', n, 'prix · français', frName.size, '· FX', FX);

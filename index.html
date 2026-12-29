@@ -2041,7 +2041,7 @@ const API = {
   },
   ygoUrl(params, lang){ return `https://db.ygoprodeck.com/api/v7/cardinfo.php?${params}${lang && lang !== 'en' ? '&language=' + lang : ''}`; },
   ygoSearch(q, lang){ const own = norm(q).length > 1 ? YOWN.filter(c => norm(c.name).includes(norm(q))).map(c => this.ygoNorm(c, lang)) : [];
-    return cached(`ys20:${lang}:${q.toLowerCase()}`, () => this._ygoSearch(q, lang)).then(l => own.length ? [...(l || []), ...own] : l).catch(e => { if (own.length) return own; throw e; }); },
+    return cached(`ys21:${lang}:${q.toLowerCase()}`, () => this._ygoSearch(q, lang)).then(l => own.length ? [...(l || []), ...own] : l).catch(e => { if (own.length) return own; throw e; }); },
   async _ygoSearch(q, lang){
     const get = (l, term = q) => this.getJSON(this.ygoUrl(`fname=${encodeURIComponent(term)}&num=60&offset=0`, l)).then(r => r && Array.isArray(r.data) ? r.data : []);
     if (lang === 'en') return (await get('en')).map(c => this.ygoNorm(c, lang));
@@ -2071,7 +2071,7 @@ const API = {
   },
   // Carte pas encore traduite dans cette langue : on garde la version anglaise (nom anglais), avec la langue demandée
   ygoCard(id, lang){ const own = YOWN.find(c => String(c.id) === String(id)); if (own) return Promise.resolve(this.ygoNorm(own, lang));
-    return cached(`yc18:${lang}:${id}`, async () => (await this._ygoCard(id, lang))
+    return cached(`yc19:${lang}:${id}`, async () => (await this._ygoCard(id, lang))
     || (lang !== 'en' ? await this._ygoCard(id, 'en').then(c => c && { ...c, lang }) : null)); },
   async _ygoCard(id, lang){
     const r = await this.getJSON(this.ygoUrl(`id=${encodeURIComponent(id)}`, lang));
@@ -2181,7 +2181,7 @@ function cmUrl(it){
     return `${base}Pokemon/Products/Search?searchString=${encodeURIComponent(it.name)}`;
   }
   // Yu-Gi-Oh! : fiche exacte de l'impression (code + rareté) quand on connaît son produit Cardmarket
-  if (it.cmY && it.cmY.pid && it.cmY.k === (it.printKey || '')){ const rp = (YREGP[it.id] || []).find(p => printKey(p) === it.printKey), lg = rp && it.lang !== 'en' && !(rp.reg === 'EU' && it.lang === 'de') ? 0 : CM_LANG[it.lang];   // LOB n'existe pas en français (LDD) : pas de filtre de langue
+  if (it.cmY && it.cmY.pid && it.cmY.k === (it.printKey || '')){ const rp = (YREGP[it.id] || []).find(p => printKey(p) === it.printKey), lg = rp && (yfs(rp) || {}).old && it.lang !== 'en' && !(rp.reg === 'EU' && it.lang === 'de') ? 0 : CM_LANG[it.lang];   // LOB n'existe pas en français (LDD) : pas de filtre de langue
     return `${base}YuGiOh/Products?idProduct=${encodeURIComponent(it.cmY.pid)}${lg ? '&language=' + lg : ''}`; }
   const q = (it.printCode && it.lang !== 'ja' && !/-JP/i.test(it.printCode) ? it.printCode : '') || it.nameEn || it.name;
   return `${base}YuGiOh/Products/Search?searchString=${encodeURIComponent(q)}`;
@@ -2379,13 +2379,16 @@ const YFIX_READY = Promise.all([fetch('data/yfix.json?h=' + Math.floor(Date.now(
   // Tirages d'une même extension anglaise, vendus à part par Cardmarket (LOB, 29/12/2026, demande d'Ivan ; data/yreg.json, yreg.mjs) : une version par tirage, à la place des codes de YGOPRODeck.
   // L'Amérique du Nord garde la clé simple (cartes déjà cochées), les autres portent leur numéro (no)
   fetch('data/yreg.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : {}).then(j => { for (const [set, s] of Object.entries(j)){ YREGS.add(set);
-    for (const [id, l] of Object.entries(s.c)) for (const [code, rarity, cm, im, g] of l){ YFSC[code + '|' + set] = { cm, img: ypUrl(im), rg: YRG[g], d: (s.d || {})[g] || '', eng: g }; (YREGP[id] ||= []).push({ code, set, rarity, reg: g, ...(g === 'NA' ? {} : { no: code }) }); } } }).catch(() => {})]);
+    // Réédition absente de YGOPRODeck (Invasion of Chaos, 25e anniversaire) : ajoutée à la liste des extensions
+    if (s.date) YFS.push({ name: set, code: s.ab, n: Object.keys(s.c).length, date: s.date, img: null, add: true });
+    for (const [id, l] of Object.entries(s.c)) for (const [code, rarity, cm, im, g] of l){ YFSC[code + '|' + set + (set.startsWith('Legendary Collection:') ? '|' + rarity : '')] = { cm, img: ypUrl(im), rg: s.one ? '' : YRG[g], d: (s.d || {})[g] || '', eng: g, sfx: g === '25' ? '|25' : g === 'EN' && !s.one ? '|2004' : '', old: !s.one };
+      (YREGP[id] ||= []).push({ code, set, rarity, reg: g, px: s.px, ...(g === l[0][4] ? {} : { no: code }) }); } } }).catch(() => {})]);
 const YREGS = new Set(), YREGP = {}, YRG = { NA: 'Amérique du Nord', EU: 'Europe', AU: 'Océanie', EN: 'Mondial' }, YRG2 = { 'Amérique du Nord': 'NA', 'Europe': 'EU', 'Océanie': 'OC', 'Mondial': 'EN', 'Canada': 'CA' };
-const withReg = (prints, id) => { const R = YREGP[id]; if (!R) return prints; const n = R[0].set, i = prints.findIndex(p => p.set === n), out = prints.filter(p => p.set !== n); out.splice(i < 0 ? 0 : i, 0, ...R.map(x => ({ ...x }))); return out; };
+const withReg = (prints, id) => { let out = prints; for (const n of new Set((YREGP[id] || []).map(p => p.set))){ const i = out.findIndex(p => p.set === n), rest = out.filter(p => p.set !== n); rest.splice(i < 0 ? rest.length : i, 0, ...YREGP[id].filter(p => p.set === n).map(x => ({ ...x }))); out = rest; } return out; };
 const YFS = [], YFSB = new Set(), YFSC = {}, YFSP = {}, ypUrl = f => f ? `https://img.yugipedia.com/${f[0]}/${f.slice(0, 2)}/${encodeURIComponent(f.slice(2).replace(/ /g, '_'))}` : null;
-const yfs = p => (p && p.code && YFSC[String(p.code).toUpperCase() + '|' + p.set]) || null;   // LOB-EN005 existe aussi dans la réédition du 25e anniversaire : code et extension
+const yfs = p => { if (!p || !p.code) return null; const k = String(p.code).toUpperCase() + '|' + p.set; return YFSC[k] || YFSC[k + '|' + p.rarity] || null; };   // LOB-EN005 existe aussi dans la réédition du 25e anniversaire : code et extension
 const yReg = p => (yfs(p) || {}).rg || '', yEng = p => (yfs(p) || {}).eng || '', yRg = p => yReg(p) ? ', ' + yReg(p) : '', yRgS = p => yReg(p) ? ' ' + YRG2[yReg(p)] : '';   // tirage : en toutes lettres, en deux lettres
-const printKey = p => !p ? '' : p.link ? `@${p.set}|${p.rarity}` : `${p.code}|${p.rarity}${p.ea ? '|EA' : yEng(p) === 'EN' ? '|2004' : ''}`;   // LOB-EN005 de 2004 et du 25e anniversaire : même code et même rareté
+const printKey = p => !p ? '' : p.link ? `@${p.set}|${p.rarity}` : `${p.code}|${p.rarity}${p.ea ? '|EA' : (yfs(p) || {}).sfx || ''}`;   // LOB-EN005 de 2004 et du 25e anniversaire : même code et même rareté
 const keyCode = k => { k = String(k || ''); return k.startsWith('@') ? '' : k.split('|')[0]; };
 const findPrint = (prints, key) => {
   if (!key) return null;
@@ -2553,7 +2556,7 @@ const TCGP = 'https://tcgplayer-cdn.tcgplayer.com/product/';
 const JPIMG = {};
 async function tcgpImg(p){
   if (!p || p.ocg || p.link || !p.code) return null;
-  const own = await ygOwnImg(p).catch(() => null); if (own) return { img: own, imgHi: own }; if (yEng(p) && yEng(p) !== 'NA') return null;
+  const own = await ygOwnImg(p).catch(() => null); if (own) return { img: own, imgHi: own }; if (/^(?:EU|AU|EN)$/.test(yEng(p)) && yReg(p)) return null;
   const code = String(p.code).toUpperCase(), map = await tcgpSet(code.split('-')[0]);
   const hits = Object.entries(map).filter(([k]) => { const [c, r] = k.split('|'); return c === code && sameRarity(r, p.rarity); });
   // Version normale / étendue ; si TCGplayer n'en a qu'une pour cette rareté (ex. Starlight uniquement étendue), on la prend
@@ -2604,7 +2607,7 @@ const artNote = a => !a ? '' : a.generic ? ART_NOTE
 // Liste officielle des cartes d'une extension (Yugipedia) : quelles raretés existent en illustration normale et/ou étendue
 async function setArtInfo(setName, ocg){
   if (!setName || BYCODE.has(setName) || (ocg ? false : /promotional card|prize card|subscription bonus/i.test(setName))) return null;   // séries regroupées, promos isolées : pas de liste officielle
-  if (YFS.some(x => x.name === setName)) return null;   // extension française : pas de liste anglaise à demander
+  if (YFS.some(x => x.name === setName) || YREGS.has(setName)) return null;   // extension française : pas de liste anglaise à demander
   const page = `Set Card Lists:${setName} (${ocg ? 'OCG-JP' : 'TCG-EN'})`;
   const d = await ypData('s', 64, page); if (d) return Object.fromEntries(Object.entries(d).map(([k, [normal, ea]]) => [k, { normal, ea }]));
   return cached(`ysl2:${page}`, async () => {
@@ -2836,7 +2839,7 @@ let SYM = {}, LOGO = {}, YGRP = { c: {}, n: {} };
 const YLOGO = { MAMS: 'images/yugioh/logo-MAMS.webp', MAMO: 'images/yugioh/logo-MAMO.webp', RA05: 'images/yugioh/logo-RA05.webp',
   BETB: 'images/yugioh/logo-BETB.webp?2', BLZD: 'images/yugioh/logo-BLZD.webp?2',
   LOB: 'images/yugioh/logo-LOB.webp?2', LDD: 'images/yugioh/logo-LOB.webp?2' };   // LDD : même logo que LOB, faute de logo français (Ivan, 29/12)
-const ygoSetImg = x => { if (YFS.some(s => s.name === x.name)) return x.code === 'LDD' ? YLOGO.LDD : null;   // extension française : son propre visuel (SDP = aussi le deck Pegasus anglais)
+const ygoSetImg = x => { if (YFS.some(s => s.name === x.name && !s.add)) return x.code === 'LDD' ? YLOGO.LDD : null;   // extension française : son propre visuel (SDP = aussi le deck Pegasus anglais)
   const cd = String(x.code || '').toUpperCase();
   if (YLOGO[cd] && !/25th Anniversary/.test(x.name || '')) return YLOGO[cd];   // la réédition du 25e anniversaire a le même sigle (LOB)
   const g = YGRP.c[cd] || YGRP.n[String(x.name || '').toLowerCase().replace(/[^a-z0-9]/g, '')];
@@ -4528,7 +4531,7 @@ async function getHomeSets(){
     if (a && b && !a.img && !LOGO[a.id]) a.img = LOGO[b.id] && (b.card || !b.img) ? `data/logo/${b.id}.png` : b.img; }
   // Yu-Gi-Oh! : toutes les extensions sorties ; nombre de cartes différentes et carte de couverture : data/ygsets.json (refait chaque jour)
   const yinfo = await ygInfo(); await YFR_READY; await YFIX_READY;
-  const yr = [...(ys || []), ...YFS].sort((a, b) => (b.date || '').localeCompare(a.date || '')).filter(x => x.date <= today).map(x => { const i = yinfo[x.name] || [], y = { ...x, n: i[0] || x.n, img: ygImg(x.img), cover: i[1] ? ygImg(`https://images.ygoprodeck.com/images/cards/${i[1]}.jpg`) : '' }; return { ...y, cat: ygoCat(y) }; });
+  const yr = [...(ys || []), ...YFS.filter(x => !x.add || !(ys || []).some(y => y.name === x.name))].sort((a, b) => (b.date || '').localeCompare(a.date || '')).filter(x => x.date <= today).map(x => { const i = yinfo[x.name] || [], y = { ...x, n: i[0] || x.n, img: ygImg(x.img), cover: i[1] ? ygImg(`https://images.ygoprodeck.com/images/cards/${i[1]}.jpg`) : '' }; return { ...y, cat: ygoCat(y) }; });
   return { blocs, pkm: blocs.flatMap(s => s.sets), ygo: yr };
 }
 // Extensions anglaises : nom français quand il existe, sinon le nom anglais (le jeu n'est pas sorti en France)
@@ -4860,7 +4863,7 @@ async function openSet(g, x){
     const get = l => API.getJSON(API.ygoUrl(ids ? `id=${ids.join(',')}` : `cardset=${encodeURIComponent(x.name)}`, l)).then(r => r && Array.isArray(r.data) ? r.data : []).catch(() => []);
     // Cartes de l'extension (nom français si traduit, sinon anglais)
     if (BYCODE.has(x.name) && !YDATES) YDATES = await getYgoDates().catch(() => null) || {};   // rangement par date
-    const cards = own || await cached(`yset17:${x.name}`, async () => { const [fr, en] = await Promise.all([get('fr'), get('en')]);
+    const cards = own || await cached(`yset18:${x.name}`, async () => { const [fr, en] = await Promise.all([get('fr'), get('en')]);
       const seen = new Set(fr.map(c => String(c.id)));
       return fr.map(c => API.ygoNorm(c, 'fr')).concat(en.filter(c => !seen.has(String(c.id))).map(c => ({ ...API.ygoNorm(c, 'fr'), noLocalName: true }))); }).catch(() => []);
     if (tok !== s.token) return;
@@ -5299,7 +5302,7 @@ function bindPrintPicker(prints, onPick, nameEn, getLang, owner){
     const seen = new Set();
     // Seulement les raretés de cette carte exacte (même code d'impression, ex. CORI-EN029), dans le même marché
     let same = [...list, ...eaPool.map(v => ({ ...v, set: cur.set })), ...otherPool].filter(x => !x.link && !!x.ocg === !!cur.ocg
-      && (String(x.code || '').toUpperCase() === String(cur.code || '').toUpperCase() || (!!yReg(cur) && !!yReg(x) && x.set === cur.set)) && (!!yReg(cur) === !!yReg(x) || !(yEng(cur) || yEng(x))))   // LDD : les deux tirages, Europe et Canada
+      && (String(x.code || '').toUpperCase() === String(cur.code || '').toUpperCase() || (!!yReg(cur) && !!yReg(x) && x.set === cur.set)) && (x.set === cur.set || !(yEng(cur) || yEng(x))))   // LDD : les deux tirages, Europe et Canada
       .filter(x => { const k = printKey(x); if (seen.has(k)) return false; seen.add(k); return true; });
     const paint = () => {
       if (tok !== rarTok || !$('#ygvars')) return;
@@ -6866,7 +6869,7 @@ async function fdYgo(){
   const [j, p, dates] = await Promise.all([fdJson('ygo'), fdJson('ygo-p'), getYgoDates().catch(() => null), YFIX_READY]); YDATES = dates || YDATES || {};
   const today = new Date().toISOString().slice(0, 10), U = 'https://images.ygoprodeck.com/images/', PR = {};
   const price = (pre, rest) => { const k = pre + '-' + rest; if (PR[k]) return PR[k]; const a = (p.p[pre] || {})[rest] || [], m = {}; for (let i = 0; i < a.length; i += 2) m[p.rar[a[i]]] = a[i + 1]; return PR[k] = m; };
-  const priceOf = x => { const c = String(x.code || '').toUpperCase(), i = c.indexOf('-'), m = price(c.slice(0, i) + (x.reg ? '~' : ''), c.slice(i + 1)), r = norm(x.rarity); return (x.ea ? m[r + '|EA'] : m[r] ?? (x.eaOnly ? m[r + '|EA'] : /shortprint$/.test(r) ? m.common : null)) ?? m['*'] ?? null; };
+  const priceOf = x => { const c = String(x.code || '').toUpperCase(), i = c.indexOf('-'), m = price(c.slice(0, i) + (x.px ? x.px.replace(/^[^~]*/, '') : ''), c.slice(i + 1)), r = norm(x.rarity); return (x.ea ? m[r + '|EA'] : m[r] ?? (x.eaOnly ? m[r + '|EA'] : /shortprint$/.test(r) ? m.common : null)) ?? m['*'] ?? null; };
   const cards = [], tiles = [], add = (c, en, ea) => {
     const extra = []; for (const x of c.prints){ const f = ea && ea[x.code + '|' + norm(x.rarity)]; if (f === 1) x.eaOnly = true; if (f === 2) extra.push({ ...x, ea: true }); } c.prints.push(...extra); c.eaPrep = true;
     const nm = norm(c.name) + '|' + norm(en); cards.push(c);
@@ -7205,7 +7208,7 @@ async function colCalc(g){
       if (name){ const R = rar.get(name) || [name, pr ? '' : rarIcon(t.rarity, rarCtx(t)), 0, 0, g]; R[2] += nb; R[3] += p * nb; rar.set(name, R); }
       if (p > 0) L.push({ t, i: q ? q.i : 0, v, p, nb, pr }); }
     await mapLimit(L, 6, async e => { const { t, v, pr } = e; let x = null;
-      if (pr){ const c = String(pr.code || '').toUpperCase(), i = c.indexOf('-'), a = ((TR.p || {})[c.slice(0, i) + (pr.reg ? '~' : '')] || {})[c.slice(i + 1)] || [], m = {}, z = norm(pr.rarity); for (let j = 0; j < a.length; j += 2) m[TR.rar[a[j]]] = a[j + 1];
+      if (pr){ const c = String(pr.code || '').toUpperCase(), i = c.indexOf('-'), a = ((TR.p || {})[c.slice(0, i) + (pr.px ? pr.px.replace(/^[^~]*/, '') : '')] || {})[c.slice(i + 1)] || [], m = {}, z = norm(pr.rarity); for (let j = 0; j < a.length; j += 2) m[TR.rar[a[j]]] = a[j + 1];
         x = (pr.ea ? m[z + '|EA'] : m[z] ?? (pr.eaOnly ? m[z + '|EA'] : /shortprint$/.test(z) ? m.common : null)) ?? m['*'] ?? null; }
       else if (/^[scx]\d+$|^x/.test(v)){ const w = pkVars(t).find(y => y.k === v), a = w && w.cmPid ? await cmpgOf('pkm', w.cmPid).catch(() => null) : null; if (a && a[0] && a[1]) x = Math.round((a[0] / a[1] - 1) * 100); }
       else if (t.trend){ const a = t.trend[v === 'reverse' ? 'reverse' : 'normal']; if (a != null) x = Math.round(a * 100); }
