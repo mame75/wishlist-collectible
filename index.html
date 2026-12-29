@@ -2812,12 +2812,15 @@ let SERIE = {};   // logos des blocs Pokémon rognés à leurs bords (data/serie
 fetch('data/serie.json').then(r => r.ok ? r.json() : {}).then(j => { SERIE = j || {}; if (view === 'sets') try { render(); } catch (e){} }).catch(() => {});
 let SYM = {}, LOGO = {}, YGRP = { c: {}, n: {} };
 // Visuel d'une extension Yu-Gi-Oh! : image publique de Collectr, rangée sous le numéro d'extension TCGplayer
+// Logos fournis par Ivan (29/12), déjà détourés : prioritaires, et sans passer par wlcCut (YCUT rempli d'avance, plus bas)
+const YLOGO = { MAMS: 'images/yugioh/logo-MAMS.webp', MAMO: 'images/yugioh/logo-MAMO.webp' };
 const ygoSetImg = x => { const cd = String(x.code || '').toUpperCase();
+  if (YLOGO[cd]) return YLOGO[cd];
   const g = YGRP.c[cd] || YGRP.n[String(x.name || '').toLowerCase().replace(/[^a-z0-9]/g, '')];
   return g ? `https://public.getcollectr.com/public-assets/catalog-groups/group_${g}.png?optimizer=image&format=webp&width=480&quality=80&c=1` : null; };
 /* Logos d'extension Yu-Gi-Oh! : le fond blanc est retiré (à partir des bords seulement, les blancs du logo restent) et sert de halo flou, comme pour Pokémon.
    Image sans autorisation de lecture (photos YGOPRODeck, cartes) : laissée telle quelle sur son halo. Résultat gardé le temps de la visite. */
-const YCUT = {};
+const YCUT = Object.fromEntries(Object.values(YLOGO).map(u => [u, { u, dk: false }]));
 window.wlcCut = im => {
   const bg = im.previousElementSibling, done = u => { im.classList.remove('wait'); if (bg && bg.classList.contains('lgbg')) bg.src = u; };
   im.onload = null; if (!im.crossOrigin && !/images\/ygo\/sets\//.test(im.getAttribute('src'))){ done(im.src); return; }
