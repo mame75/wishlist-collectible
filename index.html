@@ -1576,7 +1576,11 @@ const b64d = str => decodeURIComponent(escape(atob(str.replace(/-/g,'+').replace
 
 /* ========= Stockage local ========= */
 let state = { owner:'', items:[] };
-function load(){ try { const s = JSON.parse(localStorage.getItem(STORE_KEY)); if (s && Array.isArray(s.items)) state = s; state.items.forEach(i => { if (/^30th-c-/.test(i.id || '')) i.rarity = 'Collection Classique'; }); } catch(e){}
+function load(){ try { const s = JSON.parse(localStorage.getItem(STORE_KEY)); if (s && Array.isArray(s.items)) state = s; state.items.forEach(i => { if (/^30th-c-/.test(i.id || '')) i.rarity = 'Collection Classique'; });
+  // Galerie Galaroise réunie à Zénith Suprême (30/12) : nom des cartes de la wishlist, extension commencée de la page Collection
+  state.items.forEach(i => { if (/^swsh12\.5gg-/.test(i.id || '')) i.set = 'Zénith Suprême'; });
+  { const os = state.ownSets || {}, a = os['pkm:swsh12.5-'], b = os['pkm:swsh12.5gg-'];
+    if (b || a && a.x && a.x.n === 160){ delete os['pkm:swsh12.5gg-']; os['pkm:swsh12.5-'] = { g: 'pkm', x: { id: 'swsh12.5', name: 'Zénith Suprême', n: 230, img: 'https://assets.tcgdex.net/fr/swsh/swsh12.5/logo.png', card: false, date: '2023-01-20' } }; if (state.master) delete state.master['swsh12.5']; try { localStorage.removeItem('wlc.col2'); } catch(e){} } } } catch(e){}
   state.items.forEach(it => { if (it.linkPrint && !it.extraPrint) it.extraPrint = it.linkPrint; delete it.linkPrint; });
   // Photos collées avant leur rattachement aux versions : rangées dans la bibliothèque de photos
   state.arts = state.arts || {}; migrateOwned();
@@ -2925,12 +2929,14 @@ const owned = () => (state.owned ||= {});
 const ownKey = (g, set, id, code) => g === 'pkm' ? `pkm:${id}` : `ygo:${set}|${id}${code && BYCODE.has(set) ? '@' + String(code).toUpperCase() : ''}`;   // série regroupée : un numéro = une carte
 const ygCode = c => c.yg && c.yg.code;
 const ownPrefix = (g, x) => g === 'pkm' ? `pkm:${x.id}-` : `ygo:${x.name}|`;
+// La clé appartient-elle à cette extension, cartes des extensions regroupées comprises (SET_MERGE)
+const ownIn = (g, x) => { const l = [ownPrefix(g, x), ...(g === 'pkm' && SET_MERGE[x.id] || []).map(id => `pkm:${id}-`)]; return k => l.some(p => k.startsWith(p)); };
 // Pokémon : une clé par version possédée (« pkm:<id>#base », « #reverse », « #s<n° TCGplayer> »… ; « base » = première version de la carte)
 const cardOf = k => k.split('#')[0];
 // Cartes de l'extension dont on a au moins une version
-const ownCount = (g, x) => { const p = ownPrefix(g, x), s = new Set(); for (const k in owned()) if (k.startsWith(p)) s.add(cardOf(k)); return s.size; };
+const ownCount = (g, x) => { const p = ownIn(g, x), s = new Set(); for (const k in owned()) if (p(k)) s.add(cardOf(k)); return s.size; };
 // Versions possédées (master set)
-const verCount = (g, x) => { const p = ownPrefix(g, x); let n = 0; for (const k in owned()) if (k.startsWith(p)) n++; return n; };
+const verCount = (g, x) => { const p = ownIn(g, x); let n = 0; for (const k in owned()) if (p(k)) n++; return n; };
 const hasCard = key => { for (const k in owned()) if (k === key || k.startsWith(key + '#')) return true; return false; };
 const verKey = (c, k) => { const b = pkVars(c)[0]; return !k || (b && b.k === k) ? 'base' : k; };
 const ownFull = (sset, c, k) => ownKey(sset.g, sset.x.name, c.id, ygCode(c)) + (sset.g === 'pkm' ? '#' + verKey(c, k)
@@ -4506,9 +4512,10 @@ function ygoCat(x){
 const SIDE_SERIES = ['mc', 'decks', 'tk', 'pop', 'nrj', 'misc'];
 // Extensions regroupées comme sur Pokécardex (22/12, choix d'Ivan) : la Collection Classique 30ᵉ Anniversaire (30th-c chez TCGdex)
 // fait partie de la 30ᵉ Anniversaire (191 cartes : 001–158, les 30 classiques, puis Mew R/G/B) ; plus de tuile à part
-const SET_MERGE = { '30th': ['30th-c'] };
+// Zénith Suprême (30/12, demande d'Ivan) : la Galerie Galaroise (GG01 à GG70) après les 160 cartes, 230 en tout comme sur Pokécardex
+const SET_MERGE = { '30th': ['30th-c'], 'swsh12.5': ['swsh12.5gg'] };
 const MERGED_INTO = Object.fromEntries(Object.entries(SET_MERGE).flatMap(([t, l]) => l.map(x => [x, t])));
-const MERGED_NAME = { '30th-c': '30ᵉ Anniversaire' };
+const MERGED_NAME = { '30th-c': '30ᵉ Anniversaire', 'swsh12.5gg': 'Zénith Suprême' };
 // Noms et numéros de Pokécardex pour ces cartes (numéro d'origine : « Dracaufeu 4/102 »), dans l'ordre de Pokécardex
 const PCX_CARD = { '30th-c': {"014": ["Pikachu", "58/102"], "001": ["Dracaufeu", "4/102"], "005": ["Ondine", "18/132"], "015": ["Rondoudou d'Erika", "69/132"], "007": ["Farfuret", "25/111"], "024": ["Celebi Brillant", "106/105"], "029": ["Lugia", "149/147"], "002": ["Delcatty", "5/109"], "006": ["Tyranocif Obscur", "19/109"], "025": ["Cizayox ex", "108/115"], "003": ["Métalosse δ Espèces Delta", "11/113"], "022": ["Palkia Niv.X", "106/106"], "010": ["Créhelf", "43/146"], "011": ["Nostenfer G", "47/127"], "018": ["Ectoplasma", "94/102"], "019": ["Darkrai & Cresselia Légende", "99/102"], "020": ["Darkrai & Cresselia Légende", "100/102"], "021": ["N", "101/101"], "016": ["Rayquaza-EX", "85/124"], "004": ["Genesect-EX", "11/101"], "023": ["Méga Gardevoir-EX", "106/160"], "009": ["Amphinobi TURBO", "41/122"], "017": ["Solgaleo-GX", "89/149"], "013": ["Mouscoto-GX", "57/111"], "008": ["Pikachu et Zekrom-GX", "33/181"], "028": ["Zacian-V", "138/202"], "012": ["Raikou", "050/185"], "026": ["Mew-VMAX", "114/264"], "027": ["Arceus-VSTAR", "123/172"], "030": ["Magicarpe", "203/193"]} };
 const PCX_RAR = { '30th-c': 'Collection Classique' };   // TCGdex : « Sans Rareté » ; Pokécardex : « Secrète ». Même rareté que les rééditions du 25ᵉ anniversaire (26/12, choix d'Ivan)
