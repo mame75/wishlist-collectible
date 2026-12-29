@@ -261,6 +261,8 @@ dd.icn .sabbr{font-size:.85em}
 .vars.big .var .ricon{height:20px}
 .vars.big .var small{font-weight:600;color:var(--muted);font-size:11.5px}
 .vars.big .var.txt{padding:6px 10px}
+.bdg .yric{height:18px;width:auto;display:block;margin:-3px 0}
+.tprice .bdg.show:has(.yric){display:inline-flex;align-items:center;gap:4px}
 .var .yric{height:22px;width:auto;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
 .var.txt:has(.yric){padding:0 5px;gap:3px}
 .vars.big .var .yric{height:26px}
@@ -2674,11 +2676,11 @@ function rememberLink(url, key){ const id = linkId(url); if (!id || !key) return
 const linkedKey = url => { const id = linkId(url); return id && state.linkMap ? state.linkMap[id] || null : null; };
 const sameBase = (a, b) => !!a && !!b && a.code === b.code && sameRarity(a.rarity, b.rarity) && !a.link && !b.link;
 
-// Versions japonaises vendues sur Cardmarket mais absentes de Yugipedia (pages QCAC d'Ivan, 29/12/2026) ; visuel : autre scan de la même illustration. Lu aussi par find-jp.mjs et cm-ygj.py (JSON, sur une ligne)
-const OCGX = {"Dark Magician":[["QCAC-JP018","Quarter Century Art Collection","ScR","AA","25DarkMagician-15AY-JP-UR-C.png"],["QCAC-JP018","Quarter Century Art Collection","QCScR","AA","25DarkMagician-15AY-JP-UR-C.png"],["QCAC-JP018","Quarter Century Art Collection","ScR","AA2","1fDarkMagician-RA04-EN-QCScR-1E-AA.png"],["QCAC-JP018","Quarter Century Art Collection","QCScR","AA2","1fDarkMagician-RA04-EN-QCScR-1E-AA.png"]],"Red-Eyes Black Dragon":[["QCAC-JP022","Quarter Century Art Collection","ScR","AA3","d7RedEyesBlackDragon-QCAC-JP-QCScR-AA2.png"]]};
+// Versions japonaises vendues sur Cardmarket mais absentes de Yugipedia (pages QCAC d'Ivan, 29/12/2026) ; visuels : photos de TCG Republic trouvées par Ivan, copiées dans images/yugioh (« / » en tête : fichier du site). Lu aussi par find-jp.mjs et cm-ygj.py (JSON, sur une ligne)
+const OCGX = {"Dark Magician":[["QCAC-JP018","Quarter Century Art Collection","ScR","AA","/QCAC-JP018-ScR-AA.webp"],["QCAC-JP018","Quarter Century Art Collection","QCScR","AA","/QCAC-JP018-QCScR-AA.webp"],["QCAC-JP018","Quarter Century Art Collection","ScR","AA2","/QCAC-JP018-ScR-AA2.webp"],["QCAC-JP018","Quarter Century Art Collection","QCScR","AA2","/QCAC-JP018-QCScR-AA2.webp"]],"Red-Eyes Black Dragon":[["QCAC-JP022","Quarter Century Art Collection","ScR","AA3","/QCAC-JP022-ScR-AA3.webp"]]};
 async function ocgPrints(nameEn){
   if (!nameEn) return [];
-  return cached(`yp13:${nameEn}`, async () => {
+  return cached(`yp14:${nameEn}`, async () => {
     const g = await ygoGallery(nameEn); if (!g) return null;
     const text = g.text, files = g.files;
     const out = [], seen = new Set();
@@ -2700,9 +2702,9 @@ async function ocgPrints(nameEn){
         out.push({ code, set, rarity, ocg:true, ea, va, file });
       });
     });
-    for (const [code, set, abbr, va, f] of OCGX[nameEn] || []){ const rarity = YP_RARITY[abbr] || abbr, k = `${code}|${rarity}|${va}`; if (seen.has(k)) continue; seen.add(k); const file = f.slice(2); YPF[file] = f.slice(0, 2); out.push({ code, set, rarity, ocg:true, ea:false, va, file }); }
+    for (const [code, set, abbr, va, f] of OCGX[nameEn] || []){ const rarity = YP_RARITY[abbr] || abbr, k = `${code}|${rarity}|${va}`; if (seen.has(k)) continue; seen.add(k); const file = f; out.push({ code, set, rarity, ocg:true, ea:false, va, file }); }
     out.forEach(p => { if (p.va && !out.some(q => q !== p && q.code === p.code && q.rarity === p.rarity && !q.ea)) p.va = ''; });   // seule version de cette rareté : rien à distinguer
-    const urls = await fileUrls([...new Set(out.map(p => p.file).filter(Boolean))]);
+    const urls = await fileUrls([...new Set(out.map(p => p.file).filter(f => f && f[0] !== '/'))]); out.forEach(p => { if (p.file && p.file[0] === '/') urls[p.file] = 'images/yugioh' + p.file; });
     return out.reverse().map(p => ({ code:p.code, set:p.set, rarity:p.rarity, ocg:true, cn: norm(nameEn), ...(p.ea ? { ea:true } : {}), ...(p.va ? { alt:p.va, no:p.va } : {}), img: p.file ? urls[p.file] || null : null }));
   }).then(v => v || []).catch(() => []);
 }
@@ -3143,12 +3145,12 @@ const ICON_SEARCH = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"
 function tileHTML(it, i){
   const p = it.game === 'ygo' && it.rarity ? { code: it.printCode, set: it.set, rarity: it.rarity, ea: !!(it.extraPrint && it.extraPrint.ea), ...altOf(it.printKey) } : null;
   const v = it.game !== 'pkm' ? '' : it.special ? it.special.label : it.variant === 'reverse' ? 'Reverse' : it.edition === '1st' ? VLABEL['1st'] : '';
-  const chip = (t, title) => t ? `<span class="bdg show"${title ? ` title="${esc(title)}"` : ''}>${esc(t)}</span>` : '';
+  const chip = (t, title, h) => t ? `<span class="bdg show"${title ? ` title="${esc(title)}"` : ''}>${h || esc(t)}</span>` : '';
   const c = it.cond && CONDS.find(([k]) => k === it.cond), set = setTitle(it.set || '');
   return `<button class="tile" data-i="${i}" aria-label="${esc(it.name)}">
     ${imgBox(it, false, '')}
     <div class="tcap"><span class="cn">${esc(it.name)}</span>${set ? `<span class="pic cs" role="button" aria-label="Ouvrir l'extension ${esc(set)}">${esc(set)}</span>` : ''}
-      <span class="tprice"><b>${eur(shownPrice(it))}</b>${it.graded && shownPrice(it) > 0 ? '<small class="tid">idéal</small>' : ''}${p ? chip(yRarAb(p) + yRgS(p), rarTxt(p.rarity) + yEaTxt(p) + yRg(p)) : chip(v, v)}</span>
+      <span class="tprice"><b>${eur(shownPrice(it))}</b>${it.graded && shownPrice(it) > 0 ? '<small class="tid">idéal</small>' : ''}${p ? chip(yRarAb(p) + yRgS(p), rarTxt(p.rarity) + yEaTxt(p) + yRg(p), yRarH(p) + esc(yRgS(p))) : chip(v, v)}</span>
       <span class="tw">${langsOf(it).map(l => flagImg(l, langLabel(it.game, l))).join('')}${it.graded ? chip(`${it.grader || ''} ${it.grade || ''}`.trim(), 'Carte gradée') : c ? chip(c[0], c[1]) : ''}${it.qty > 1 ? chip(`× ${it.qty}`, `${it.qty} exemplaires`) : ''}</span></div>
   </button>`;
 }
@@ -4304,7 +4306,7 @@ const YRIC = { quartercenturysecretrare: 'data/rar/ygo-qcsr.png' };
 const yChipH = (list, x) => { const ic = YRIC[norm(x.rarity)]; if (!ic) return esc(yChip(list, x));
   const rest = yChip(list, x).replace(/^[^\s·]+/, '');
   return `<img class="yric" src="${ic}" alt="${esc(yRarAb(x))}">${esc(rest)}`; };
-const yRarH = x => { const ic = YRIC[norm(x.rarity)]; return ic ? `<img class="yric" src="${ic}" alt="${esc(yRarAb(x))}">` : esc(yRarAb(x)); };   // rareté seule : logo 25e aussi pour les illustrations alternatives (29/12, demande d'Ivan)
+const yRarH = x => { const ic = YRIC[norm(x.rarity)]; return ic ? `<img class="yric" src="${ic}" alt="${esc(yRarAb(x))}">${esc(yRarAb(x).replace(/^[^·]+/, ''))}` : esc(yRarAb(x)); };   // rareté seule : logo 25e aussi pour les illustrations alternatives (29/12, demande d'Ivan)
 const rarTxt = r => String(r || '').replace(/^PLatinum/, 'Platinum');   // faute de casse de YGOPRODeck
 // Taille du sigle selon sa longueur, pour tenir dans le même carré (au-delà : bouton élargi)
 const yChipCls = (list, x) => { const n = yChip(list, x).length, ic = YRIC[norm(x.rarity)]; return ic ? (/[\s·]/.test(yChip(list, x)) ? ' lw' : '') : n <= 3 ? '' : n === 4 ? ' l4' : n <= 5 ? ' l5' : ' lw'; };
@@ -4441,7 +4443,7 @@ document.addEventListener('load', e => { const i = e.target; if (i.tagName !== '
   i.classList.toggle('fit', i.naturalHeight > 0 && Math.abs(i.naturalWidth / i.naturalHeight / (63 / 88) - 1) < .06); }, true);
 // Recherche, « Toutes » : rareté (Yu-Gi-Oh!) ou finition (Pokémon) en haut du visuel, pour distinguer les versions d'une même carte
 const verBdg = c => { const x = c._vk && pkVars(c).find(y => y.k === c._vk), p = c.yg && c.yg.prints[c.ygSel], t = p ? yRarAb(p) + yRgS(p) : x && (x.k !== pkVars(c)[0].k || x.k === '1st') ? x.label || VLABEL[x.k] : '';
-  return t ? `<span class="bdg show ver" title="${esc(p ? rarTxt(p.rarity) + yEaTxt(p) + yRg(p) : x.label || VLABEL[x.k])}">${esc(t)}</span>` : ''; };
+  return t ? `<span class="bdg show ver" title="${esc(p ? rarTxt(p.rarity) + yEaTxt(p) + yRg(p) : x.label || VLABEL[x.k])}">${p ? yRarH(p) + esc(yRgS(p)) : esc(t)}</span>` : ''; };
 // Recherche (27/12, demande d'Ivan) : la carte seule, puis dessous son nom, son extension (cliquable) et son prix ; en vue « Toutes », la version à droite du prix
 // Petit symbole de l'extension devant son nom (28/12, demande d'Ivan) ; Yu-Gi-Oh! n'a pas de symboles : le sigle
 const capIcon = c => { const h = c.yg ? ygoAbbr((c.yg.prints[0] || {}).code, c.yg.set) : c.game === 'pkm' ? symHTML(pkSid(c), c.set || '') : ''; return /^</.test(h) ? h.replace(/ title="[^"]*"/, '').replace(/ alt="[^"]*"/, ' alt=""') : ''; };
@@ -6930,7 +6932,7 @@ async function fdYgj(){
   j.c.forEach(([id, prints, en, fr, ty, ra, at, lv], n) => { const pr = P[n] || []; let c = by.get(String(id));
     if (!c){ if (!en) return; c = API.ygoNorm({ id, name: fr || en, name_en: en, type: j.type[ty], race: j.race[ra], attribute: j.attr[at], level: typeof lv === 'number' ? lv : null, linkval: typeof lv === 'string' ? +lv.slice(1) : 0,
       card_images: [{ image_url: `${U}cards/${id}.jpg`, image_url_small: `${U}cards_small/${id}.jpg` }], card_sets: [] }, 'fr'); if (!fr) c.noLocalName = true; c._only = true; }
-    const ocgPrints = prints.map(([s, code, r, f, ea, va], i) => ({ code, set: j.sets[s], rarity: j.rar[r], ocg: true, ...(va ? { alt: va, no: va } : {}), cn: norm(c.nameEn || en || c.name), _p: pr[i] || null, ...(ea ? { ea: true } : {}), img: f ? `https://img.yugipedia.com/${f[0]}/${f.slice(0, 2)}/${encodeURIComponent(f.slice(2).replace(/ /g, '_'))}` : null }));
+    const ocgPrints = prints.map(([s, code, r, f, ea, va], i) => ({ code, set: j.sets[s], rarity: j.rar[r], ocg: true, ...(va ? { alt: va, no: va } : {}), cn: norm(c.nameEn || en || c.name), _p: pr[i] || null, ...(ea ? { ea: true } : {}), img: f ? f[0] === '/' ? 'images/yugioh' + f : `https://img.yugipedia.com/${f[0]}/${f.slice(0, 2)}/${encodeURIComponent(f.slice(2).replace(/ /g, '_'))}` : null }));
     const nm = norm(c.name) + '|' + norm(c.nameEn || ''), k = { ...c, lang: 'fr', ocgPrints, eaPick: null }; cards.push(k);
     for (const t of expandYgo([k], 'asia')){ if (!t.yg) continue; t._d = dates[t.yg.set] || ''; t._s = 0; t._n = nm; t.yg.eaChecked = true; tiles.push(t); } });
   return fdIndex('ygo', tiles, t => { const m = new Map(); t.yg.prints.forEach((x, i) => { const k = yVerKey(x); if (!m.has(k)) m.set(k, i); }); t._al = [...m.values()]; return t.yg.prints.map(x => ({ r: norm(x.rarity), p: x._p || null, ea: !!x.ea })); }, { jp: true, only: true, cards });
