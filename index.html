@@ -445,7 +445,8 @@ nav button.on{box-shadow:none;background:#23262e}
 .settile .prog{height:5px;margin:0}
 .settile .scount{font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .settile .scount b{color:var(--ink)}
-.settile .scount i{font-style:normal;color:#a78bfa}
+.settile .scount i{font-style:normal;color:#a78bfa;display:block}   /* versions : sur leur propre ligne, sinon coupées */
+.settile .sfoot:has(.scount i){padding-top:8px}.settile .sfoot:has(.scount i) .sbar{gap:6px}.settile .scount:has(i){line-height:1.25}
 .settile .ssym{flex:none;display:flex;align-items:center;padding-bottom:1px}
 .settile .ssym .sicon{margin:0;height:22px}
 .settile .ssym .sabbr{margin:0}
@@ -2911,8 +2912,12 @@ function progHTML(n, total, label){
   return `<div class="progn"><span>${label ? `<i>${label}</i> ` : ''}<b>${n}</b> / ${total || '?'}</span><span>${total ? Math.round(pc) + ' %' : ''}</span></div>
     <div class="prog ${total && n >= total ? 'full' : ''}${label === 'Master set' ? ' master' : ''}"><i style="width:${pc}%"></i></div>`;
 }
-// Total « master set » (toutes les versions de toutes les cartes) : calculé en ouvrant l'extension, puis mémorisé
-const masterTot = (g, x) => state.master && state.master[g === 'pkm' ? x.id : 'ygo:' + x.name] || null;
+// Total « master set » (toutes les versions de toutes les cartes) : préparé chaque jour pour toutes les extensions (data/master.json, master.mjs, 29/12, signalé par Ivan :
+// il ne s'affichait sur la liste qu'après avoir ouvert l'extension) ; recalculé en ouvrant l'extension, ce total-là passe avant
+let MASTER = {}; const MNOW = {}, mKey = (g, x) => g === 'pkm' ? x.id : 'ygo:' + x.name, mNow = (g, x) => MNOW[(x.jp || x.lang === 'ja' ? 'jp:' : '') + mKey(g, x)];
+fetch('data/master.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : {}).then(j => { MASTER = j || {}; if (view === 'sets' || view === 'collection') render(); }).catch(() => {});
+const masterTot = (g, x) => mNow(g, x) || (MASTER[g === 'ygo' ? 'ygo' : x.jp || x.lang === 'ja' ? 'jp' : 'pkm'] || {})[g === 'ygo' ? x.name : x.id] || state.master && state.master[mKey(g, x)] || null;
+const mSet = (g, x, n) => { MNOW[(x.jp || x.lang === 'ja' ? 'jp:' : '') + mKey(g, x)] = n; if ((state.master ||= {})[mKey(g, x)] !== n){ state.master[mKey(g, x)] = n; save(); } };
 const masterHTML = (g, x) => { const t = masterTot(g, x); return t ? progHTML(verCount(g, x), t, 'Master set') : ''; };
 // Valeur d'une extension (prix du marché du set complet, cartes les plus chères), gardée le temps de la visite
 const SETVAL = {};
@@ -2932,7 +2937,7 @@ async function computeMaster(x, briefs, onDone){
     const base = pkVars({ ...c, spec: [...seen].map(s => ({ kind: s.split('|')[0] })) }).length - seen.size;
     tot += base + seen.size; });
   SETVAL['pkm:' + x.id] = { tot: vals.reduce((t, v) => t + v.price, 0), n: vals.length, top: vals.sort((a, b) => b.price - a.price).slice(0, 10), rar: Object.values(rar).sort((a, b) => b.keys.length - a.keys.length) };
-  (state.master ||= {})[x.id] = tot; save(); onDone && onDone(tot);
+  mSet('pkm', x, tot); onDone && onDone(tot);
 }
 const pkSid = c => !c || c.game === 'ygo' || c.manual || !c.id || /^tcgpj-/.test(c.id) ? null : String(c.id).slice(0, String(c.id).lastIndexOf('-'));
 // Symboles des extensions japonaises (Pokécardex, data/symjp) : par l'id TCGdex japonais ou le sigle du nom TCGplayer (« M6a: … »)
@@ -4700,7 +4705,7 @@ function setTileHTML(g, x, k){
         <div class="tname" title="${esc(g === 'ygo' ? yFr(x.name) : x.name)}">${esc(g === 'ygo' ? yFr(x.name) : x.name)}</div>
         <div class="tsub">${yearsOf(x) || dFr(x.date, 'short')}</div>
         <div class="sfoot"><div class="sbar"><div class="prog ${x.n && own >= x.n ? 'full' : ''}"><i style="width:${pc}%"></i></div>
-          <span class="scount">${x.empty ? 'Liste des cartes pas encore disponible' : own ? `<b>${own}</b> sur ${x.n || '?'}` : `${x.n || '?'} carte${x.n > 1 ? 's' : ''}`}${mt && mt > (x.n || 0) ? ` · <i title="Master set : toutes les versions">${verCount(g, x)} / ${mt} versions</i>` : ''}</span></div>${sym ? `<span class="ssym">${sym}</span>` : ''}</div>
+          <span class="scount">${x.empty ? 'Liste des cartes pas encore disponible' : own ? `<b>${own}</b> sur ${x.n || '?'}` : `${x.n || '?'} carte${x.n > 1 ? 's' : ''}`}${mt && mt > (x.n || 0) ? `<i title="Master set : toutes les versions">${own ? verCount(g, x) + ' / ' : ''}${mt} versions</i>` : ''}</span></div>${sym ? `<span class="ssym">${sym}</span>` : ''}</div>
       </div>
     </button>`;
 }
@@ -4914,7 +4919,7 @@ function renderResults(msg){
     stotal = sset ? Math.max(sset.x.n || 0, byCd ? list.reduce((t, c) => t + new Set(inSet(c).map(slotOf)).size, 0) : list.length) : 0;
   if (sset && sset.g === 'ygo' && !s.ygoLoading && list.length){   // Yu-Gi-Oh! : toutes les raretés de l'extension, connues tout de suite
     const tot = list.reduce((t, c) => t + Math.max(1, new Set(inSet(c).map(vk)).size), 0);
-    if (tot && (state.master || {})['ygo:' + sset.x.name] !== tot){ (state.master ||= {})['ygo:' + sset.x.name] = tot; save(); } }
+    if (tot) mSet('ygo', sset.x, tot); }
   // Progression par rareté : Pokémon = cartes de cette rareté dont on a au moins une version (calculé avec le master set) ; Yu-Gi-Oh! = impressions
   const setRar = () => {
     if (sset.g === 'pkm') return (SETVAL['pkm:' + sset.x.id] || {}).rar || null;
