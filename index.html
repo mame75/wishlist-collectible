@@ -789,9 +789,11 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .ygcats{margin-top:8px;flex-wrap:wrap}.ygcats .chip small{margin-left:7px;font-size:12px;font-weight:600;opacity:.6}
 /* Catégories de la page Extensions : collées sous la barre de recherche pendant le défilement (30/12, demande d'Ivan) */
 .catbar{position:sticky;top:88px;z-index:14;margin:0 calc(-1*var(--pad));padding:8px var(--pad) 12px;background:var(--panel)}.catbar .ygcats{margin-top:0}
+.catrow{display:flex;align-items:flex-start;gap:8px 18px}.catrow .ygcats{flex:1 1 auto}.catrow .mktsw{flex:none}
+.flag.mkf{display:inline-block;width:20px;height:15px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.12)}.on>.flag.mkf{box-shadow:0 0 0 1px rgba(0,0,0,.16)}.chip:has(>.mkf){display:inline-flex;align-items:center;gap:8px}.fdseg button:has(>.mkf){display:inline-flex;align-items:center;justify-content:center;gap:9px}
 .catbar::after{content:'';position:absolute;left:0;right:0;top:100%;height:14px;pointer-events:none;background:linear-gradient(var(--panel),transparent)}
 @media(max-width:900px){.catbar{top:78px;padding-block:4px 6px}}
-@media(max-width:900px){.ygcats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding:2px 14px 6px}.ygcats::-webkit-scrollbar{display:none}.ygcats .chip{flex:none}}
+@media(max-width:900px){.catrow{overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding:2px 14px 6px;gap:14px}.catrow::-webkit-scrollbar{display:none}.catrow .chips{flex:none;flex-wrap:nowrap}.catrow .chip{flex:none}.catrow .mktsw{order:-1;margin-left:0;padding-right:14px;border-right:1px solid var(--soft)}}
 /* Écrans moyens : menu réduit aux icônes */
 @media(min-width:901px) and (max-width:1240px){
   :root{--side:66px}
@@ -3980,12 +3982,11 @@ const fq = {};   // texte tapé dans « Chercher… »
 const fqApply = el => { const q = norm(el.value); fq[el.dataset.q] = el.value; el.nextElementSibling.querySelectorAll('.fopt').forEach(b => { b.hidden = !!q && !norm(b.textContent).includes(q); }); };
 // Barre au-dessus des cartes : marché ou nombre de cartes à gauche, tri et filtres à droite ; filtres actifs dessous
 const vmodeHTML = cur => `<div class="seg vmode" role="group" aria-label="Versions affichées">${[['stack', 'Une version', 'Chaque carte une fois par extension (ses autres raretés sont sur sa fiche)'], ['all', 'Toutes', 'Une case pour chaque rareté ou finition']].map(([m, t, h]) => `<button type="button" data-m="${m}" class="${cur === m ? 'on' : ''}" aria-pressed="${cur === m}" title="${h}">${VM_ICON[m]}<span>${t}</span></button>`).join('')}</div>`;
-// Icônes des boutons de marché : tous, TCG (globe, comme la ligne « Marché » de la fiche), OCG (torii)
+// Icônes des boutons de marché : tous ; international / TCG, drapeau européen ; Japon / OCG, drapeau japonais (30/12, demande d'Ivan ; avant : globe et torii)
+const mkFlag = m => `<i class="flag mkf" style="background-image:url(data/flag/${/^(jp|asia|ocg)$/.test(m) ? 'ja' : 'eu'}.svg)" aria-hidden="true"></i>`;
 const MK_SVG = p => `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`,
   MK_ALL = MK_SVG('<rect x="4" y="4" width="6.6" height="6.6" rx="1.6"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="1.6"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="1.6"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="1.6"/>'),
-  MK_TCG = MK_SVG('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'),
-  MK_OCG = MK_SVG('<path d="M3 4.5c2.8 1 5.8 1.5 9 1.5s6.200-.5 9-1.5M5 11h14M7.500 6v14M16.500 6v14M12 6v5"/>'),
-  MK_ICO = { all: MK_ALL, intl: MK_TCG, tcg: MK_TCG, asia: MK_OCG, ocg: MK_OCG };
+  MK_ICO = { all: MK_ALL, intl: mkFlag('intl'), tcg: mkFlag('intl'), asia: mkFlag('jp'), ocg: mkFlag('jp') };
 function toolbarHTML(set, n, tot){
   const how = sortOf(set), l = SORTS[set ? 'set' : 'q'], c = fCount(), mk = [['all', 'Tous'], ['intl', 'TCG'], ['asia', 'OCG']];
   const chips = [...Object.entries(xf.f).flatMap(([k, v]) => v.map(x => [k, x, (FL[k + '|' + x] || { t: x }).t])), ...(num(xf.min) != null || num(xf.max) != null ? [['price', '', num(xf.min) == null ? `Jusqu'à ${xf.max} €` : num(xf.max) == null ? `À partir de ${xf.min} €` : `${xf.min} à ${xf.max} €`]] : [])];
@@ -4865,14 +4866,15 @@ function renderSets(){
   $('#main').innerHTML = `<section class="xhead"><div class="gridhead" style="margin:0">
       ${setsGame && !one ? '<button class="btn ghost backsq" id="setsBackG" aria-label="Retour aux jeux" title="Retour aux jeux"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' : ''}<h2 style="margin:0;font-size:22px">${title}</h2>
       ${setsGame ? '' : '<span class="hint">Choisis un jeu pour voir ses extensions</span>'}
-      ${setsGame === 'pkm' ? `<div class="chips mktsw">${[['intl', 'International'], ['jp', 'Japon']].map(([m, l]) => `<button class="chip ${setsMkt === m ? 'on' : ''}" data-mkt="${m}">${l}</button>`).join('')}</div>` : ''}</div></section>
-    ${(h => h && `<div class="catbar">${h}</div>`)(setCatsHTML())}
+      </div></section>
+    ${(h => { const mk = setsGame === 'pkm' ? `<div class="chips mktsw" role="group" aria-label="Marché">${[['intl', 'International'], ['jp', 'Japon']].map(([m, l]) => `<button class="chip ${setsMkt === m ? 'on' : ''}" data-mkt="${m}" aria-pressed="${setsMkt === m}">${mkFlag(m)}${l}</button>`).join('')}</div>` : ''; return h || mk ? `<div class="catbar"><div class="catrow">${h}${mk}</div></div>` : ''; })(setCatsHTML())}
     <section style="padding:${setsGame ? 12 : 20}px 0 80px" id="setsBody">${setsGame ? setsHTML() : gamePickHTML()}</section>`;
   if ($('#setsBackG')) $('#setsBackG').onclick = () => { setsGame = null; renderSets(); window.scrollTo(0, 0); };
-  document.querySelectorAll('.ygcats .chip').forEach(b => b.onclick = () => { setTab[tabKey()] = b.dataset.c; const sx = b.parentElement.scrollLeft; renderSets(); $('.ygcats').scrollLeft = sx;
-    // Bandeau collé en haut : la nouvelle catégorie commence juste dessous, sans remonter tout en haut de la page
-    const y = $('#setsBody').getBoundingClientRect().top + window.scrollY - $('.catbar').offsetHeight - document.querySelector('.topbar').offsetHeight; if (window.scrollY > y) window.scrollTo(0, y); });
-  document.querySelectorAll('.mktsw .chip').forEach(b => b.onclick = () => { setsMkt = b.dataset.mkt; renderSets(); window.scrollTo(0, 0); });
+  document.querySelectorAll('.ygcats .chip').forEach(b => b.onclick = () => { setTab[tabKey()] = b.dataset.c; again(); });
+  // Bandeau collé en haut : la nouvelle liste commence juste dessous, sans remonter tout en haut de la page
+  const again = () => { const row = $('.catrow'), sx = row.scrollLeft; renderSets(); $('.catrow').scrollLeft = sx;
+    const y = $('#setsBody').getBoundingClientRect().top + window.scrollY - $('.catbar').offsetHeight - document.querySelector('.topbar').offsetHeight; if (window.scrollY > y) window.scrollTo(0, y); };
+  document.querySelectorAll('.mktsw .chip').forEach(b => b.onclick = () => { setsMkt = b.dataset.mkt; again(); });
   $('#setsBody').querySelectorAll('.gametile').forEach(b => b.onclick = () => { setsGame = b.dataset.g; renderSets(); window.scrollTo(0, 0); });
   $('#setsBody').querySelectorAll('.settile').forEach(b => b.onclick = () => openSet(b.dataset.g, setOf(b.dataset.g, b.dataset.k)));
   $('#setsBody').querySelectorAll('.bloc').forEach(d => d.addEventListener('toggle', () => { if (d.open) openBlocs.add(d.dataset.b); else openBlocs.delete(d.dataset.b); }));
@@ -7060,7 +7062,7 @@ const fdToggle = (k, v) => { const l = fd.f[k] || []; fd.f[k] = l.includes(v) ? 
 
 function renderFind(){
   const one = siteG() !== 'all'; if (one && fd.g !== siteG()){ if (fd.g) fdReset(); fd.g = siteG(); } fd.g ||= state.findG === 'ygo' ? 'ygo' : 'pkm'; fd.m ||= state.findM === 'jp' ? 'jp' : 'intl';
-  $('#main').innerHTML = `<div class="fdh"><h1 class="ptitle">Recherche</h1>${one ? '' : `<div class="fdseg" role="group" aria-label="Jeu">${['pkm', 'ygo'].map(g => `<button type="button" data-g="${g}" class="${fd.g === g ? 'on' : ''}" aria-pressed="${fd.g === g}">${GAMES[g].label}</button>`).join('')}</div>`}<div class="fdseg" id="fdmk" role="group" aria-label="Marché">${[['intl', 'International'], ['jp', 'Japon']].map(([m, t]) => `<button type="button" data-m="${m}" class="${fd.m === m ? 'on' : ''}" aria-pressed="${fd.m === m}">${t}</button>`).join('')}</div></div>
+  $('#main').innerHTML = `<div class="fdh"><h1 class="ptitle">Recherche</h1>${one ? '' : `<div class="fdseg" role="group" aria-label="Jeu">${['pkm', 'ygo'].map(g => `<button type="button" data-g="${g}" class="${fd.g === g ? 'on' : ''}" aria-pressed="${fd.g === g}">${GAMES[g].label}</button>`).join('')}</div>`}<div class="fdseg" id="fdmk" role="group" aria-label="Marché">${[['intl', 'International'], ['jp', 'Japon']].map(([m, t]) => `<button type="button" data-m="${m}" class="${fd.m === m ? 'on' : ''}" aria-pressed="${fd.m === m}">${mkFlag(m)}${t}</button>`).join('')}</div></div>
     <div class="fdg"><aside id="fdc" aria-label="Filtres"><div class="fhead"><h3>Filtres</h3><button type="button" class="fclr" data-a="clear">Tout effacer</button><button type="button" class="fx" data-a="close" aria-label="Fermer les filtres"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <div class="fbody fadeb"></div><div class="ffoot"><button type="button" class="btn primary" data-a="close"></button></div></aside><section id="fdr" class="wgrid" aria-label="Cartes"></section></div>`;
   $('#fdmk').onclick = e => { const b = e.target.closest('[data-m]'); if (!b || b.dataset.m === fd.m) return; fd.m = state.findM = b.dataset.m; save(); const q = fd.q; fdReset(); fd.q = q; fd.open = {}; fd.more = {}; fd.n = 0; renderFind(); $(`#fdmk [data-m="${fd.m}"]`).focus(); };   // le nom cherché est gardé
