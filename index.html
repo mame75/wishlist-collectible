@@ -2537,6 +2537,8 @@ async function tcgScans(nameEn, prints, lang){
   const rest = prints.filter(p => !own[printKey(p)] && (!yfs(p) || p.ocg));   // extensions françaises : scans déjà cherchés par yfrs.mjs
   return rest.length ? { ...await yugiScans(nameEn, rest, lang), ...own } : own;
 }
+// Ancien numéro nord-américain : scan de ce numéro (BPT-001 = LE, BPT-007 = UE ; signalé par Ivan, 29/12), sinon celui de l'extension et de la rareté
+const naScan = (g, p) => { const f = scanFile(g.files, p.code, p.rarity, 'NA', false, g.text); return f && !/Sample/.test(f) ? f : scanFile(g.files, p.code, p.rarity, 'NA'); };
 async function yugiScans(nameEn, prints, lang){
   const g = await ygoGallery(nameEn); if (!g) return {};
   // Un fichier peut être cité dans la galerie sans avoir été mis en ligne : on essaie la langue de la carte, puis l'anglais
@@ -2544,7 +2546,7 @@ async function yugiScans(nameEn, prints, lang){
   prints.forEach(p => { if (p.link || !p.code) return;
     // impression japonaise : scan « -JP- » de la galerie (même numéro, même rareté)
     const fs = p.ocg ? [scanFile(g.files, p.code, p.rarity, 'JP', p.ea, g.text)].filter(Boolean)
-      : [...new Set([scanFile(g.files, p.code, p.rarity, YP_REGION[lang] || 'EN', p.ea, g.text), /^[A-Z0-9]+-\d+$/i.test(p.code) && !p.ea ? scanFile(g.files, p.code, p.rarity, 'NA') : null, scanFile(g.files, p.code, p.rarity, 'EN', p.ea, g.text)].filter(Boolean))];
+      : [...new Set([scanFile(g.files, p.code, p.rarity, YP_REGION[lang] || 'EN', p.ea, g.text), /^[A-Z0-9]+-\d+$/i.test(p.code) && !p.ea ? naScan(g, p) : null, scanFile(g.files, p.code, p.rarity, 'EN', p.ea, g.text)].filter(Boolean))];
     if (fs.length) want[printKey(p)] = fs; });
   const urls = await fileUrls([...new Set(Object.values(want).flat())]);
   return Object.fromEntries(Object.entries(want).map(([k, fs]) => [k, fs.map(f => urls[f]).find(Boolean)]).filter(([, u]) => u));
