@@ -26,10 +26,10 @@ for (const p of prods.products) (byExp[p.idExpansion] ||= []).push(p);
 const expName = {}, expSim = {}, setNames = {}; for (const [n, l] of Object.entries(printsOf)) for (const x of l) (setNames[x.set] ||= new Set()).add(n);
 for (const [id, list] of Object.entries(byExp)){
   const tally = {};
-  for (const p of list) new Set((printsOf[norm(p.name)] || []).map(x => x.set)).forEach(s => { tally[s] = (tally[s] || 0) + 1; });
+  for (const n of new Set(list.map(p => norm(p.name)))) new Set((printsOf[n] || []).map(x => x.set)).forEach(s => { tally[s] = (tally[s] || 0) + 1; });   // chaque carte une fois, même en plusieurs versions
   // La plus ressemblante, et non celle qui contient le plus de cartes : toutes celles de Rise of Destiny sont aussi dans Dark Revelation Volume 2 (29/12/2026)
   const own = new Set(list.map(p => norm(p.name))), sim = (n, k) => k / (own.size + setNames[n].size - k);
-  const best = Object.entries(tally).filter(([, k]) => k >= Math.max(2, list.length * 0.5)).map(([n, k]) => [n, sim(n, k)]).sort((a, b) => b[1] - a[1] || a[0].length - b[0].length)[0];
+  const best = Object.entries(tally).filter(([, k]) => k >= Math.max(2, own.size * 0.5)).map(([n, k]) => [n, sim(n, k)]).sort((a, b) => b[1] - a[1] || a[0].length - b[0].length)[0];
   if (best){ expName[id] = best[0]; expSim[id] = best[1]; }
 }
 // Plusieurs extensions Cardmarket pour un même nom (japonaise, coréenne, petite promo « 7-Eleven » dont les cartes sont toutes dans Legendary Decks II…) : une seule est l'anglaise.
