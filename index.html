@@ -2604,6 +2604,7 @@ const artNote = a => !a ? '' : a.generic ? ART_NOTE
 // Liste officielle des cartes d'une extension (Yugipedia) : quelles raretés existent en illustration normale et/ou étendue
 async function setArtInfo(setName, ocg){
   if (!setName || BYCODE.has(setName) || (ocg ? false : /promotional card|prize card|subscription bonus/i.test(setName))) return null;   // séries regroupées, promos isolées : pas de liste officielle
+  if (YFS.some(x => x.name === setName)) return null;   // extension française : pas de liste anglaise à demander
   const page = `Set Card Lists:${setName} (${ocg ? 'OCG-JP' : 'TCG-EN'})`;
   const d = await ypData('s', 64, page); if (d) return Object.fromEntries(Object.entries(d).map(([k, [normal, ea]]) => [k, { normal, ea }]));
   return cached(`ysl2:${page}`, async () => {
@@ -2731,7 +2732,7 @@ let ygoDates = null;
 let ocgDP = null; const ocgDates = () => ocgDP ||= fdJson('ygj-d').then(d => OCGD = d).catch(() => { ocgDP = null; return {}; });
 async function getYgoDates(){
   if (ygoDates) return ygoDates;
-  const list = await cached('ysets5', () => Promise.all([API.getJSON('https://db.ygoprodeck.com/api/v7/cardsets.php'), yFixDates()])
+  const list = await cached('ysets6', () => Promise.all([API.getJSON('https://db.ygoprodeck.com/api/v7/cardsets.php'), yFixDates()])
     .then(([r, fx]) => Array.isArray(r) ? r.flatMap(s => { const n = ysn(s.set_name), d = fx[yDec(s.set_name).toLowerCase()] || s.tcg_date || ''; return BYCODE.has(n) ? [[yDec(s.set_name).toLowerCase(), d], [n, d]] : [[n, d]]; }).sort((a, b) => a[1].localeCompare(b[1])) : null)).catch(() => null);
   await YFIX_READY; ygoDates = Object.fromEntries([...(list || []), ...YFS.map(s => [s.name, s.date])]);
   return ygoDates;
@@ -4466,7 +4467,7 @@ async function getHomeSets(){
   const today = new Date().toISOString().slice(0, 10);
   const [ps, ys, series] = await Promise.all([
     cached('home2b:psets', () => API.getJSON('https://api.tcgdex.net/v2/fr/sets')).catch(() => []),
-    cached('home10:ysets', () => Promise.all([API.getJSON('https://db.ygoprodeck.com/api/v7/cardsets.php'), yFixDates()]).then(([r, fx]) => Array.isArray(r)
+    cached('home11:ysets', () => Promise.all([API.getJSON('https://db.ygoprodeck.com/api/v7/cardsets.php'), yFixDates()]).then(([r, fx]) => Array.isArray(r)
       ? r.map(x => ({ ...x, tcg_date: fx[yDec(x.set_name).toLowerCase()] || x.tcg_date })).sort((a, b) => (b.tcg_date || '').localeCompare(a.tcg_date || ''))
           .map(x => ({ name: ysn(x.set_name), code: x.set_code, n: x.num_of_cards, date: x.tcg_date || '', img: x.set_image || null }))
           // Extension regroupée : dates de la première et de la dernière sortie
