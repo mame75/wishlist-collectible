@@ -1,0 +1,24 @@
+name: Produits Cardmarket Yu-Gi-Oh! japonais
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/scripts/cm-ygj.mjs']
+  schedule:
+    - cron: '47 6 * * 2'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node .github/scripts/cm-ygj.mjs
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || (git commit -q -m "Produits Cardmarket Yu-Gi-Oh! japonais" && (git push -q || (git pull -q --rebase && git push -q)))
