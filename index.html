@@ -1727,7 +1727,9 @@ const YSERIES = [
   ['Trials of the Pharaoh', /^Trials of the Pharaoh - /i, 'OPTP']];
 const YGAME = 'Promos des jeux vidéo', YSER = new Map(YSERIES.map(g => [g[0], g[2]]));
 const yDec = n => String(n || '').replace(/&apos;|&#0?39;/g, "'").replace(/&amp;/g, '&');
-const ysn = n => { n = yDec(n); return n.startsWith(LART) ? LART : SJ_RE.test(n) ? SJ : n === 'Yu-Gi-Oh! Advent Calendar' ? n + ' (2019)' : (YSERIES.find(g => g[1].test(n)) || [n])[0]; };
+// Deux vagues d'un même produit réunies sous le nom de Cardmarket (29/12, demande d'Ivan) ; même liste dans trending.mjs. Une ligne à ajouter par produit
+const YMERGE = [["Collector's Tins 2007", /^Collectible Tins 2007 Wave \d$/]], YMN = new Set(YMERGE.map(g => g[0]));
+const ysn = n => { n = yDec(n); const w = YMERGE.find(g => g[1].test(n)); return w ? w[0] : n.startsWith(LART) ? LART : SJ_RE.test(n) ? SJ : n === 'Yu-Gi-Oh! Advent Calendar' ? n + ' (2019)' : (YSERIES.find(g => g[1].test(n)) || [n])[0]; };
 // Nom du produit d'origine d'une carte de ces séries, affiché dans « Extension » sur la fiche (26/12, demande d'Ivan) : « GX Tag Force 2 », « Phantom Darkness Sneak Peek », « ZEXAL Volume 3 »…
 const yOrig = p => !p || !p.from || !YSER.has(p.set) ? '' : yDec(p.from).replace(/^Yu-Gi-Oh! (?!at Home)/i, '').replace(/^Mattel Action Figure promotional cards: /i, 'Mattel ')
   .replace(/^(.+) collaboration cards?$/i, 'Collaboration $1').replace(/ (?:participation|promotional) cards?$/i, '').replace(/EFootball/, 'eFootball').replace(/\bvolume\b/, 'Volume');
@@ -2760,8 +2762,8 @@ let ygoDates = null;
 let ocgDP = null; const ocgDates = () => ocgDP ||= fdJson('ygj-d').then(d => OCGD = d).catch(() => { ocgDP = null; return {}; });
 async function getYgoDates(){
   if (ygoDates) return ygoDates;
-  const list = await cached('ysets6', () => Promise.all([API.getJSON('https://db.ygoprodeck.com/api/v7/cardsets.php'), yFixDates()])
-    .then(([r, fx]) => Array.isArray(r) ? r.flatMap(s => { const n = ysn(s.set_name), d = fx[yDec(s.set_name).toLowerCase()] || s.tcg_date || ''; return BYCODE.has(n) ? [[yDec(s.set_name).toLowerCase(), d], [n, d]] : [[n, d]]; }).sort((a, b) => a[1].localeCompare(b[1])) : null)).catch(() => null);
+  const list = await cached('ysets7', () => Promise.all([API.getJSON('https://db.ygoprodeck.com/api/v7/cardsets.php'), yFixDates()])
+    .then(([r, fx]) => Array.isArray(r) ? r.flatMap(s => { const n = ysn(s.set_name), d = fx[yDec(s.set_name).toLowerCase()] || s.tcg_date || ''; return BYCODE.has(n) ? [[yDec(s.set_name).toLowerCase(), d], [n, d]] : [[n, d]]; }).sort((a, b) => a[1].localeCompare(b[1])).filter((x, i, l) => !YMN.has(x[0]) || l.findIndex(y => y[0] === x[0]) === i) : null)).catch(() => null);   // vagues réunies : date de la première
   await YFIX_READY; ygoDates = Object.fromEntries([...(list || []), ...YFS.map(s => [s.name, s.date])]);
   return ygoDates;
 }
@@ -4500,11 +4502,11 @@ async function getHomeSets(){
   const today = new Date().toISOString().slice(0, 10);
   const [ps, ys, series] = await Promise.all([
     cached('home2b:psets', () => API.getJSON('https://api.tcgdex.net/v2/fr/sets')).catch(() => []),
-    cached('home11:ysets', () => Promise.all([API.getJSON('https://db.ygoprodeck.com/api/v7/cardsets.php'), yFixDates()]).then(([r, fx]) => Array.isArray(r)
+    cached('home12:ysets', () => Promise.all([API.getJSON('https://db.ygoprodeck.com/api/v7/cardsets.php'), yFixDates()]).then(([r, fx]) => Array.isArray(r)
       ? r.map(x => ({ ...x, tcg_date: fx[yDec(x.set_name).toLowerCase()] || x.tcg_date })).sort((a, b) => (b.tcg_date || '').localeCompare(a.tcg_date || ''))
           .map(x => ({ name: ysn(x.set_name), code: x.set_code, n: x.num_of_cards, date: x.tcg_date || '', img: x.set_image || null }))
           // Extension regroupée : dates de la première et de la dernière sortie
-          .filter((x, i, l) => { const j = l.findIndex(y => y.name === x.name); if (j === i){ if (x.name === SJ) Object.assign(x, { code: 'JUMP', img: null }); if (YSER.has(x.name)) Object.assign(x, { code: YSER.get(x.name), img: null }); return true; } if (BYCODE.has(x.name) && x.date) l[j].date0 = x.date; return false; }) : [])).catch(() => []),
+          .filter((x, i, l) => { const j = l.findIndex(y => y.name === x.name); if (j === i){ if (x.name === SJ) Object.assign(x, { code: 'JUMP', img: null }); if (YSER.has(x.name)) Object.assign(x, { code: YSER.get(x.name), img: null }); return true; } if (BYCODE.has(x.name) && x.date) l[j].date0 = x.date; else if (YMN.has(x.name) && x.date) Object.assign(l[j], { date: x.date, img: x.img || l[j].img }); return false; }) : [])).catch(() => []),
     cached('home4b:pseries', async () => { const l = await API.getJSON('https://api.tcgdex.net/v2/fr/series');
       return (await Promise.all((l || []).filter(s => s.id !== 'tcgp').map(s => API.getJSON(`https://api.tcgdex.net/v2/fr/series/${encodeURIComponent(s.id)}`).catch(() => null)))).filter(Boolean)
         .map(s => ({ id: s.id, name: s.name, logo: s.logo ? s.logo + '.png' : '', date: s.releaseDate || '', sets: (s.sets || []).map(x => ({ id: x.id, name: x.name, n: x.cardCount && (x.cardCount.total || x.cardCount.official), img: x.logo ? x.logo + '.png' : '' })) })); }).catch(() => [])

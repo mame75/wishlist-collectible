@@ -362,7 +362,8 @@ try {
   // Carte montrée sur la tuile d'une série
   const COVER = { 'Avant-premières (Sneak Peek)': 'SP2-EN002', 'Promos des mangas': 'YG01-EN001', 'Promos des jeux vidéo': 'DDS-001', 'Figurines Mattel': 'MF02-EN003', "McDonald's": 'MP1-002',
     Collaborations: 'NKC1-EN002', 'Pharaoh Tour': 'PT03-EN002', Sweepstakes: 'SBPR-EN003', 'Trials of the Pharaoh': 'OPTP-EN002' };
-  const grp = n => n.startsWith(LART) ? LART : SJ_RE.test(n) ? SJ : n === 'Yu-Gi-Oh! Advent Calendar' ? n + ' (2019)' : (YGRP.find(g => g[1].test(n)) || [n])[0];
+  const YMERGE = [["Collector's Tins 2007", /^Collectible Tins 2007 Wave \d$/]];   // vagues réunies (29/12, demande d'Ivan)
+  const grp = n => YMERGE.some(g => g[1].test(n)) ? YMERGE.find(g => g[1].test(n))[0] : n.startsWith(LART) ? LART : SJ_RE.test(n) ? SJ : n === 'Yu-Gi-Oh! Advent Calendar' ? n + ' (2019)' : (YGRP.find(g => g[1].test(n)) || [n])[0];
   const byNum = new Set([LART, SJ, ...YGRP.map(g => g[0])]);
   // Jeux vidéo : PCK-001 et PCK-E001 sont le même numéro (codes régionaux)
   const slot = (n, code) => n === 'Promos des jeux vidéo' ? String(code).replace(/-(?:EN|E)(?=\d)/, '-') : code;
