@@ -21,6 +21,9 @@ function label(name){ const t = [...name.matchAll(/\(([^)]*)\)/g)].map(m => m[1]
     else if (/^(?:New|Reprint) Artwork$/i.test(x)){ key.push('new'); full.push('Nouvelle illustration'); short.push('ill. 2'); }
     else if ((m = x.match(/^(\d+)(?:st|nd|rd|th) Art$/i))){ key.push('art' + m[1]); full.push(`${m[1]}${m[1] === '1' ? 're' : 'e'} illustration`); short.push(`ill. ${m[1]}`); }
     else if ((m = x.match(/^(?:Version )?([A-D]|\d)$/))){ key.push('v' + m[1].toLowerCase()); full.push('Illustration ' + m[1]); short.push('ill. ' + m[1]); }
+    else if (/^HERO Art$/i.test(x)){ key.push('hero'); full.push('Illustration HÉROS'); short.push('HÉROS'); }
+    else if (/^New Art$/i.test(x)){ key.push('new'); full.push('Nouvelle illustration'); short.push('ill. 2'); }
+    else if (/^Arkana$/i.test(x)){ key.push('arkana'); full.push('Arkana'); short.push('Arkana'); }
     else if (/^Stamp$/i.test(x)){ key.push('stamp'); full.push('Tampon'); short.push('tampon'); }
     else return undefined; }   // mention inconnue : on ne devine pas
   return { key: key.join('-'), full: full.join(' · '), short: short.filter(Boolean).join(' ') }; }

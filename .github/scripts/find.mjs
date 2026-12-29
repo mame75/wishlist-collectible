@@ -127,6 +127,9 @@ try {
   // Tirages d'une même extension et rééditions (data/yreg.json) : prix sous « LOB~ » et « LOB~25 », car LOB-EN005 existe dans les deux
   for (const s of Object.values(YR)) for (const l of Object.values(s.c)) for (const [code, r, cm] of l){ const g = cm ? guide('ygo', cm) : null, p = best(g); if (!(p > 0)) continue; const c = code.slice(s.ab.length + 1), ev = evo(g[0], g[1]), ab = s.px;
     ((out[ab] ||= {})[c] ||= []).push(pr(norm(r)), r2(p)); n++; if (ev) ((evol[ab] ||= {})[c] ||= []).push(pr(norm(r)), ev); }
+  // Couleurs et illustrations d'un même numéro (data/yalt.json) : prix sous « RA03~vb »
+  for (const [k, l] of Object.entries(await load('data/yalt.json', {}))) for (const [alt, , , cm] of l){ if (!alt || !cm) continue; const g = guide('ygo', cm), p = best(g), [code, r] = k.split('|'), i = code.indexOf('-'), ab = code.slice(0, i) + '~' + alt, c = code.slice(i + 1); if (!(p > 0)) continue; const ev = evo(g[0], g[1]);
+    ((out[ab] ||= {})[c] ||= []).push(pr(r), r2(p)); n++; if (ev) ((evol[ab] ||= {})[c] ||= []).push(pr(r), ev); }
   await writeFile('data/find/ygo-p.json', JSON.stringify({ rar: pr.list(), p: out })); await writeFile('data/find/ygo-t.json', JSON.stringify({ rar: pr.list(), p: evol }));
   console.log('Yu-Gi-Oh! :', cards.length, 'cartes ·', n, 'prix · français', frName.size, '· FX', FX);
 } catch (e){ console.log('Yu-Gi-Oh! :', e); }

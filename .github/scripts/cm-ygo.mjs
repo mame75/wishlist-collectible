@@ -131,6 +131,9 @@ for (const [id, list] of Object.entries(byExp)){
     byCm.forEach((p, i) => put(byTp[i].code, byTp[i].key, p)); stats.paired += ps.length;
   }
 }
+// CardTrader connaît le produit exact (n° TCGplayer) : il passe avant l'appariement par prix, comme sur la fiche
+{ const CT = {}, ids = new Map(prods.products.map(p => [p.idProduct, p])); for (const f of await readdir('data/ct/ygo').catch(() => [])) Object.assign(CT, JSON.parse(await readFile('data/ct/ygo/' + f, 'utf8')));
+  for (const f of await readdir('data/tcgp').catch(() => [])) for (const [k, t] of Object.entries(JSON.parse(await readFile('data/tcgp/' + f, 'utf8')))){ const p = ids.get(Number([].concat(CT[t] || [])[0])), c = k.split('|')[0], old = (out[c.split('-')[0]] || {})[k]; if (p && old && old[4] !== p.idProduct){ put(c, k, p); stats.ct = (stats.ct || 0) + 1; } } }
 for (const p of prods.products) if (MAN[p.idProduct]) put(MAN[p.idProduct].split('|')[0], MAN[p.idProduct], p);
 // Contrôle : promos encore sans produit
 { const miss = Object.values(printsOf).flat().filter(x => ser(x.set) && !Object.keys(out[x.code.split('-')[0]] || {}).some(k => k.startsWith(x.code + '|'))).map(x => x.code);
