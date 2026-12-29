@@ -1,0 +1,7 @@
+// Dates par région sur Yugipedia pour une liste d'extensions (contrôle avec Cardmarket, 29/12/2026)
+import { readFile } from 'node:fs/promises';
+const UA = 'WishlistCollectible/1.0 (https://github.com/mame75/wishlist-collectible)', L = JSON.parse(await readFile('.github/scripts/dates-probe.json', 'utf8'));
+for (let i = 0; i < L.length; i += 50){ if (i) await new Promise(r => setTimeout(r, 2500)); const l = L.slice(i, i + 50);
+  const r = await fetch('https://yugipedia.com/api.php', { method: 'POST', headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', prop: 'revisions', rvprop: 'content', rvslots: 'main', redirects: '1', titles: l.join('|') }) });
+  if (!r.ok){ console.log('refus', r.status); process.exit(1); } const q = (await r.json()).query, to = {}; [...(q.normalized || []), ...(q.redirects || [])].forEach(x => { to[x.from] = x.to; }); const pg = Object.fromEntries((q.pages || []).map(p => [p.title, p.revisions?.[0].slots.main.content || '']));
+  for (const n of l){ let t = n; for (let k = 0; k < 4 && to[t]; k++) t = to[t]; console.log('@@' + n + '|' + (t === n ? '' : t) + '|' + [...(pg[t] || '').matchAll(/^\s*\|\s*(en|na|eu|oc|ae|fr|fc|de|it|sp|pt)_release_date\s*=\s*([^<\n]*)/gim)].map(m => m[1] + '=' + m[2].trim()).filter(x => !x.endsWith('=')).join(' ; ')); } }
