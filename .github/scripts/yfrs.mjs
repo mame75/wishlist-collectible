@@ -1,0 +1,34 @@
+// Extensions Yu-Gi-Oh! dont les cartes françaises portent un autre sigle que les anglaises (LOB → LDD…) : extensions à part (29/12/2026, idée d'Ivan ; même découpage que Cardmarket).
+// → data/yfrs.json : { sigle: { name, base (extension anglaise), date, cover, c: { id YGOPRODeck: [[code, rareté, produit Cardmarket, scan Yugipedia]] } } }, tirage d'Europe (F) puis du Canada (C)
+// Numéros et raretés : listes Yugipedia « Set Card Lists:… (TCG-FR) » et « (TCG-FC) » ; prix : catalogue public de Cardmarket. À lancer à la main (listes figées depuis 2003).
+import { readFile, readdir, writeFile } from 'node:fs/promises';
+const UA = 'WishlistCollectible/1.0 (https://github.com/mame75/wishlist-collectible)', wait = ms => new Promise(r => setTimeout(r, ms));
+const SETS = [ // sigle, nom français, extension anglaise, page Yugipedia, extension Cardmarket, date (Europe)
+  ['LDD', 'La Légende du Dragon Blanc aux Yeux Bleus', 'Legend of Blue Eyes White Dragon', 'Legend of Blue Eyes White Dragon', 4410, '2003-03', 'Blue-Eyes White Dragon'] ];
+const RAR = { c: 'Common', r: 'Rare', sr: 'Super Rare', ur: 'Ultra Rare', scr: 'Secret Rare', sp: 'Short Print', ssp: 'Super Short Print', utr: 'Ultimate Rare', n: 'Common', nr: 'Normal Rare' };
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\(.*?\)$/, '').replace(/[^a-z0-9]/g, '');
+const yp = async t => { const r = await fetch('https://yugipedia.com/api.php', { method: 'POST', headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', prop: 'revisions', rvprop: 'content', rvslots: 'main', redirects: '1', titles: t.join('|') }) });
+  if (!r.ok){ console.log('refus Yugipedia', r.status); process.exit(1); } return Object.fromEntries(((await r.json()).query.pages || []).map(p => [p.title, p.revisions?.[0].slots.main.content || ''])); };
+const read = t => { const out = []; let def = []; for (const line of String(t).split('\n')){ if (/^\{\{Set list/i.test(line)){ const m = line.match(/rarities=([^|]*)/); def = m ? m[1].split(',').map(s => s.trim()).filter(Boolean) : []; continue; }
+  const a = line.split('//')[0].split(';').map(s => s.trim()); if (a.length < 2 || !/^[A-Z0-9]+-[A-Z]*\d+/i.test(a[0])) continue; out.push([a[0].toUpperCase(), a[1], (a[2] ? a[2].split(',').map(s => s.trim()).filter(Boolean) : def)]); } return out; };
+const find = JSON.parse(await readFile('data/find/ygo.json', 'utf8')), ids = new Map(find.c.map(c => [norm(c[1]), c[0]])), names = new Map(find.c.map(c => [c[0], c[1]]));
+const G = {}; for (const f of await readdir('data/yp/c')) Object.assign(G, JSON.parse(await readFile('data/yp/c/' + f, 'utf8')));
+const cat = await (await fetch('https://downloads.s3.cardmarket.com/productCatalog/productList/products_singles_3.json', { headers: { 'User-Agent': UA } })).json();
+const out = {};
+for (const [ab, name, base, page, exp, date, cov] of SETS){
+  const T = ['FR', 'FC'].map(r => `Set Card Lists:${page} (TCG-${r})`), P = await yp(T); await wait(2000);
+  const L = T.map(t => read(P[t] || '')); console.log(ab, 'Europe', L[0].length, 'Canada', L[1].length, JSON.stringify(L[0][0]), JSON.stringify(L[1][0]));
+  const prod = {}; cat.products.filter(p => p.idExpansion === exp).forEach(p => (prod[norm(p.name)] ||= []).push(p.idProduct)); Object.values(prod).forEach(l => l.sort((a, b) => a - b));
+  const all = Object.values(prod).flat(), inBoth = new Set(L[0].map(x => norm(x[1]))); console.log('  produits', all.length, 'noms', Object.keys(prod).length);
+  // Cardmarket : V.1 = Europe (F), V.2 = Canada (C), n° de produit croissants (vérifié sur le Magicien Sombre, pages enregistrées par Ivan)
+  const eur = []; for (const [, n] of L[0]){ const l = prod[norm(n)]; if (l && l.length === 2) eur.push(l[0]); } const top = Math.max(...eur);
+  const S = out[ab] = { name, base, date, cover: '', c: {} }, miss = [], noP = [], noS = []; let nb = 0;
+  L.forEach((l, k) => l.forEach(([code, n, rr]) => { const id = ids.get(norm(n)); if (!id){ miss.push(code + ' ' + n); return; }
+    const l2 = prod[norm(n)] || [], cm = l2.length === 2 ? l2[k] : l2.length === 1 && (k ? l2[0] > top || !inBoth.has(norm(n)) : l2[0] <= top) ? l2[0] : 0; if (!cm) noP.push(`${code} ${n} ${l2}`);
+    const f = ((G[names.get(id)] || {}).f || []).filter(x => !/-NC\b|artwork/i.test(x)), rg = k ? 'FC' : 'FR', pick = r => f.filter(x => x.includes(`-${ab}-${r}-`)).sort((a, b) => /-1E\b/.test(b) - /-1E\b/.test(a))[0];
+    const own = pick(rg), im = own || pick(k ? 'FR' : 'FC') || 0; if (!own) noS.push(code + (im ? ' (autre tirage)' : ' (aucun)'));
+    for (const r of rr){ const R = RAR[r.toLowerCase()] || r; (S.c[id] ||= []).push([code, R, cm, im]); nb++; } if (!S.cover && n === cov) S.cover = im; }));
+  console.log('  cartes', Object.keys(S.c).length, 'versions', nb, '\n  sans carte', miss.join(' | '), '\n  sans produit', noP.join(' | '), '\n  sans scan à eux', noS.length, noS.join(' | '));
+  const used = new Set(Object.values(S.c).flat().map(x => x[2])); console.log('  produits non utilisés', all.filter(p => !used.has(p)).map(p => p + ' ' + cat.products.find(x => x.idProduct === p).name).join(' | '));
+}
+await writeFile('data/yfrs.json', JSON.stringify(out));
