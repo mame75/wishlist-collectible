@@ -369,7 +369,7 @@ try {
   const sets = {};
   // Cartes oubliées par YGOPRODeck (data/ymiss.json) : comptées dans leur extension
   { const M = JSON.parse(await readFile('data/ymiss.json', 'utf8').catch(() => '{}')), by = new Map(((all && all.data) || []).map(c => [String(c.id), c]));
-    for (const [n, m] of Object.entries(M)) for (const [id, l] of Object.entries(m)){ const c = by.get(id); if (c && !(c.card_sets || []).some(q => q.set_code === l[0][0])) (c.card_sets ||= []).push({ set_name: n, set_code: l[0][0], set_rarity: l[0][1] }); } }
+    for (const [n, m] of Object.entries(M)) for (const [id, l] of Object.entries(m)){ const c = by.get(id); if (c && !(c.card_sets || []).some(q => q.set_name.replace(/&apos;|&#0?39;/g, "'").replace(/&amp;/g, '&') === n && q.set_code === l[0][0])) (c.card_sets ||= []).push({ set_name: n, set_code: l[0][0], set_rarity: l[0][1] }); } }
   for (const c of (all && all.data) || []) for (const s of c.card_sets || []){ const n0 = String(s.set_name).replace(/&apos;|&#0?39;/g, "'").replace(/&amp;/g, '&'), n = grp(n0), e = sets[n] ||= { ids: new Set(), nums: new Set(), code: '~', id: 0 };
     if (n !== String(s.set_name)) e.ids_ = true;   // nom différent dans l'API (regroupé, ou apostrophe encodée qu'elle refuse) : la page demande les cartes par numéro
     e.ids.add(c.id); e.nums.add(c.id + '|' + slot(n, s.set_code)); if (s.set_code === COVER[n]) e.cov = c.id; if (String(s.set_code) < e.code){ e.code = String(s.set_code); e.id = c.id; } }

@@ -98,7 +98,7 @@ try {
   const YF = await load('data/yfrs.json', {}), byId = new Map(A.data.map(c => [String(c.id), c]));
   for (const s of Object.values(YF)) for (const [id, l] of Object.entries(s.c)){ const c = byId.get(id); if (c) (c.card_sets ||= []).push(...l.map(x => ({ set_name: s.name, set_code: x[0], set_rarity: x[1] }))); }
   // Cartes oubliées par YGOPRODeck dans une extension (Duelist's Advance…) : data/ymiss.json
-  for (const [n, s] of Object.entries(await load('data/ymiss.json', {}))) for (const [id, l] of Object.entries(s)){ const c = byId.get(id); if (c) for (const x of l) if (!(c.card_sets || []).some(q => q.set_code === x[0] && q.set_rarity === x[1])) (c.card_sets ||= []).push({ set_name: n, set_code: x[0], set_rarity: x[1] }); }
+  for (const [n, s] of Object.entries(await load('data/ymiss.json', {}))) for (const [id, l] of Object.entries(s)){ const c = byId.get(id); if (c) for (const x of l) if (!(c.card_sets || []).some(q => dec(q.set_name) === n && q.set_code === x[0] && q.set_rarity === x[1])) (c.card_sets ||= []).push({ set_name: n, set_code: x[0], set_rarity: x[1] }); }
   for (const c of A.data){ if (!(c.card_sets || []).length) continue;
     const pr = c.card_sets.map(s => { const n = dec(s.set_name), L = /promotional card|prize card|subscription bonus/i.test(n) ? null : ((S[shard(`Set Card Lists:${n} (TCG-EN)`)] || {})[`Set Card Lists:${n} (TCG-EN)`] || {})[s.set_code], r = norm(s.set_rarity);
       const ea = L && (L[1] || []).includes(r) ? ((L[0] || []).includes(r) ? 2 : 1) : 0; return [sets(s.set_name), s.set_code, rar(s.set_rarity), ...(ea ? [ea] : [])]; });
