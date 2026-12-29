@@ -2998,7 +2998,7 @@ const symHTML = (sid, name) => {
 // Extension : son symbole seul quand on l'a (nom en info-bulle), sinon son nom
 const setLabel = (sid, name) => symHTML(sid, name) || esc(name || '');
 // Yu-Gi-Oh! : pas d'icônes d'extension, on affiche le sigle du code d'impression (« MAMS-EN050 » → MAMS), nom complet en infobulle
-const ygoAbbr = (code, name) => { const a = (String(code || '').match(/^([A-Z0-9]{2,6})-/i) || [])[1];
+const ygoAbbr = (code, name) => { const a = (String(code || '').match(/^([A-Z0-9]{2,6})(?:-|$)/i) || [])[1];   // « YAC1 », « V3 » : premières séries et styles manga japonais, sans numéro
   return a ? `<span class="sabbr" title="${esc(setTitle(name))}">${esc(yAb(a.toUpperCase(), name))}</span>` : esc(yFr(name)); };
 
 /* ========= Raretés Pokémon : nom français corrigé et icône (Poképédia, page « Rareté », data/rar) =========
