@@ -132,12 +132,30 @@ def cost(o, px, off):
     if len(v) < 2: return 0
     m = sum(a - b for a, b in v) / len(v); return sum(min(abs(a - b - m), 2.2) ** 1.3 for a, b in v)
 SAFE = lambda a, b: ck(a) < ck(b) and (ck(a) <= 55 or b[0] == 'hgr' or a[0] == b[0] or a[0] in ('utr', 'cr') and b[0] in ('utr', 'escr') and not a[1] and not b[1])   # Collector's, Ultimate, Extra Secret : page Cardmarket de RC04 (Ivan, 29/12/2026)
-def solve(items, e):
+# Original Artwork Collection (YAC1), styles manga : 60 photos Cardmarket (Ivan, 29/12/2026), V1/V2 = noir et blanc, V3/V4 = couleur, dans toutes les cartes.
+# Trois ordres de création, reconnus à la suite des raretés CardTrader (celle de Zoa V3 y est fausse)
+MB, MC = 'MangaStyle-Monochrome', 'MangaStyle-Color'
+MANGA = {'uuss': [('ur', MB), ('ur', MC), ('scr', MB), ('scr', MC)], 'ssuu': [('scr', MC), ('scr', MB), ('ur', MC), ('ur', MB)], 'usus': [('ur', MB), ('scr', MB), ('ur', MC), ('scr', MC)]}
+if 914105 in O: O[914105] = ['Ultra Rare', '', 'Ultra Rare']
+# Quarter Century Art Collection : un bloc de numéros par rareté, puis illustration de base, AA, AA2… dans l'ordre (vérifié sur les photos : Dragon Blanc, Dragon Noir, Magicienne, Dragon Chevalier)
+QCAC = lambda q: 'base' if q < 813246 else 'scr' if q < 813503 else 'qcscr'
+def known(g, l, ps):
+    if g == 'YAC1' and len(l) == len(ps) == 4 and all(x[2].startswith('Manga') for x in l):
+        o = MANGA.get(''.join((ctkey(q) or ('?', ''))[0][0] for q in ps)); by = dict(zip(o or [], ps)); return {x: by[kk(x)] for x in l if kk(x) in by}
+    if g == 'QCAC':
+        r = {}
+        for x in l:
+            b = x[1] if x[1] in ('scr', 'qcscr') else 'base'; w = [q for q in ps if QCAC(q) == b]; i = 0 if not x[2] else int(x[2][2:] or 1)
+            if i < len(w): r[x] = w[i]
+        return r
+def solve(items, e, g=''):
     by, out, why, rows = collections.defaultdict(list), {}, collections.Counter(), []
     for p in E[e]: by[nz(p[1])].append(p[0])
     for n, l in items.items():
         ps = sorted(by.get(n, [])); l = sorted(l, key=lambda x: ck(kk(x)))
         if not ps: why['absente de Cardmarket'] += len(l); continue
+        kn = known(g, l, ps)
+        if kn: out.update({(x, n): q for x, q in kn.items()}); why['vérifiées sur photos'] += len(kn); why['nombre différent'] += len(l) - len(kn); continue
         c = [ctkey(q) for q in ps]
         if all(c):
             z = {x: w[0] for x in l for w in [[q for q, k in zip(ps, c) if k == kk(x)]] if len(w) == 1}
@@ -190,7 +208,7 @@ def solve(items, e):
     return out, why, amb
 R, W, AMB = collections.defaultdict(dict), collections.Counter(), []
 for g in M:
-    out, why, amb = solve(Q[g], M[g][0]); W.update(why)
+    out, why, amb = solve(Q[g], M[g][0], g); W.update(why)
     if amb: AMB.append(f"{g} {amb[0][0][0]}/{amb[0][1][0]}")
     for (x, n), q in out.items(): c = NM[x].split('|')[0]; R[g.split(':')[0].upper()][NM[x] + ('@' + FULL[n] if len(CARDS[c]) > 1 else '')] = q
 n = sum(map(len, R.values()))

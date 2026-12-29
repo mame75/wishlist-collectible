@@ -76,7 +76,7 @@ const CJK = /[\u3040-\u30ff\u3400-\u9fff]/, G = await dir('data/cmpg'), guide = 
   console.log('Pokémon japonais :', c.length, 'cartes ·', sets.length, 'extensions ·', st.px, 'prix ·', st.img, 'visuels · encore en japonais', st.ja, '· noms ajoutés', Object.values(names).reduce((n, o) => n + Object.keys(o).length, 0)); }
 
 // Illustrations alternatives et anciennes maquettes : mêmes versions que OALT dans index.html (29/12/2026, demande d'Ivan)
-const VA = /^(?:AA[2-5]?|MangaStyle-(?:Monochrome|Color)|OriginalLayout|S[13])$/, VF = /-(?:AA\d?|MangaStyle-\w+|OriginalLayout|S\d)\./;
+const VA = /^(?:AA[2-6]?|MangaStyle-(?:Monochrome|Color)|OriginalLayout|S[13])$/, VF = /-(?:AA\d?|MangaStyle-\w+|OriginalLayout|S\d)\./;
 /* ---- Yu-Gi-Oh! OCG : mêmes lignes et mêmes fichiers que ocgPrints ---- */
 { const get = async u => { for (let i = 0; i < 4; i++){ try { const r = await fetch(u); if (r.ok) return await r.json(); } catch {} await new Promise(r => setTimeout(r, 2000 * (i + 1))); } return null; };
   const Y = 'https://db.ygoprodeck.com/api/v7/cardinfo.php', A = await get(Y), F = await get(Y + '?language=fr'); if (!A || !A.data || A.data.length < 10000) throw new Error('liste YGOPRODeck incomplète');
