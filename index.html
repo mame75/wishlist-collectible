@@ -389,8 +389,8 @@ label.l{font-size:12px;font-weight:800;color:var(--muted);display:block;margin-b
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Symbole d'extension devant son nom (fond clair : les symboles noirs restent lisibles en thème sombre) */
-.sicon{height:1.6em;width:auto;max-width:3.2em;object-fit:contain;vertical-align:middle;margin-right:6px;
-  filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)}
+.sicon{height:1.45em;width:auto;max-width:3.2em;object-fit:contain;vertical-align:middle;margin-right:6px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}   /* sans contour blanc, légère ombre (30/12, demande d'Ivan) */
+.on .sicon.mono,.got .sicon.mono{filter:brightness(0)}
 .sabbr{display:inline-block;vertical-align:middle;margin-right:6px;padding:1px 5px;border-radius:4px;background:#f2f2f4;color:#111;font-weight:800;font-size:.74em;letter-spacing:.05em;line-height:1.35}
 .ricon{height:1.15em;width:auto;max-width:3em;object-fit:contain;vertical-align:middle;margin:0 5px 0 2px;
   filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)}
@@ -573,7 +573,7 @@ nav button.on{box-shadow:none;background:#23262e}
 .reppanel .ed.mini .img{border-radius:10px;overflow:hidden}
 .reppanel .ed.mini.on .img{outline:2px solid var(--accent);outline-offset:2px}
 .edsym{position:absolute;z-index:3;left:10px;bottom:13px;display:flex;max-width:calc(100% - 20px);align-items:center;pointer-events:none}   /* sans fond : icône seule et ombre légère */
-.edsym .sicon{height:20px;width:auto;max-width:48px;margin:0;filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff) drop-shadow(0 1px 3px rgba(0,0,0,.65))}
+.edsym .sicon{height:20px;width:auto;max-width:48px;margin:0;filter:drop-shadow(0 0 1px rgba(0,0,0,.75)) drop-shadow(0 1px 3px rgba(0,0,0,.8))}
 .edsab{font-size:11.5px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 3px;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 4px rgba(0,0,0,.9)}
 .wantkv dd{min-height:34px}
 .wantkv .lpick{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin:0}
@@ -790,6 +790,7 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 /* Catégories de la page Extensions : collées sous la barre de recherche pendant le défilement (30/12, demande d'Ivan) */
 .catbar{position:sticky;top:88px;z-index:14;margin:0 calc(-1*var(--pad));padding:8px var(--pad) 12px;background:var(--panel)}.catbar .ygcats{margin-top:0}
 .catrow{display:flex;align-items:flex-start;gap:8px 18px}.catrow .ygcats{flex:1 1 auto}.catrow .mktsw{flex:none}
+.flag.jpb{width:27px;height:19px;border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 2px 7px rgba(0,0,0,.6)}
 .flag.mkf{display:inline-block;width:20px;height:15px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.12)}.on>.flag.mkf{box-shadow:0 0 0 1px rgba(0,0,0,.16)}.chip:has(>.mkf){display:inline-flex;align-items:center;gap:8px}.fdseg button:has(>.mkf){display:inline-flex;align-items:center;justify-content:center;gap:9px}
 .catbar::after{content:'';position:absolute;left:0;right:0;top:100%;height:14px;pointer-events:none;background:linear-gradient(var(--panel),transparent)}
 @media(max-width:900px){.catbar{top:78px;padding-block:4px 6px}}
@@ -3003,7 +3004,7 @@ async function computeMaster(x, briefs, onDone){
 }
 const pkSid = c => !c || c.game === 'ygo' || c.manual || !c.id || /^tcgpj-/.test(c.id) ? null : String(c.id).slice(0, String(c.id).lastIndexOf('-'));
 // Symboles des extensions japonaises (Pokécardex, data/symjp) : par l'id TCGdex japonais ou le sigle du nom TCGplayer (« M6a: … »)
-let SYMJP = {};
+let SYMJP = {}, SYMC = null; fetch('data/symc.json').then(r => r.ok ? r.json() : null).then(j => { SYMC = j; }).catch(() => {});
 fetch('data/symjp.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : {}).then(j => { SYMJP = j || {}; try { render(); } catch (e){} }).catch(() => {});
 const INTL_NOJP = new Set(['jumbo', 'xya', 'base1', 'wp', 'rc', '2022swsh', '2023sv']);
 const jpKey = s => String(s || '').toLowerCase().replace(/\+$/, 'p').replace(/[^a-z0-9]/g, '');
@@ -3037,7 +3038,9 @@ const symHTML = (sid, name) => {
     if (tw){ src = `data/sym/${encodeURIComponent(tw)}.png`; const base = JA_SET_EN[jpKey(sid)] || t.replace(JP_SUFFIX, '');
       // édition japonaise (extension TCGdex japonaise, ou nom en « … JP ») ; sinon version TCG (Cardmarket) de la même extension
       t = (sid && !SYM[sid]) || JP_SUFFIX.test(t) ? `${base} JP` : base; } }
-  return src ? `<img class="sicon" src="${src}" alt="${esc(t)}" title="${esc(t)}" loading="lazy" onerror="this.remove()">` : ''; };
+  // Version sans contour blanc (30/12, demande d'Ivan : symclean.py, data/symc et data/symjpc) ; à défaut, l'image d'origine
+  if (!src) return ''; const jp = src.startsWith('data/symjp/'), k = decodeURIComponent(src.split('/').pop().slice(0, -4)), mono = ((SYMC || {})[jp ? 'symjp' : 'sym'] || []).includes(k);
+  return `<img class="sicon${mono ? ' mono' : ''}" src="${src.replace(/^data\/(sym|symjp)\//, 'data/$1c/')}" alt="${esc(t)}" title="${esc(t)}" loading="lazy" data-o="${src}" onerror="if(this.dataset.o){this.src=this.dataset.o;delete this.dataset.o}else this.remove()">`; };
 // Extension : son symbole seul quand on l'a (nom en info-bulle), sinon son nom
 const setLabel = (sid, name) => symHTML(sid, name) || esc(name || '');
 // Yu-Gi-Oh! : pas d'icônes d'extension, on affiche le sigle du code d'impression (« MAMS-EN050 » → MAMS), nom complet en infobulle
@@ -3984,6 +3987,8 @@ const fqApply = el => { const q = norm(el.value); fq[el.dataset.q] = el.value; e
 const vmodeHTML = cur => `<div class="seg vmode" role="group" aria-label="Versions affichées">${[['stack', 'Une version', 'Chaque carte une fois par extension (ses autres raretés sont sur sa fiche)'], ['all', 'Toutes', 'Une case pour chaque rareté ou finition']].map(([m, t, h]) => `<button type="button" data-m="${m}" class="${cur === m ? 'on' : ''}" aria-pressed="${cur === m}" title="${h}">${VM_ICON[m]}<span>${t}</span></button>`).join('')}</div>`;
 // Icônes des boutons de marché : tous ; international / TCG, drapeau européen ; Japon / OCG, drapeau japonais (30/12, demande d'Ivan ; avant : globe et torii)
 const mkFlag = m => `<i class="flag mkf" style="background-image:url(data/flag/${/^(jp|asia|ocg)$/.test(m) ? 'ja' : 'eu'}.svg)" aria-hidden="true"></i>`;
+// Réimpression japonaise : drapeau sur la carte, à la place de l'étiquette « OCG » (30/12, demande d'Ivan)
+const JP_BDG = '<i class="flag jpb" style="background-image:url(data/flag/ja.svg)" role="img" aria-label="OCG (Japon)" title="OCG (Japon)"></i>';
 const MK_SVG = p => `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`,
   MK_ALL = MK_SVG('<rect x="4" y="4" width="6.6" height="6.6" rx="1.6"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="1.6"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="1.6"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="1.6"/>'),
   MK_ICO = { all: MK_ALL, intl: mkFlag('intl'), tcg: mkFlag('intl'), asia: mkFlag('jp'), ocg: mkFlag('jp') };
@@ -5544,13 +5549,13 @@ async function openEditions(prints, selKey, onPick, nameEn, lang, owner, box){
     if (box){ $('#edgrid').innerHTML = rows.filter(p => !groups[p._g].some(x => x.key === selKey)).map(p => {
         const ab = (String(p.code || '').match(/^([A-Z0-9]{2,6})-/i) || [])[1];
         return `<button class="ed mini" data-k="${esc(p.key)}" data-g="${p._g}" data-code="${esc(p.code)}" title="${esc(setTitle(ySetName(p)))}">
-          ${imgBox({ name: p.set, set: p.code, img: p.img || (arts[p.code] && arts[p.code].img), holo: p.holo, holoR: p.rarity }, false, (p.ocg ? '<span class="bdg">OCG</span>' : '') + (p.user ? '<span class="bdg grade">Ta photo</span>' : ''))}
+          ${imgBox({ name: p.set, set: p.code, img: p.img || (arts[p.code] && arts[p.code].img), holo: p.holo, holoR: p.rarity }, false, (p.ocg ? JP_BDG : '') + (p.user ? '<span class="bdg grade">Ta photo</span>' : ''))}
           <span class="edsym"><span class="edsab">${esc(ab ? ab.toUpperCase() : setTitle(p.set).slice(0, 18))}</span></span></button>`; }).join('')
         || '<div class="status" style="grid-column:1/-1">Aucune édition ne correspond.</div>';
       return; }
     $('#edgrid').innerHTML = ''
       + rows.map(p => `<button class="ed ${groups[p._g].some(x => x.key === selKey) ? 'on' : ''}" data-k="${esc(p.key)}" data-g="${p._g}" data-code="${esc(p.code)}">
-          ${imgBox({ name: p.set, set: p.code, img: p.img || (arts[p.code] && arts[p.code].img), holo: p.holo, holoR: p.rarity }, false, (p.ocg ? '<span class="bdg">OCG</span>' : '') + (p.user ? '<span class="bdg grade">Ta photo</span>' : ''))}
+          ${imgBox({ name: p.set, set: p.code, img: p.img || (arts[p.code] && arts[p.code].img), holo: p.holo, holoR: p.rarity }, false, (p.ocg ? JP_BDG : '') + (p.user ? '<span class="bdg grade">Ta photo</span>' : ''))}
           <div><div class="st">${p.code ? ygoAbbr(p.code, p.set) : ''}${esc(yFr(p.set, p.ocg))}</div><div class="mt">${esc(p.link ? 'Lien Cardmarket' : p.code)}${p.yr ? ' · ' + p.yr : ''}</div><div class="rr">${esc(rarityLabel(p))}</div>
             ${p._n ? `<div class="vars">${groups[p._g].map((x, j) => `<span class="var txt ${x === p ? 'on' : ''}" role="button" data-j="${j}" title="${esc(x.code)} · ${esc(x.rarity)}${yEaTxt(x)}">${yChipH(groups[p._g], x)}</span>`).join('')}</div>` : ''}</div>
         </button>`).join('')
@@ -6230,11 +6235,11 @@ async function openPkmVersions(card, onPick, box){
     const rows = vs.filter(v => (mk === 'all' || (mk === 'ocg') === v.ocg) && (!q || `${v.set} ${v.localId} ${v.rarity || ''} ${v.name}`.toLowerCase().includes(q)));
     // Onglet Réimpressions de la fiche : visuels seuls, symbole de l'extension en bas à gauche (nom et rareté au survol)
     if (box) q$('#pvgrid').innerHTML = rows.filter(v => v.id !== card.id).map(v => `<button class="ed mini" data-i="${vs.indexOf(v)}" title="${esc(setTitle(v.set))}">
-        ${imgBox({ name: v.name, img: v.img, baseImg: v.baseImg, set: v.set, game: "pkm", id: v.id, lang: v.lang }, false, v.ocg ? '<span class="bdg">OCG</span>' : '')}
+        ${imgBox({ name: v.name, img: v.img, baseImg: v.baseImg, set: v.set, game: "pkm", id: v.id, lang: v.lang }, false, v.ocg ? JP_BDG : '')}
         <span class="edsym">${symHTML(v.tcgpj ? null : v.sid, v.set) || `<span class="edsab">${esc(setTitle(v.set).slice(0, 18))}</span>`}</span></button>`).join('')
       || '<div class="status" style="grid-column:1/-1">Aucune édition ne correspond.</div>';
     else q$('#pvgrid').innerHTML = rows.map(v => `<button class="ed ${v.id === card.id ? 'on' : ''}" data-i="${vs.indexOf(v)}">
-        ${imgBox({ name: v.name, img: v.img, baseImg: v.baseImg, set: v.set, game: "pkm", id: v.id, lang: v.lang }, false, v.ocg ? '<span class="bdg">OCG</span>' : '')}
+        ${imgBox({ name: v.name, img: v.img, baseImg: v.baseImg, set: v.set, game: "pkm", id: v.id, lang: v.lang }, false, v.ocg ? JP_BDG : '')}
         <div>${v.name !== card.name ? `<div class="st"><b>${esc(v.name)}</b></div>` : ''}<div class="st">${setLabel(v.tcgpj ? null : v.sid, v.set)}${v.rarity ? rarIcon(v.rarity, rarCtx(v)) : ''}</div><div class="rr" data-rr="${esc(v.id)}">${esc(v.rarity ? rarLabel(v.rarity, rarCtx(v)) : '')}</div>${v.mirror ? '<div class="rr">Mirror Holo</div>' : ''}</div></button>`).join('')
       || '<div class="status" style="grid-column:1/-1">Aucune édition ne correspond.</div>';
   };
