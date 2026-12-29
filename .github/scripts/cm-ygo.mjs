@@ -23,19 +23,24 @@ const OTHER = new Set([4410, 4411, 4413, 4416, 4417, 4418, 4419, 4420, 4421, 442
 prods.products = prods.products.filter(p => !OTHER.has(p.idExpansion));
 const byExp = {};
 for (const p of prods.products) (byExp[p.idExpansion] ||= []).push(p);
-const expName = {};
+const expName = {}, expSim = {}, setNames = {}; for (const [n, l] of Object.entries(printsOf)) for (const x of l) (setNames[x.set] ||= new Set()).add(n);
 for (const [id, list] of Object.entries(byExp)){
   const tally = {};
   for (const p of list) new Set((printsOf[norm(p.name)] || []).map(x => x.set)).forEach(s => { tally[s] = (tally[s] || 0) + 1; });
-  const best = Object.entries(tally).sort((a, b) => b[1] - a[1])[0];
-  if (best && best[1] >= Math.max(2, list.length * 0.5)) expName[id] = best[0];
+  // La plus ressemblante, et non celle qui contient le plus de cartes : toutes celles de Rise of Destiny sont aussi dans Dark Revelation Volume 2 (29/12/2026)
+  const own = new Set(list.map(p => norm(p.name))), sim = (n, k) => k / (own.size + setNames[n].size - k);
+  const best = Object.entries(tally).filter(([, k]) => k >= Math.max(2, list.length * 0.5)).map(([n, k]) => [n, sim(n, k)]).sort((a, b) => b[1] - a[1] || a[0].length - b[0].length)[0];
+  if (best){ expName[id] = best[0]; expSim[id] = best[1]; }
 }
-// Deux extensions Cardmarket pour un même nom (Legendary Decks II et la petite « 7-Eleven Collaboration », dont toutes les cartes y sont aussi) : seule la plus ressemblante est gardée (29/12/2026)
-const setNames = {}; for (const [n, l] of Object.entries(printsOf)) for (const x of l) (setNames[x.set] ||= new Set()).add(n);
-{ const by = {}, sim = id => { const a = new Set(byExp[id].map(p => norm(p.name))), b = setNames[expName[id]]; const i = [...a].filter(n => b.has(n)).length; return i / (a.size + b.size - i); };
-  for (const [id, n] of Object.entries(expName)) (by[n] ||= []).push(id);
-  const drop = []; for (const [n, l] of Object.entries(by)) if (l.length > 1){ const s = l.map(id => [id, sim(id)]).sort((a, b) => b[1] - a[1]); for (const [id, v] of s.slice(1)) if (v < s[0][1] * 0.6){ delete expName[id]; drop.push(`${n} ${id} ${v.toFixed(2)}/${s[0][1].toFixed(2)}`); } }
-  console.log('extensions en double écartées', drop.length, drop.join(' | ')); }
+// Plusieurs extensions Cardmarket pour un même nom (japonaise, coréenne, petite promo « 7-Eleven » dont les cartes sont toutes dans Legendary Decks II…) : une seule est l'anglaise.
+// Celle que CardTrader relie à TCGplayer (catalogue anglais), sinon la plus ressemblante, sinon celle qui se vend le plus
+{ const ct = new Set(); for (const f of await readdir('data/ct/ygo').catch(() => [])) for (const l of Object.values(JSON.parse(await readFile('data/ct/ygo/' + f, 'utf8')))) [].concat(l).forEach(x => ct.add(Number(x)));
+  const by = {}, drop = [], amb = []; for (const [id, n] of Object.entries(expName)) (by[n] ||= []).push(id);
+  for (const [n, l] of Object.entries(by)) if (l.length > 1){ const q = l.map(id => ({ id, ct: byExp[id].filter(p => ct.has(p.idProduct)).length / byExp[id].length, sim: expSim[id], px: byExp[id].filter(p => (price[p.idProduct] || {}).avg7 != null).length / byExp[id].length }));
+    q.sort((a, b) => Math.round((b.ct * (b.sim > 0.3) - a.ct * (a.sim > 0.3)) * 4) || Math.round((b.sim - a.sim) * 5) || b.px - a.px);
+    if (q[1].sim > 0.6 && Math.abs(q[0].ct - q[1].ct) < 0.25) amb.push(`${n} : ${q.slice(0, 3).map(x => `${x.id} (${x.ct.toFixed(1)} ${x.sim.toFixed(2)} ${x.px.toFixed(2)})`).join(' ')}`);
+    for (const x of q.slice(1)){ delete expName[x.id]; drop.push(x.id); } }
+  console.log('extensions en double écartées', drop.length, '· noms reliés', Object.keys(by).length); console.log('choix serrés', amb.length, amb.slice(0, 60).join(' | ')); }
 // Cartes d'une « Special Edition », ou des éditions Gold et Secret du Movie Pack : rangées par Cardmarket dans l'extension elle-même
 const variantOf = (s, b) => s === b + ': Special Edition' || s === b + ' Special Edition' || /Dark Side of Dimensions Movie Pack$/.test(b) && (s === b + ': Gold Edition' || s === b + ' Secret Edition');
 // Promos : une extension Cardmarket réunit plusieurs produits YGOPRODeck (tomes de manga, jeux vidéo…) ; mêmes séries que YSERIES dans index.html
