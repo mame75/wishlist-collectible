@@ -23,6 +23,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
       - run: node .github/scripts/ygo-dates.mjs
+      - run: node .github/scripts/ymiss.mjs
       - run: |
           git add data
           git diff --cached --quiet || (git commit -q -m "Dates de sortie et noms français Yu-Gi-Oh! : mise à jour" && (git push -q || (git pull -q --rebase && git push -q)))

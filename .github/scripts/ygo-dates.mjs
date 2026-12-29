@@ -19,7 +19,7 @@ const fixFr = (n, f) => { f = f.replace(/’/g, "'").replace(/\bLegend(e|aires?)
     .replace(/\bMill[ée]n(aire|ium)\b/g, 'Millén$1').replace(/\bEdition\b/g, 'Édition').replace(/L'Ame\b/g, "L'Âme").replace(/l'Ame\b/g, "l'Âme").replace(/\bL'Eternit[eé]\b/gi, "l'Éternité").replace(/\bL'Heritage\b/g, "L'Héritage").replace(/\bMega-(Tin|Pack)/g, 'Méga-$1').replace(/\bRevolte\b/g, 'Révolte').replace(/\bRevolution\b/g, 'Révolution').replace(/\bMaitre/g, 'Maître').replace(/D[ée]cha[iî]nment/g, 'Déchaînement').replace(/(^|[ '])Eternit[eé]/g, '$1Éternité').replace(/(^|[ '])Etoile/g, '$1Étoile').replace(/\bEvénement/g, 'Événement');
   f = f[0].toUpperCase() + f.slice(1); const y = n.match(/\b(20\d\d)\b/); if (y && !f.includes(y[1])) f += ' ' + y[1];
   return /\(25th Anniversary Edition\)$/.test(n) ? f + ' (25e anniversaire)' : f; };
-const out = {}; let seen = 0;
+const out = {}, far = []; let seen = 0;
 for (let i = 0; i < names.length; i += 50){ const l = names.slice(i, i + 50); if (i) await wait(2000);
   const r = await fetch('https://yugipedia.com/api.php', { method: 'POST', headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', prop: 'revisions', rvprop: 'content', rvslots: 'main', redirects: '1', titles: l.map(x => x[0]).join('|') }) });
@@ -36,7 +36,11 @@ for (let i = 0; i < names.length; i += 50){ const l = names.slice(i, i + 50); if
     const same = new Set(Object.values(d)).size === 1, days = Math.abs(Date.parse(y) - Date.parse(base)) / 864e5;
     const near = Object.values(d).some(x => x.length === 10 && Math.abs(Date.parse(x) - Date.parse(base)) < 3 * 864e5);
     const fix = !base || (y.length === 10 ? !near && (days > 31 || same || base.endsWith('-01-01')) : y.length === 7 ? base.slice(0, 7) !== y || base.endsWith('-01') : base.slice(0, 4) !== y || base.endsWith('-01-01'));
-    if (fix) out[n.toLowerCase()] = y; } }
+    // Règle (29/12/2026, liste de Cardmarket fournie par Ivan) : première sortie officielle en Europe ou en Amérique, au jour près (Magnificent Monsters : 3 septembre en Europe, le 4 aux États-Unis)
+    const first = [d.en, d.na, d.eu].filter(x => x && x.length === 10).sort()[0], v = first && base !== first ? first : fix ? y : '';
+    if (first && base && Math.abs(Date.parse(first) - Date.parse(base)) > 7 * 864e5) far.push(`${n} : ${base} → ${first}`);
+    if (v) out[n.toLowerCase()] = v; } }
+console.log('changées de plus de 7 jours', far.length, '\n' + far.join('\n'));
 console.log('pages lues', seen, '/', names.length, '· dates corrigées', Object.keys(out).length);
 // Deux extensions au même nom français (Magic Ruler et Spell Ruler) : le nom anglais entre parenthèses
 { const c = {}; for (const v of Object.values(FR)) if (v[0]) c[v[0]] = (c[v[0]] || 0) + 1; for (const [n, v] of Object.entries(FR)) if (c[v[0]] > 1) v[0] += ` (${n})`; }
