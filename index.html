@@ -787,6 +787,10 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .side{top:104px}
 .xhead:not(.xfilt){padding-top:14px}
 .ygcats{margin-top:8px;flex-wrap:wrap}.ygcats .chip small{margin-left:7px;font-size:12px;font-weight:600;opacity:.6}
+/* Catégories de la page Extensions : collées sous la barre de recherche pendant le défilement (30/12, demande d'Ivan) */
+.catbar{position:sticky;top:88px;z-index:14;margin:0 calc(-1*var(--pad));padding:8px var(--pad) 12px;background:var(--panel)}.catbar .ygcats{margin-top:0}
+.catbar::after{content:'';position:absolute;left:0;right:0;top:100%;height:14px;pointer-events:none;background:linear-gradient(var(--panel),transparent)}
+@media(max-width:900px){.catbar{top:78px;padding-block:4px 6px}}
 @media(max-width:900px){.ygcats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding:2px 14px 6px}.ygcats::-webkit-scrollbar{display:none}.ygcats .chip{flex:none}}
 /* Écrans moyens : menu réduit aux icônes */
 @media(min-width:901px) and (max-width:1240px){
@@ -4861,11 +4865,13 @@ function renderSets(){
   $('#main').innerHTML = `<section class="xhead"><div class="gridhead" style="margin:0">
       ${setsGame && !one ? '<button class="btn ghost backsq" id="setsBackG" aria-label="Retour aux jeux" title="Retour aux jeux"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' : ''}<h2 style="margin:0;font-size:22px">${title}</h2>
       ${setsGame ? '' : '<span class="hint">Choisis un jeu pour voir ses extensions</span>'}
-      ${setsGame === 'pkm' ? `<div class="chips mktsw">${[['intl', 'International'], ['jp', 'Japon']].map(([m, l]) => `<button class="chip ${setsMkt === m ? 'on' : ''}" data-mkt="${m}">${l}</button>`).join('')}</div>` : ''}</div>
-      ${setCatsHTML()}</section>
-    <section style="padding:20px 0 80px" id="setsBody">${setsGame ? setsHTML() : gamePickHTML()}</section>`;
+      ${setsGame === 'pkm' ? `<div class="chips mktsw">${[['intl', 'International'], ['jp', 'Japon']].map(([m, l]) => `<button class="chip ${setsMkt === m ? 'on' : ''}" data-mkt="${m}">${l}</button>`).join('')}</div>` : ''}</div></section>
+    ${(h => h && `<div class="catbar">${h}</div>`)(setCatsHTML())}
+    <section style="padding:${setsGame ? 12 : 20}px 0 80px" id="setsBody">${setsGame ? setsHTML() : gamePickHTML()}</section>`;
   if ($('#setsBackG')) $('#setsBackG').onclick = () => { setsGame = null; renderSets(); window.scrollTo(0, 0); };
-  document.querySelectorAll('.ygcats .chip').forEach(b => b.onclick = () => { setTab[tabKey()] = b.dataset.c; const sx = b.parentElement.scrollLeft; renderSets(); $('.ygcats').scrollLeft = sx; window.scrollTo(0, 0); });
+  document.querySelectorAll('.ygcats .chip').forEach(b => b.onclick = () => { setTab[tabKey()] = b.dataset.c; const sx = b.parentElement.scrollLeft; renderSets(); $('.ygcats').scrollLeft = sx;
+    // Bandeau collé en haut : la nouvelle catégorie commence juste dessous, sans remonter tout en haut de la page
+    const y = $('#setsBody').getBoundingClientRect().top + window.scrollY - $('.catbar').offsetHeight - document.querySelector('.topbar').offsetHeight; if (window.scrollY > y) window.scrollTo(0, y); });
   document.querySelectorAll('.mktsw .chip').forEach(b => b.onclick = () => { setsMkt = b.dataset.mkt; renderSets(); window.scrollTo(0, 0); });
   $('#setsBody').querySelectorAll('.gametile').forEach(b => b.onclick = () => { setsGame = b.dataset.g; renderSets(); window.scrollTo(0, 0); });
   $('#setsBody').querySelectorAll('.settile').forEach(b => b.onclick = () => openSet(b.dataset.g, setOf(b.dataset.g, b.dataset.k)));
