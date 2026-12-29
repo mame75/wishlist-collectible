@@ -1,0 +1,28 @@
+name: Cinq scans QCAC (une fois)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/scan5.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install -q pillow
+          python3 - <<'P'
+          import urllib.request, io, time
+          from PIL import Image
+          L = {'QCAC-JP018-ScR-AA': 646138, 'QCAC-JP018-ScR-AA2': 646195, 'QCAC-JP018-QCScR-AA': 646272, 'QCAC-JP018-QCScR-AA2': 646129, 'QCAC-JP022-ScR-AA3': 646158}
+          for n, i in L.items():
+              u = f'https://tcgrepublic.com/media/binary/000/{str(i)[:3]}/{str(i)[3:]}/{i}.jpg'
+              b = urllib.request.urlopen(urllib.request.Request(u, headers={'user-agent': 'wishlist-collectible (github.com/mame75/wishlist-collectible)'}), timeout=60).read()
+              m = Image.open(io.BytesIO(b)).convert('RGB'); m.save(f'images/yugioh/{n}.webp', quality=86, method=6); print(n, m.size, len(b)); time.sleep(2)
+          P
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add images/yugioh && git commit -q -m "Scans QCAC : Magicien Sombre et Dragon Noir" && (git push -q || (git pull -q --rebase && git push -q))
