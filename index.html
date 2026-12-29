@@ -2182,7 +2182,7 @@ function cmUrl(it){
     return `${base}Pokemon/Products/Search?searchString=${encodeURIComponent(it.name)}`;
   }
   // Yu-Gi-Oh! : fiche exacte de l'impression (code + rareté) quand on connaît son produit Cardmarket
-  if (it.cmY && it.cmY.pid && it.cmY.k === (it.printKey || '')){ const rp = (YREGP[it.id] || []).find(p => printKey(p) === it.printKey), lg = rp && (yfs(rp) || {}).old && it.lang !== 'en' && !(rp.reg === 'EU' && it.lang === 'de') && !(rp.reg === 'EN' && /^(?:Dark Crisis|Invasion of Chaos)$/.test(rp.set)) ? 0 : CM_LANG[it.lang];   // LOB n'existe pas en français (LDD) : pas de filtre de langue ; Dark Crisis et Invasion of Chaos, tirage mondial : aussi en français (photos Cardmarket d'Ivan, 29/12)
+  if (it.cmY && it.cmY.pid && it.cmY.k === (it.printKey || '')){ const rp = (YREGP[it.id] || []).find(p => printKey(p) === it.printKey), lg = rp && (yfs(rp) || {}).old && it.lang !== 'en' && !(rp.reg === 'EU' && (it.lang === 'de' || it.lang === 'fr' && rp.set === 'Metal Raiders')) && !(rp.reg === 'EN' && /^(?:Dark Crisis|Invasion of Chaos)$/.test(rp.set)) ? 0 : CM_LANG[it.lang];   // LOB n'existe pas en français (LDD) : pas de filtre de langue ; Dark Crisis et Invasion of Chaos, tirage mondial, et Metal Raiders, Europe (MRD-F) : aussi en français (photos Cardmarket d'Ivan, 29/12)
     return `${base}YuGiOh/Products?idProduct=${encodeURIComponent(it.cmY.pid)}${lg ? '&language=' + lg : ''}`; }
   const q = (it.printCode && it.lang !== 'ja' && !/-JP/i.test(it.printCode) ? it.printCode : '') || it.nameEn || it.name;
   return `${base}YuGiOh/Products/Search?searchString=${encodeURIComponent(q)}`;

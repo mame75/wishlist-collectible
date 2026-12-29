@@ -6,7 +6,7 @@ import { readFile, readdir, writeFile } from 'node:fs/promises';
 const UA = 'WishlistCollectible/1.0 (https://github.com/mame75/wishlist-collectible)', wait = ms => new Promise(r => setTimeout(r, ms));
 const A25 = ' (25th Anniversary Edition)', LC = 'Legendary Collection', LC25 = LC + ': 25th Anniversary Edition';
 // sigle, extension, extension Cardmarket, tirages (dans l'ordre des n° de produit), options
-const SETS = [ ['LOB', 'Legend of Blue Eyes White Dragon', 1064, ['NA', 'EU', 'AU', 'EN']], ['MRD', 'Metal Raiders', 1016, ['NA', 'EU', 'EN']],
+const SETS = [ ['LOB', 'Legend of Blue Eyes White Dragon', 1064, ['NA', 'EU', 'AU', 'EN']], ['MRD', 'Metal Raiders', 1016, ['NA', 'EU', 'EN']],   // photo d'Ivan (29/12) : 579148 = MRD-E142 / G142 / F142, donc le 2e produit est l'Europe ; le 3e se vend très peu, comme les autres tirages mondiaux
   // Magic Ruler = MRL (Amérique) et MRL-E (Europe) . L'ancien produit est l'Europe (28 photos de la page enregistrée par Ivan le 29/12 : 102238 = MRL-E000, 579737 = MRL-000) ;
   // 3 cartes ont en plus un très vieux produit sans aucune offre (106089, 103565, 105495), écarté : 238 produits au catalogue, 235 en vente.
   // Spell Ruler = SRL (Amérique, 2e nom), SRL-G (allemand, non repris) et SRL-EN
