@@ -2939,7 +2939,7 @@ const jpSymCode = (sid, name) => {
 };
 // Noms français des extensions Yu-Gi-Oh! (29/12/2026, demande d'Ivan ; Yugipedia → data/yfr.json) : à l'affichage seulement, le nom anglais reste la clé partout
 // (collection, listes, liens). [nom, préfixe des codes français]. Extension japonaise (ocg) : nom d'origine.
-let YFR = {}; const YFR_READY = fetch('data/yfr.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : {}).then(j => { YFR = j || {}; }).catch(() => {});
+let YFR = {}; const YFR_READY = fetch('data/yfr.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : {}).then(j => { YFR = j || {}; for (const v of Object.values(YFR)) if (v[0]) v[0] = v[0].replace(/([^\s:]): /g, '$1 : '); }).catch(() => {});
 function yFr(n, ocg){ return (!ocg && !YFSB.has(n) && YFR[n] && YFR[n][0]) || n || ''; }
 // Sigle imprimé sur les cartes françaises quand il diffère : LOB → LDD, MRL → MDM…
 function yAb(code, n){ const m = /^(LOB|LON|MRL|SRL|PSV|SD[JKPY])$/.test(code) && !YFSB.has(n) && YFR[n] && /^([A-Z0-9]+)-F/.exec(YFR[n][1] || ''); return m ? m[1] : code; }
