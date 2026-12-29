@@ -439,10 +439,13 @@ nav button.on{box-shadow:none;background:#23262e}
 .settile.yg .lg .lgi:is([src*="logo-BETB"],[src*="logo-BLZD"],[src*="logo-LOB"],[src*="logo-MRD"],[src*="logo-SRL"],[src*="logo-MRL"],[src*="logo-PSV"],[src*="logo-DCR"],[src*="logo-LOD"]){filter:drop-shadow(0 1px 1px rgba(0,0,0,.6)) drop-shadow(0 3px 5px rgba(0,0,0,.5))}
 .settile.yg .lg .lgbg[src*="logo-LOB"]{opacity:.3}   /* logo bleu : fond plus sombre pour qu'il ressorte */
 .settile.yg .lg .lgbg:not([src]){display:none}
-.settile.lgtop{flex-direction:column}.settile.lgtop .lg{flex:0 0 128px;width:100%}   /* essai : logo au-dessus, infos dessous */
-.settile.lgtop .lg .lgi{max-width:88%;max-height:76%}.settile.lgtop .sinfo{padding:14px 18px 14px}
-.sets:has(>.settile.lgtop){align-items:start}
-@media(min-width:641px){.sets:has(>.settile.lgtop)>.settile:not(.lgtop){min-height:140px}}
+.settile.lgtop{flex-direction:column}.settile.lgtop .lg{flex:0 0 116px;width:100%}   /* essai : logo au-dessus, infos dessous */
+.settile.lgtop .lg .lgi{max-width:86%;max-height:74%}
+.settile.lgtop .sinfo{position:relative;padding:14px 18px 15px}.settile.lgtop .tname{padding-right:66px}
+.settile.lgtop .ssym{position:absolute;top:15px;right:18px;padding:0}   /* sigle en haut à droite */
+.settile.lgtop .sfoot,.settile.lgtop .sfoot:has(.scount i){padding-top:11px}.settile.lgtop .sfoot:has(.scount i) .sbar{gap:8px}
+.settile.lgtop .scount i{display:inline;margin-left:12px}   /* versions à droite du nombre de cartes */
+.sets:has(>.settile.lgtop):has(>.settile:not(.lgtop)){align-items:start}
 .settile .sinfo{flex:1;display:flex;flex-direction:column;gap:3px;padding:16px 18px 14px}
 .settile .tname{font-family:var(--disp);font-weight:700;font-size:15px;line-height:1.25;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .settile .tsub{font-size:12.5px}
@@ -4723,8 +4726,8 @@ function blocLogos(s){
 }
 // Série étalée sur plusieurs années : « 2002 – 2020 » au lieu d'une date
 const yearsOf = x => x.date0 && x.date && x.date0.slice(0, 4) !== x.date.slice(0, 4) ? `${x.date0.slice(0, 4)} – ${x.date.slice(0, 4)}` : '';
-// Essai (29/12, demande d'Ivan) : logo sur toute la largeur, infos dessous ; Blazing Dominion seulement
-const SWIDE = new Set(['Blazing Dominion']);
+// Essai (29/12, demande d'Ivan) : logo sur toute la largeur, infos dessous ; extensions classiques de 2026 seulement
+const sWide = x => /^2026/.test(x.date || '') && ygoCat(x) === 'main';
 function setTileHTML(g, x, k){
   const solo = g === 'ygo' && (x.n === 1 || YSER.has(x.name)) && !!x.cover;   // une seule carte (promos) : son visuel plutôt que celui du produit
   const yimg = g === 'ygo' && !solo ? ygoSetImg(x) : null, alt = g === 'ygo' ? ygImg(x.img || `https://images.ygoprodeck.com/images/sets/${x.code}.jpg`) : null;
@@ -4734,7 +4737,7 @@ function setTileHTML(g, x, k){
   const fb = g === 'pkm' ? enAlt(src) : solo ? alt : yimg ? alt : cov || null;   // logo français introuvable : logo anglais
   const sym = g === 'pkm' ? symHTML(x.id, x.name) : x.code ? `<span class="sabbr">${esc(yAb(x.code, x.name))}</span>` : '';
   const own = ownCount(g, x), mt = masterTot(g, x), pc = x.n ? Math.min(100, own / x.n * 100) : 0;
-  return `<button class="settile${g === 'ygo' ? ' yg' : ''}${g === 'ygo' && SWIDE.has(x.name) ? ' lgtop' : ''}" data-g="${g}" data-k="${esc(k)}">
+  return `<button class="settile${g === 'ygo' ? ' yg' : ''}${g === 'ygo' && sWide(x) ? ' lgtop' : ''}" data-g="${g}" data-k="${esc(k)}">
       <div class="lg">${src ? `${g === 'pkm' ? `<img class="lgbg" src="${esc(src)}" alt="" aria-hidden="true" loading="lazy"${fb ? ` data-fb="${esc(fb)}"` : ''} onerror="if(this.dataset.fb){this.src=this.dataset.fb;delete this.dataset.fb}else this.remove()">` : ''}${g === 'ygo' ? `<img class="lgbg" alt="" aria-hidden="true"${cut ? ` src="${esc(cut.u)}"` : ''}>` : ''}<img class="lgi${g !== 'ygo' ? '' : cut ? cut.dk ? ' dk' : '' : ' wait' + (yimg ? '' : ' ph')}" src="${esc(cut ? cut.u : src)}" alt="" loading="lazy" referrerpolicy="no-referrer"${yimg && !cut ? ' crossorigin="anonymous"' : ''}${g === 'ygo' && !cut ? ' onload="wlcCut(this)"' : ''}${fb ? ` data-fb="${esc(fb)}"` : ''}${yimg && cov ? ` data-fb2="${esc(cov)}"` : ''} onerror="if(this.dataset.fb){this.removeAttribute('crossorigin');this.classList.add('ph');this.src=this.dataset.fb;delete this.dataset.fb}else if(this.dataset.fb2){this.src=this.dataset.fb2;delete this.dataset.fb2}else{const b=this.previousElementSibling;if(b&&b.classList.contains('lgbg'))b.remove();this.remove()}">` : g === 'pkm' ? sym : ''}</div>
       <div class="sinfo">
         <div class="tname" title="${esc(g === 'ygo' ? yFr(x.name) : x.name)}">${esc(g === 'ygo' ? yFr(x.name) : x.name)}</div>
