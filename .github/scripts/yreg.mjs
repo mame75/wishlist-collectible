@@ -9,8 +9,8 @@ const A25 = ' (25th Anniversary Edition)', LC = 'Legendary Collection', LC25 = L
 const SETS = [ ['LOB', 'Legend of Blue Eyes White Dragon', 1064, ['NA', 'EU', 'AU', 'EN']], ['MRD', 'Metal Raiders', 1016, ['NA', 'EU', 'EN']],
   // Magic Ruler = MRL (Amérique) et MRL-E (Europe) ; 3 produits en double chez Cardmarket. Spell Ruler = SRL (Amérique, 2e nom), SRL-G (allemand, non repris) et SRL-EN
   ['MRL', 'Magic Ruler', 1048, ['NA', 'EU'], { page: 'Spell Ruler', pick: l => l.length === 3 ? [l[0], l[2]] : l }],
-  // SRL : 2e produit = mondial, 3e = allemand, déduit des ventes (le mondial se vend très peu), à confirmer avec une photo
-  ['SRL', 'Spell Ruler', 1250, ['NA', 'EN'], { code: { NA: c => c.replace(/^MRL-/, 'SRL-') }, pick: l => l.length === 3 ? [l[0], l[1]] : l }],
+  // SRL : l'ancien produit est le mondial (photos des Dragon Toon aux Yeux Bleus enregistrées par Ivan le 29/12 : 245067 = SRL-EN000, 579845 = SRL-000, 579949 = SRL-G000)
+  ['SRL', 'Spell Ruler', 1250, ['NA', 'EN'], { code: { NA: c => c.replace(/^MRL-/, 'SRL-') }, pick: l => l.length === 3 ? [l[1], l[0]] : l }],
   // Pharaoh's Servant : le mondial avant l'Europe (photos des Jinzo enregistrées par Ivan le 29/12 : 580383 = PSV-EN000, 580488 = PSV-E000)
   ['PSV', "Pharaoh's Servant", 1015, ['NA', 'EU', 'EN'], { pick: l => l.length === 3 ? [l[0], l[2], l[1]] : l }], ['LON', 'Labyrinth of Nightmare', 1045, ['NA', 'EU', 'EN']], ['LOD', 'Legacy of Darkness', 1026, ['NA', 'EN']], ['DCR', 'Dark Crisis', 1023, ['NA', 'EN']], ['IOC', 'Invasion of Chaos', 1028, ['NA', 'EN']],
   ['SDY', 'Starter Deck: Yugi', 1051, ['NA', 'EU', 'AU']], ['SDK', 'Starter Deck: Kaiba', 1055, ['NA', 'EU', 'AU']],
