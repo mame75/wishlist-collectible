@@ -1760,11 +1760,11 @@ const YOWN = [{ id: 990000001, name: 'NEYMAR JR', type: 'Token', race: '', card_
 // Date d'une impression : celle de son numéro de magazine d'origine, pas celle de la série regroupée
 // Édition OCG : sa date japonaise (OCGD), pas celle d'une extension TCG du même nom
 let OCGD = null;
-const yDate = (dates, p) => p && p.reg && (yfs(p) || {}).d ? yfs(p).d : p && p.ocg && OCGD ? OCGD[p.set] || '' : p ? (dates || {})[p.from ? yDec(p.from).toLowerCase() : p.set] || '' : '';
+const yDate = (dates, p) => p && (yfs(p) || {}).d ? yfs(p).d : p && p.ocg && OCGD ? OCGD[p.set] || '' : p ? (dates || {})[p.from ? yDec(p.from).toLowerCase() : p.set] || '' : '';
 // Dates que YGOPRODeck n'a pas ou donne fausses, d'après Yugipedia (data/ydates.json, refait chaque semaine) ; « 2004-12 » ou « 2004 » quand le jour n'est pas connu
 let yFixP = null;
 const yFixDates = () => yFixP ||= fetch('data/ydates.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : {}).catch(() => ({}));
-const dFr = (d, month = 'long') => d ? new Date(d).toLocaleDateString('fr-FR', { timeZone: 'UTC', year: 'numeric', ...(d.length > 4 ? { month } : {}), ...(d.length > 7 ? { day: 'numeric' } : {}) }) : '';
+const dFr = (d, month = 'long') => d ? new Date(d).toLocaleDateString('fr-FR', { timeZone: 'UTC', year: 'numeric', ...(d.length > 4 ? { month } : {}), ...(d.length > 7 ? { day: 'numeric' } : {}) }).replace(/^1 (?=\D)/, '1er ') : '';
 // data/ygsets.json (refait chaque jour) : nom → [nombre de cartes différentes, carte de couverture, cartes si extension regroupée]
 let ygInfoP = null;
 const ygInfo = () => ygInfoP ||= fetch('data/ygsets.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : {}).catch(() => ({}));
@@ -2382,8 +2382,8 @@ const YREGS = new Set(), YREGP = {}, YRG = { NA: 'Amérique du Nord', EU: 'Europ
 const withReg = (prints, id) => { const R = YREGP[id]; if (!R) return prints; const n = R[0].set, i = prints.findIndex(p => p.set === n), out = prints.filter(p => p.set !== n); out.splice(i < 0 ? 0 : i, 0, ...R.map(x => ({ ...x }))); return out; };
 const YFS = [], YFSB = new Set(), YFSC = {}, YFSP = {}, ypUrl = f => f ? `https://img.yugipedia.com/${f[0]}/${f.slice(0, 2)}/${encodeURIComponent(f.slice(2).replace(/ /g, '_'))}` : null;
 const yfs = p => (p && p.code && YFSC[String(p.code).toUpperCase() + '|' + p.set]) || null;   // LOB-EN005 existe aussi dans la réédition du 25e anniversaire : code et extension
-const yReg = p => (yfs(p) || {}).rg || '';
-const printKey = p => !p ? '' : p.link ? `@${p.set}|${p.rarity}` : `${p.code}|${p.rarity}${p.ea ? '|EA' : p.reg === 'EN' ? '|2004' : ''}`;   // LOB-EN005 de 2004 et du 25e anniversaire : même code et même rareté
+const yReg = p => (yfs(p) || {}).rg || '', yEng = p => (yfs(p) || {}).eng || '', yRg = p => yReg(p) ? ', ' + yReg(p) : '', yRgS = p => yReg(p) ? ' ' + YRG2[yReg(p)] : '';   // tirage : en toutes lettres, en deux lettres
+const printKey = p => !p ? '' : p.link ? `@${p.set}|${p.rarity}` : `${p.code}|${p.rarity}${p.ea ? '|EA' : yEng(p) === 'EN' ? '|2004' : ''}`;   // LOB-EN005 de 2004 et du 25e anniversaire : même code et même rareté
 const keyCode = k => { k = String(k || ''); return k.startsWith('@') ? '' : k.split('|')[0]; };
 const findPrint = (prints, key) => {
   if (!key) return null;
@@ -2551,7 +2551,7 @@ const TCGP = 'https://tcgplayer-cdn.tcgplayer.com/product/';
 const JPIMG = {};
 async function tcgpImg(p){
   if (!p || p.ocg || p.link || !p.code) return null;
-  const own = await ygOwnImg(p).catch(() => null); if (own) return { img: own, imgHi: own }; if (p.reg && p.reg !== 'NA') return null;
+  const own = await ygOwnImg(p).catch(() => null); if (own) return { img: own, imgHi: own }; if (yEng(p) && yEng(p) !== 'NA') return null;
   const code = String(p.code).toUpperCase(), map = await tcgpSet(code.split('-')[0]);
   const hits = Object.entries(map).filter(([k]) => { const [c, r] = k.split('|'); return c === code && sameRarity(r, p.rarity); });
   // Version normale / étendue ; si TCGplayer n'en a qu'une pour cette rareté (ex. Starlight uniquement étendue), on la prend
@@ -3107,14 +3107,14 @@ const ICON_SEARCH = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"
 // Carte d'une liste (27/12, demande d'Ivan : même format que la recherche) : la carte seule ; dessous nom, extension, prix et version,
 // puis une seule ligne pour ce qui est voulu : langue(s), et la note (PSA 10) ou, sans gradation, l'état
 function tileHTML(it, i){
-  const p = it.game === 'ygo' && it.rarity ? { code: it.printCode, rarity: it.rarity, ea: !!(it.extraPrint && it.extraPrint.ea) } : null;
+  const p = it.game === 'ygo' && it.rarity ? { code: it.printCode, set: it.set, rarity: it.rarity, ea: !!(it.extraPrint && it.extraPrint.ea) } : null;
   const v = it.game !== 'pkm' ? '' : it.special ? it.special.label : it.variant === 'reverse' ? 'Reverse' : it.edition === '1st' ? VLABEL['1st'] : '';
   const chip = (t, title) => t ? `<span class="bdg show"${title ? ` title="${esc(title)}"` : ''}>${esc(t)}</span>` : '';
   const c = it.cond && CONDS.find(([k]) => k === it.cond), set = setTitle(it.set || '');
   return `<button class="tile" data-i="${i}" aria-label="${esc(it.name)}">
     ${imgBox(it, false, '')}
     <div class="tcap"><span class="cn">${esc(it.name)}</span>${set ? `<span class="pic cs" role="button" aria-label="Ouvrir l'extension ${esc(set)}">${esc(set)}</span>` : ''}
-      <span class="tprice"><b>${eur(shownPrice(it))}</b>${it.graded && shownPrice(it) > 0 ? '<small class="tid">idéal</small>' : ''}${p ? chip(yRarAb(p), rarTxt(p.rarity) + yEaTxt(p)) : chip(v, v)}</span>
+      <span class="tprice"><b>${eur(shownPrice(it))}</b>${it.graded && shownPrice(it) > 0 ? '<small class="tid">idéal</small>' : ''}${p ? chip(yRarAb(p) + yRgS(p), rarTxt(p.rarity) + yEaTxt(p) + yRg(p)) : chip(v, v)}</span>
       <span class="tw">${langsOf(it).map(l => flagImg(l, langLabel(it.game, l))).join('')}${it.graded ? chip(`${it.grader || ''} ${it.grade || ''}`.trim(), 'Carte gradée') : c ? chip(c[0], c[1]) : ''}${it.qty > 1 ? chip(`× ${it.qty}`, `${it.qty} exemplaires`) : ''}</span></div>
   </button>`;
 }
@@ -3188,7 +3188,7 @@ function renderShared(){
 const COND_FR = { MT: 'neuve', NM: 'presque neuve', EX: 'très bon état', GD: 'bon état', LP: 'légèrement jouée', PL: 'jouée', PO: 'abîmée' };
 function giftHTML(card, it){
   const L = langsOf(it), cd = it.cond && CONDS.find(([v]) => v === it.cond), ver = it.special ? it.special.label : it.variant === 'reverse' ? 'Reverse' : it.edition ? VLABEL[it.edition] || '' : '', pp = it.game === 'ygo' ? findPrint(withExtra(card), itemKey(it)) : null;
-  const rar = pp ? esc(rarTxt(pp.rarity) + yEaTxt(pp)) : it.game === 'pkm' && card.rarity ? rarFull(card) : esc(it.rarity || ''), num = it.printCode || card.num || it.num, p = shownPrice(it), one = it.qty > 1 ? ' d’une carte' : '';
+  const rar = pp ? esc(rarTxt(pp.rarity) + yEaTxt(pp) + yRg(pp)) : it.game === 'pkm' && card.rarity ? rarFull(card) : esc(it.rarity || ''), num = it.printCode || card.num || it.num, p = shownPrice(it), one = it.qty > 1 ? ' d’une carte' : '';
   const bl = (t, v) => `<div><p>${t}</p><strong>${v}</strong></div>`, none = t => `<div><strong class="nop">Prix à vérifier</strong><p>${t}</p></div>`, ideal = it.wantPrice > 0 ? eur(it.wantPrice) : '', who = (shared && shared.owner ? ` pour ${esc(shared.owner)}` : '') + (it.qty > 1 ? ', par carte' : '');
   // Gradée : le prix idéal d'abord, puis le prix de la carte sans note ; sinon le prix moyen, et le prix idéal à côté
   const pay = it.graded ? (p > 0 ? bl(`Prix idéal${who}, notée ${esc(`${it.grader} ${it.grade}`)}`, eur(p)) : none('Aucun prix connu pour cette note.')) + (it.priceRaw > 0 ? `<p>Sans note, la carte vaut environ ${eur(it.priceRaw)}.</p>` : '')
@@ -4157,7 +4157,7 @@ function fitVars(){
     for (const i of [on, ...o.chips.keys()]){ if (i < 0 || keep.has(i)) continue; if (o.ws[i] + o.gap > left){ if (i === on) continue; break; } keep.add(i); left -= o.ws[i] + o.gap; }
     const out = o.chips.filter((c, i) => !keep.has(i)); out.forEach(c => c.classList.add('h'));
     o.more.textContent = open ? '×' : '+' + out.length;
-    o.more.title = open ? 'Fermer' : `Voir les ${o.chips.length} raretés`; o.more.setAttribute('aria-expanded', open ? 'true' : 'false');
+    o.more.title = open ? 'Fermer' : `Voir les ${o.chips.length} versions`; o.more.setAttribute('aria-expanded', open ? 'true' : 'false');
     o.more.classList.toggle('got', !open && out.some(c => c.classList.contains('got'))); o.more.classList.add('show'); });
 }
 window.addEventListener('resize', () => { closeVpop(); queueFit(); });
@@ -4174,7 +4174,7 @@ document.addEventListener('click', e => { if (!e.target.closest('.vpop,.more')) 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeVpop(); });
 function openVpop(t, c, sset){
   const was = t.querySelector('.vpop'); closeVpop(); if (was) return;
-  const vs = c.yg ? c.yg.prints.map((pr, j) => ({ k: String(j), pr, name: rarTxt(pr.rarity) + yEaTxt(pr) + (yReg(pr) ? ', ' + yReg(pr) : ''), icon: yChipH(c.yg.prints, pr), cls: yChipCls(c.yg.prints, pr) }))
+  const vs = c.yg ? c.yg.prints.map((pr, j) => ({ k: String(j), pr, name: rarTxt(pr.rarity) + yEaTxt(pr) + yRg(pr), icon: yChipH(c.yg.prints, pr), cls: yChipCls(c.yg.prints, pr) }))
     : pkVars(c).map(x => ({ k: x.k, x, name: x.label || VLABEL[x.k], icon: x.icon || vIcon(x) || esc(varShort(x.label || VLABEL[x.k])), cls: '' }));
   const p = document.createElement('span'); p.className = 'vpop';
   p.innerHTML = vs.map(v => `<span class="vrw" role="button" data-var="${esc(v.k)}" title="${esc(v.name)}"><span class="vch${v.cls}">${v.icon}</span><span class="vnm">${esc(v.name)}</span><span class="vck">✓</span></span>`).join('');
@@ -4324,7 +4324,7 @@ function ygVarsHTML(e){
   const g = e.yg; if (!g) return '';
   // Même rareté sous plusieurs numéros (decks de structure…) : on ajoute le numéro
   const dup = ab => g.prints.filter(x => yRarAb(x) === ab).length > 1, numOf = pr => (String(pr.code || '').match(/(\d+)$/) || [])[1] || '';
-  return `<div class="vars">${g.prints.map((pr, j) => `<span class="var txt${yChipCls(g.prints, pr)} ${j === e.ygSel ? 'on' : ''}" role="button" data-var="${j}" title="${esc(pr.code || '')} · ${esc(rarTxt(pr.rarity))}${yEaTxt(pr)}">${yChipH(g.prints, pr)}</span>`).join('')}
+  return `<div class="vars">${g.prints.map((pr, j) => `<span class="var txt${yChipCls(g.prints, pr)} ${j === e.ygSel ? 'on' : ''}" role="button" data-var="${j}" title="${esc(pr.code || '')} · ${esc(rarTxt(pr.rarity))}${yEaTxt(pr)}${yRg(pr)}">${yChipH(g.prints, pr)}</span>`).join('')}
     <span class="vlab">${esc(g.prints[e.ygSel] ? g.prints[e.ygSel].code || '' : '')}</span></div>`;
 }
 // Photo et prix d'une impression : scan Yugipedia (OCG) / photo TCGplayer, prix TCGplayer du jour
@@ -4406,8 +4406,8 @@ const cardIcon = c => { const h = c.yg ? ygoAbbr((c.yg.prints[0] || {}).code, c.
 document.addEventListener('load', e => { const i = e.target; if (i.tagName !== 'IMG' || !i.closest('.results.float .img')) return;
   i.classList.toggle('fit', i.naturalHeight > 0 && Math.abs(i.naturalWidth / i.naturalHeight / (63 / 88) - 1) < .06); }, true);
 // Recherche, « Toutes » : rareté (Yu-Gi-Oh!) ou finition (Pokémon) en haut du visuel, pour distinguer les versions d'une même carte
-const verBdg = c => { const x = c._vk && pkVars(c).find(y => y.k === c._vk), p = c.yg && c.yg.prints[c.ygSel], t = p ? yRarAb(p) : x && (x.k !== pkVars(c)[0].k || x.k === '1st') ? x.label || VLABEL[x.k] : '';
-  return t ? `<span class="bdg show ver" title="${esc(p ? rarTxt(p.rarity) + yEaTxt(p) : x.label || VLABEL[x.k])}">${esc(t)}</span>` : ''; };
+const verBdg = c => { const x = c._vk && pkVars(c).find(y => y.k === c._vk), p = c.yg && c.yg.prints[c.ygSel], t = p ? yRarAb(p) + yRgS(p) : x && (x.k !== pkVars(c)[0].k || x.k === '1st') ? x.label || VLABEL[x.k] : '';
+  return t ? `<span class="bdg show ver" title="${esc(p ? rarTxt(p.rarity) + yEaTxt(p) + yRg(p) : x.label || VLABEL[x.k])}">${esc(t)}</span>` : ''; };
 // Recherche (27/12, demande d'Ivan) : la carte seule, puis dessous son nom, son extension (cliquable) et son prix ; en vue « Toutes », la version à droite du prix
 // Petit symbole de l'extension devant son nom (28/12, demande d'Ivan) ; Yu-Gi-Oh! n'a pas de symboles : le sigle
 const capIcon = c => { const h = c.yg ? ygoAbbr((c.yg.prints[0] || {}).code, c.yg.set) : c.game === 'pkm' ? symHTML(pkSid(c), c.set || '') : ''; return /^</.test(h) ? h.replace(/ title="[^"]*"/, '').replace(/ alt="[^"]*"/, ' alt=""') : ''; };
@@ -5294,7 +5294,7 @@ function bindPrintPicker(prints, onPick, nameEn, getLang, owner){
     const seen = new Set();
     // Seulement les raretés de cette carte exacte (même code d'impression, ex. CORI-EN029), dans le même marché
     let same = [...list, ...eaPool.map(v => ({ ...v, set: cur.set })), ...otherPool].filter(x => !x.link && !!x.ocg === !!cur.ocg
-      && (String(x.code || '').toUpperCase() === String(cur.code || '').toUpperCase() || (!!yReg(cur) && !!yReg(x) && x.set === cur.set)) && (!!yReg(cur) === !!yReg(x) || !(cur.reg || x.reg)))   // LDD : les deux tirages, Europe et Canada
+      && (String(x.code || '').toUpperCase() === String(cur.code || '').toUpperCase() || (!!yReg(cur) && !!yReg(x) && x.set === cur.set)) && (!!yReg(cur) === !!yReg(x) || !(yEng(cur) || yEng(x))))   // LDD : les deux tirages, Europe et Canada
       .filter(x => { const k = printKey(x); if (seen.has(k)) return false; seen.add(k); return true; });
     const paint = () => {
       if (tok !== rarTok || !$('#ygvars')) return;
@@ -5426,7 +5426,7 @@ async function openEditions(prints, selKey, onPick, nameEn, lang, owner, box){
     rows0.forEach(p => { const k = edCardKey(p); if (!gmap.has(k)) gmap.set(k, []); gmap.get(k).push(p); });
     groups = [...gmap.values()].map(g => g.sort((a, b) => rarityRank(a.rarity) - rarityRank(b.rarity) || (!!a.ea - !!b.ea)))
       .sort((a, b) => !!a[0].ocg - !!b[0].ocg || (b[0].d || '').localeCompare(a[0].d || ''));
-    const rows = groups.map((g, gi) => { const s = gsel[gi] != null && g[gsel[gi]] ? g[gsel[gi]] : g.find(x => x.key === selKey) || (yReg(g[0]) ? g[0] : g[g.length - 1]); s._g = gi; s._n = g.length; return s; });
+    const rows = groups.map((g, gi) => { const s = gsel[gi] != null && g[gsel[gi]] ? g[gsel[gi]] : g.find(x => x.key === selKey) || (yReg(g[0]) ? g.reduce((a, b) => (b.d || '') < (a.d || '') ? b : a) : g[g.length - 1]); s._g = gi; s._n = g.length; return s; });
     // Onglet Réimpressions de la fiche (comme Pokémon) : visuels seuls, sigle de l'extension en bas à gauche (nom, code et raretés au survol)
     if (box){ $('#edgrid').innerHTML = rows.filter(p => !groups[p._g].some(x => x.key === selKey)).map(p => {
         const ab = (String(p.code || '').match(/^([A-Z0-9]{2,6})-/i) || [])[1];
@@ -7207,7 +7207,7 @@ async function colCalc(g){
       else { const sid = pkSid(t), a = (TR[sid] || {})[t.id.slice(sid.length + 1)]; x = Array.isArray(a) ? a[v === 'reverse' ? 1 : 0] : v === 'reverse' ? null : a ?? null; }
       e.tr = x; });
     const mk = ({ t, i, v, p, nb, pr, tr }) => { const o = { game: g, id: t.id, lang: t.lang || 'fr', name: t.name, set: t.yg ? t.yg.set : t.set || '', img: t.img || null, price: p, ...(nb > 1 ? { nb } : {}), ...(tr ? { tr: tr / 100 } : {}) };
-      if (pr){ o.print = { code: pr.code, set: pr.set, rarity: pr.rarity, ...(pr.ea ? { ea: true } : {}), ...(pr.eaOnly ? { eaOnly: true } : {}), ...(pr.from ? { from: pr.from } : {}) }; o.number = pr.code; o.lab = rarTxt(pr.rarity); return o; }
+      if (pr){ o.print = { code: pr.code, set: pr.set, rarity: pr.rarity, ...(pr.ea ? { ea: true } : {}), ...(pr.eaOnly ? { eaOnly: true } : {}), ...(pr.from ? { from: pr.from } : {}) }; o.number = pr.code; o.lab = rarTxt(pr.rarity) + yRg(pr); return o; }
       const w = pkVars(t).find(x => x.k === v); o.vk = v === 'base' ? null : v; if (w && w.img) o.img = w.img; o.lab = w && v !== 'base' ? w.label || VLABEL[w.k] : ''; return o; };
     const top = L.sort((a, b) => b.p - a.p).slice(0, 10).map(mk), mv = (d, l) => l.filter(e => e.p >= 1 && e.tr * d >= 2).sort((a, b) => (b.tr - a.tr) * d).slice(0, 10).map(mk);
     if (top[0]){ if (g === 'ygo'){ const a = await recInfo(top[0]).catch(() => null); if (a && a.img) top[0].img = a.img; top[0].ok = 1; } else top[0].img = String(top[0].img || '').replace(/(assets\.tcgdex\.net.*)\/low\.webp$/, '$1/high.webp') || null; }
