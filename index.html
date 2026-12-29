@@ -843,6 +843,8 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .setg .tprice,.vpop{--btn:#393f4c;--btn-h:#4a5160}
 :is(#sres,.wgrid) .results.clean.setg .tile>.tprice{justify-content:flex-start;padding:calc(7% + 12px) 11px 13px;pointer-events:auto}
 :is(#sres,.wgrid) .results.clean.setg .tprice .vars{cursor:default;flex:1 1 0;min-width:0;flex-wrap:nowrap;justify-content:flex-start;gap:8px;margin:0}
+:is(#sres,.wgrid) .results.clean.setg .tile>.tprice:has(.cardno){flex-direction:column;align-items:stretch;gap:9px}:is(#sres,.wgrid) .results.clean.setg .tprice:has(.cardno) .vars{flex:none}
+:is(#sres,.wgrid) .results.clean.setg .tprice .cardno{font-size:13px;font-weight:700;line-height:1;letter-spacing:.01em;font-variant-numeric:tabular-nums;color:#e3e6ec;text-align:left;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}:is(#sres,.wgrid) .results.clean.setg .tprice .cardno i{font-size:inherit;font-style:normal;font-weight:600;color:#8f96a5}
 :is(#sres,.wgrid) .results.clean.setg .var{flex:none;width:38px;height:38px;padding:0;border-radius:11px;background:var(--btn);color:#eceef2}
 :is(#sres,.wgrid) .results.clean.setg .var.on{background:var(--btn)}
 :is(#sres,.wgrid) .results.clean.setg .var:hover{background:var(--btn-h)}
@@ -4479,6 +4481,18 @@ const verBdg = c => { const x = c._vk && pkVars(c).find(y => y.k === c._vk), p =
 const capIcon = c => { const h = c.yg ? ygoAbbr((c.yg.prints[0] || {}).code, c.yg.set) : c.game === 'pkm' ? symHTML(pkSid(c), c.set || '') : ''; return /^</.test(h) ? h.replace(/ title="[^"]*"/, '').replace(/ alt="[^"]*"/, ' alt=""') : ''; };
 const tileCap = (c, price, vers) => { const e = c.yg ? yFr(c.yg.set, c.yg.ocg) : c.set ? setTitle(c.set) : (c.prints || []).length === 1 ? yFr(c.prints[0].set, c.prints[0].ocg) : '';
   return `<div class="tcap"><span class="cn">${esc(c.name)}</span>${e ? `<span class="pic cs" role="button" aria-label="Ouvrir l'extension ${esc(e)}">${capIcon(c)}${esc(e)}</span>` : ''}<span class="tprice">${c.yg && c.yg.ocg && price == null ? '' : `<b>${eur(price)}</b>`}${vers ? verBdg(c) : ''}</span></div>`; };
+// Numéro de la carte dans une extension ouverte (30/12, demande d'Ivan) : petite ligne au-dessus des raretés, le numéro en clair, le reste (total, sigle) estompé
+const CEL_NUM = '2/102 4/102 15/102 73/102 8/82 15/82 15/132 24 20/111 66/64 9/95 86/109 88/92 93/101 17/17 15/106 109/111 145/147 107/123 113/114 114/114 54/99 97/146 76/108 60/145'.split(' ');   // Célébrations, Collection Classique : numéros imprimés (Pokécardex)
+function numHTML(c, sset){
+  // Une version : le numéro qui sert au rangement (extensions françaises : canadien, le seul complet) ; Toutes : celui de la version
+  if (c.yg){ const P = c.yg.prints, p = viewOf(1) !== 'all' && yReg(P[0]) && P.find(q => yReg(q) === 'Canada') || P[c.ygSel] || P[0], m = String(p && p.code || '').match(/^(.*-)?([^-]+)$/); return m ? `<span class="cardno"><i>${esc(m[1] || '')}</i>${esc(m[2])}</span>` : ''; }
+  const cc = /^cel25cc-CC0*(\d+)$/.exec(c.id); let [n, t] = String(cc ? CEL_NUM[cc[1] - 1] : c.num || c.localId || String(c.id).split('-').pop()).split('/'); if (!n) return '';
+  try { n = decodeURIComponent(n); } catch (e){}
+  if (!t && !cc && /^[A-Z]*\d+$/i.test(n) && !PROMO_SET(sset.x)) { const h = c.lang === 'ja' ? null : (((SIDXV || {}).heads || {})[c.lang === 'en' ? 'en' : 'fr'] || {})[pkSid(c)]; t = String(h && h.cardCount && h.cardCount.official || ''); }
+  const pre = (n.match(/^(TG|GG|SV)\d/) || [])[1]; if (pre && t && /^\d+$/.test(t)) t = pre + t;   // galeries : « SV49/SV94 »
+  if (/^ecard[23]-H/.test(c.id)) t = 'H32';
+  if (PROMO_SET(sset.x)) t = '';
+  return `<span class="cardno">${esc(n)}${t ? `<i>/${esc(t)}</i>` : ''}</span>`; }
 function resultTiles(cards, mk, sset, vers){
   return `<div class="results clean float${sset ? ' setg' : ''}" id="rgrid">${cards.map((c, i) => { const any = sset && hasCard(ownKey(sset.g, sset.x.name, c.id, ygCode(c)));
       const f = c.game === 'pkm' ? (c._vk && pkVars(c).find(x => x.k === c._vk)) || varFirst(c) : null; return `
@@ -4490,7 +4504,7 @@ function resultTiles(cards, mk, sset, vers){
           + (c.game === 'ygo' && c.ocgPrints && c.ocgPrints.length && !(c.prints || []).length ? '<span class="bdg">OCG</span>' : '')))}
         ${sset ? '' : tileCap(c, c._px !== undefined ? c._px : c.priceSrc === 'tcgp' || (f && f.pid) ? null : f ? f.price : c.prices.normal, vers)}
         ${sset ? `<div><div class="tname">${esc(c.name)}</div><div class="tsub">${c.yg ? ygoAbbr((c.yg.prints[0] || {}).code, c.yg.set) + `<span class="ysn">${esc(yFr(c.yg.set, c.yg.ocg))}</span>` : c.game === 'pkm' ? setLabel(pkSid(c), c.setAb && c.set && !c.set.startsWith(c.setAb) ? `${c.setAb}: ${c.set}` : (c.set || '')) + (c.rarity ? rarIcon(c.rarity, rarCtx(c)) : '') : (c.prints || []).length === 1 && c.prints[0].code ? ygoAbbr(c.prints[0].code, c.prints[0].set || c.set) : esc(c.set || (c.prints ? c.prints.length + ' impression(s)' : ''))}</div></div>
-        <div class="tprice">${(c.game === 'pkm' ? varsHTML(c) : c.yg ? ygVarsHTML(c) : '') || '<div class="vars"><span class="var on" role="button" data-var="" title="Je l\'ai">✓</span></div>'}</div>` : ''}
+        <div class="tprice">${numHTML(c, sset)}${(c.game === 'pkm' ? varsHTML(c) : c.yg ? ygVarsHTML(c) : '') || '<div class="vars"><span class="var on" role="button" data-var="" title="Je l\'ai">✓</span></div>'}</div>` : ''}
       </button>`; }).join('')}
     </div>`;
 }
