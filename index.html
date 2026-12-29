@@ -2372,8 +2372,8 @@ const YBAD = /^(\d+|new|reprint|new artwork|.*\bdebut)$/i;
 const YFIX_READY = Promise.all([fetch('data/yfix.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : {}).then(j => { YFIX = { ...YFIX, ...j }; }).catch(() => {}),
   // Cartes françaises qui portent un autre sigle que les anglaises (LOB → LDD) : extension à part, comme chez Cardmarket (29/12/2026, idée d'Ivan ; data/yfrs.json, yfrs.mjs).
   // Tirages d'Europe (LDD-F003) et du Canada (LDD-C005) : deux versions de la même carte, chacune avec son produit et son scan
-  fetch('data/yfrs.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : {}).then(j => { for (const [ab, s] of Object.entries(j)){ YFS.push({ name: s.name, code: ab, n: Object.keys(s.c).length, date: s.date, img: ypUrl(s.cover) }); YFSB.add(s.base);
-    for (const [id, l] of Object.entries(s.c)) for (const [code, rarity, cm, im] of l){ YFSC[code] = { cm, img: ypUrl(im), rg: /-F\d/.test(code) ? 'Europe' : 'Canada' }; (YFSP[id] ||= []).push({ code, set: s.name, rarity }); } } }).catch(() => {})]);
+  fetch('data/yfrs.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : {}).then(j => { for (const [ab, s] of Object.entries(j)){ YFS.push({ name: s.name, code: ab, n: Object.keys(s.c).length, date: s.date, img: ypUrl(s.cover) }); [].concat(s.base).forEach(b => YFSB.add(b)); const two = new Set(Object.values(s.c).flat().map(x => x[0].split('-')[1][0])).size > 1;   // un seul tirage (Europe) : pas d'étiquette
+    for (const [id, l] of Object.entries(s.c)) for (const [code, rarity, cm, im] of l){ YFSC[code] = { cm, img: ypUrl(im), rg: !two ? '' : /-F\d/.test(code) ? 'Europe' : 'Canada' }; (YFSP[id] ||= []).push({ code, set: s.name, rarity }); } } }).catch(() => {})]);
 const YFS = [], YFSB = new Set(), YFSC = {}, YFSP = {}, ypUrl = f => f ? `https://img.yugipedia.com/${f[0]}/${f.slice(0, 2)}/${encodeURIComponent(f.slice(2).replace(/ /g, '_'))}` : null;
 const yReg = p => (YFSC[String((p && p.code) || '').toUpperCase()] || {}).rg || '';
 const printKey = p => !p ? '' : p.link ? `@${p.set}|${p.rarity}` : `${p.code}|${p.rarity}${p.ea ? '|EA' : ''}`;
@@ -2499,7 +2499,7 @@ const YGIMG = {};
 const ygOwnImg = async p => !p || p.link || !p.code ? null : (YFSC[String(p.code).toUpperCase()] || {}).img || (await jsonOnce(YGIMG, 'own', 'data/ygimg.json?h=' + Math.floor(Date.now() / 36e5)))[`${String(p.code).toUpperCase()}|${norm(p.rarity)}${p.ea ? '|EA' : ''}`] || null;
 async function tcgScans(nameEn, prints, lang){
   const own = {}; for (const p of prints){ const u = await ygOwnImg(p).catch(() => null); if (u) own[printKey(p)] = u; }
-  const rest = prints.filter(p => !own[printKey(p)]);
+  const rest = prints.filter(p => !own[printKey(p)] && !YFSC[String(p.code || '').toUpperCase()]);   // extensions françaises : scans déjà cherchés par yfrs.mjs
   return rest.length ? { ...await yugiScans(nameEn, rest, lang), ...own } : own;
 }
 async function yugiScans(nameEn, prints, lang){
@@ -2826,7 +2826,8 @@ let SYM = {}, LOGO = {}, YGRP = { c: {}, n: {} };
 const YLOGO = { MAMS: 'images/yugioh/logo-MAMS.webp', MAMO: 'images/yugioh/logo-MAMO.webp', RA05: 'images/yugioh/logo-RA05.webp',
   BETB: 'images/yugioh/logo-BETB.webp?2', BLZD: 'images/yugioh/logo-BLZD.webp?2',
   LOB: 'images/yugioh/logo-LOB.webp?2' };
-const ygoSetImg = x => { const cd = String(x.code || '').toUpperCase();
+const ygoSetImg = x => { if (YFS.some(s => s.name === x.name)) return null;   // extension française : son propre visuel (SDP = aussi le deck Pegasus anglais)
+  const cd = String(x.code || '').toUpperCase();
   if (YLOGO[cd] && !/25th Anniversary/.test(x.name || '')) return YLOGO[cd];   // la réédition du 25e anniversaire a le même sigle (LOB)
   const g = YGRP.c[cd] || YGRP.n[String(x.name || '').toLowerCase().replace(/[^a-z0-9]/g, '')];
   return g ? `https://public.getcollectr.com/public-assets/catalog-groups/group_${g}.png?optimizer=image&format=webp&width=480&quality=80&c=1` : null; };
