@@ -3797,7 +3797,7 @@ const serKey = c => { const d0 = c.yg.prints.map(p => yDate(YDATES, p)).filter(B
   return m ? [d, m[1], m[2], m[4] ? 999 : +m[3]] : [d, '~', '', 0]; };
 const codeSort = (a, b, byCd) => { if (byCd && a.yg && b.yg && YSER.has(a.yg.set)){ const x = serKey(a), y = serKey(b); return x[0].localeCompare(y[0]) || x[1].localeCompare(y[1]) || x[2].localeCompare(y[2]) || x[3] - y[3]; }
   if (byCd) return codeRank(ygCode(a)) - codeRank(ygCode(b));
-  const k = c => { const m = String(((c.yg && c.yg.prints[0]) || {}).code || '').toUpperCase().match(/^([A-Z0-9]+)-(?:EN|AE|NA|E(?=\d))?([A-Z]*)(\d+)/); return m ? [m[1], m[2], +m[3]] : ['~', '', 0]; }, x = k(a), y = k(b);
+  const k = c => { const P = (c.yg && c.yg.prints) || [], m = String(((yReg(P[0]) && P.find(p => yReg(p) === 'Canada')) || P[0] || {}).code || '').toUpperCase().match(/^([A-Z0-9]+)-(?:EN|AE|NA|E(?=\d))?([A-Z]*)(\d+)/); return m ? [m[1], m[2], +m[3]] : ['~', '', 0]; }, x = k(a), y = k(b);
   return x[0].localeCompare(y[0]) || x[1].localeCompare(y[1]) || x[2] - y[2]; };
 // Raretés Pokémon, de la plus courante à la plus rare (internationales et japonaises)
 const RAR_PK = 'common jC uncommon jU rare1 rare jR holo ggHolo gddHolo promo classic holoEx star lvx prime legend pikachu rgb amazing jA radiant jK double jRR holoV gddV holoVMAX holoVSTAR jRRR jPR jTR ace jACE shiny1 shiny jS shinyV ultra1 ultra gddUltra ggUltra jSR illus jAR jCHR jCSR shinyUltra jSSR sir jSAR secret gddSecret ggSecret hyper jHR jUR ma jMA fur jFUR bwr jBWR mur jMUR jHikaru'.split(' ');

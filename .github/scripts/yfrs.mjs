@@ -13,6 +13,9 @@ const read = t => { const out = []; let def = []; for (const line of String(t).s
   const a = line.split('//')[0].split(';').map(s => s.trim()); if (a.length < 2 || !/^[A-Z0-9]+-[A-Z]*\d+/i.test(a[0])) continue; out.push([a[0].toUpperCase(), a[1], (a[2] ? a[2].split(',').map(s => s.trim()).filter(Boolean) : def)]); } return out; };
 const find = JSON.parse(await readFile('data/find/ygo.json', 'utf8')), ids = new Map(find.c.map(c => [norm(c[1]), c[0]])), names = new Map(find.c.map(c => [c[0], c[1]]));
 const G = {}; for (const f of await readdir('data/yp/c')) Object.assign(G, JSON.parse(await readFile('data/yp/c/' + f, 'utf8')));
+// Un scan cité dans une galerie n'est pas toujours en ligne : seuls les fichiers qui existent sont gardés (50 par demande)
+const have = async l => { const ok = new Set(); for (let i = 0; i < l.length; i += 50){ const r = await fetch('https://yugipedia.com/api.php', { method: 'POST', headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', prop: 'imageinfo', iiprop: 'url', titles: l.slice(i, i + 50).map(f => 'File:' + f.slice(2)).join('|') }) });
+  if (!r.ok){ console.log('refus Yugipedia', r.status); process.exit(1); } ((await r.json()).query.pages || []).forEach(p => { if (p.imageinfo) ok.add(p.title.replace(/^File:/, '').replace(/_/g, ' ')); }); await wait(2000); } return ok; };
 const cat = await (await fetch('https://downloads.s3.cardmarket.com/productCatalog/productList/products_singles_3.json', { headers: { 'User-Agent': UA } })).json();
 const out = {};
 for (const [ab, name, base, page, exp, date, cov] of SETS){
@@ -22,10 +25,11 @@ for (const [ab, name, base, page, exp, date, cov] of SETS){
   const all = Object.values(prod).flat(), inBoth = new Set(L[0].map(x => norm(x[1]))); console.log('  produits', all.length, 'noms', Object.keys(prod).length);
   // Cardmarket : V.1 = Europe (F), V.2 = Canada (C), n° de produit croissants (vérifié sur le Magicien Sombre, pages enregistrées par Ivan)
   const eur = []; for (const [, n] of L[0]){ const l = prod[norm(n)]; if (l && l.length === 2) eur.push(l[0]); } const top = Math.max(...eur);
+  const files = [...new Set(L.flat().flatMap(x => ((G[names.get(ids.get(norm(x[1])))] || {}).f || []).filter(f => f.includes(`-${ab}-FR-`) || f.includes(`-${ab}-FC-`))))], ok = await have(files); console.log('  scans cités', files.length, 'en ligne', ok.size);
   const S = out[ab] = { name, base, date, cover: '', c: {} }, miss = [], noP = [], noS = []; let nb = 0;
   L.forEach((l, k) => l.forEach(([code, n, rr]) => { const id = ids.get(norm(n)); if (!id){ miss.push(code + ' ' + n); return; }
     const l2 = prod[norm(n)] || [], cm = l2.length === 2 ? l2[k] : l2.length === 1 && (k ? l2[0] > top || !inBoth.has(norm(n)) : l2[0] <= top) ? l2[0] : 0; if (!cm) noP.push(`${code} ${n} ${l2}`);
-    const f = ((G[names.get(id)] || {}).f || []).filter(x => !/-NC\b|artwork/i.test(x)), rg = k ? 'FC' : 'FR', pick = r => f.filter(x => x.includes(`-${ab}-${r}-`)).sort((a, b) => /-1E\b/.test(b) - /-1E\b/.test(a))[0];
+    const f = ((G[names.get(id)] || {}).f || []).filter(x => !/-NC\b|artwork/i.test(x) && ok.has(x.slice(2).replace(/_/g, ' '))), rg = k ? 'FC' : 'FR', pick = r => f.filter(x => x.includes(`-${ab}-${r}-`)).sort((a, b) => /-1E\b/.test(b) - /-1E\b/.test(a))[0];
     const own = pick(rg), im = own || pick(k ? 'FR' : 'FC') || 0; if (!own) noS.push(code + (im ? ' (autre tirage)' : ' (aucun)'));
     for (const r of rr){ const R = RAR[r.toLowerCase()] || r; (S.c[id] ||= []).push([code, R, cm, im]); nb++; } if (!S.cover && n === cov) S.cover = im; }));
   console.log('  cartes', Object.keys(S.c).length, 'versions', nb, '\n  sans carte', miss.join(' | '), '\n  sans produit', noP.join(' | '), '\n  sans scan à eux', noS.length, noS.join(' | '));
