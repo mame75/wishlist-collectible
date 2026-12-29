@@ -91,6 +91,7 @@ const CJK = /[\u3040-\u30ff\u3400-\u9fff]/, G = await dir('data/cmpg'), guide = 
   const body = { sets: sets.list(), rar: rar.list(), type: type.list(), race: race.list(), attr: attr.list(), c }, v = hash(JSON.stringify(body)); await writeFile('data/find/ygj.json', JSON.stringify({ v, ...body }));
   // Prix Cardmarket (moyenne 7 jours, comme la fiche) de chaque édition reliée à son produit (data/cmyj, cm-ygj.py)
   const CJ = Object.assign({}, ...Object.entries(await dir('data/cmyj')).filter(x => x[0] !== '_ct').map(x => x[1])); let nl = 0, nx = 0;
-  const p = c.map(x => x[1].map(([, code, r, , ea]) => { const cm = CJ[`${code.toUpperCase()}|${norm(body.rar[r])}${ea ? '|EA' : ''}`]; if (cm) nl++; const g = cm && (G[`ygo-${Math.floor(cm / 20000)}`] || {})[cm], q = g ? g[0] ?? g[1] ?? g[3] : 0; if (q > 0) nx++; return q > 0 ? r2(q) : 0; }));
+  const EN = Object.fromEntries(A.data.map(x => [x.id, norm(x.name)]));   // code commun à plusieurs cartes (« V3 ») : clé avec le nom
+  const p = c.map(x => x[1].map(([, code, r, , ea]) => { const k = `${code.toUpperCase()}|${norm(body.rar[r])}${ea ? '|EA' : ''}`, cm = CJ[k + '@' + EN[x[0]]] || CJ[k]; if (cm) nl++; const g = cm && (G[`ygo-${Math.floor(cm / 20000)}`] || {})[cm], q = g ? g[0] ?? g[1] ?? g[3] : 0; if (q > 0) nx++; return q > 0 ? r2(q) : 0; }));
   await writeFile('data/find/ygj-p.json', JSON.stringify({ v, p })); console.log('Produits Cardmarket japonais', nl, '· prix', nx);
   console.log('Yu-Gi-Oh! OCG :', c.length, 'cartes ·', np, 'éditions ·', ni, 'scans · seulement au Japon', only); }

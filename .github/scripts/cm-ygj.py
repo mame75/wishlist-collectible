@@ -1,5 +1,6 @@
 # Cartes japonaises Yu-Gi-Oh! (OCG) → produit Cardmarket exact (29/12/2026, demande d'Ivan)
 #   data/cmyj/<PRÉFIXE>.json : « CODE|rareté[|EA|illustration] » → n° produit (prix lus chaque jour dans data/cmpg)
+#   Même code pour plusieurs cartes (premières séries : « V3 », « B03 »…) : « CODE|rareté@nom anglais »
 # Cardmarket ne donne ni le code ni la rareté dans son catalogue public, seulement la carte, l'extension et le n° de produit.
 #  1. Extension : celle qui contient les mêmes cartes (et le même nombre de produits que la liste des extensions, data/cmx.json). Les extensions anglaises (data/cmy) sont écartées.
 #  2. Rareté : les produits d'une carte sont créés dans un ordre fixe par extension (version de base, Secret, puis les autres), parfois à l'envers pour certaines cartes.
@@ -62,7 +63,7 @@ AR = {'': 0, 'EA': .3, 'OriginalLayout': .1, 'MangaStyle-Monochrome': .15, 'Mang
 ALT = re.compile(r'^(AA\d?|S[2-9]|Logo|MangaStyle-(?:Monochrome|Color)|OriginalLayout|Ver[AB]|Blue|Pink|Orange|Yellow|Purple|Green)$')
 src = open('index.html').read(); m = re.search(r"const YP_RARITY = \{(.*?)\};", src, re.S)[1]
 YR = {(a or b).lower(): (c or d) for a, b, c, d in re.findall(r"(?:'([^']+)'|([A-Za-z0-9]+)):(?:'([^']*)'|\"([^\"]*)\")", m)}
-Q = collections.defaultdict(lambda: collections.defaultdict(list)); NM = {}
+Q = collections.defaultdict(lambda: collections.defaultdict(list)); NM = {}; WHO = collections.defaultdict(set); FULL = {}
 for n, v in dirj('data/yp/c/*.json').items():
     if not isinstance(v, dict) or not v.get('t'): continue
     for b in v['t'].split('{{Card gallery|region=')[1:]:
@@ -71,8 +72,11 @@ for n, v in dirj('data/yp/c/*.json').items():
             l0 = re.sub(r'\s*::RP\s*$', '', x.split('//')[0]); q = [z.strip() for z in l0.split(';')]
             if len(q) < 3 or not q[0] or q[0].upper().startswith('RD/') or '::' in l0: continue
             k = (q[0], q[2].lower(), 'EA' if 'EA' in q[3:] else next((z for z in q[3:] if ALT.match(z)), '')); NM[k] = f"{q[0].upper()}|{norm(YR.get(q[2].lower(), q[2]))}{'|' + k[2] if k[2] else ''}"
-            l = Q[q[0].split('-')[0]][nz(n)]
+            WHO[NM[k]].add(norm(n)); l = Q[q[0].split('-')[0]][nz(n)]; FULL[nz(n)] = norm(n)
             if k not in l: l.append(k)
+
+CARDS = collections.defaultdict(set)
+for k, w in WHO.items(): CARDS[k.split('|')[0]] |= w
 
 # ---- 1. Extension Cardmarket de chaque sigle
 M, used = {}, {}
@@ -134,11 +138,11 @@ def solve(items, e):
         c = [ctkey(q) for q in ps]
         if all(c):
             z = {x: w[0] for x in l for w in [[q for q, k in zip(ps, c) if k == kk(x)]] if len(w) == 1}
-            if len(z) == len(l) or len(ps) != len(l): out.update(z); why['CardTrader'] += len(z); why['nombre différent'] += len(l) - len(z); continue
+            if len(z) == len(l) or len(ps) != len(l): out.update({(x, n): q for x, q in z.items()}); why['CardTrader'] += len(z); why['nombre différent'] += len(l) - len(z); continue
         if len(ps) != len(l): why['nombre différent'] += len(l); continue
-        if len(l) == 1: out[l[0]] = ps[0]; why['seule version'] += 1; continue
+        if len(l) == 1: out[l[0], n] = ps[0]; why['seule version'] += 1; continue
         if len({kk(x) for x in l}) < len(l): why['nombre différent'] += len(l); continue
-        rows.append((l, ps, [pr(q) for q in ps], {kk(x) for x in l}))
+        rows.append((l, ps, [pr(q) for q in ps], {kk(x) for x in l}, n))
     if not rows: return out, why, []
     od, off, pen = sorted({k for r in rows for k in r[3]}, key=ck), {}, 2.5
     def total(od):
@@ -146,7 +150,7 @@ def solve(items, e):
             for b in od[:i]:
                 if ck(a) <= 55 and ck(a) < ck(b): return 1e9   # base et Secret toujours en premier
         s = sum(.7 for i, a in enumerate(od) for b in od[:i] if ck(b) > ck(a))
-        for l, ps, px, ks in rows: t = [k for k in od if k in ks]; s += min(cost(t, px, off), cost(t[::-1], px, off) + pen, 9)
+        for l, ps, px, ks, _ in rows: t = [k for k in od if k in ks]; s += min(cost(t, px, off), cost(t[::-1], px, off) + pen, 9)
         return s
     for _ in range(4):
         cur, ch = total(od), True
@@ -156,7 +160,7 @@ def solve(items, e):
                 t = od[:]; t.insert(j, t.pop(i)); c = total(t)
                 if c < cur - .01: od, cur, ch = t, c, True
         d, nr = collections.defaultdict(list), [0, 0]
-        for l, ps, px, ks in rows:
+        for l, ps, px, ks, _ in rows:
             t = [k for k in od if k in ks]; a, b = cost(t, px, off), cost(t[::-1], px, off)
             if abs(a - b) > 1.5: nr[b < a] += 1
             w = [(math.log(p) - lv(k), k) for k, p in zip(t[::-1] if b + pen < a else t, px) if p]
@@ -170,22 +174,22 @@ def solve(items, e):
         if both and not SAFE(a, b):
             t = [b if k == a else a if k == b else k for k in od]
             if total(t) - cur < max(2, .12 * both): amb.append((a, b))
-    for l, ps, px, ks in rows:
+    for l, ps, px, ks, n in rows:
         t = [k for k in od if k in ks]; a, b = cost(t, px, off), cost(t[::-1], px, off) + pen; u = t[::-1] if b < a else t; x1 = {kk(x): x for x in l}
         for i, (k, q) in enumerate(zip(u, ps)):
             if any(k in z and set(z) <= ks for z in amb): why['raretés indiscernables'] += 1
             elif abs(a - b) < 1 and t[::-1][i] != t[i]: why['sens indécis'] += 1
-            else: out[x1[k]] = q; why['à l’envers' if b < a else 'dans l’ordre'] += 1
+            else: out[x1[k], n] = q; why['à l’envers' if b < a else 'dans l’ordre'] += 1
     return out, why, amb
 R, W, AMB = collections.defaultdict(dict), collections.Counter(), []
 for g in M:
     out, why, amb = solve(Q[g], M[g][0]); W.update(why)
     if amb: AMB.append(f"{g} {amb[0][0][0]}/{amb[0][1][0]}")
-    for x, q in out.items(): R[g.split(':')[0].upper()][NM[x]] = q
+    for (x, n), q in out.items(): c = NM[x].split('|')[0]; R[g.split(':')[0].upper()][NM[x] + ('@' + FULL[n] if len(CARDS[c]) > 1 else '')] = q
 n = sum(map(len, R.values()))
 if n < 25000 and os.path.isdir('data/cmyj'): sys.exit(f'trop peu de versions reliées ({n}) : rien de changé')
 os.makedirs('data/cmyj', exist_ok=True)
 for f in glob.glob('data/cmyj/*.json'): os.remove(f)
 for p, o in R.items(): json.dump(dict(sorted(o.items())), open(f'data/cmyj/{urllib.parse.quote(p, safe="")}.json', 'w'), separators=(',', ':'))
 json.dump({q: v for q, v in O.items() if q in {p[0] for e, _ in M.values() for p in E[e]}}, open('data/cmyj/_ct.json', 'w'), separators=(',', ':'))
-print('extensions', len(M), '· versions reliées', n, '/', len(NM), '·', dict(W)); print('indécises :', ', '.join(AMB))
+print('extensions', len(M), '· versions reliées', n, '/', sum(map(len, WHO.values())), '·', dict(W)); print('indécises :', ', '.join(AMB))
