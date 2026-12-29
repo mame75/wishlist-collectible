@@ -36,8 +36,8 @@ for (let i = 0; i < names.length; i += 50){ const l = names.slice(i, i + 50); if
     const same = new Set(Object.values(d)).size === 1, days = Math.abs(Date.parse(y) - Date.parse(base)) / 864e5;
     const near = Object.values(d).some(x => x.length === 10 && Math.abs(Date.parse(x) - Date.parse(base)) < 3 * 864e5);
     const fix = !base || (y.length === 10 ? !near && (days > 31 || same || base.endsWith('-01-01')) : y.length === 7 ? base.slice(0, 7) !== y || base.endsWith('-01') : base.slice(0, 4) !== y || base.endsWith('-01-01'));
-    // Règle (29/12/2026, liste de Cardmarket fournie par Ivan) : première sortie officielle en Europe ou en Amérique, au jour près (Magnificent Monsters : 3 septembre en Europe, le 4 aux États-Unis)
-    const first = [d.en, d.na, d.eu].filter(x => x && x.length === 10).sort()[0], v = first && base !== first ? first : fix ? y : '';
+    // Règle (29/12/2026, liste de Cardmarket fournie par Ivan), au jour près : depuis 2010, la date européenne (Magnificent Monsters : 3 septembre, le 4 aux États-Unis) ; avant, la première sortie en Europe ou en Amérique
+    const day = x => x && x.length === 10, one = [d.en, d.na, d.eu].filter(day).sort()[0], first = one >= '2010' && day(d.eu) ? d.eu : one, v = first && base !== first ? first : fix ? y : '';
     if (first && base && Math.abs(Date.parse(first) - Date.parse(base)) > 7 * 864e5) far.push(`${n} : ${base} → ${first}`);
     if (v) out[n.toLowerCase()] = v; } }
 console.log('changées de plus de 7 jours', far.length, '\n' + far.join('\n'));
