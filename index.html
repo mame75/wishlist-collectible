@@ -1565,6 +1565,7 @@ function load(){ try { const s = JSON.parse(localStorage.getItem(STORE_KEY)); if
   state.items.forEach(it => { if (it.linkPrint && !it.extraPrint) it.extraPrint = it.linkPrint; delete it.linkPrint; });
   // Photos collées avant leur rattachement aux versions : rangées dans la bibliothèque de photos
   state.arts = state.arts || {}; migrateOwned();
+  state.items.forEach(it => { if (it.game === 'ygo') for (const o of [it, it.extraPrint]) if (o && YMERGE.some(g => g[1].test(o.set || ''))) o.set = ysn(o.set); });   // vagues réunies depuis l'ajout
   state.items.forEach(it => { if (it.game === 'ygo') for (const k of ['img', 'imgHi', 'baseImg', 'baseImgHi']) if (it[k]) it[k] = ygImg(it[k]); });
   state.items.forEach(it => { if (it.userImg){ const k = `${it.game}:${it.id}:${it.printKey || ''}`; if (!state.arts[k]) state.arts[k] = it.userImg; } }); }
 /* ---- Listes : { id, name } ; chaque carte garde les identifiants de ses listes dans it.lists ---- */
