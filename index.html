@@ -1586,7 +1586,7 @@ const CUSTOM_IMG = { '2024sv-1': 'images/pokemon/2024sv-1.jpg' };
 //   rar { extension: rareté } (promos : TCGdex dit « Commune » pour les anciennes) ; base { id: [produit Cardmarket, produit TCGplayer] } quand TCGdex n'en donne pas ou donne celui d'une autre version (-1 : aucun) ; name { id: nom français } ; img { id: visuel } ;
 //   en { extension: [numéros] } cartes sorties seulement en anglais ; own { extension: [cartes que TCGdex n'a pas] }
 let PKFIX = { rar: {}, base: {}, name: {}, img: {}, en: {}, own: {}, ver: {} };
-const PKFIX_READY = fetch('data/pkmfix.json?v=11&h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : null).then(j => { if (j){ PKFIX = { ...PKFIX, ...j }; Object.assign(CUSTOM_IMG, PKFIX.img); } }).catch(() => {});
+const PKFIX_READY = fetch('data/pkmfix.json?v=12&h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : null).then(j => { if (j){ PKFIX = { ...PKFIX, ...j }; Object.assign(CUSTOM_IMG, PKFIX.img); } }).catch(() => {});
 const pkBits = b => ({ normal: !!(b & 1), holo: !!(b & 2), reverse: !!(b & 4) });   // 1 normale, 2 holo, 4 reverse
 const ownPk = id => { const i = String(id).lastIndexOf('-'), sid = String(id).slice(0, i), o = (PKFIX.own[sid] || []).find(x => x.lid === String(id).slice(i + 1)); return o ? { sid, ...o } : null; };
 // Visuels absents de TCGdex (et de nos autres sources), repris de Dex : images/pokemon/<id>.webp
