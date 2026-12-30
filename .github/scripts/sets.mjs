@@ -10,15 +10,17 @@ const old = JSON.parse(await readFile('data/sets/idx.json', 'utf8').catch(() => 
 const POCKET = /^(A\d+[a-z]?|B\d+[a-z]?|P-[A-Z])$/, MIN = { fr: 150, en: 150, ja: 150 }, enc = encodeURIComponent, brief = s => ({ id: s.id, name: s.name, ...(s.logo ? { logo: s.logo } : {}), ...(s.symbol ? { symbol: s.symbol } : {}), cardCount: s.cardCount });
 for (const l of ['fr', 'en', 'ja']){
   const sets = await get(`${T}${l}/sets`), prev = (old.sets || {})[l] || []; if (!Array.isArray(sets) || sets.length < Math.max(MIN[l], prev.length * .9)){ console.log(l, 'liste incomplète, on garde la veille', sets && sets.length); O.sets[l] = prev; O.series[l] = (old.series || {})[l]; O.heads[l] = (old.heads || {})[l] || {}; continue; }
+  const XT = {};
   O.sets[l] = sets.map(brief); O.heads[l] = {}; await mkdir(`data/sets/${l}`, { recursive: true }); let n = 0, bad = 0;
   await pool(sets.filter(s => !POCKET.test(s.id)), 10, async s => { const d = await get(`${T}${l}/sets/${enc(s.id)}`); if (!d || !d.id){ bad++; const h = ((old.heads || {})[l] || {})[s.id]; if (h) O.heads[l][s.id] = h; return; }
     // Cartes d'une autre extension glissées dans la liste (Arceus AR1 à AR9 dans Vainqueurs Suprêmes, en français) : retirées, et ôtées du total
     const own = (d.cards || []).filter(c => !POCKET.test(c.id.slice(0, c.id.lastIndexOf('-'))) && c.id.startsWith(s.id + '-')), xtra = (d.cards || []).length - own.length;
+    if (xtra && own.length) XT[s.id] = xtra;
     if (xtra && own.length) for (const x of [d, ...O.sets[l].filter(x => x.id === s.id)]) if (x.cardCount) x.cardCount = { ...x.cardCount, total: x.cardCount.total - xtra };
     const cards = (own.length ? own : d.cards || []).map(c => ({ id: c.id, localId: c.localId, name: c.name, ...(c.image ? { image: c.image } : {}) })), h = { ...brief(d), ...(d.releaseDate ? { releaseDate: d.releaseDate } : {}), ...(d.abbreviation ? { abbreviation: d.abbreviation } : {}) }, one = cards.find(c => c.image);
     O.heads[l][s.id] = { ...h, cards: one ? [one] : [] }; await writeFile(`data/sets/${l}/${enc(s.id)}.json`, JSON.stringify({ ...h, cards })); n += cards.length; });
   O.heads[l] = Object.fromEntries(Object.entries(O.heads[l]).sort((a, b) => a[0] < b[0] ? -1 : 1));
-  if (l !== 'ja'){ const L = await get(`${T}${l}/series`), D = {}; if (Array.isArray(L)) await pool(L.filter(s => s.id !== 'tcgp'), 6, async s => { const d = await get(`${T}${l}/series/${enc(s.id)}`); if (d) D[s.id] = { id: d.id, name: d.name, logo: d.logo, releaseDate: d.releaseDate, sets: (d.sets || []).map(brief) }; });
+  if (l !== 'ja'){ const L = await get(`${T}${l}/series`), D = {}; if (Array.isArray(L)) await pool(L.filter(s => s.id !== 'tcgp'), 6, async s => { const d = await get(`${T}${l}/series/${enc(s.id)}`); if (d) D[s.id] = { id: d.id, name: d.name, logo: d.logo, releaseDate: d.releaseDate, sets: (d.sets || []).map(brief).map(x => XT[x.id] && x.cardCount ? { ...x, cardCount: { ...x.cardCount, total: x.cardCount.total - XT[x.id] } } : x) }; });
     const ok = Array.isArray(L) && L.filter(s => s.id !== 'tcgp').every(s => D[s.id]); if (!ok) console.log(l, 'séries incomplètes'); O.series[l] = ok ? { list: L.map(s => ({ id: s.id, name: s.name })), d: Object.fromEntries(L.filter(s => D[s.id]).map(s => [s.id, D[s.id]])) } : (old.series || {})[l]; }
   console.log(l, sets.length, 'extensions ·', Object.keys(O.heads[l]).length, 'en-têtes ·', n, 'cartes · non lues', bad); }
 // Cartes sorties seulement en anglais ou absentes de TCGdex (data/pkmfix.json, contrôles avec Pokécardex, 28/12) : ajoutées à la liste française
