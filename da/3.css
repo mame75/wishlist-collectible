@@ -1483,3 +1483,4 @@ nav button.on,nav button.on:hover{background:#101314;color:#fff}nav button.on sv
 :root *{font-variant-numeric:normal!important}
 #cardPage .dside .cover,#cardPage .dside .cname{background:none;box-shadow:none}.dside.fadeb::after{content:none}
 #cardPage .dside{background:linear-gradient(90deg,rgba(255,255,255,.34),rgba(255,255,255,.6) 12%)}
+.hhero .hbg::after{background:rgba(255,255,255,.5)}.hhero .hbg img{filter:blur(64px) saturate(2.1) brightness(1.35)}
