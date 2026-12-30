@@ -513,7 +513,7 @@ nav button.on{box-shadow:none;background:#23262e}
 .coverset:hover svg{opacity:1;transform:translateX(2px)}
 .coverset:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
 .coverset.off{display:none}
-.crumb{padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer;transition:color .15s}.crumb:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}.crumb:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.stitle .cover{display:flex;align-items:center;gap:4px}.ltl .lname{line-height:1.2;margin:0}.ltl .coverset{line-height:1.35}.ltl{display:grid;gap:1px;min-width:0;justify-items:start}.ltl .coverset{font-size:12.5px;font-weight:700}.ltl>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;min-width:0}#listBack{width:48px;height:48px;border-radius:14px}#listBack svg{width:24px;height:24px}.gridhead:has(.ltl){gap:10px 14px}
 .kv dd.types{gap:12px;flex-wrap:wrap;justify-content:flex-end}
 .ptype{display:inline-flex;align-items:center;gap:7px}
 .ptype img{flex:none;width:20px;height:20px;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
@@ -3347,7 +3347,7 @@ function renderWishlist(){
   $('#shareBtn').style.display = cl && listItems(cl.id).length ? '' : 'none';
   if (!cl){
     const all = [...(listItems('main').length ? [{ id: 'main', name: 'Ma wishlist' }] : []), ...lists()];
-    main.innerHTML = `<div class="wlh"><h1 class="ptitle">Wishlist</h1>${bkBtn}</div><section class="gamepick wlists">${all.map(l => { const items = listItems(l.id), last = lastCard(l.id, items);
+    main.innerHTML = `<div class="wlh"><h1 class="ptitle">Mes wishlists</h1>${bkBtn}</div><section class="gamepick wlists">${all.map(l => { const items = listItems(l.id), last = lastCard(l.id, items);
       return `<button class="gametile wlist" data-l="${esc(l.id)}">${last ? `<span class="wbg ${last.it.game}">${imgBox(last.it, true)}</span>` : ''}
         <span class="wfoot"><b>${esc(l.name)}</b><small>${nCards(items.length)}</small></span></button>`; }).join('')}
       <button class="gametile wnew" id="newList"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Créer une liste</span></button></section>`;
@@ -3359,12 +3359,12 @@ function renderWishlist(){
   const rows = applyFilters(items).map(x => ({ it: x.it, i: state.items.indexOf(x.it) }));
   main.innerHTML = `<section class="xhead"><div class="gridhead" style="margin:0">
       <button class="btn ghost backsq" id="listBack" aria-label="Retour aux listes" title="Retour aux listes"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <h2 class="xh lname">${esc(cl.name)}</h2><span class="hint">${nCards(items.length)}${total ? ` · ${eur(total)}` : ''}</span>
+      <div class="ltl"><button type="button" class="coverset" id="listCrumb">Mes wishlists${ICON_GO}</button><div><h2 class="xh lname">${esc(cl.name)}</h2><span class="hint">${nCards(items.length)}${total ? ` · ${eur(total)}` : ''}</span></div></div>
       <div class="lacts">${items.length > 1 ? `<select class="field" id="fsort" aria-label="Trier"><option value="added">Ajout récent</option><option value="price-desc">Prix décroissant</option><option value="price-asc">Prix croissant</option><option value="name">Nom A→Z</option></select>` : ''}
         ${cl.id === 'main' ? '' : '<button class="btn" id="listRen">Renommer</button><button class="btn danger" id="listDel">Supprimer</button>'}</div></div></section>
     ${rows.length ? gridHTML(rows) + grNote(items)
       : '<div class="grid"><div class="empty"><h3>Cette liste est vide</h3>Cherche une carte et ajoute-la avec le cœur ou l\'onglet « Want » de sa fiche.<br><button class="btn primary" id="emptyAdd">Chercher une carte</button></div></div>'}`;
-  $('#listBack').onclick = () => { filters.list = 'all'; render(); window.scrollTo(0, 0); };
+  $('#listCrumb').onclick = $('#listBack').onclick = () => { filters.list = 'all'; render(); window.scrollTo(0, 0); };
   if ($('#fsort')){ $('#fsort').value = filters.sort; $('#fsort').onchange = e => { filters.sort = e.target.value; render(); }; }
   if ($('#listRen')) $('#listRen').onclick = () => listModal(cl);
   if ($('#listDel')) $('#listDel').onclick = () => delListModal(cl);
@@ -5184,7 +5184,7 @@ function renderResults(msg){
   if (allQ || (allv && sset.g === 'pkm')){ const tk = s.token, todo = cards.filter(c => c.game === 'pkm' && c.spec === undefined);
     if (todo.length && TCGPV) Promise.all(todo.map(c => loadSpecials(c).catch(() => []))).then(r => { if (tk === s.token && viewOf(fset) === 'all' && r.some(x => x.length)) renderResults(); }); }
   const head = sset ? `<div class="shead"><div class="gridhead">
-        <div class="stitle"><button class="btn ghost backsq" id="setBack" aria-label="Retour ${goal ? 'à la collection' : 'aux extensions'}" title="Retour ${goal ? 'à la collection' : 'aux extensions'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="cover"><button type="button" class="crumb" id="setCrumb">${goal ? 'Mes collections' : 'Extensions'}</button>${goal ? ' · ' + GL_KIND[goal.k] : ''}</div><h3 class="xh">${esc(s.label)}</h3></div>
+        <div class="stitle"><button class="btn ghost backsq" id="setBack" aria-label="Retour ${goal ? 'à la collection' : 'aux extensions'}" title="Retour ${goal ? 'à la collection' : 'aux extensions'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="cover"><button type="button" class="coverset" id="setCrumb">${goal ? 'Mes collections' : 'Extensions'}${ICON_GO}</button>${goal ? `<span>${GL_KIND[goal.k]}</span>` : ''}</div><h3 class="xh">${esc(s.label)}</h3></div>
         ${yearsOf(sset.x) ? `<span class="count">Sorties de ${yearsOf(sset.x).replace(' – ', ' à ')}</span>` : sset.x.date ? `<span class="count">Sortie ${sset.x.date.length > 7 ? 'le' : 'en'} ${dFr(sset.x.date)}</span>` : ''}
         ${busy.length ? `<span class="hint">Recherche : ${busy.join(', ')}…</span>` : ''}${goal ? `${(goal.s || {}).val ? `<span class="count">${eur(goal.s.val)} déjà réunis</span>` : ''}<span class="gla">${goal.k === 'card' ? '' : '<button type="button" class="btn" id="glAdd">Gérer les cartes</button>'}<button type="button" class="btn" id="glSet">Modifier</button></span>` : ''}</div>
       <div class="sstats"><div class="sgroup" id="setprog">${setProgHTML()}</div>
