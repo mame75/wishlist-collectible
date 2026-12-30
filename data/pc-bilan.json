@@ -1,5 +1,5 @@
 {
- "date": "2026-12-23",
+ "date": "2026-12-30",
  "jp": {
   "sansVisuel": 798,
   "trouves": 0,
@@ -10,20 +10,20 @@
   "deuxEditions": 0
  },
  "yugioh": {
-  "extensions": 45,
+  "extensions": 44,
   "codes": 0,
   "impressions": 0
  },
  "extensions": [
   [
-   "L1: SoulSilver Collection",
-   null,
-   "0/71"
-  ],
-  [
    "SV2a: Pokemon Card 151",
    null,
    "0/41"
+  ],
+  [
+   "L1: SoulSilver Collection",
+   null,
+   "0/71"
   ],
   [
    "L1: HeartGold Collection",
@@ -76,24 +76,19 @@
    "0/2"
   ],
   [
-   "SVM: Generations Start Decks",
-   null,
-   "0/41"
-  ],
-  [
    "SV-P Promotional Cards",
    null,
    "0/15"
   ],
   [
-   "M Master Deck Build Box Power Style",
-   null,
-   "0/2"
-  ],
-  [
    "M Master Deck Build Box Speed Style",
    null,
    "0/4"
+  ],
+  [
+   "M Master Deck Build Box Power Style",
+   null,
+   "0/2"
   ],
   [
    "Holon Research Tower Fire Quarter Deck",
@@ -104,6 +99,11 @@
    "Fire Quick Construction Pack",
    null,
    "0/4"
+  ],
+  [
+   "Fighting Quick Construction Pack",
+   null,
+   "0/3"
   ],
   [
    "Gift Box Mew - Lucario (Crawdaunt Quarter Deck)",
@@ -131,14 +131,14 @@
    "0/5"
   ],
   [
-   "Fighting Quick Construction Pack",
-   null,
-   "0/3"
-  ],
-  [
    "Holon Research Tower Water Quarter Deck",
    null,
    "0/8"
+  ],
+  [
+   "SVM: Generations Start Decks",
+   null,
+   "0/41"
   ],
   [
    "L2: Revival Legends",
