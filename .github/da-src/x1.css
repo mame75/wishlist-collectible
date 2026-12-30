@@ -25,3 +25,4 @@ nav button.on[data-view=collection],nav button.on[data-view=collection]:hover{ba
 .rarc .prog>i{background:#ffd21e}
 #nav>[data-view=explore]{margin-top:10px}
 @media(min-width:901px){#hm.da .ctop .ctx{width:auto;margin-right:min(56%,216px)}#hm.da .ctop .cim{top:auto;bottom:auto;right:20px;width:min(50%,196px);align-self:center;position:absolute;top:50%;transform:translateY(-50%)}#hm.da .ctop:hover .cim{transform:translateY(calc(-50% - 5px))}}
+@media(max-width:900px){#hm.da .hcg .hblk[data-k=prog]{order:-1}.logo>div{font-size:15px;font-stretch:100%}}

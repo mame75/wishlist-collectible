@@ -1480,7 +1480,7 @@ html.vshare header,html.vshare .topbar{display:none}html.vshare .panel{margin:va
 </style>
 <script>/* Essais de direction artistique (30/12) : ?da=1, 2 ou 3 pour cet onglet seulement, ?da=0 pour revenir. À retirer une fois la direction choisie (dossier da). */
 (() => { try { const q = new URLSearchParams(location.search).get('da'); if (q !== null) /^[123]$/.test(q) ? sessionStorage.setItem('wlc.da', q) : sessionStorage.removeItem('wlc.da');
-  const d = sessionStorage.getItem('wlc.da'); if (!d) return; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `da/${d}.css?v=4`; document.head.append(l); document.documentElement.dataset.da = d;
+  const d = sessionStorage.getItem('wlc.da'); if (!d) return; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `da/${d}.css?v=5`; document.head.append(l); document.documentElement.dataset.da = d;
   const j = document.createElement('script'); j.src = 'da/da.js?v=3'; j.defer = true; document.head.append(j); } catch {} })();</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
 </head>
