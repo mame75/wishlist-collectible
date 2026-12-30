@@ -1463,6 +1463,7 @@ html.vshare header,html.vshare .topbar{display:none}html.vshare .panel{margin:va
 .grcells span{font-size:12.5px;font-weight:700;color:var(--muted)}
 .grcells b{font-family:var(--disp);font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1.35;font-variant-numeric:tabular-nums;white-space:nowrap}
 .grcells b.na{font-family:inherit;font-size:13.5px;font-weight:600;line-height:1.8;letter-spacing:0;color:var(--muted);white-space:normal}
+.grcr{margin:18px 2px 0;font-size:12.5px;font-weight:500;color:var(--muted)}.grcr a{color:inherit;text-decoration:underline;text-underline-offset:2px;text-decoration-color:rgba(255,255,255,.28)}.grcr a:hover{color:var(--ink)}.gfb .grcr{margin:0 0 6px;font-size:12.5px;font-weight:500}.wgrid + .grcr{margin-top:-36px;padding-bottom:40px}
 .grno{padding:14px 16px 6px;font-size:13.5px;font-weight:600;color:var(--muted)}.grft .dt{display:inline-block;white-space:nowrap}.grft button svg{flex:none}
 .grcells small{font-size:12px;color:var(--muted);line-height:1.4}
 .grft{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:2px 16px 8px;font-size:12px;color:var(--muted)}
@@ -2830,7 +2831,10 @@ function makeItem(card, opts){
     baseImg: card.cmImg || /^tcgpj-/.test(card.id || '') ? (card.baseImg || null) : null, baseImgHi: card.cmImg || /^tcgpj-/.test(card.id || '') ? (card.baseImgHi || null) : null
   };
 }
-const shownPrice = it => it.graded ? it.wantPrice ?? it.priceGraded ?? null : it.priceRaw;   // gradée : le prix idéal, faute de prix par note
+// Gradée : le prix idéal s'il est rempli, sinon le prix du marché pour cette note (it.grPx, PokeInvest, voir grSync)
+const idealPrice = it => it.wantPrice ?? it.priceGraded ?? null, shownPrice = it => it.graded ? idealPrice(it) ?? it.grPx ?? null : it.priceRaw;
+const grUsed = it => !!it.graded && idealPrice(it) == null && it.grPx > 0;   // prix PokeInvest affiché : leur mention est obligatoire sur la page
+const GR_LINK = '<a href="https://www.pokeinvest.io" target="_blank" rel="noopener">Prices by PokeInvest</a>', grNote = l => l.some(grUsed) ? `<p class="grcr">Cartes gradées : ${GR_LINK}</p>` : '';
 function trendHTML(t){
   if (t == null || !isFinite(t)) return '';
   const p = Math.round(t * 100);
@@ -3243,7 +3247,7 @@ function tileHTML(it, i){
   return `<button class="tile" data-i="${i}" aria-label="${esc(it.name)}">
     ${imgBox(it, false, '')}
     <div class="tcap"><span class="cn">${esc(it.name)}</span>${set ? `<span class="pic cs" role="button" aria-label="Ouvrir l'extension ${esc(set)}">${esc(set)}</span>` : ''}
-      <span class="tprice"><b>${eur(shownPrice(it))}</b>${it.graded && shownPrice(it) > 0 ? '<small class="tid">idéal</small>' : ''}${p ? chip(yRarAb(p) + yRgS(p), rarTxt(p.rarity) + yEaTxt(p) + yRg(p), yRarH(p) + esc(yRgS(p))) : chip(v, v)}</span>
+      <span class="tprice"><b>${eur(shownPrice(it))}</b>${it.graded && idealPrice(it) > 0 ? '<small class="tid">idéal</small>' : ''}${p ? chip(yRarAb(p) + yRgS(p), rarTxt(p.rarity) + yEaTxt(p) + yRg(p), yRarH(p) + esc(yRgS(p))) : chip(v, v)}</span>
       <span class="tw">${langsOf(it).map(l => flagImg(l, langLabel(it.game, l))).join('')}${it.graded ? chip(`${it.grader || ''} ${it.grade || ''}`.trim(), 'Carte gradée') : c ? chip(c[0], c[1]) : ''}${it.qty > 1 ? chip(`× ${it.qty}`, `${it.qty} exemplaires`) : ''}</span></div>
   </button>`;
 }
@@ -3307,7 +3311,7 @@ function renderShared(){
   const nb = cnt.filter((c, i) => i && c).length;
   setH($('#shF'), !shared.loading && all.length > 3 ? `<div class="shf">${nb > 1 ? `<div class="shbd" role="group" aria-label="Budget">${BUD.map(([t], i) => cnt[i] ? `<button type="button" data-b="${i}" class="${i === b ? 'on' : ''}" aria-pressed="${i === b}">${t}<i>${cnt[i]}</i></button>` : '').join('')}</div>` : ''}
     <button type="button" class="tb" id="shS">${ICO_S}<span>${down ? 'Prix décroissant' : 'Prix croissant'}</span></button></div>` : '');
-  setH($('#shG'), shared.loading ? `<div class="wgrid"><div class="results clean float" id="grid">${Array.from({ length: Math.min(n || 6, 24) }, () => '<div class="shsk"><i></i><u></u><u></u></div>').join('')}</div></div>` : gridHTML(rows));
+  setH($('#shG'), shared.loading ? `<div class="wgrid"><div class="results clean float" id="grid">${Array.from({ length: Math.min(n || 6, 24) }, () => '<div class="shsk"><i></i><u></u><u></u></div>').join('')}</div></div>` : gridHTML(rows) + grNote(rows.map(x => x.it)));
   if (!shared.loading) bindGrid(rows, true);
   $('#shp').onclick = e => { const t = e.target.closest('button'); if (!t) return;
     if (t.id === 'leaveShared'){ shared = null; document.title = SITE_TITLE; history.replaceState(null, '', location.pathname); goView(own ? 'wishlist' : 'explore'); gameAsk(); }
@@ -3320,7 +3324,7 @@ function giftHTML(card, it){
   const rar = pp ? esc(rarTxt(pp.rarity) + yEaTxt(pp) + yRg(pp)) : it.game === 'pkm' && card.rarity ? rarFull(card) : esc(it.rarity || ''), num = it.printCode || card.num || it.num, p = shownPrice(it), one = it.qty > 1 ? ' d’une carte' : '';
   const bl = (t, v) => `<div><p>${t}</p><strong>${v}</strong></div>`, none = t => `<div><strong class="nop">Prix à vérifier</strong><p>${t}</p></div>`, ideal = it.wantPrice > 0 ? eur(it.wantPrice) : '', who = (shared && shared.owner ? ` pour ${esc(shared.owner)}` : '') + (it.qty > 1 ? ', par carte' : '');
   // Gradée : le prix idéal d'abord, puis le prix de la carte sans note ; sinon le prix moyen, et le prix idéal à côté
-  const pay = it.graded ? (p > 0 ? bl(`Prix idéal${who}, notée ${esc(`${it.grader} ${it.grade}`)}`, eur(p)) : none('Aucun prix connu pour cette note.')) + (it.priceRaw > 0 ? `<p>Sans note, la carte vaut environ ${eur(it.priceRaw)}.</p>` : '')
+  const pay = it.graded ? (p > 0 ? bl(grUsed(it) ? `Prix habituel${one}, notée ${esc(`${it.grader} ${it.grade}`)}` : `Prix idéal${who}, notée ${esc(`${it.grader} ${it.grade}`)}`, eur(p)) + (grUsed(it) ? `<p class="grcr">${GR_LINK}</p>` : '') : none('Aucun prix connu pour cette note.')) + (it.priceRaw > 0 ? `<p>Sans note, la carte vaut environ ${eur(it.priceRaw)}.</p>` : '')
     : `<div class="gf2">${p > 0 ? bl(`Prix moyen${one}, 7 derniers jours`, eur(p)) : none('Nous n’avons pas de prix fiable pour cette version.')}${ideal ? bl(`Prix idéal${who}`, ideal) : ''}</div>`;
   const row = (t, v) => v ? `<div><dt>${t}</dt><dd>${v}</dd></div>` : '';
   return `<div class="gft"><h4>${shared && shared.owner ? `Ce ${esc(queN(shared.owner))} cherche` : 'La carte recherchée'}</h4><dl>
@@ -3349,6 +3353,7 @@ function renderWishlist(){
     main.querySelectorAll('.wlist').forEach(b => b.onclick = () => { filters.list = b.dataset.l; render(); window.scrollTo(0, 0); });
     $('#newList').onclick = () => listModal(null);
     return; }
+  grSync(state.items).then(ch => { if (!ch) return; save(); if (view === 'wishlist' && !shared) render(); });
   const items = listItems(cl.id), total = items.reduce((t, it) => t + (shownPrice(it) || 0), 0);
   const rows = applyFilters(items).map(x => ({ it: x.it, i: state.items.indexOf(x.it) }));
   main.innerHTML = `<section class="xhead"><div class="gridhead" style="margin:0">
@@ -3356,7 +3361,7 @@ function renderWishlist(){
       <h2 class="xh lname">${esc(cl.name)}</h2><span class="hint">${nCards(items.length)}${total ? ` · ${eur(total)}` : ''}</span>
       <div class="lacts">${items.length > 1 ? `<select class="field" id="fsort" aria-label="Trier"><option value="added">Ajout récent</option><option value="price-desc">Prix décroissant</option><option value="price-asc">Prix croissant</option><option value="name">Nom A→Z</option></select>` : ''}
         ${cl.id === 'main' ? '' : '<button class="btn" id="listRen">Renommer</button><button class="btn danger" id="listDel">Supprimer</button>'}</div></div></section>
-    ${rows.length ? gridHTML(rows)
+    ${rows.length ? gridHTML(rows) + grNote(items)
       : '<div class="grid"><div class="empty"><h3>Cette liste est vide</h3>Cherche une carte et ajoute-la avec le cœur ou l\'onglet « Want » de sa fiche.<br><button class="btn primary" id="emptyAdd">Chercher une carte</button></div></div>'}`;
   $('#listBack').onclick = () => { filters.list = 'all'; render(); window.scrollTo(0, 0); };
   if ($('#fsort')){ $('#fsort').value = filters.sort; $('#fsort').onchange = e => { filters.sort = e.target.value; render(); }; }
@@ -3840,7 +3845,7 @@ function trendBadge(change, src){
 }
 // Prix TCGplayer (dollars) affichés en euros, au taux BCE du jour (data/fx.json, mis à jour par la tâche quotidienne)
 let FX = 0.92;
-fetch('data/fx.json').then(r => r.ok ? r.json() : null).then(d => { if (d && d.usdEur) FX = d.usdEur; }).catch(() => {});
+const fxOk = fetch('data/fx.json').then(r => r.ok ? r.json() : null).then(d => { if (d && d.usdEur) FX = d.usdEur; }).catch(() => {});
 const usd = v => v == null ? '—' : eur(Math.round(v * FX * 100) / 100);
 // Yu-Gi-Oh! : tendance de l'édition affichée (illustration étendue) ou de l'impression la plus récente qui a des ventes
 async function loadYgoTrends(cards, tok){
@@ -6401,6 +6406,7 @@ function wantPaint(){
   set('grad', $('#cgrader').value ? `${$('#cgrader').value} ${$('#cgrade').value}` : 'Aucune');
   document.querySelectorAll('#want .wi[data-f]').forEach(b => b.classList.toggle('on', $('#' + b.dataset.f).value === b.dataset.v));
   document.querySelector('#want .wgr').classList.toggle('off', !$('#cgrader').value);
+  { const c = $('#cwant'), b = c.dataset.ph ??= c.placeholder, m = $('#cgrader').value ? grPrice(grCur, $('#cgrader').value, $('#cgrade').value) : null; c.placeholder = $('#cgrader').value ? m ?? '0' : b; }   // gradée : prix du marché pour cette note
   const gr = !!$('#cgrader').value; if (gr){ wRowOf('cond').hidden = true; wRowOf('eur').hidden = false; } else if ($('#ccond').value) wRowOf('cond').hidden = false;
   // Précisions encore disponibles
   WPREC.forEach(([k]) => { document.querySelector(`#want [data-add="${k}"]`).hidden = !wRowOf(k).hidden || (gr && k === 'cond'); });
@@ -6513,7 +6519,17 @@ function openCardPage(){
 const grMem = {}; let grIdx = null, grOpen = false, grCo = 'PSA';
 const grLoad = sid => { grIdx ||= fetch('data/gr/idx.json').then(r => r.ok ? r.json() : []).catch(() => { grIdx = null; return []; });
   return grIdx.then(l => !l.includes(sid) ? {} : grMem[sid] ||= fetch(`data/gr/${encodeURIComponent(sid)}.json`).then(r => r.ok ? r.json() : {}).catch(() => { delete grMem[sid]; return {}; })); };
-const grVal = v => '≈ ' + (v >= 1000 ? Math.round(v).toLocaleString('fr-FR') + '\u00a0€' : eur(v));
+// Prix d'une version : base ou 1re édition seulement (ni reverse, ni version spéciale, ni japonais)
+const grOf = (e, c) => !e || c.special || c.manual || c.lang === 'ja' || c.variant === 'reverse' ? null : c.edition === '1st' ? e.f : e.b;
+const grPrice = (x, co, g) => { const v = x && x[co] && x[co][g]; if (!v || v[4]) return null; const e = v[0] * FX; return e >= 1000 ? Math.round(e) : Math.round(e * 100) / 100; };
+// Cartes gradées de la wishlist : prix de leur note ; renvoie vrai si un prix a changé
+async function grSync(items){ let ch = false; await fxOk;
+  await Promise.all(items.filter(it => it.game === 'pkm' && (it.graded || it.grPx != null)).map(async it => {
+    const sid = it.graded ? pkSid(it) : null, n = sid ? grPrice(grOf((await grLoad(sid))[it.id], it), it.grader, it.grade) : null;
+    if ((it.grPx ?? null) !== n){ it.grPx = n; ch = true; } }));
+  return ch; }
+let grCur = null;   // prix gradés de la version ouverte, pour l'onglet Want
+const grVal = v => v >= 1000 ? Math.round(v).toLocaleString('fr-FR') + '\u00a0€' : eur(v);
 const grDay = d => { const x = String(d || ''); return x ? new Date(x).toLocaleDateString('fr-FR', { timeZone: 'UTC', day: 'numeric', month: 'short', ...(x.slice(0, 4) !== String(new Date().getFullYear()) ? { year: 'numeric' } : {}) }) : ''; };
 const grSort = g => { const n = parseFloat(String(g).replace(/[^\d.]/g, '')) || 0; return n + (/black/i.test(g) ? .2 : /pristine/i.test(g) ? .1 : 0); };
 function grHTML(x, day){
@@ -6526,9 +6542,11 @@ function grHTML(x, day){
     : ['10', '9', '8'].some(g => x[top][g] && !x[top][g][4]) ? `<div class="grcells">${['10', '9', '8'].map(cell).join('')}</div>` : `<div class="grno">Carte gradée : pas assez de ventes récentes en ${top} 10, 9 et 8</div>`}
     <div class="grft"><span><a href="https://www.pokeinvest.io" target="_blank" rel="noopener">Prices by PokeInvest</a> <span class="dt">· ${grDay(day)}</span></span><button type="button" data-all aria-expanded="${grOpen}">${grOpen ? 'Réduire' : 'Toutes les notes'}${ICON_GO}</button></div></div>`; }
 async function grShow(card, o, pre, my){
-  if (card.game !== 'pkm' || card.lang === 'ja' || pre.ro || pre.special || card.manual || o.variant === 'reverse') return;   // seulement la version de base et la 1re édition
+  grCur = null; const v = { special: pre.special, manual: card.manual, lang: card.lang, variant: o.variant, edition: card.edition };
+  if (card.game !== 'pkm' || pre.ro || !grOf({ b: 1, f: 1 }, v)) return;   // seulement la version de base et la 1re édition
   const e = (await grLoad(pkSid(card)))[card.id], box = $('#grBox'); if (my !== cfgTok || !box) return; box.innerHTML = ''; if (!e) return;
-  const fst = card.edition === '1st', x = fst ? e.f : e.b; if (!x || !Object.keys(x).length) return;
+  const fst = card.edition === '1st', x = grOf(e, v); if (!x || !Object.keys(x).length) return;
+  grCur = x; wantPaint();
   const paint = () => { box.innerHTML = grHTML(x, fst ? e.fd : e.d); }; paint();
   box.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; if (b.dataset.co) grCo = b.dataset.co; else grOpen = !grOpen; paint(); const f = box.querySelector(b.dataset.co ? `[data-co="${b.dataset.co}"]` : '[data-all]'); if (f) f.focus({ preventScroll: true }); };
 }
@@ -6903,6 +6921,7 @@ async function openShared(hash){
     return it;
   });
   shared.items = items.filter(Boolean).map((it, k) => ({ ...it, addedAt: refs.length - k }));
+  await grSync(shared.items).catch(() => {});
   shared.loading = false;
   render();
 }
