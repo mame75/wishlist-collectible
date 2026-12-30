@@ -4658,7 +4658,7 @@ async function getHomeSets(){
           .map(x => ({ name: ysn(x.set_name), code: x.set_code, n: x.num_of_cards, date: x.tcg_date || '', img: x.set_image || null }))
           // Extension regroupée : dates de la première et de la dernière sortie
           .filter((x, i, l) => { const j = l.findIndex(y => y.name === x.name); if (j === i){ if (x.name === SJ) Object.assign(x, { code: 'JUMP', img: null }); if (YSER.has(x.name)) Object.assign(x, { code: YSER.get(x.name), img: null }); return true; } if (BYCODE.has(x.name) && x.date) l[j].date0 = x.date; else if (YMN.has(x.name) && x.date) Object.assign(l[j], { date: x.date, img: x.img || l[j].img }); return false; }) : [])).catch(() => []),
-    cached('home4b:pseries', async () => { const l = await API.getJSON('https://api.tcgdex.net/v2/fr/series');
+    cached('home4c:pseries', async () => { const l = await API.getJSON('https://api.tcgdex.net/v2/fr/series');
       return (await Promise.all((l || []).filter(s => s.id !== 'tcgp').map(s => API.getJSON(`https://api.tcgdex.net/v2/fr/series/${encodeURIComponent(s.id)}`).catch(() => null)))).filter(Boolean)
         .map(s => ({ id: s.id, name: s.name, logo: s.logo ? s.logo + '.png' : '', date: s.releaseDate || '', sets: (s.sets || []).map(x => ({ id: x.id, name: x.name, n: x.cardCount && (x.cardCount.total || x.cardCount.official), img: x.logo ? x.logo + '.png' : '' })) })); }).catch(() => [])
   ]);
