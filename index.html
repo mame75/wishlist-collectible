@@ -1433,8 +1433,8 @@ html.vshare header,html.vshare .topbar{display:none}html.vshare .panel{margin:va
 /* ===== Collections à compléter (30/12) ===== */
 #colGl .hsh p{margin:3px 0 0;color:#a9afbd;font-size:15px}#colGl .hsh{align-items:flex-end;flex-wrap:wrap}#colGl .sets{margin:0}#colp>.wip{margin-top:26px}
 .glt .lg.band::after{background:linear-gradient(rgba(15,16,22,.1),rgba(15,16,22,0) 60%,rgba(15,16,22,.45))!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;-webkit-mask-image:none!important;mask-image:none!important}
-.settile.lgtop.glt .tname{padding-right:0}.glr{display:flex;justify-content:space-between;gap:12px}.glr>b{font-size:16px;line-height:1.35;white-space:nowrap;font-variant-numeric:tabular-nums}.glf0{display:flex;justify-content:space-between;gap:10px;width:100%}.settile.lgtop.glt .sbar{width:100%}.settile.glt .sfoot{display:block}
-.glt.done .glr>b{color:var(--good,#7ddc9a)}.glt.done .prog i{background:#7ddc9a}
+.settile.lgtop.glt .tname{padding-right:0}.glr{display:flex;justify-content:space-between;gap:12px}.settile.glt .sfoot{display:block}
+.glt.done .glr span:last-child{color:var(--good,#7ddc9a)}
 .glnew{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:200px;border:2px dashed #3b4250;border-radius:22px;background:none;color:#d5d8df;font:700 15px/1.3 Manrope,system-ui,sans-serif;cursor:pointer;transition:border-color .15s,background-color .15s}.glnew span{font:600 32px/1 var(--disp);color:var(--accent)}.glnew:hover{border-color:#5a6377;background:rgba(255,255,255,.02)}
 .gla{display:flex;flex-wrap:wrap;gap:10px;margin-left:auto}.gla .btn{height:44px}
 .cardno.sy{display:flex;align-items:center;gap:0}:is(#sres,.wgrid) .results.clean.setg .tprice .cardno.sy .sicon{height:15px;margin:0 7px 0 0}
@@ -1442,6 +1442,15 @@ html.vshare header,html.vshare .topbar{display:none}html.vshare .panel{margin:va
 #glVq{margin-top:12px}
 .glres,.glvs{scrollbar-width:thin;scrollbar-color:#3a404c transparent}
 .glmore{text-align:center;margin-top:16px}
+/* Barres avec le nombre de cartes dedans : tuiles d'extension, blocs, collections (30/12) */
+.gau{position:relative;height:28px;border-radius:9px;background:#343945;overflow:hidden;font-size:13px;line-height:1;font-weight:600;color:#c9cedb;font-variant-numeric:tabular-nums}
+.gau>div{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 13px;white-space:nowrap}.gau b{font-weight:800;color:#fff}.gau em{font-style:normal;font-weight:700}
+.gau .gf{background:#f1f2f5;color:#23262e;clip-path:inset(0 calc(100% - max(var(--p),6px)) 0 0 round 0 5px 5px 0)}.gau .gf b{color:inherit}
+.gau.ms{background:#352f55;color:#c9bcfb}.gau.ms .gf{background:#a78bfa;color:#1b1433}
+.settile.lgtop .sfoot,.settile.lgtop .sfoot:has(.scount i){padding-top:13px}.settile.lgtop .sfoot .sbar{gap:7px;width:100%}
+.bloc>summary .btot{order:2;margin-left:auto;flex:0 1 300px;display:flex;align-items:center;gap:12px;font-size:14px;font-weight:700}.btot .gau{flex:1;height:30px;background:rgba(255,255,255,.13);color:#dfe2ea}
+.flag.mkd{position:relative;overflow:hidden}.flag.mkd::after{content:'';position:absolute;inset:0;background:url(data/flag/ja.svg) center/cover;clip-path:polygon(100% 0,100% 100%,0 100%)}
+@media(max-width:640px){.bloc>summary{gap:12px}.bloc>summary h3{min-width:0}.bloc>summary .btot{flex:0 0 46%;gap:0}.btot>span,.btot em{display:none}.gau{font-size:12px}.gau>div{padding:0 11px}}
 .modal.glm{width:min(560px,100%)}.modal.glm.glw{width:min(1060px,100%)}.glm .l{display:block;margin-bottom:9px;font-weight:700;color:var(--ink);font-size:15px}.glm .field{width:100%;height:50px;font-size:16px;font-weight:600;background:#20242c}.glm .hint{margin:12px 0 0}
 .glvs{display:flex;flex-direction:column;gap:7px;max-height:min(52vh,520px);overflow-y:auto;margin-top:14px;padding-right:4px}.glvr{display:flex;align-items:center;gap:13px;flex:none;width:100%;min-height:52px;padding:9px 14px;border:0;border-radius:14px;background:#1c2028;color:var(--ink);font:600 14.5px/1.35 Manrope,system-ui,sans-serif;text-align:left;cursor:pointer}.glvr[hidden]{display:none}.glvr:hover{background:#252a34}.glvr>span:nth-last-child(1):not(.glvp),.glvr>span:nth-child(2):not(.glth){flex:1;min-width:0}.glvr small{display:block;margin-top:2px;color:#a9afbd;font-size:13px}.glvp{font-weight:700;white-space:nowrap}
 .glck{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:#353b48;color:transparent;font-size:14px;font-weight:800}.glvr.on .glck{background:#f3f4f6;color:#0a0b0e}.glvr.any{background:#262b36}
@@ -4024,7 +4033,7 @@ const mkFlag = m => `<i class="flag mkf" style="background-image:url(data/flag/$
 // Réimpression japonaise : drapeau sur la carte, à la place de l'étiquette « OCG » (30/12, demande d'Ivan)
 const JP_BDG = '<i class="flag jpb" style="background-image:url(data/flag/ja.svg)" role="img" aria-label="OCG (Japon)" title="OCG (Japon)"></i>';
 const MK_SVG = p => `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`,
-  MK_ALL = MK_SVG('<rect x="4" y="4" width="6.6" height="6.6" rx="1.6"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="1.6"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="1.6"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="1.6"/>'),
+  MK_ALL = '<i class="flag mkf mkd" style="background-image:url(data/flag/eu.svg)" aria-hidden="true"></i>',   // les deux : un drapeau coupé en diagonale, Europe et Japon (30/12, demande d'Ivan)
   MK_ICO = { all: MK_ALL, intl: mkFlag('intl'), tcg: mkFlag('intl'), asia: mkFlag('jp'), ocg: mkFlag('jp') };
 function toolbarHTML(set, n, tot){
   const how = sortOf(set), l = SORTS[sortK(set)], c = fCount(), mk = [['all', 'Tous'], ['intl', 'TCG'], ['asia', 'OCG']];
@@ -4825,6 +4834,13 @@ const bandHTML = (b, alt) => {
 // Logos TCGdex avec des marges transparentes en haut et en bas : [hauteur, décalage, largeur] en % pour que le dessin remplisse la tuile (mesurés sur les images)
 const PKFIT = {'sv04':[89,0,80],'swsh9':[109,16,80],'swsh4.5':[109,-0.6,80],'swsh4':[110,-1.7,80],'me04':[88,0,80],'swsh2':[147,-1.8,80],'me02':[89,-0.4,80],'swsh1':[192,0.2,80],'sv10':[100,0,80],'sv09':[98,0,80],'xy12':[174,-0.3,80],'xy11':[138,0,80],'xy10':[209,3.7,80],'g1':[189,0.2,80],'xy9':[252,0.2,80],'xy8':[112,0,80],'xy7':[103,-0.2,80],'xy6':[94,-0.3,80],'dc1':[100,0,80],'xy5':[108,-0.6,80],'xy4':[91,0,80],'xy3':[121,0,80],'xy2':[103,0,80],'xy1':[167,0,80],'xya':[167,0,80],'xy0':[122,0,80],'bw10':[91,0,66],'bw9':[189,0.4,66],'bw8':[202,0,66],'bw7':[111,0,66],'bw6':[153,0,66],'bw3':[168,0.4,66],'col1':[207,0.4,66],'hgss4':[125,0.4,66],'bw2':[168,0.4,66],'bw1':[386,0.4,66],'bw5':[174,-0.4,66],'hgss3':[202,0,66],'bw4':[122,0.4,66],'hgss2':[228,0.4,66],'hgss1':[100,-0.4,66],'pl3':[123,0,66],'pl1':[178,0,66],'pl2':[133,0.4,66],'dp7':[120,0,66],'dp5':[178,0,66],'dp2':[159,0,66],'dp4':[181,0.4,66],'dp6':[164,0,66],'dp3':[148,0,66]};
 PKFIT.swsh9tg = PKFIT.swsh9;
+// Barre de progression avec le nombre de cartes écrit dedans (30/12, demande d'Ivan) : blanche = set complet, violette (ms) = master set.
+// Le texte est écrit deux fois, en clair sur le fond et en sombre sur la partie remplie, pour rester lisible partout
+function gauge(own, tot, u, cls, t){
+  const nf = n => n.toLocaleString('fr-FR'), pc = tot ? Math.min(100, own / tot * 100) : 0, done = tot > 0 && own >= tot;
+  const x = `<span>${own ? `<b>${nf(own)}</b> / ` : ''}${tot ? nf(tot) : '?'} ${u}${tot > 1 ? 's' : ''}</span>${own ? `<em>${done ? 'Complet' : pc < 1 ? '&lt; 1 %' : Math.floor(pc) + ' %'}</em>` : ''}`;
+  return `<div class="gau${cls ? ' ' + cls : ''}"${t ? ` title="${t}"` : ''}><div>${x}</div>${own ? `<div class="gf" style="--p:${pc.toFixed(2)}%" aria-hidden="true">${x}</div>` : ''}</div>`;
+}
 function setTileHTML(g, x, k){
   const fit = g === 'pkm' && PKFIT[x.id], lgst = fit ? ` style="--h:${fit[0]}%;--y:${fit[1]}%;--w:${fit[2]}%"` : '';
   const solo = g === 'ygo' && (x.n === 1 || YSER.has(x.name)) && !!x.cover;   // une seule carte (promos) : son visuel plutôt que celui du produit
@@ -4834,15 +4850,14 @@ function setTileHTML(g, x, k){
   const cov = g === 'ygo' && x.cover || '';   // aucun visuel d'extension : une carte de l'extension
   const fb = g === 'pkm' ? enAlt(src) : solo ? alt : yimg ? alt : cov || null;   // logo français introuvable : logo anglais
   const sym = g === 'pkm' ? symHTML(x.id, x.name) : x.code ? `<span class="sabbr">${esc(yAb(x.code, x.name))}</span>` : '';
-  const own = ownCount(g, x), mt = masterTot(g, x), pc = x.n ? Math.min(100, own / x.n * 100) : 0;
+  const own = ownCount(g, x), mt = masterTot(g, x);
   const band = wide && (yBand(x) || (/^images\/ygo\/\d\d\//.test(src || '') ? [src, 134, 50, 37, 1] : null));   // une carte seulement : son illustration en grand
   return `<button class="settile${g === 'ygo' ? ' yg' : ''} lgtop" data-g="${g}" data-k="${esc(k)}">
       <div class="lg${band ? band[0] === 'r' ? ' brow' : band[0] === 's' || band[4] ? ' band art' : ' band' : ''}">${band ? bandHTML(band, alt) : src ? `${g === 'pkm' ? `<img class="lgbg" src="${esc(src)}" alt="" aria-hidden="true" loading="lazy"${fb ? ` data-fb="${esc(fb)}"` : ''} onerror="if(this.dataset.fb){this.src=this.dataset.fb;delete this.dataset.fb}else this.remove()">` : ''}${g === 'ygo' ? `<img class="lgbg" alt="" aria-hidden="true"${cut ? ` src="${esc(cut.u)}"` : ''}>` : ''}<img${lgst} class="lgi${fit ? ' fit' : ''}${g !== 'ygo' ? '' : cut ? cut.dk ? ' dk' : '' : ' wait' + (yimg ? '' : ' ph')}" src="${esc(cut ? cut.u : src)}" alt="" loading="lazy" referrerpolicy="no-referrer"${yimg && !cut ? ' crossorigin="anonymous"' : ''}${g === 'ygo' && !cut ? ' onload="wlcCut(this)"' : ''}${fb ? ` data-fb="${esc(fb)}"` : ''}${yimg && cov ? ` data-fb2="${esc(cov)}"` : ''} onerror="if(this.dataset.fb){this.removeAttribute('crossorigin');this.classList.add('ph');this.src=this.dataset.fb;delete this.dataset.fb}else if(this.dataset.fb2){this.src=this.dataset.fb2;delete this.dataset.fb2}else{const b=this.previousElementSibling;if(b&&b.classList.contains('lgbg'))b.remove();this.remove()}">` : g === 'pkm' ? sym : ''}</div>
       <div class="sinfo">
         <div class="tname" title="${esc(g === 'ygo' ? yFr(x.name) : x.name)}">${esc(g === 'ygo' ? yFr(x.name) : x.name)}</div>
         <div class="tsub">${yearsOf(x) || dFr(x.date, 'short')}</div>
-        <div class="sfoot"><div class="sbar"><div class="prog ${x.n && own >= x.n ? 'full' : ''}"><i style="width:${pc}%"></i></div>
-          <span class="scount">${x.empty ? 'Liste des cartes pas encore disponible' : own ? `<b>${own}</b> sur ${x.n || '?'}` : `${x.n || '?'} carte${x.n > 1 ? 's' : ''}`}${mt && mt > (x.n || 0) ? `<i title="Master set : toutes les versions">${own ? verCount(g, x) + ' / ' : ''}${mt} versions</i>` : ''}</span></div>${sym ? `<span class="ssym">${sym}</span>` : ''}</div>
+        <div class="sfoot"><div class="sbar">${x.empty ? '<span class="scount">Liste des cartes pas encore disponible</span>' : gauge(own, x.n || 0, 'carte', '', 'Set complet') + (mt && mt > (x.n || 0) ? gauge(own ? verCount(g, x) : 0, mt, 'version', 'ms', 'Master set : toutes les versions') : '')}</div>${sym ? `<span class="ssym">${sym}</span>` : ''}</div>
       </div>
     </button>`;
 }
@@ -4862,6 +4877,7 @@ function setCatsHTML(){
   const tot = setsGame === 'ygo' ? homeSets.ygo.length : pkBlocs().reduce((n, b) => n + b.sets.length, 0), cur = setTab[tabKey()];
   return `<div class="chips ygcats" role="group" aria-label="Catégories">${[['all', 'Tout', tot], ...l.filter(x => x[2])].map(([k, t, n]) => `<button class="chip ${cur === k ? 'on' : ''}" data-c="${k}" aria-pressed="${cur === k}">${t}<small>${n}</small></button>`).join('')}</div>`;
 }
+const blocTot = (own, tot) => tot ? `<div class="btot"><span>Total</span>${gauge(own, tot, 'carte')}</div>` : '';   // cartes possédées dans tout le bloc
 function setsHTML(){
   if (!homeSets){
     getHomeSets().then(d => { homeSets = d; if (view === 'sets' || view === 'collection') render(); });
@@ -4877,12 +4893,12 @@ function setsHTML(){
   // « Tout » : les séries, puis chaque catégorie sous son titre (les promos des séries restent dans leur série, sans doublon)
   const plist = setsGame === 'ygo' ? [] : cur !== 'all' ? pkTab(cur) : PCATS[setsMkt].flatMap(([k, t]) => pkBlocs().filter(b => blocCat(b) === k).map((b, i) => ({ ...b, head: i || k === 'main' ? '' : t })));
   const pk = setsGame === 'ygo' ? '' : plist.map(({ ...s }, i) => { if (cur !== 'all') s.head = '';  const own = s.sets.reduce((t, x) => t + ownCount('pkm', x), 0), tot = s.sets.reduce((t, x) => t + (x.n || 0), 0);
-    return `${s.head ? `<h2 class="blocsec">${esc(s.head)}</h2>` : ''}<details class="bloc${s.deck ? ' deckbloc' : ''}" ${openBlocs.has(s.id) ? 'open' : ''} data-b="${esc(s.id)}"><summary>${blocLogos(s)}<h3 title="${esc(s.name)}">${esc(s.name)}${s.deck ? '<span class="dtag">Decks</span>' : ''}</h3><span class="hint">${s.sets.length} ${s.unit || 'extension'}${s.sets.length > 1 ? 's' : ''}${own ? ` · ${own} / ${tot} cartes possédées` : ''}</span></summary>
+    return `${s.head ? `<h2 class="blocsec">${esc(s.head)}</h2>` : ''}<details class="bloc${s.deck ? ' deckbloc' : ''}" ${openBlocs.has(s.id) ? 'open' : ''} data-b="${esc(s.id)}"><summary>${blocLogos(s)}<h3 title="${esc(s.name)}">${esc(s.name)}${s.deck ? '<span class="dtag">Decks</span>' : ''}</h3>${blocTot(own, tot)}</summary>
       <div class="sets">${s.sets.map(x => setTileHTML('pkm', x, x.key || x.id)).join('')}</div></details>`; }).join('') || (setsGame === 'pkm' ? '<div class="status">Indisponible pour le moment.</div>' : '');
   let yg = '';
   if (setsGame !== 'pkm'){
     const of = k => (homeSets.ygo || []).map((x, i) => [x, i]).filter(([x]) => x.cat === k), tiles = l => `<div class="sets">${l.map(([x, i]) => setTileHTML('ygo', x, i)).join('')}</div>`;
-    const bloc = (id, t, v) => `<details class="bloc" ${openBlocs.has(id) ? 'open' : ''} data-b="${id}"><summary><h3>${t}</h3><span class="hint">${v.length} extension${v.length > 1 ? 's' : ''}</span></summary>${tiles(v)}</details>`;
+    const bloc = (id, t, v) => `<details class="bloc" ${openBlocs.has(id) ? 'open' : ''} data-b="${id}"><summary><h3>${t}</h3>${blocTot(v.reduce((n, [x]) => n + ownCount('ygo', x), 0), v.reduce((n, [x]) => n + (x.n || 0), 0))}</summary>${tiles(v)}</details>`;
     const by = new Map(); of('main').forEach(e => { const y = e[0].date.slice(0, 4) || 'Sans date'; (by.get(y) || by.set(y, []).get(y)).push(e); });
     if (!autoOpened.has('ygo') && by.size){ autoOpened.add('ygo'); by.forEach((v, y) => openBlocs.add('yg' + y)); YCATS.forEach(([k]) => openBlocs.add('ygc-' + k)); }   // tout déplié à l'arrivée, comme les séries Pokémon
     const years = [...by].map(([y, v]) => bloc('yg' + y, y, v)).join('');
@@ -7485,10 +7501,10 @@ const glPc = q => q.n ? q.o >= q.n ? 100 : Math.min(99, Math.round(q.o / q.n * 1
 const glKeep = (G, L) => { const s = glStat(G, L), a = JSON.stringify(G.s || 0); G.s = s; if (a !== JSON.stringify(s)) save(); return s; };
 /* ---- Page Collection : « Mes collections » ---- */
 function glTile(G){
-  const s = G.s, q = s ? glGoal(G, s) : null, pc = q ? glPc(q) : 0, done = q && q.n && q.o >= q.n;
+  const s = G.s, q = s ? glGoal(G, s) : null, done = q && q.n && q.o >= q.n;
   return `<button type="button" class="settile lgtop glt${done ? ' done' : ''}" data-gl="${esc(G.id)}"><div class="lg band art">${s && s.img ? `<img class="lgb" src="${esc(hiRes(s.img))}" style="width:134%;transform:translate(-50%,-${G.g === 'pkm' ? 31 : 37}%)" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="if(this.src.includes('/high.'))this.src=this.src.replace('/high.','/low.');else this.remove()">` : ''}</div>
-    <div class="sinfo"><div class="glr"><div class="tname">${esc(G.name)}</div><b>${q ? pc + ' %' : ''}</b></div><div class="tsub">${GL_KIND[G.k]}</div>
-      <div class="sfoot"><div class="sbar"><div class="prog${done ? ' full' : ''}"><i style="width:${pc}%"></i></div><span class="scount glf0"><span>${q ? `<b>${q.o}</b> sur ${nCount(q.n, q.u)}` : 'Calcul…'}</span><span>${!q || !q.n ? '' : done ? 'Terminée' : q.c ? 'Reste ' + eur(q.c) : ''}</span></span></div></div></div></button>`;
+    <div class="sinfo"><div class="tname">${esc(G.name)}</div><div class="tsub glr"><span>${GL_KIND[G.k]}</span><span>${!q || !q.n ? '' : done ? 'Terminée' : q.c ? 'Reste ' + eur(q.c) : ''}</span></div>
+      <div class="sfoot"><div class="sbar">${!s ? '<span class="scount">Calcul…</span>' : G.k === 'card' ? gauge(s.vo, s.vn, 'version') : gauge(s.o, s.n, 'carte', '', 'Une version de chaque carte') + (s.vn > s.n ? gauge(s.vo, s.vn, 'version', 'ms', 'Toutes les versions') : '')}</div></div></div></button>`;
 }
 const nCount = (n, u) => `${n} ${u}${n > 1 ? 's' : ''}`;
 function glSection(g){
