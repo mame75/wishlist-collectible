@@ -1,0 +1,20 @@
+name: Prix gradés PokeInvest (essai)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/scripts/pkinv-test.mjs', '.github/workflows/pkinv.yml']
+permissions:
+  contents: read
+concurrency: pkinv
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: .github }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node .github/scripts/pkinv-test.mjs
+        env:
+          POKEINVEST_KEY: ${{ secrets.POKEINVEST_KEY }}
