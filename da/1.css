@@ -1493,3 +1493,5 @@ nav button.on[data-view=collection],nav button.on[data-view=collection]:hover{ba
 .dav svg{display:block;width:100%;height:100%;min-height:210px;overflow:visible}
 @media(max-width:900px){.dav{grid-template-columns:minmax(0,1fr);padding:22px 20px}.dav svg{min-height:130px;height:130px}#hm.da .hcg{display:flex;flex-direction:column}}
 .rarc .prog>i{background:#ffd21e}
+#nav>[data-view=explore]{margin-top:10px}
+@media(min-width:901px){#hm.da .ctop .ctx{width:auto;margin-right:min(56%,216px)}#hm.da .ctop .cim{top:auto;bottom:auto;right:20px;width:min(50%,196px);align-self:center;position:absolute;top:50%;transform:translateY(-50%)}#hm.da .ctop:hover .cim{transform:translateY(calc(-50% - 5px))}}
