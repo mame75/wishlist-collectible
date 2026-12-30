@@ -1586,7 +1586,7 @@ const CUSTOM_IMG = { '2024sv-1': 'images/pokemon/2024sv-1.jpg' };
 //   rar { extension: rareté } (promos : TCGdex dit « Commune » pour les anciennes) ; base { id: [produit Cardmarket, produit TCGplayer] } quand TCGdex n'en donne pas ou donne celui d'une autre version (-1 : aucun) ; name { id: nom français } ; img { id: visuel } ;
 //   en { extension: [numéros] } cartes sorties seulement en anglais ; own { extension: [cartes que TCGdex n'a pas] }
 let PKFIX = { rar: {}, base: {}, name: {}, img: {}, en: {}, own: {}, ver: {} };
-const PKFIX_READY = fetch('data/pkmfix.json?v=8&h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : null).then(j => { if (j){ PKFIX = { ...PKFIX, ...j }; Object.assign(CUSTOM_IMG, PKFIX.img); } }).catch(() => {});
+const PKFIX_READY = fetch('data/pkmfix.json?v=9&h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : null).then(j => { if (j){ PKFIX = { ...PKFIX, ...j }; Object.assign(CUSTOM_IMG, PKFIX.img); } }).catch(() => {});
 const pkBits = b => ({ normal: !!(b & 1), holo: !!(b & 2), reverse: !!(b & 4) });   // 1 normale, 2 holo, 4 reverse
 const ownPk = id => { const i = String(id).lastIndexOf('-'), sid = String(id).slice(0, i), o = (PKFIX.own[sid] || []).find(x => x.lid === String(id).slice(i + 1)); return o ? { sid, ...o } : null; };
 // Visuels absents de TCGdex (et de nos autres sources), repris de Dex : images/pokemon/<id>.webp
@@ -1898,7 +1898,7 @@ const API = {
         : lang !== 'ja' && PKFIX.var && PKFIX.var[c.id] ? pkBits(PKFIX.var[c.id])   // versions contrôlées à la main (data/pkmfix.json)
         : c.variants && !Array.isArray(c.variants) ? { holo: !!c.variants.holo, normal: !!c.variants.normal, reverse: !!c.variants.reverse } : undefined,
       // Prix affiché : moyenne des ventes Cardmarket sur 7 jours (le « plus bas » mélange les langues : une copie étrangère isolée le fausse)
-      prices: { normal: pick('avg7','avg1','avg30','avg','trend','low'), reverse: c.variants && c.variants.reverse === false ? null : pick('avg7-holo','avg1-holo','avg30-holo','avg-holo','trend-holo','low-holo') },
+      prices: { normal: pick('avg7','avg1','avg30','avg','trend','low'), reverse: (lang !== 'ja' && (PKFIX.var || {})[c.id] ? !(PKFIX.var[c.id] & 4) : c.variants && c.variants.reverse === false) ? null : pick('avg7-holo','avg1-holo','avg30-holo','avg-holo','trend-holo','low-holo') },
       trend: { normal: ratio(cm.avg7, cm.avg30), reverse: ratio(cm['avg7-holo'], cm['avg30-holo']) },
       prints: null, cmId: cm.idProduct || null, nameEn: null, dexId: c.dexId || [],
       priceDate: cm.updated || null
