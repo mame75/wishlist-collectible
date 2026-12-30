@@ -1,0 +1,16 @@
+.ptitle,.hht .hname{font-weight:800;letter-spacing:-.035em}
+header{background:none}
+.pxc.main.cm{background:linear-gradient(100deg,#141567,#1d1f8a);color:#fff}.pxc.main.cm #cpx,.pxc.main.cm .pxt{color:#fff}
+.sicon.mono,.ricon,.vimg.mono,.mono:not(.vimg){filter:invert(1) hue-rotate(180deg)}
+.var.on .vimg.mono{filter:none}
+.gau .gf{background:#101314;color:#fff}
+/* La fiche entière prend la couleur de l'illustration */
+#cardPage .detail{background:#f5f6f6}#cardPage .detail > .glow{width:100%}
+#cardPage .detail > .glow::before{filter:blur(70px) saturate(1.5);opacity:.62}
+#cardPage .dside{background:rgba(255,255,255,.5)}
+#cardPage .dside .cpanel,#cardPage .dside .ctab.on,#cardPage .grq{background:rgba(255,255,255,.82)}
+nav button.on,nav button.on:hover{background:#101314;color:#fff}nav button.on svg{color:#fff}nav button.on .cnt{background:#fff;color:#101314}
+:root *{font-variant-numeric:normal!important}
+#cardPage .dside .cover,#cardPage .dside .cname{background:none;box-shadow:none}.dside.fadeb::after{content:none}
+#cardPage .dside{background:linear-gradient(90deg,rgba(255,255,255,.34),rgba(255,255,255,.6) 12%)}
+.hhero .hbg::after{background:rgba(255,255,255,.5)}.hhero .hbg img{filter:blur(64px) saturate(2.1) brightness(1.35)}

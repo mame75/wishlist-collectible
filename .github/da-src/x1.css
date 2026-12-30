@@ -1,0 +1,8 @@
+h1,h2,h3,.xh,.ptitle,.hname,.logo>div,.settile .tname{font-stretch:118%;letter-spacing:-.025em}
+.ptitle{font-stretch:132%;font-size:46px;font-weight:900}.hht .hname{font-stretch:128%;font-weight:900;letter-spacing:-.035em}
+nav button.on,nav button.on:hover{background:#ffd21e;color:#141200}nav button.on svg{color:#141200}nav button.on .cnt{background:#141200;color:#ffd21e}
+.cval{background:#ffd21e;color:#141200}.cval h2,.cval strong{color:#141200}.cval p{color:#4d4300}
+.cval .cch{--c:#141200}.cval .cch text{fill:#5c5000}.cval .cch .gl{stroke:rgba(20,18,0,.13)}.cval .cch .cu{stroke:rgba(20,18,0,.45)}
+.cval .tr.pricier{color:#0a5c2b}.cval .tr.cheaper{color:#a31d0c}
+.cval .crng button{color:#141200}.cval .crng button:hover{background:rgba(20,18,0,.1)}.cval .crng button.on{background:#141200;color:#ffd21e}.cval .crng button:focus-visible,.cval .cch svg:focus-visible{outline-color:#141200}
+.gau .gf{background:#ffd21e;color:#141200}.gau.ms .gf{background:#f8f6ee;color:#141200}

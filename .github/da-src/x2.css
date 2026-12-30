@@ -1,0 +1,9 @@
+.ptitle,.hht .hname{font-weight:800;letter-spacing:-.02em}
+nav button.on{color:#ff9dbd}
+.gau .gf{background:#ff9dbd;color:#3a0a1d}
+/* Le ruban : une wishlist est un paquet cadeau */
+.wlist::before,.wlist::after{content:'';position:absolute;z-index:2;pointer-events:none}
+.wlist::before{inset:0;background:linear-gradient(#ff9dbd,#ff9dbd) 87% 0/18px 100% no-repeat,linear-gradient(#ff9dbd,#ff9dbd) 0 13%/100% 18px no-repeat;opacity:.96}
+.wlist::after{width:108px;height:69px;left:85.5%;top:16%;transform:translate(-50%,-46%) rotate(-4deg);margin-left:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 84'%3E%3Cg fill='%23ff9dbd' stroke='%23b04a70' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M64 44C54 58 44 74 34 82l-2-15-14 3C34 60 48 50 60 40zM68 44c10 14 20 30 30 38l2-15 14 3C98 60 84 50 72 40z'/%3E%3Cpath d='M62 38C40 4 2 4 6 30c3 20 36 22 56 12zM70 38C92 4 130 4 126 30c-3 20-36 22-56 12z'/%3E%3C/g%3E%3Cpath d='M58 36C44 20 22 14 16 26M74 36c14-16 36-22 42-10' fill='none' stroke='%23b04a70' stroke-width='2' stroke-linecap='round'/%3E%3Crect x='55' y='29' width='22' height='22' rx='7' fill='%23ffb7cf' stroke='%23b04a70' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
+.wlist .wfoot{z-index:3}
+.wlist .wfoot{padding-right:calc(13% + 26px)}
