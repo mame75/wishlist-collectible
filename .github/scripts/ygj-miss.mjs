@@ -14,6 +14,6 @@ for (let i = 0; i < names.length; i += 50){ const j = await ask({ titles: names.
 // Scans et raretés : galerie de la carte
 const base = n => n.replace(/\s*\([^)]*\)$/, ''), T = [...new Set(out.flatMap(x => [x[2], base(x[2])]))].filter(n => !/[{}|#<>[\]]/.test(n)), F = {}, fo = x => [...new Set([...(F[x[2]] || []), ...(F[base(x[2])] || [])])].filter(f => f.includes(`-${x[0].split('-')[0]}-JP-`));
 for (let i = 0; i < T.length; i += 50){ let cont = {}; for (let k = 0; k < 25; k++){ const j = await ask({ titles: T.slice(i, i + 50).map(n => `Card Gallery:${n}`).join('|'), prop: 'images', imlimit: '500', ...cont }); for (const p of j.query?.pages || []) (F[p.title.replace(/^Card Gallery:/, '')] ||= []).push(...(p.images || []).map(x => x.title.replace(/^File:/, ''))); if (!j.continue) break; cont = j.continue; } }
-const L = out.filter(x => !/^Token(?: \(|$)|\bToken$|^Spell Counter/.test(x[2])).map(x => [...x, fo(x)]);
+const L = out.filter(x => !/^DP\d+-(?:JP)?\d\d$|-JPT\d/.test(x[0]) && !/^Token(?: \(|$)|\bToken$|^Spell Counter/.test(x[2])).map(x => [...x, fo(x)]);
 if (L.length < was.size / 2){ console.log('liste trop courte'); process.exit(0); }
 await writeFile('data/yjmiss.json', JSON.stringify(L)); console.log('cartes', L.length, 'avec scan', L.filter(x => x[5].length).length);
