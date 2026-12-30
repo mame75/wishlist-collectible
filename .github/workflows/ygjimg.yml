@@ -1,6 +1,8 @@
 name: Visuels des extensions japonaises Yu-Gi-Oh!
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '40 4 * * 5'
 permissions:
   contents: write
 jobs:

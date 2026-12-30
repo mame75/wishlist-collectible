@@ -4,7 +4,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 const UA = 'WishlistCollectible/1.0 (https://github.com/mame75/wishlist-collectible)', wait = ms => new Promise(r => setTimeout(r, ms));
 const J = JSON.parse(await readFile('data/find/ygj.json', 'utf8')), n = {}; J.c.forEach(c => new Set(c[1].map(p => p[0])).forEach(s => { n[s] = (n[s] || 0) + 1; }));
 const old = JSON.parse(await readFile('data/yjimg-src.json', 'utf8').catch(() => '{}'));
-const names = J.sets.filter((s, i) => s && n[i] && !old[s] && !/[[\]{}|#<>]/.test(s) && !/promotional card|prize card|subscription bonus/i.test(s)), OUT = { ...old };
+const names = J.sets.filter((s, i) => s && n[i] && !(old[s] && old[s][0].some(f => /JP/.test(f))) && !/[[\]{}|#<>]/.test(s) && !/promotional card|prize card|subscription bonus/i.test(s)), OUT = { ...old };
 const ask = async p => { const r = await fetch('https://yugipedia.com/api.php', { method: 'POST', headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', redirects: '1', ...p }) });
   if (!r.ok){ console.log('refus', r.status); process.exit(0); } return r.json(); };
 console.log(names.length, 'pages');

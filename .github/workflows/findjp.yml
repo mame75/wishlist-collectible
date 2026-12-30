@@ -23,5 +23,5 @@ jobs:
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
-          git add data/find data/ver; [ -d data/jpn ] && git add data/jpn || true
+          git add data/find data/ver data/yjsets.json; [ -d data/jpn ] && git add data/jpn || true
           git diff --cached --quiet || (git commit -q -m "Liste japonaise de la page Recherche : mise à jour" && (git push -q || (git pull -q --rebase && git push -q)))
