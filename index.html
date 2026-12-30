@@ -4155,7 +4155,7 @@ async function loadSpecials(c){
   const plus = async l => { for (const v of (c.lang !== 'ja' && PKFIX.ver[c.id]) || []) if (!l.some(x => x.label === v[0])){ const [x] = pcxSpecs(c, [], [v]), g = x.cmPid ? await cmpgOf('pkm', x.cmPid).catch(() => null) : null; x.price = spPx(g, x.label); l.push(x); } return l; };
   // Relevé complet (chaque version avec son produit) : rien d'autre à chercher ; prix du guide Cardmarket du produit
   if (pcx && (!pcx.length || pcx.some(Array.isArray))){ const sp = pcxSpecs(c, [], pcx);
-    await Promise.all(sp.map(async x => { const g = x.cmPid ? await cmpgOf('pkm', x.cmPid).catch(() => null) : null; x.price = spPx(g, x.label); }));
+    await Promise.all(sp.map(async x => { const g = x.cmPid ? await cmpgOf('pkm', x.cmPid).catch(() => null) : null; x.price = spPx(g, x.label, x.hc); }));
     c.pcx = pcx; c.spec = await plus(sp); c.spec.pcx = pcx; return c.spec; }
   const list = sid && TCGPV && TCGPV[sid] ? ((await tcgpvSet(sid))[pkNumKey(c)] || []).slice().sort((a, b) => b[3] - a[3]) : [];
   const seen = new Set(), out = [];
@@ -4183,9 +4183,9 @@ function pcxSpecs(c, specs, pcx){
   const pool = specs.slice(), out = [];
   for (const v of pcx){
     const lab = pcxL(v), kind = PCX_KIND(lab);
-    if (v !== lab){ const [, tp, cm, im, pr] = v, F1 = /^1re édition shadowless/i.test(lab), k = F1 ? 'f' + cm : /^4th print/i.test(lab) ? 'p' + cm : tp ? 's' + tp : cm ? 'c' + cm : 'x' + norm(lab), T = im === 1 ? `${TCGP}${tp}` : null;
+    if (v !== lab){ const [, tp, cm, im, pr, h] = v, F1 = /^1re édition shadowless/i.test(lab), k = F1 ? 'f' + cm : /^4th print/i.test(lab) ? 'p' + cm : tp ? 's' + tp : cm ? 'c' + cm : 'x' + norm(lab), T = im === 1 ? `${TCGP}${tp}` : null;
       // Set de Base, 1re édition Shadowless : même produit que la Shadowless (filtre « 1re édition »), visuel = scan TCGdex
-      out.push({ k, kind, label: lab, pid: tp || k, cmPid: cm || null, img: T ? T + '_400w.jpg' : im || (F1 && (c.baseImg || c.img)) || null, imgHi: T ? T + '_in_1000x1000.jpg' : im || (F1 && (c.imgHi || c.img)) || null, price: pr || null, ...(F1 ? { first: true } : {}) }); continue; }
+      out.push({ k, kind, label: lab, pid: tp || k, cmPid: cm || null, img: T ? T + '_400w.jpg' : im || (F1 && (c.baseImg || c.img)) || null, imgHi: T ? T + '_in_1000x1000.jpg' : im || (F1 && (c.imgHi || c.img)) || null, price: typeof pr === 'number' && pr || null, ...(F1 ? { first: true } : {}), ...(pr === 'h' || h ? { hc: true } : {}) }); continue; }
     if (kind === 'reverse' && c.variants && c.variants.reverse) continue;   // Reverse déjà connue de TCGdex
     // même type d'abord (Holo Cosmos ↔ Cosmos, « Quel est ton préféré » ↔ « What's Your Favorite »), sinon la version spéciale qui reste
     let i = pool.findIndex(x => x.kind === kind && (kind !== 'event' || !/favou?rite|pr[ée]f[ée]r/i.test(lab) || /favou?rite/i.test(x.label)));
@@ -4256,19 +4256,21 @@ const varShort = l => String(l || '?').replace(/édition|print/gi, '').trim().sp
 // Prix d'une version spéciale : [moyenne 7 jours, moyenne 30 jours]. Le guide Cardmarket a deux colonnes, normale et holo. Poké Ball, Master Ball, Rocket et Cosmos Reverse
 // se vendent sous « holo » (contrôlé avec TCGplayer, 30/12/2026) ; ailleurs, la normale, sauf si elle est figée (une vente isolée : 7 jours = 30 jours) et que la holo bouge.
 // Vente isolée sans rapport avec l'offre la moins chère (Ramoloss Toys "R" Us : 0,02 € vendu, 98 € demandés) : pas de prix. Même règle dans find.mjs.
-const spCol = (g, l) => { if (!g || /^(4th print|1re édition shadowless)/i.test(l || '')) return [null, null];   // Set de Base : vendues sous le même produit qu'une autre version, pas de prix à part
+// hc : version holo vendue sous le même produit que la carte normale (POP, Bienvenue à Kalos) : colonne holo du guide (« h » dans data/pcxvar)
+const spCol = (g, l, hc) => { if (hc) return g && g[4] > 0 ? [g[4], g[5] > 0 ? g[5] : null] : [null, null];
+  if (!g || /^(4th print|1re édition shadowless)/i.test(l || '')) return [null, null];   // Set de Base : vendues sous le même produit qu'une autre version, pas de prix à part
   const ok = v => v > 0 ? v : null, a = ok(g[0]), b = ok(g[4]), fixe = a != null && g[0] === g[1];
   if (b != null && (a == null || /^reverse (pok[ée] ?ball|master ?ball|rocket)|cosmos reverse/i.test(l || '') || (fixe && g[4] !== g[5]))) return [b, ok(g[5])];
   if (fixe && b == null && g[2] >= 5 && g[2] > 8 * a) return [null, null];
   return [a ?? ok(g[3]), a != null ? ok(g[1]) : null]; };
-const spPx = (g, l) => spCol(g, l)[0];
+const spPx = (g, l, hc) => spCol(g, l, hc)[0];
 // Prix Cardmarket d'une version, comme sur la fiche (version spéciale : son propre produit Cardmarket) ; null si inconnu
 async function verPrice(c, x){
   if (!x) return null;
   if (!x.pid) return x.k !== 'reverse' && c.priceSrc === 'tcgp' ? null : x.price ?? null;
   if (x.kind === 'cmv' || x.pid === 'holo' || (x.cmPid && x.price == null)) return x.price ?? null;
   const pid = await specialCmPid(c.cmId, c, x).catch(() => null), g = pid ? await cmpgOf('pkm', pid).catch(() => null) : null;
-  return spPx(g, x.label);
+  return spPx(g, x.label, x.hc);
 }
 function varsHTML(c){
   const vs = pkVars(c), f = varFirst(c); if (!vs.length) return '';
@@ -4284,7 +4286,7 @@ async function bindVarChips(c, o, onPick){
     $('#cvars').innerHTML = pkVars(c).map(x => `<button type="button" class="var ${x.k === cur ? 'on' : ''}" data-var="${x.k}">${x.own ? x.icon : vIcon(x) || x.icon || ''}${esc(x.label || VLABEL[x.k])}</button>`).join('') || '<span class="hint">Version unique</span>'; };
   draw();
   $('#cvars').onclick = e => { const b = e.target.closest('.var'); if (!b) return; const x = pkVars(c).find(y => y.k === b.dataset.var); if (!x) return;
-    o.special = x.pid ? { k: x.k, kind: x.kind, label: x.label, pid: x.pid, img: x.img, imgHi: x.imgHi, price: x.price, cmPid: x.cmPid || null, first: !!x.first } : null;
+    o.special = x.pid ? { k: x.k, kind: x.kind, label: x.label, pid: x.pid, img: x.img, imgHi: x.imgHi, price: x.price, cmPid: x.cmPid || null, first: !!x.first, ...(x.hc ? { hc: true } : {}) } : null;
     if (x.k === 'reverse') o.variant = 'reverse'; else { o.variant = 'normal'; if (x.k === '1st' || x.k === 'unl') o.edition = x.k; }
     draw(); onPick && onPick(x); };
   if (c.spec === undefined){ const base = c.base || c; await loadSpecials(base); c.spec = base.spec; draw(); }
@@ -4652,13 +4654,13 @@ const BLOC_NEW = { decks: 'Decks', nrj: 'Énergies de base', misc: 'Collections 
 async function getHomeSets(){
   const today = new Date().toISOString().slice(0, 10);
   const [ps, ys, series] = await Promise.all([
-    cached('home2c:psets', () => API.getJSON('https://api.tcgdex.net/v2/fr/sets')).catch(() => []),
+    cached('home2d:psets', () => API.getJSON('https://api.tcgdex.net/v2/fr/sets')).catch(() => []),
     cached('home15:ysets', () => Promise.all([API.getJSON('https://db.ygoprodeck.com/api/v7/cardsets.php'), yFixDates()]).then(([r, fx]) => Array.isArray(r)
       ? r.map(x => ({ ...x, tcg_date: fx[yDec(x.set_name).toLowerCase()] || x.tcg_date })).sort((a, b) => (b.tcg_date || '').localeCompare(a.tcg_date || ''))
           .map(x => ({ name: ysn(x.set_name), code: x.set_code, n: x.num_of_cards, date: x.tcg_date || '', img: x.set_image || null }))
           // Extension regroupée : dates de la première et de la dernière sortie
           .filter((x, i, l) => { const j = l.findIndex(y => y.name === x.name); if (j === i){ if (x.name === SJ) Object.assign(x, { code: 'JUMP', img: null }); if (YSER.has(x.name)) Object.assign(x, { code: YSER.get(x.name), img: null }); return true; } if (BYCODE.has(x.name) && x.date) l[j].date0 = x.date; else if (YMN.has(x.name) && x.date) Object.assign(l[j], { date: x.date, img: x.img || l[j].img }); return false; }) : [])).catch(() => []),
-    cached('home4c:pseries', async () => { const l = await API.getJSON('https://api.tcgdex.net/v2/fr/series');
+    cached('home4d:pseries', async () => { const l = await API.getJSON('https://api.tcgdex.net/v2/fr/series');
       return (await Promise.all((l || []).filter(s => s.id !== 'tcgp').map(s => API.getJSON(`https://api.tcgdex.net/v2/fr/series/${encodeURIComponent(s.id)}`).catch(() => null)))).filter(Boolean)
         .map(s => ({ id: s.id, name: s.name, logo: s.logo ? s.logo + '.png' : '', date: s.releaseDate || '', sets: (s.sets || []).map(x => ({ id: x.id, name: x.name, n: x.cardCount && (x.cardCount.total || x.cardCount.official), img: x.logo ? x.logo + '.png' : '' })) })); }).catch(() => [])
   ]);
@@ -4858,7 +4860,7 @@ const enAlt = u => /assets\.tcgdex\.net\/(fr|de|it|es)\//.test(u || '') ? u.repl
 // Logo d'une extension Pokémon (même choix que sa tuile)
 // (Ténèbres Embrasées : le logo français de TCGdex a un fond blanc, on prend l'anglais)
 const LOGO_FR = { ...Object.fromEntries([9, 10, 11, 12].map(n => [`swsh${n}tg`, `swsh/swsh${n}`])), sma: 'sm/sm115' };   // galeries : logo français de leur extension
-const pkmSetLogo = x => LOGO_FR[x.id] ? `https://assets.tcgdex.net/fr/${LOGO_FR[x.id]}/logo.png` : /^201[89]sm$/.test(x.id) ? `data/logo/${x.id}-fr.png` : x.id === 'swsh3' ? 'https://assets.tcgdex.net/en/swsh/swsh3/logo.png' : x.jlogo ? x.img : PROMO_SET(x) || x.id === 'jumbo' ? 'data/logo/promo.png' : /^(mfb|ex5\.5|bog)$/.test(x.id) && !x.img ? 'data/logo/base1.png' : (x.card || !x.img) && LOGO[x.id] ? `data/logo/${x.id}.png` : x.img;
+const pkmSetLogo = x => LOGO_FR[x.id] ? `https://assets.tcgdex.net/fr/${LOGO_FR[x.id]}/logo.png` : x.id === '2026me' ? 'data/logo/2024sv.png' : /^201[89]sm$/.test(x.id) ? `data/logo/${x.id}-fr.png` : x.id === 'swsh3' ? 'https://assets.tcgdex.net/en/swsh/swsh3/logo.png' : x.jlogo ? x.img : PROMO_SET(x) || x.id === 'jumbo' ? 'data/logo/promo.png' : /^(mfb|ex5\.5|bog)$/.test(x.id) && !x.img ? 'data/logo/base1.png' : (x.card || !x.img) && LOGO[x.id] ? `data/logo/${x.id}.png` : x.img;
 // Barre d'une série : halo aux couleurs de ses dernières extensions, marqué à gauche puis estompé vers la droite (23/12, idée d'Ivan ; logos essayés puis retirés)
 function blocLogos(s){
   const seen = new Set(), l = s.sets.filter(x => !PROMO_SET(x) && x.id !== 'jumbo').map(x => [pkmSetLogo(x), x.card && !LOGO[x.id]]).filter(([u, card]) => u && !card && !seen.has(u) && seen.add(u)).slice(0, 2).map(x => x[0]);
@@ -5982,7 +5984,7 @@ const JA_SET_EN_ID = { m6a: '30th', pcg9: 'ex15', pmcg1: 'base1', pmcg2: 'base2'
 async function pkmVersions(card){
   if (card.vsOf){ const vs = await pkmVersions(card.vsOf); return vs; }   // édition japonaise TCGplayer : mêmes éditions que la carte d'origine
   const intl = marketOf('pkm', card.lang) === 'intl', tl = intl ? card.lang : 'fr';
-  const setsOf = async l => { const s = await cached(l === 'fr' ? 'home2c:psets' : `psets:${l}`, () => API.getJSON(`https://api.tcgdex.net/v2/${l}/sets`)).catch(() => []);
+  const setsOf = async l => { const s = await cached(l === 'fr' ? 'home2d:psets' : `psets:${l}`, () => API.getJSON(`https://api.tcgdex.net/v2/${l}/sets`)).catch(() => []);
     return Object.fromEntries((s || []).map((x, i) => [x.id, { i, name: x.name, n: x.cardCount && (x.cardCount.official || x.cardCount.total) }])); };
   const byDex = async l => (await Promise.all((card.dexId || []).map(d => cached(`pdex:${l}:${d}`,
     () => API.getJSON(`https://api.tcgdex.net/v2/${l}/cards?dexId=eq:${d}`)).catch(() => [])))).flat().filter(Boolean);
@@ -6636,7 +6638,7 @@ function renderConfigure(card, pre){
       $('#cfgCm').href = cmUrl({ ...card, variant: o.variant, printCode: o.printCode, printKey: o.printKey, cmLink: pre.cmLink });
       // 1re édition Shadowless, 4th print : pas de prix à part chez Cardmarket
       if (pre.special && pre.special.cmPid && pre.special.price == null){ card.prices = { ...card.prices, normal: null }; setCmPrice(null); return; }
-      const g = await cmpgOf('pkm', pid).catch(() => null), [v, v30] = spCol(g, pre.special && pre.special.label);
+      const g = await cmpgOf('pkm', pid).catch(() => null), [v, v30] = spCol(g, pre.special && pre.special.label, pre.special && pre.special.hc);
       card.prices = { ...card.prices, normal: v ?? null }; card.priceSrc = 'cm7';
       setCmPrice(v, v && v30 ? v / v30 - 1 : null); }).catch(() => setCmPrice(null));
   if (card.game === 'pkm' && pre.special && !full) spPrice();

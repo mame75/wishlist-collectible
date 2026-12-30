@@ -8,13 +8,14 @@ const get = async u => { for (let i = 0; i < 4; i++){ try { const r = await fetc
 const pool = async (l, n, f) => { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < l.length) await f(l[i++]); })); };
 const old = JSON.parse(await readFile('data/sets/idx.json', 'utf8').catch(() => '{}')), O = { sets: {}, series: {}, heads: {}, ygo: old.ygo || [] };
 const POCKET = /^(A\d+[a-z]?|B\d+[a-z]?|P-[A-Z])$/, MIN = { fr: 150, en: 150, ja: 150 }, enc = encodeURIComponent, brief = s => ({ id: s.id, name: s.name, ...(s.logo ? { logo: s.logo } : {}), ...(s.symbol ? { symbol: s.symbol } : {}), cardCount: s.cardCount });
+const FX = JSON.parse(await readFile('data/pkmfix.json', 'utf8').catch(() => '{}')), DEL = new Set(FX.del || []);   // del : cartes en double chez TCGdex
 for (const l of ['fr', 'en', 'ja']){
   const sets = await get(`${T}${l}/sets`), prev = (old.sets || {})[l] || []; if (!Array.isArray(sets) || sets.length < Math.max(MIN[l], prev.length * .9)){ console.log(l, 'liste incomplète, on garde la veille', sets && sets.length); O.sets[l] = prev; O.series[l] = (old.series || {})[l]; O.heads[l] = (old.heads || {})[l] || {}; continue; }
   const XT = {};
   O.sets[l] = sets.map(brief); O.heads[l] = {}; await mkdir(`data/sets/${l}`, { recursive: true }); let n = 0, bad = 0;
   await pool(sets.filter(s => !POCKET.test(s.id)), 10, async s => { const d = await get(`${T}${l}/sets/${enc(s.id)}`); if (!d || !d.id){ bad++; const h = ((old.heads || {})[l] || {})[s.id]; if (h) O.heads[l][s.id] = h; return; }
     // Cartes d'une autre extension glissées dans la liste (Arceus AR1 à AR9 dans Vainqueurs Suprêmes, en français) : retirées, et ôtées du total
-    const own = (d.cards || []).filter(c => !POCKET.test(c.id.slice(0, c.id.lastIndexOf('-'))) && c.id.startsWith(s.id + '-')), xtra = (d.cards || []).length - own.length;
+    const own = (d.cards || []).filter(c => !POCKET.test(c.id.slice(0, c.id.lastIndexOf('-'))) && c.id.startsWith(s.id + '-') && !DEL.has(c.id)), xtra = (d.cards || []).length - own.length;
     if (xtra && own.length) XT[s.id] = xtra;
     if (xtra && own.length) for (const x of [d, ...O.sets[l].filter(x => x.id === s.id)]) if (x.cardCount) x.cardCount = { ...x.cardCount, total: x.cardCount.total - xtra };
     const cards = (own.length ? own : d.cards || []).map(c => ({ id: c.id, localId: c.localId, name: c.name, ...(c.image ? { image: c.image } : {}) })), h = { ...brief(d), ...(d.releaseDate ? { releaseDate: d.releaseDate } : {}), ...(d.abbreviation ? { abbreviation: d.abbreviation } : {}) }, one = cards.find(c => c.image);
@@ -25,6 +26,9 @@ for (const l of ['fr', 'en', 'ja']){
   console.log(l, sets.length, 'extensions ·', Object.keys(O.heads[l]).length, 'en-têtes ·', n, 'cartes · non lues', bad); }
 // Cartes sorties seulement en anglais ou absentes de TCGdex (data/pkmfix.json, contrôles avec Pokécardex, 28/12) : ajoutées à la liste française
 { const F = JSON.parse(await readFile('data/pkmfix.json', 'utf8').catch(() => '{}')), rd = async (l, s) => JSON.parse(await readFile(`data/sets/${l}/${s}.json`, 'utf8').catch(() => 'null'));
+  // Extensions absentes de TCGdex (set) : créées avec leurs cartes (own), dans leur série ; ignorées si TCGdex les ajoute un jour
+  for (const [s, x] of Object.entries(F.set || {})){ if (O.sets.fr.some(y => y.id === s && !y.own)) continue; const n = (F.own[s] || []).length, b = { id: s, name: x.name, cardCount: { official: x.official || n, total: n } }, h = { ...b, releaseDate: x.date, ...(x.ab ? { abbreviation: { official: x.ab } } : {}) }, d = (((O.series || {}).fr || {}).d || {})[x.serie];
+    O.sets.fr = [...O.sets.fr.filter(y => y.id !== s), { ...b, own: 1 }]; O.heads.fr[s] = { ...h, cards: [] }; if (d) d.sets = [...d.sets.filter(y => y.id !== s), b]; await writeFile(`data/sets/fr/${s}.json`, JSON.stringify({ ...h, cards: [] })); }
   for (const s of new Set([...Object.keys(F.en || {}), ...Object.keys(F.own || {}), ...Object.keys(F.rar || {})])){ const f = await rd('fr', s), e = await rd('en', s); if (!f) continue; const add = c => { if (c && !f.cards.some(x => x.id === c.id)) f.cards.push(c); };
     for (const n of (F.en || {})[s] || []) add(((e || {}).cards || []).find(x => x.localId === n)); for (const x of (F.own || {})[s] || []) add({ id: `${s}-${x.lid}`, localId: x.lid, name: x.name });
     f.cards.sort((a, b) => String(a.localId).localeCompare(String(b.localId), undefined, { numeric: true })); const h = [f, ...O.sets.fr.filter(x => x.id === s), ...(O.heads.fr[s] ? [O.heads.fr[s]] : []), ...Object.values(((O.series || {}).fr || {}).d || {}).flatMap(d => (d.sets || []).filter(x => x.id === s))]; for (const x of h) if (x.cardCount) x.cardCount = { ...x.cardCount, total: Math.max(x.cardCount.total || 0, f.cards.length) };
