@@ -80,6 +80,21 @@ for n, L in json.loads(re.search(r'const OCGX = (\{.*\});', src)[1]).items():
     for code, _, ab, va, _ in L:
         k = (code, ab.lower(), va); NM[k] = f"{code}|{norm(YR.get(ab.lower(), ab))}|{va}"; WHO[NM[k]].add(norm(n)); FULL[nz(n)] = norm(n); l = Q[code.split('-')[0]][nz(n)]
         if k not in l: l.append(k)
+# Cartes des listes officielles que les galeries n'ont pas (data/yjmiss.json, mêmes règles que find-jp.mjs)
+RI = {}
+for ab, t in YR.items():
+    if norm(t) not in RI or ab in RK and RI[norm(t)] not in RK: RI[norm(t)] = ab
+for m in json.load(open('data/yjmiss.json')) if os.path.exists('data/yjmiss.json') else []:
+    code, n = m[0], re.sub(r' \([^)]*\)$', '', m[2])
+    if re.search(r'^DP\d+-(?:JP)?\d\d$|-JPT\d', code): continue
+    for t in m[3] or ['Common']:
+        ab = t.lower() if t.lower() in YR else RI.get(norm(t))
+        if not ab: continue
+        va = 'EA' if m[4] else ''; k = (code, ab, va); nm = f"{code.upper()}|{norm(YR[ab])}{'|EA' if va else ''}"
+        if nm in WHO and norm(n) in WHO[nm]: continue
+        l = Q[code.split('-')[0]][nz(n)]
+        if any(z[0].upper() == code.upper() and z[1] == ab for z in l): continue
+        NM[k] = nm; WHO[nm].add(norm(n)); FULL.setdefault(nz(n), norm(n)); l.append(k)
 CARDS = collections.defaultdict(set)
 for k, w in WHO.items(): CARDS[k.split('|')[0]] |= w
 
