@@ -5005,8 +5005,8 @@ null
 524041
 ],
 "mfb-33": [
-742007,
-524028
+741983,
+524026
 ],
 "mfb-34": [
 741984,
@@ -5203,6 +5203,586 @@ null
 "ex1-31": [
 275679,
 85935
+],
+"bog-1": [
+275411,
+85106
+],
+"bog-2": [
+275412,
+86098
+],
+"bog-3": [
+275413,
+88387
+],
+"bog-4": [
+275414,
+88786
+],
+"bog-5": [
+275415,
+88793
+],
+"bog-6": [
+275416,
+84616
+],
+"bog-7": [
+275417,
+84666
+],
+"bog-8": [
+275418,
+167080
+],
+"bog-9": [
+275419,
+167079
+],
+"2019sm-fr-33": [
+479834,
+0
+],
+"2026me-001": [
+920953,
+730416
+],
+"2026me-002": [
+920956,
+730417
+],
+"2026me-003": [
+920958,
+730418
+],
+"2026me-004": [
+920960,
+730419
+],
+"2026me-005": [
+920961,
+730420
+],
+"2026me-006": [
+920964,
+730421
+],
+"2026me-007": [
+920967,
+730422
+],
+"2026me-008": [
+920976,
+730423
+],
+"2026me-009": [
+920980,
+730424
+],
+"2026me-010": [
+920954,
+730426
+],
+"2026me-011": [
+920986,
+730427
+],
+"2026me-012": [
+920990,
+730429
+],
+"2026me-013": [
+920993,
+730430
+],
+"2026me-014": [
+920996,
+730431
+],
+"2026me-015": [
+920999,
+730432
+],
+"tk-sm-l-1": [
+297232,
+152816
+],
+"tk-sm-l-2": [
+297233,
+152817
+],
+"tk-sm-l-3": [
+297234,
+152818
+],
+"tk-sm-l-4": [
+297241,
+152830
+],
+"tk-sm-l-5": [
+297235,
+152819
+],
+"tk-sm-l-6": [
+297236,
+152820
+],
+"tk-sm-l-7": [
+297237,
+152821
+],
+"tk-sm-l-8": [
+297238,
+152822
+],
+"tk-sm-l-9": [
+297239,
+152823
+],
+"tk-sm-l-10": [
+297240,
+152824
+],
+"tk-sm-l-11": [
+297242,
+152831
+],
+"tk-sm-l-12": [
+297243,
+152832
+],
+"tk-sm-l-13": [
+297244,
+152833
+],
+"tk-sm-l-14": [
+297245,
+152834
+],
+"tk-sm-l-15": [
+297246,
+152836
+],
+"tk-sm-l-16": [
+297247,
+152837
+],
+"tk-sm-l-17": [
+297248,
+152825
+],
+"tk-sm-l-18": [
+297253,
+152839
+],
+"tk-sm-l-19": [
+297254,
+152840
+],
+"tk-sm-l-20": [
+297249,
+152826
+],
+"tk-sm-l-21": [
+297255,
+152846
+],
+"tk-sm-l-22": [
+297256,
+152848
+],
+"tk-sm-l-23": [
+297257,
+152841
+],
+"tk-sm-l-24": [
+297250,
+152827
+],
+"tk-sm-l-25": [
+297258,
+152847
+],
+"tk-sm-l-26": [
+297251,
+152828
+],
+"tk-sm-l-27": [
+297259,
+152849
+],
+"tk-sm-l-28": [
+297252,
+152829
+],
+"tk-sm-l-29": [
+297260,
+152835
+],
+"tk-sm-l-30": [
+297261,
+152838
+],
+"tk-sm-r-1": [
+297262,
+152850
+],
+"tk-sm-r-2": [
+297263,
+152851
+],
+"tk-sm-r-3": [
+297264,
+152852
+],
+"tk-sm-r-4": [
+297271,
+152862
+],
+"tk-sm-r-5": [
+297265,
+152853
+],
+"tk-sm-r-6": [
+297272,
+152863
+],
+"tk-sm-r-7": [
+297266,
+152854
+],
+"tk-sm-r-8": [
+297267,
+152855
+],
+"tk-sm-r-9": [
+297268,
+152856
+],
+"tk-sm-r-10": [
+297269,
+152857
+],
+"tk-sm-r-11": [
+297273,
+152864
+],
+"tk-sm-r-12": [
+297270,
+192937
+],
+"tk-sm-r-13": [
+297274,
+152865
+],
+"tk-sm-r-14": [
+297275,
+152868
+],
+"tk-sm-r-15": [
+297277,
+152870
+],
+"tk-sm-r-16": [
+297278,
+152871
+],
+"tk-sm-r-17": [
+297279,
+152872
+],
+"tk-sm-r-18": [
+297281,
+152874
+],
+"tk-sm-r-19": [
+297282,
+152842
+],
+"tk-sm-r-20": [
+297284,
+152858
+],
+"tk-sm-r-21": [
+297288,
+152844
+],
+"tk-sm-r-22": [
+297290,
+152875
+],
+"tk-sm-r-23": [
+297283,
+152843
+],
+"tk-sm-r-24": [
+297285,
+152859
+],
+"tk-sm-r-25": [
+297289,
+152845
+],
+"tk-sm-r-26": [
+297291,
+152877
+],
+"tk-sm-r-27": [
+297286,
+152860
+],
+"tk-sm-r-28": [
+297287,
+152861
+],
+"tk-sm-r-29": [
+297276,
+152869
+],
+"tk-sm-r-30": [
+297280,
+152873
+],
+"tk-sm-f-1": [
+359299,
+168225
+],
+"tk-sm-f-2": [
+359300,
+168226
+],
+"tk-sm-f-3": [
+359301,
+168227
+],
+"tk-sm-f-4": [
+359312,
+168238
+],
+"tk-sm-f-5": [
+359302,
+168228
+],
+"tk-sm-f-6": [
+359313,
+168239
+],
+"tk-sm-f-7": [
+359303,
+168229
+],
+"tk-sm-f-8": [
+359305,
+168231
+],
+"tk-sm-f-9": [
+359306,
+168232
+],
+"tk-sm-f-10": [
+359307,
+168233
+],
+"tk-sm-f-11": [
+359314,
+168240
+],
+"tk-sm-f-12": [
+359308,
+168234
+],
+"tk-sm-f-13": [
+359315,
+168241
+],
+"tk-sm-f-14": [
+359316,
+168242
+],
+"tk-sm-f-15": [
+359317,
+168243
+],
+"tk-sm-f-16": [
+359318,
+168244
+],
+"tk-sm-f-17": [
+359319,
+168246
+],
+"tk-sm-f-18": [
+359320,
+168248
+],
+"tk-sm-f-19": [
+359321,
+168218
+],
+"tk-sm-f-20": [
+359309,
+168235
+],
+"tk-sm-f-21": [
+359322,
+168222
+],
+"tk-sm-f-22": [
+359323,
+168249
+],
+"tk-sm-f-23": [
+359324,
+168217
+],
+"tk-sm-f-24": [
+359310,
+168236
+],
+"tk-sm-f-25": [
+359325,
+168221
+],
+"tk-sm-f-26": [
+359326,
+168250
+],
+"tk-sm-f-27": [
+359304,
+168230
+],
+"tk-sm-f-28": [
+359311,
+168237
+],
+"tk-sm-f-29": [
+359327,
+168251
+],
+"tk-sm-f-30": [
+359328,
+168247
+],
+"tk-sm-s-1": [
+359269,
+168146
+],
+"tk-sm-s-2": [
+359270,
+168174
+],
+"tk-sm-s-3": [
+359271,
+168175
+],
+"tk-sm-s-4": [
+359283,
+168198
+],
+"tk-sm-s-5": [
+359272,
+168176
+],
+"tk-sm-s-6": [
+359273,
+168177
+],
+"tk-sm-s-7": [
+359274,
+168178
+],
+"tk-sm-s-8": [
+359276,
+168187
+],
+"tk-sm-s-9": [
+359277,
+168189
+],
+"tk-sm-s-10": [
+359278,
+168190
+],
+"tk-sm-s-11": [
+359284,
+168201
+],
+"tk-sm-s-12": [
+821570,
+168205
+],
+"tk-sm-s-13": [
+359286,
+168206
+],
+"tk-sm-s-14": [
+359287,
+168208
+],
+"tk-sm-s-15": [
+359288,
+168210
+],
+"tk-sm-s-16": [
+359289,
+168212
+],
+"tk-sm-s-17": [
+359279,
+168191
+],
+"tk-sm-s-18": [
+359290,
+168214
+],
+"tk-sm-s-19": [
+359291,
+168215
+],
+"tk-sm-s-20": [
+359280,
+168192
+],
+"tk-sm-s-21": [
+359292,
+168219
+],
+"tk-sm-s-22": [
+359293,
+168223
+],
+"tk-sm-s-23": [
+359294,
+168216
+],
+"tk-sm-s-24": [
+359281,
+168194
+],
+"tk-sm-s-25": [
+359295,
+168220
+],
+"tk-sm-s-26": [
+359275,
+168179
+],
+"tk-sm-s-27": [
+359296,
+168224
+],
+"tk-sm-s-28": [
+359282,
+168196
+],
+"tk-sm-s-29": [
+359297,
+168209
+],
+"tk-sm-s-30": [
+359298,
+168213
 ]
 },
 "name": {
@@ -5278,7 +5858,55 @@ null
 "sv04.5-090": "Machine Technique : Poing de Crise",
 "me02.5-111": "Carchacrok-ex de Cynthia",
 "svp-204": "Carchacrok-ex de Cynthia",
-"2018sm-fr-38": "Ponchiot"
+"2018sm-fr-38": "Ponchiot",
+"bog-1": "Élektek",
+"bog-2": "Tygnon",
+"bog-3": "Professeur Orme",
+"bog-4": "Cizayox de Rocket",
+"bog-5": "Farfuret de Rocket",
+"bog-6": "Herbizarre Obscur",
+"bog-7": "Florizarre Obscur",
+"bog-8": "Mewtwo de Rocket",
+"bog-9": "Tygnon de Rocket",
+"fut2020-1": "Pikachu on the Ball",
+"fut2020-2": "Évoli on the Ball",
+"fut2020-3": "Ouistempo on the Ball",
+"fut2020-4": "Flambino on the Ball",
+"fut2020-5": "Larméléon on the Ball",
+"mfb-1": "Bulbizarre",
+"mfb-2": "Herbizarre",
+"mfb-3": "Mystherbe",
+"mfb-4": "Ortide",
+"mfb-5": "Noeunoeuf",
+"mfb-6": "Noadkoko",
+"mfb-7": "Insécateur",
+"mfb-8": "Énergie Plante de base",
+"mfb-9": "Salamèche",
+"mfb-10": "Reptincel",
+"mfb-11": "Goupix",
+"mfb-12": "Feunard",
+"mfb-13": "Caninos",
+"mfb-14": "Arcanin",
+"mfb-15": "Magmar",
+"mfb-16": "Énergie Feu de base",
+"mfb-17": "Pikachu",
+"mfb-18": "Raichu",
+"mfb-19": "Magnéti",
+"mfb-20": "Magnéton",
+"mfb-21": "Voltorbe",
+"mfb-22": "Électrode",
+"mfb-23": "Élektek",
+"mfb-24": "Énergie Électrique de base",
+"mfb-25": "Carapuce",
+"mfb-26": "Carabaffe",
+"mfb-27": "Ptitard",
+"mfb-28": "Têtarte",
+"mfb-29": "Magicarpe",
+"mfb-30": "Léviator",
+"mfb-31": "Lokhlass",
+"mfb-32": "Énergie Eau de base",
+"mfb-33": "Potion",
+"mfb-34": "Échange"
 },
 "img": {
 "svp-190": "https://cardtrader.com/uploads/blueprints/image/300049/show_pikachu-svp-190-no-stamp-sv-black-star-promos.jpg",
@@ -5366,7 +5994,61 @@ null
 "2018sm-fr-39": "https://cardtrader.com/uploads/blueprints/image/123124/show_fletchling-non-holo-promo-39-40-mcdonald-s-collection-2018-french.jpg",
 "2019sm-fr-39": "https://cardtrader.com/uploads/blueprints/image/426813/show_426813-kangaskhan-non-holo-39-40-mcdonald-s-collection-2019-french.png",
 "2019sm-fr-40": "https://cardtrader.com/uploads/blueprints/image/426814/show_426814-eevee-non-holo-40-40-mcdonald-s-collection-2019-french.png",
-"2018sm-fr-38": "https://cardtrader.com/uploads/blueprints/image/123122/show_lillipup-non-holo-promo-38-40-mcdonald-s-collection-2018-french.jpg"
+"2018sm-fr-38": "https://cardtrader.com/uploads/blueprints/image/123122/show_lillipup-non-holo-promo-38-40-mcdonald-s-collection-2018-french.jpg",
+"tk-sm-l-1": "https://cardtrader.com/uploads/blueprints/image/128681/show_caterpie-non-holo-trainer-kit-1-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-lycanroc.jpg",
+"tk-sm-l-2": "https://cardtrader.com/uploads/blueprints/image/128682/show_fighting-energy-non-holo-trainer-kit-2-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-lycanroc.jpg",
+"tk-sm-l-3": "https://cardtrader.com/uploads/blueprints/image/128683/show_fighting-energy-non-holo-trainer-kit-3-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-lycanroc.jpg",
+"tk-sm-l-4": "https://cardtrader.com/uploads/blueprints/image/128684/show_trumbeak-non-holo-trainer-kit-4-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-lycanroc.jpg",
+"tk-sm-l-5": "https://cardtrader.com/uploads/blueprints/image/128685/show_fighting-energy-non-holo-trainer-kit-5-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-lycanroc.jpg",
+"tk-sm-l-6": "https://cardtrader.com/uploads/blueprints/image/128686/show_fighting-energy-non-holo-trainer-kit-6-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-lycanroc.jpg",
+"tk-sm-l-7": "https://cardtrader.com/uploads/blueprints/image/128687/show_fighting-energy-non-holo-trainer-kit-7-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-lycanroc.jpg",
+"tk-sm-l-8": "https://cardtrader.com/uploads/blueprints/image/128688/show_fighting-energy-non-holo-trainer-kit-8-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-lycanroc.jpg",
+"tk-sm-l-9": "https://cardtrader.com/uploads/blueprints/image/128689/show_fighting-energy-non-holo-trainer-kit-9-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-lycanroc.jpg",
+"tk-sm-l-10": "https://cardtrader.com/uploads/blueprints/image/128690/show_fighting-energy-non-holo-trainer-kit-10-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-lycanroc.jpg",
+"tk-sm-l-11": "https://cardtrader.com/uploads/blueprints/image/128691/show_fletchling-non-holo-trainer-kit-11-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-lycanroc.jpg",
+"tk-sm-l-12": "https://cardtrader.com/uploads/blueprints/image/128692/show_yungoos-non-holo-trainer-kit-12-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-lycanroc.jpg",
+"tk-sm-l-13": "https://cardtrader.com/uploads/blueprints/image/128693/show_fletchinder-non-holo-trainer-kit-13-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-lycanroc.jpg",
+"tk-sm-l-15": "https://cardtrader.com/uploads/blueprints/image/128695/show_pikipek-non-holo-trainer-kit-15-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-lycanroc.jpg",
+"tk-sm-l-16": "https://cardtrader.com/uploads/blueprints/image/128696/show_lycanroc-non-holo-trainer-kit-16-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-lycanroc.jpg",
+"tk-sm-l-17": "https://cardtrader.com/uploads/blueprints/image/128697/show_fighting-energy-non-holo-trainer-kit-17-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-lycanroc.jpg",
+"tk-sm-l-18": "https://cardtrader.com/uploads/blueprints/image/128698/show_makuhita-non-holo-trainer-kit-18-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-lycanroc.jpg",
+"tk-sm-l-19": "https://cardtrader.com/uploads/blueprints/image/128699/show_hau-non-holo-trainer-kit-19-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-lycanroc.jpg",
+"tk-sm-l-20": "https://cardtrader.com/uploads/blueprints/image/128700/show_fighting-energy-non-holo-trainer-kit-20-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-lycanroc.jpg",
+"tk-sm-l-21": "https://cardtrader.com/uploads/blueprints/image/128701/show_great-ball-non-holo-trainer-kit-21-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-lycanroc.jpg",
+"tk-sm-l-22": "https://cardtrader.com/uploads/blueprints/image/128702/show_toucannon-non-holo-trainer-kit-22-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-lycanroc.jpg",
+"tk-sm-l-23": "https://cardtrader.com/uploads/blueprints/image/128703/show_hau-non-holo-trainer-kit-23-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-lycanroc.jpg",
+"tk-sm-l-24": "https://cardtrader.com/uploads/blueprints/image/128704/show_fighting-energy-non-holo-trainer-kit-24-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-lycanroc.jpg",
+"tk-sm-l-25": "https://cardtrader.com/uploads/blueprints/image/128705/show_great-ball-non-holo-trainer-kit-25-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-lycanroc.jpg",
+"tk-sm-l-26": "https://cardtrader.com/uploads/blueprints/image/128706/show_fighting-energy-non-holo-trainer-kit-26-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-lycanroc.jpg",
+"tk-sm-l-27": "https://cardtrader.com/uploads/blueprints/image/128707/show_big-malasada-non-holo-trainer-kit-27-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-lycanroc.jpg",
+"tk-sm-l-28": "https://cardtrader.com/uploads/blueprints/image/128708/show_fighting-energy-non-holo-trainer-kit-28-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-lycanroc.jpg",
+"tk-sm-r-1": "https://cardtrader.com/uploads/blueprints/image/128651/show_lightning-energy-non-holo-trainer-kit-1-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-alolan-raichu.jpg",
+"tk-sm-r-2": "https://cardtrader.com/uploads/blueprints/image/128652/show_lightning-energy-non-holo-trainer-kit-2-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-alolan-raichu.jpg",
+"tk-sm-r-3": "https://cardtrader.com/uploads/blueprints/image/128653/show_lightning-energy-non-holo-trainer-kit-3-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-alolan-raichu.jpg",
+"tk-sm-r-4": "https://cardtrader.com/uploads/blueprints/image/128654/show_stufful-non-holo-trainer-kit-4-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-alolan-raichu.jpg",
+"tk-sm-r-5": "https://cardtrader.com/uploads/blueprints/image/128655/show_lightning-energy-non-holo-trainer-kit-5-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-alolan-raichu.jpg",
+"tk-sm-r-6": "https://cardtrader.com/uploads/blueprints/image/128656/show_golbat-non-holo-trainer-kit-6-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-alolan-raichu.jpg",
+"tk-sm-r-7": "https://cardtrader.com/uploads/blueprints/image/128657/show_lightning-energy-non-holo-trainer-kit-7-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-alolan-raichu.jpg",
+"tk-sm-r-8": "https://cardtrader.com/uploads/blueprints/image/128658/show_lightning-energy-non-holo-trainer-kit-8-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-alolan-raichu.jpg",
+"tk-sm-r-9": "https://cardtrader.com/uploads/blueprints/image/128659/show_lightning-energy-non-holo-trainer-kit-9-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-alolan-raichu.jpg",
+"tk-sm-r-10": "https://cardtrader.com/uploads/blueprints/image/128660/show_lightning-energy-non-holo-trainer-kit-10-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-alolan-raichu.jpg",
+"tk-sm-r-11": "https://cardtrader.com/uploads/blueprints/image/128661/show_zubat-non-holo-trainer-kit-11-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-alolan-raichu.jpg",
+"tk-sm-r-12": "https://cardtrader.com/uploads/blueprints/image/128662/show_lightning-energy-non-holo-trainer-kit-12-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-alolan-raichu.jpg",
+"tk-sm-r-13": "https://cardtrader.com/uploads/blueprints/image/128663/show_spearow-non-holo-trainer-kit-13-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-alolan-raichu.jpg",
+"tk-sm-r-15": "https://cardtrader.com/uploads/blueprints/image/128665/show_potion-non-holo-trainer-kit-15-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-alolan-raichu.jpg",
+"tk-sm-r-16": "https://cardtrader.com/uploads/blueprints/image/128666/show_grubbin-non-holo-trainer-kit-16-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-alolan-raichu.jpg",
+"tk-sm-r-17": "https://cardtrader.com/uploads/blueprints/image/128667/show_alolan-raichu-non-holo-trainer-kit-17-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-alolan-raichu.jpg",
+"tk-sm-r-18": "https://cardtrader.com/uploads/blueprints/image/128668/show_bewear-non-holo-trainer-kit-18-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-alolan-raichu.jpg",
+"tk-sm-r-19": "https://cardtrader.com/uploads/blueprints/image/128669/show_hau-non-holo-trainer-kit-19-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-alolan-raichu.jpg",
+"tk-sm-r-20": "https://cardtrader.com/uploads/blueprints/image/128670/show_psychic-energy-non-holo-trainer-kit-20-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-alolan-raichu.jpg",
+"tk-sm-r-21": "https://cardtrader.com/uploads/blueprints/image/128671/show_great-ball-non-holo-trainer-kit-21-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-alolan-raichu.jpg",
+"tk-sm-r-23": "https://cardtrader.com/uploads/blueprints/image/128673/show_hau-non-holo-trainer-kit-23-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-alolan-raichu.jpg",
+"tk-sm-r-24": "https://cardtrader.com/uploads/blueprints/image/128674/show_psychic-energy-non-holo-trainer-kit-24-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-alolan-raichu.jpg",
+"tk-sm-r-25": "https://cardtrader.com/uploads/blueprints/image/128675/show_great-ball-non-holo-trainer-kit-25-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-alolan-raichu.jpg",
+"tk-sm-r-26": "https://cardtrader.com/uploads/blueprints/image/128676/show_togedemaru-non-holo-trainer-kit-26-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-alolan-raichu.jpg",
+"tk-sm-r-27": "https://cardtrader.com/uploads/blueprints/image/128677/show_psychic-energy-non-holo-trainer-kit-27-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-alolan-raichu.jpg",
+"tk-sm-r-28": "https://cardtrader.com/uploads/blueprints/image/128678/show_psychic-energy-non-holo-trainer-kit-28-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-alolan-raichu.jpg",
+"tk-sm-r-29": "https://cardtrader.com/uploads/blueprints/image/128679/show_pikachu-non-holo-trainer-kit-29-30-sun-moon-trainer-kit-lycanroc-alolan-raichu-alolan-raichu.jpg"
 },
 "en": {
 "svp": [
@@ -5484,6 +6166,790 @@ null
 "Combat"
 ]
 }
+],
+"2026me": [
+{
+"lid": "001",
+"name": "Archéduc",
+"en": "Decidueye",
+"v": 1,
+"types": [
+"Plante"
+]
+},
+{
+"lid": "002",
+"name": "Lugulabre",
+"en": "Chandelure",
+"v": 0,
+"types": [
+"Feu"
+]
+},
+{
+"lid": "003",
+"name": "Superdofin",
+"en": "Palafin",
+"v": 0,
+"types": [
+"Eau"
+]
+},
+{
+"lid": "004",
+"name": "Pikachu",
+"en": "Pikachu",
+"v": 0,
+"types": [
+"Lightning"
+],
+"cat": "Pokemon"
+},
+{
+"lid": "005",
+"name": "Mimiqui",
+"en": "Mimikyu",
+"v": 0,
+"types": [
+"Psy"
+]
+},
+{
+"lid": "006",
+"name": "Lucario",
+"en": "Lucario",
+"v": 0,
+"types": [
+"Combat"
+]
+},
+{
+"lid": "007",
+"name": "Brutalibré",
+"en": "Hawlucha",
+"v": 1,
+"types": [
+"Combat"
+]
+},
+{
+"lid": "008",
+"name": "Tyranocif",
+"en": "Tyranitar",
+"v": 0,
+"types": [
+"Obscurité"
+]
+},
+{
+"lid": "009",
+"name": "Absol",
+"en": "Absol",
+"v": 1,
+"types": [
+"Obscurité"
+]
+},
+{
+"lid": "010",
+"name": "Zoroark",
+"en": "Zoroark",
+"v": 1,
+"types": [
+"Obscurité"
+]
+},
+{
+"lid": "011",
+"name": "Métalosse",
+"en": "Metagross",
+"v": 1,
+"types": [
+"Métal"
+]
+},
+{
+"lid": "012",
+"name": "Jirachi",
+"en": "Jirachi",
+"v": 0,
+"types": [
+"Psy"
+]
+},
+{
+"lid": "013",
+"name": "Évoli",
+"en": "Eevee",
+"v": 1,
+"types": [
+"Incolore"
+]
+},
+{
+"lid": "014",
+"name": "Ronflex",
+"en": "Snorlax",
+"v": 1,
+"types": [
+"Incolore"
+]
+},
+{
+"lid": "015",
+"name": "Moumouton",
+"en": "Wooloo",
+"v": 1,
+"types": [
+"Incolore"
+]
+}
+],
+"tk-sm-l": [
+{
+"lid": "2",
+"name": "Énergie Combat",
+"en": "Fighting Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "3",
+"name": "Énergie Combat",
+"en": "Fighting Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "6",
+"name": "Énergie Combat",
+"en": "Fighting Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "7",
+"name": "Énergie Combat",
+"en": "Fighting Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "8",
+"name": "Énergie Combat",
+"en": "Fighting Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "9",
+"name": "Énergie Combat",
+"en": "Fighting Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "10",
+"name": "Énergie Combat",
+"en": "Fighting Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "17",
+"name": "Énergie Combat",
+"en": "Fighting Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "20",
+"name": "Énergie Combat",
+"en": "Fighting Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "24",
+"name": "Énergie Combat",
+"en": "Fighting Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "26",
+"name": "Énergie Combat",
+"en": "Fighting Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "28",
+"name": "Énergie Combat",
+"en": "Fighting Energy",
+"v": 1,
+"cat": "Énergie"
+}
+],
+"tk-sm-r": [
+{
+"lid": "1",
+"name": "Énergie Électrique",
+"en": "Lightning Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "3",
+"name": "Énergie Électrique",
+"en": "Lightning Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "5",
+"name": "Énergie Électrique",
+"en": "Lightning Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "7",
+"name": "Énergie Électrique",
+"en": "Lightning Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "8",
+"name": "Énergie Électrique",
+"en": "Lightning Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "9",
+"name": "Énergie Électrique",
+"en": "Lightning Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "10",
+"name": "Énergie Électrique",
+"en": "Lightning Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "12",
+"name": "Énergie Électrique",
+"en": "Lightning Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "24",
+"name": "Énergie Psy",
+"en": "Psychic Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "27",
+"name": "Énergie Psy",
+"en": "Psychic Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "28",
+"name": "Énergie Psy",
+"en": "Psychic Energy",
+"v": 1,
+"cat": "Énergie"
+}
+],
+"tk-sm-f": [
+{
+"lid": "1",
+"name": "Énergie Plante",
+"en": "Grass Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "2",
+"name": "Énergie Plante",
+"en": "Grass Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "3",
+"name": "Énergie Plante",
+"en": "Grass Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "4",
+"name": "Sapereau",
+"en": "Bunnelby",
+"v": 1,
+"types": [
+"Incolore"
+]
+},
+{
+"lid": "5",
+"name": "Énergie Plante",
+"en": "Grass Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "6",
+"name": "Ortide",
+"en": "Gloom",
+"v": 1,
+"types": [
+"Plante"
+]
+},
+{
+"lid": "7",
+"name": "Énergie Plante",
+"en": "Grass Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "8",
+"name": "Énergie Fée",
+"en": "Fairy Energy",
+"v": 1,
+"types": [
+"Fée"
+],
+"cat": "Énergie"
+},
+{
+"lid": "9",
+"name": "Énergie Fée",
+"en": "Fairy Energy",
+"v": 1,
+"types": [
+"Fée"
+],
+"cat": "Énergie"
+},
+{
+"lid": "10",
+"name": "Énergie Fée",
+"en": "Fairy Energy",
+"v": 1,
+"types": [
+"Fée"
+],
+"cat": "Énergie"
+},
+{
+"lid": "11",
+"name": "Mystherbe",
+"en": "Oddish",
+"v": 1,
+"types": [
+"Plante"
+]
+},
+{
+"lid": "12",
+"name": "Énergie Fée",
+"en": "Fairy Energy",
+"v": 1,
+"types": [
+"Fée"
+],
+"cat": "Énergie"
+},
+{
+"lid": "13",
+"name": "Cabriolaine",
+"en": "Skiddo",
+"v": 1,
+"types": [
+"Plante"
+]
+},
+{
+"lid": "14",
+"name": "Goupix d'Alola",
+"en": "Alolan Vulpix",
+"v": 1,
+"types": [
+"Eau"
+]
+},
+{
+"lid": "15",
+"name": "Potion",
+"en": "Potion",
+"v": 1,
+"cat": "Dresseur"
+},
+{
+"lid": "16",
+"name": "Ratentif",
+"en": "Patrat",
+"v": 1,
+"types": [
+"Incolore"
+]
+},
+{
+"lid": "17",
+"name": "Feunard d'Alola",
+"en": "Alolan Ninetales",
+"v": 1
+},
+{
+"lid": "18",
+"name": "Excavarenne",
+"en": "Diggersby",
+"v": 1,
+"types": [
+"Incolore"
+]
+},
+{
+"lid": "19",
+"name": "Tili",
+"en": "Hau",
+"v": 1,
+"cat": "Dresseur"
+},
+{
+"lid": "20",
+"name": "Énergie Fée",
+"en": "Fairy Energy",
+"v": 1,
+"types": [
+"Fée"
+],
+"cat": "Énergie"
+},
+{
+"lid": "21",
+"name": "Super Ball",
+"en": "Great Ball",
+"v": 1,
+"cat": "Dresseur"
+},
+{
+"lid": "22",
+"name": "Rondoudou",
+"en": "Jigglypuff",
+"v": 1,
+"types": [
+"Psy"
+]
+},
+{
+"lid": "23",
+"name": "Tili",
+"en": "Hau",
+"v": 1,
+"cat": "Dresseur"
+},
+{
+"lid": "24",
+"name": "Énergie Fée",
+"en": "Fairy Energy",
+"v": 1,
+"types": [
+"Fée"
+],
+"cat": "Énergie"
+},
+{
+"lid": "25",
+"name": "Super Ball",
+"en": "Great Ball",
+"v": 1,
+"cat": "Dresseur"
+},
+{
+"lid": "26",
+"name": "Évoli",
+"en": "Eevee",
+"v": 1,
+"types": [
+"Incolore"
+]
+},
+{
+"lid": "27",
+"name": "Énergie Plante",
+"en": "Grass Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "28",
+"name": "Énergie Fée",
+"en": "Fairy Energy",
+"v": 1,
+"types": [
+"Fée"
+],
+"cat": "Énergie"
+},
+{
+"lid": "29",
+"name": "Goupix d'Alola",
+"en": "Alolan Vulpix",
+"v": 1,
+"types": [
+"Eau"
+]
+},
+{
+"lid": "30",
+"name": "Feunard d'Alola",
+"en": "Alolan Ninetales",
+"v": 0
+}
+],
+"tk-sm-s": [
+{
+"lid": "1",
+"name": "Hoothoot",
+"en": "Hoothoot",
+"v": 1,
+"types": [
+"Incolore"
+]
+},
+{
+"lid": "2",
+"name": "Énergie Eau",
+"en": "Water Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "3",
+"name": "Énergie Eau",
+"en": "Water Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "4",
+"name": "Étourvol",
+"en": "Staravia",
+"v": 1,
+"types": [
+"Incolore"
+]
+},
+{
+"lid": "5",
+"name": "Énergie Eau",
+"en": "Water Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "6",
+"name": "Énergie Eau",
+"en": "Water Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "7",
+"name": "Énergie Eau",
+"en": "Water Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "8",
+"name": "Énergie Métal",
+"en": "Metal Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "9",
+"name": "Énergie Métal",
+"en": "Metal Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "10",
+"name": "Énergie Métal",
+"en": "Metal Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "11",
+"name": "Tiplouf",
+"en": "Piplup",
+"v": 1,
+"types": [
+"Eau"
+]
+},
+{
+"lid": "12",
+"name": "Nounourson",
+"en": "Stufful",
+"v": 1,
+"types": [
+"Incolore"
+]
+},
+{
+"lid": "13",
+"name": "Prinplouf",
+"en": "Prinplup",
+"v": 1,
+"types": [
+"Eau"
+]
+},
+{
+"lid": "14",
+"name": "Sabelette d'Alola",
+"en": "Alolan Sandshrew",
+"v": 1,
+"types": [
+"Eau"
+]
+},
+{
+"lid": "15",
+"name": "Étourmi",
+"en": "Starly",
+"v": 1,
+"types": [
+"Incolore"
+]
+},
+{
+"lid": "16",
+"name": "Sablaireau d'Alola",
+"en": "Alolan Sandslash",
+"v": 1
+},
+{
+"lid": "17",
+"name": "Énergie Métal",
+"en": "Metal Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "18",
+"name": "Galekid",
+"en": "Aron",
+"v": 1,
+"types": [
+"Métal"
+]
+},
+{
+"lid": "19",
+"name": "Tili",
+"en": "Hau",
+"v": 1,
+"cat": "Dresseur"
+},
+{
+"lid": "20",
+"name": "Énergie Métal",
+"en": "Metal Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "21",
+"name": "Super Ball",
+"en": "Great Ball",
+"v": 1,
+"cat": "Dresseur"
+},
+{
+"lid": "22",
+"name": "Étouraptor",
+"en": "Staraptor",
+"v": 1,
+"types": [
+"Incolore"
+]
+},
+{
+"lid": "23",
+"name": "Tili",
+"en": "Hau",
+"v": 1,
+"cat": "Dresseur"
+},
+{
+"lid": "24",
+"name": "Énergie Métal",
+"en": "Metal Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "25",
+"name": "Super Ball",
+"en": "Great Ball",
+"v": 1,
+"cat": "Dresseur"
+},
+{
+"lid": "26",
+"name": "Énergie Eau",
+"en": "Water Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "27",
+"name": "Malasada Maxi",
+"en": "Big Malasada",
+"v": 1,
+"cat": "Dresseur"
+},
+{
+"lid": "28",
+"name": "Énergie Métal",
+"en": "Metal Energy",
+"v": 1,
+"cat": "Énergie"
+},
+{
+"lid": "29",
+"name": "Sabelette d'Alola",
+"en": "Alolan Sandshrew",
+"v": 1,
+"types": [
+"Eau"
+]
+},
+{
+"lid": "30",
+"name": "Sablaireau d'Alola",
+"en": "Alolan Sandslash",
+"v": 0
+}
 ]
 },
 "rar": {
@@ -5598,7 +7064,54 @@ null
 "ecard3-147": "Secret Rare",
 "ecard3-148": "Secret Rare",
 "ecard3-149": "Secret Rare",
-"ecard3-150": "Secret Rare"
+"ecard3-150": "Secret Rare",
+"pop1-16": "Ultra Rare",
+"pop1-17": "Ultra Rare",
+"pop2-17": "Ultra Rare",
+"pop3-17": "Ultra Rare",
+"pop4-17": "Ultra Rare",
+"xy0": "Promo",
+"fut2020": "Promo",
+"bog": "Promo",
+"mfb": "Promo",
+"2011bw": "Promo",
+"2012bw": "Promo",
+"2013bw": "Promo",
+"2014xy": "Promo",
+"2015xy": "Promo",
+"2016xy": "Promo",
+"2017sm": "Promo",
+"2018sm": "Promo",
+"2019sm": "Promo",
+"2022swsh": "Promo",
+"2023sv": "Promo",
+"2024sv": "Promo",
+"2018sm-fr": "Promo",
+"2019sm-fr": "Promo",
+"2021swsh": "Promo",
+"2026me": "Promo",
+"tk-xy-su": "Promo",
+"tk-bw-z": "Promo",
+"tk-ex-m": "Promo",
+"tk-sm-l": "Promo",
+"tk-xy-sy": "Promo",
+"tk-bw-e": "Promo",
+"tk-xy-p": "Promo",
+"tk-xy-n": "Promo",
+"tk-ex-latio": "Promo",
+"tk-ex-latia": "Promo",
+"tk-hs-g": "Promo",
+"tk-hs-r": "Promo",
+"tk-xy-latia": "Promo",
+"tk-dp-m": "Promo",
+"tk-sm-r": "Promo",
+"tk-xy-b": "Promo",
+"tk-dp-l": "Promo",
+"tk-ex-p": "Promo",
+"tk-xy-w": "Promo",
+"tk-xy-latio": "Promo",
+"tk-sm-f": "Promo",
+"tk-sm-s": "Promo"
 },
 "ver": {},
 "var": {
@@ -10471,6 +11984,322 @@ null
 "ecard1-163": 1,
 "ecard1-164": 1,
 "ecard1-165": 1,
-"ecard2-H21": 2
+"ecard2-H21": 2,
+"pop1-1": 1,
+"pop1-2": 1,
+"pop1-3": 1,
+"pop1-4": 1,
+"pop1-5": 1,
+"pop1-16": 1,
+"pop1-17": 1,
+"pop2-1": 1,
+"pop2-2": 1,
+"pop2-3": 1,
+"pop2-4": 1,
+"pop2-5": 1,
+"pop2-6": 1,
+"pop2-17": 1,
+"pop3-1": 1,
+"pop3-2": 1,
+"pop3-3": 1,
+"pop3-4": 1,
+"pop3-5": 1,
+"pop3-6": 1,
+"pop3-17": 1,
+"pop4-2": 1,
+"pop4-3": 1,
+"pop4-4": 1,
+"pop4-6": 1,
+"pop4-11": 1,
+"pop4-13": 1,
+"pop4-16": 1,
+"pop5-1": 1,
+"pop5-2": 1,
+"pop5-3": 1,
+"pop5-12": 1,
+"pop5-14": 1,
+"pop5-15": 1,
+"pop5-16": 2,
+"pop5-17": 2,
+"pop6-3": 1,
+"pop6-4": 1,
+"pop6-7": 1,
+"pop6-8": 1,
+"pop6-9": 1,
+"pop6-14": 1,
+"pop6-15": 1,
+"pop6-17": 1,
+"pop7-1": 1,
+"pop7-2": 1,
+"pop7-3": 1,
+"pop7-4": 1,
+"pop7-5": 1,
+"pop7-8": 1,
+"pop7-9": 1,
+"pop8-1": 1,
+"pop8-2": 1,
+"pop8-3": 1,
+"pop8-4": 1,
+"pop8-5": 1,
+"pop8-6": 1,
+"pop8-7": 1,
+"pop8-8": 1,
+"pop8-12": 1,
+"pop8-13": 1,
+"pop8-14": 1,
+"pop8-16": 1,
+"pop9-2": 1,
+"pop9-3": 1,
+"pop9-4": 1,
+"pop9-5": 1,
+"pop9-9": 1,
+"dc1-1": 5,
+"dc1-2": 6,
+"dc1-3": 5,
+"dc1-4": 5,
+"dc1-5": 6,
+"dc1-6": 2,
+"dc1-7": 5,
+"dc1-8": 6,
+"dc1-9": 5,
+"dc1-10": 5,
+"dc1-11": 6,
+"dc1-12": 5,
+"dc1-13": 5,
+"dc1-14": 6,
+"dc1-15": 2,
+"dc1-16": 5,
+"dc1-17": 5,
+"dc1-18": 5,
+"dc1-19": 5,
+"dc1-20": 5,
+"dc1-21": 6,
+"dc1-22": 5,
+"dc1-23": 5,
+"dc1-24": 5,
+"dc1-25": 5,
+"dc1-26": 5,
+"dc1-27": 5,
+"dc1-28": 5,
+"dc1-29": 5,
+"dc1-30": 5,
+"dc1-31": 5,
+"dc1-32": 5,
+"dc1-33": 5,
+"dc1-34": 5,
+"bog-1": 2,
+"bog-2": 2,
+"bog-3": 2,
+"bog-4": 1,
+"bog-5": 1,
+"bog-6": 1,
+"bog-7": 1,
+"bog-8": 2,
+"bog-9": 2,
+"2018sm-fr-1": 5,
+"2018sm-fr-2": 5,
+"2018sm-fr-3": 5,
+"2018sm-fr-4": 5,
+"2018sm-fr-5": 5,
+"2018sm-fr-6": 5,
+"2018sm-fr-7": 5,
+"2018sm-fr-8": 5,
+"2018sm-fr-9": 5,
+"2018sm-fr-10": 5,
+"2018sm-fr-11": 5,
+"2018sm-fr-12": 5,
+"2018sm-fr-13": 5,
+"2018sm-fr-14": 5,
+"2018sm-fr-15": 5,
+"2018sm-fr-16": 5,
+"2018sm-fr-17": 5,
+"2018sm-fr-18": 5,
+"2018sm-fr-19": 5,
+"2018sm-fr-20": 5,
+"2018sm-fr-21": 5,
+"2018sm-fr-22": 5,
+"2018sm-fr-23": 5,
+"2018sm-fr-24": 5,
+"2018sm-fr-25": 5,
+"2018sm-fr-26": 5,
+"2018sm-fr-27": 5,
+"2018sm-fr-28": 5,
+"2018sm-fr-29": 5,
+"2018sm-fr-30": 5,
+"2018sm-fr-31": 5,
+"2018sm-fr-32": 5,
+"2018sm-fr-33": 5,
+"2018sm-fr-34": 5,
+"2018sm-fr-35": 5,
+"2018sm-fr-36": 5,
+"2018sm-fr-37": 5,
+"2018sm-fr-38": 5,
+"2018sm-fr-39": 5,
+"2018sm-fr-40": 5,
+"2019sm-fr-1": 1,
+"2019sm-fr-2": 1,
+"2019sm-fr-3": 1,
+"2019sm-fr-4": 1,
+"2019sm-fr-5": 1,
+"2019sm-fr-6": 1,
+"2019sm-fr-7": 1,
+"2019sm-fr-8": 1,
+"2019sm-fr-9": 1,
+"2019sm-fr-10": 1,
+"2019sm-fr-11": 1,
+"2019sm-fr-12": 1,
+"2019sm-fr-13": 1,
+"2019sm-fr-14": 1,
+"2019sm-fr-15": 1,
+"2019sm-fr-16": 1,
+"2019sm-fr-17": 1,
+"2019sm-fr-18": 1,
+"2019sm-fr-19": 1,
+"2019sm-fr-20": 1,
+"2019sm-fr-21": 1,
+"2019sm-fr-22": 1,
+"2019sm-fr-23": 1,
+"2019sm-fr-24": 1,
+"2019sm-fr-25": 1,
+"2019sm-fr-26": 1,
+"2019sm-fr-27": 1,
+"2019sm-fr-28": 1,
+"2019sm-fr-29": 1,
+"2019sm-fr-30": 1,
+"2019sm-fr-31": 1,
+"2019sm-fr-32": 1,
+"2019sm-fr-33": 1,
+"2019sm-fr-34": 1,
+"2019sm-fr-35": 1,
+"2019sm-fr-36": 1,
+"2019sm-fr-37": 1,
+"2019sm-fr-38": 1,
+"2019sm-fr-39": 1,
+"2019sm-fr-40": 1,
+"2021swsh-1": 1,
+"2021swsh-2": 1,
+"2021swsh-3": 1,
+"2021swsh-4": 1,
+"2021swsh-5": 1,
+"2021swsh-6": 1,
+"2021swsh-7": 1,
+"2021swsh-8": 1,
+"2021swsh-9": 1,
+"2021swsh-10": 1,
+"2021swsh-11": 1,
+"2021swsh-12": 1,
+"2021swsh-13": 1,
+"2021swsh-14": 1,
+"2021swsh-15": 1,
+"2021swsh-16": 1,
+"2021swsh-17": 1,
+"2021swsh-18": 1,
+"2021swsh-19": 1,
+"2021swsh-20": 1,
+"2021swsh-21": 1,
+"2021swsh-22": 1,
+"2021swsh-23": 1,
+"2021swsh-24": 1,
+"2021swsh-25": 1,
+"2026me-001": 1,
+"2026me-002": 2,
+"2026me-003": 2,
+"2026me-004": 2,
+"2026me-005": 2,
+"2026me-006": 2,
+"2026me-007": 1,
+"2026me-008": 2,
+"2026me-009": 1,
+"2026me-010": 1,
+"2026me-011": 1,
+"2026me-012": 2,
+"2026me-013": 1,
+"2026me-014": 1,
+"2026me-015": 1,
+"tk-sm-f-1": 1,
+"tk-sm-f-2": 1,
+"tk-sm-f-3": 1,
+"tk-sm-f-4": 1,
+"tk-sm-f-5": 1,
+"tk-sm-f-6": 1,
+"tk-sm-f-7": 1,
+"tk-sm-f-8": 1,
+"tk-sm-f-9": 1,
+"tk-sm-f-10": 1,
+"tk-sm-f-11": 1,
+"tk-sm-f-12": 1,
+"tk-sm-f-13": 1,
+"tk-sm-f-14": 1,
+"tk-sm-f-15": 1,
+"tk-sm-f-16": 1,
+"tk-sm-f-17": 1,
+"tk-sm-f-18": 1,
+"tk-sm-f-19": 1,
+"tk-sm-f-20": 1,
+"tk-sm-f-21": 1,
+"tk-sm-f-22": 1,
+"tk-sm-f-23": 1,
+"tk-sm-f-24": 1,
+"tk-sm-f-25": 1,
+"tk-sm-f-26": 1,
+"tk-sm-f-27": 1,
+"tk-sm-f-28": 1,
+"tk-sm-f-29": 1,
+"tk-sm-f-30": 2,
+"tk-sm-s-1": 1,
+"tk-sm-s-2": 1,
+"tk-sm-s-3": 1,
+"tk-sm-s-4": 1,
+"tk-sm-s-5": 1,
+"tk-sm-s-6": 1,
+"tk-sm-s-7": 1,
+"tk-sm-s-8": 1,
+"tk-sm-s-9": 1,
+"tk-sm-s-10": 1,
+"tk-sm-s-11": 1,
+"tk-sm-s-12": 1,
+"tk-sm-s-13": 1,
+"tk-sm-s-14": 1,
+"tk-sm-s-15": 1,
+"tk-sm-s-16": 1,
+"tk-sm-s-17": 1,
+"tk-sm-s-18": 1,
+"tk-sm-s-19": 1,
+"tk-sm-s-20": 1,
+"tk-sm-s-21": 1,
+"tk-sm-s-22": 1,
+"tk-sm-s-23": 1,
+"tk-sm-s-24": 1,
+"tk-sm-s-25": 1,
+"tk-sm-s-26": 1,
+"tk-sm-s-27": 1,
+"tk-sm-s-28": 1,
+"tk-sm-s-29": 1,
+"tk-sm-s-30": 2
+},
+"del": [
+"2019sm-fr-33b"
+],
+"set": {
+"2026me": {
+"name": "Collection McDonald's 2026",
+"serie": "mc",
+"date": "2026-11-24",
+"ab": "MCD26"
+},
+"tk-sm-f": {
+"name": "SM Kit du dresseur (Feunard d'Alola)",
+"serie": "tk",
+"date": "2018-04-06",
+"ab": "TK11F",
+"official": 30
+},
+"tk-sm-s": {
+"name": "SM Kit du dresseur (Sablaireau d'Alola)",
+"serie": "tk",
+"date": "2018-04-06",
+"ab": "TK11S",
+"official": 30
+}
 }
 }
