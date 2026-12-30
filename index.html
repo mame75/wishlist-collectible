@@ -4257,7 +4257,8 @@ const varShort = l => String(l || '?').replace(/édition|print/gi, '').trim().sp
 // se vendent sous « holo » (contrôlé avec TCGplayer, 30/12/2026) ; ailleurs, la normale, sauf si elle est figée (une vente isolée : 7 jours = 30 jours) et que la holo bouge.
 // Vente isolée sans rapport avec l'offre la moins chère (Ramoloss Toys "R" Us : 0,02 € vendu, 98 € demandés) : pas de prix. Même règle dans find.mjs.
 // hc : version holo vendue sous le même produit que la carte normale. 1 (« h » dans data/pcxvar) : colonne holo du guide (Bienvenue à Kalos) ;
-// 2 (« n ») : pas de prix, cette colonne est mal remplie pour les POP (Raikou holo 15 € contre 103 € en normal, l'inverse chez TCGplayer, 31/12/2026)
+// 2 (« n ») : pas de prix, cette colonne est mal remplie pour les POP (Raikou holo 15 € contre 103 € en normal, l'inverse chez TCGplayer, 31/12/2026 ; aussi quand un même produit
+// mélange deux versions (avant-première et Staff de Cochignon et Tropius, Winner et Cosmos de Libégon, Pikachu E3 joues rouges : annonces vues sur les pages d'Ivan)
 const spCol = (g, l, hc) => { if (hc === 2) return [null, null]; if (hc) return g && g[4] > 0 ? [g[4], g[5] > 0 ? g[5] : null] : [null, null];
   if (!g || /^(4th print|1re édition shadowless)/i.test(l || '')) return [null, null];   // Set de Base : vendues sous le même produit qu'une autre version, pas de prix à part
   const ok = v => v > 0 ? v : null, a = ok(g[0]), b = ok(g[4]), fixe = a != null && g[0] === g[1];
