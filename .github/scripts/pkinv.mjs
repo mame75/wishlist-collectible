@@ -15,6 +15,7 @@ const idx = new Set(await load('data/gr/idx.json', [])), D = {}; for (const s of
 const age = d => (Date.parse(today) - Date.parse(d)) / 864e5, norm = s => String(s).split('/')[0].toUpperCase().replace(/^([A-Z]*)0+(?=\d)/, '$1');
 // même numéro : « SWSH101 » et « 101 » (promos) sont admis, « H1 » et « 1 » non quand les deux ont des lettres différentes
 const same = (a, b) => { if (!a) return false; const x = norm(a), y = norm(b), l = v => v.replace(/[^A-Z]/g, ''), d = v => v.replace(/\D/g, '').replace(/^0+/, ''); return x === y || (d(x) !== '' && d(x) === d(y) && (!l(x) || !l(y)) && !/^H/.test(x + y)); };
+for (const k of ['30th-R', '30th-G', '30th-B']) if (!((D['30th'] || {})[k])) delete st.vides[k];
 const jobs = [];
 F.c.forEach((c, i) => { const s = F.sets[c[0]], id = `${s}-${c[1]}`, p = P[i], have = (D[s] || {})[id], tp = (FIX[id] || [])[1] || (SRC[id] || [])[5];
   if (!tp || !(p >= MIN || (have && p >= MIN * .7))) return;
@@ -34,7 +35,7 @@ for (const j of jobs.slice(0, n)){
   st.appels++; await new Promise(s => setTimeout(s, 900));
   const x = r.ok ? await r.json().catch(() => null) : null;
   if (!x){ st.vides[j.id] = today; vide++; if (r.status !== 404) console.log(j.id, r.status); continue; }
-  const num = (String(x.name).match(/#(\S+)\s*$/) || [])[1];
+  const num = (String(x.name).match(/#(\S+)\s*$/) || String(x.name).match(/\s([RGB])\/RGB$/) || [])[1];   // « Mew R/RGB » : pas de #
   if (j.k === 'b' && !same(num, j.n)){ ecarts.push(`${j.id} ${j.name} ≠ ${x.name} (${x.set_name})`); st.vides[j.id] = today; if ((D[j.s] || {})[j.id]) delete D[j.s][j.id]; continue; }
   const g = {}; for (const e of x.graded || []){ if (!GR.has(e.grader) || !(e.median_usd > 0)) continue;
     (g[e.grader] ||= {})[e.grade] = [e.median_usd, e.sales, e.window_days, (e.newest_sale || {}).date || '', ...(e.basis === 'last' ? [1] : [])]; }
