@@ -513,6 +513,7 @@ nav button.on{box-shadow:none;background:#23262e}
 .coverset:hover svg{opacity:1;transform:translateX(2px)}
 .coverset:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
 .coverset.off{display:none}
+.crumb{padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer;transition:color .15s}.crumb:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}.crumb:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
 .kv dd.types{gap:12px;flex-wrap:wrap;justify-content:flex-end}
 .ptype{display:inline-flex;align-items:center;gap:7px}
 .ptype img{flex:none;width:20px;height:20px;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
@@ -5183,7 +5184,7 @@ function renderResults(msg){
   if (allQ || (allv && sset.g === 'pkm')){ const tk = s.token, todo = cards.filter(c => c.game === 'pkm' && c.spec === undefined);
     if (todo.length && TCGPV) Promise.all(todo.map(c => loadSpecials(c).catch(() => []))).then(r => { if (tk === s.token && viewOf(fset) === 'all' && r.some(x => x.length)) renderResults(); }); }
   const head = sset ? `<div class="shead"><div class="gridhead">
-        <div class="stitle"><button class="btn ghost backsq" id="setBack" aria-label="Retour ${goal ? 'à la collection' : 'aux extensions'}" title="Retour ${goal ? 'à la collection' : 'aux extensions'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="cover">${goal ? 'Mes collections · ' + GL_KIND[goal.k] : 'Extensions · ' + GAMES[sset.g].label}</div><h3 class="xh">${esc(s.label)}</h3></div>
+        <div class="stitle"><button class="btn ghost backsq" id="setBack" aria-label="Retour ${goal ? 'à la collection' : 'aux extensions'}" title="Retour ${goal ? 'à la collection' : 'aux extensions'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="cover"><button type="button" class="crumb" id="setCrumb">${goal ? 'Mes collections' : 'Extensions'}</button>${goal ? ' · ' + GL_KIND[goal.k] : ''}</div><h3 class="xh">${esc(s.label)}</h3></div>
         ${yearsOf(sset.x) ? `<span class="count">Sorties de ${yearsOf(sset.x).replace(' – ', ' à ')}</span>` : sset.x.date ? `<span class="count">Sortie ${sset.x.date.length > 7 ? 'le' : 'en'} ${dFr(sset.x.date)}</span>` : ''}
         ${busy.length ? `<span class="hint">Recherche : ${busy.join(', ')}…</span>` : ''}${goal ? `${(goal.s || {}).val ? `<span class="count">${eur(goal.s.val)} déjà réunis</span>` : ''}<span class="gla">${goal.k === 'card' ? '' : '<button type="button" class="btn" id="glAdd">Gérer les cartes</button>'}<button type="button" class="btn" id="glSet">Modifier</button></span>` : ''}</div>
       <div class="sstats"><div class="sgroup" id="setprog">${setProgHTML()}</div>
@@ -5288,7 +5289,10 @@ function renderResults(msg){
     if ('IntersectionObserver' in window){ const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)){ io.disconnect(); more(); } }, { rootMargin: '900px 0px' });
       io.observe($('#moreBtn')); } }
   if ($('#setBack')) $('#setBack').onclick = () => { s.token++; resetResults(s); s.mode = 'home'; s.isSet = false;
-    if (xf.autoGame){ xf.game = 'all'; xf.autoGame = false; } xfClear(); goView(goal ? 'collection' : 'sets'); };
+    if (xf.autoGame){ xf.game = 'all'; xf.autoGame = false; } xfClear();
+    if (!goal){ setsGame = sset.g; if (sset.g === 'pkm') setsMkt = sset.x.lang === 'ja' || /^dx:/.test(sset.x.id) ? 'jp' : 'intl'; }   // liste du jeu et du marché de cette extension, d'où qu'on vienne
+    goView(goal ? 'collection' : 'sets'); };
+  if ($('#setCrumb')) $('#setCrumb').onclick = () => $('#setBack').click();
   if (focusId && $('#' + focusId)){ const el = $('#' + focusId); el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch(e){} }
 }
 
@@ -6537,7 +6541,7 @@ function grHTML(x, day){
   const top = x.PSA ? 'PSA' : cos[0], cell = g => { const v = x[top][g], ok = v && !v[4];
     return `<div><span>${top} ${g}</span>${ok ? `<b>${grVal(v[0] * FX)}</b><small>${nb(v[1])}<span class="dy" style="font:inherit"> en ${v[2]} jours</span></small>` : `<b class="na">Pas assez de ventes</b>${v && v[3] ? `<small>dernière le ${grDay(v[3])}</small>` : ''}`}</div>`; };
   const row = g => { const [p, n, w, d, lo] = x[co][g]; return `<div${lo ? ' class="lo"' : ''}><b>${esc(String(g).replace(/^(Pristine|Black Label) 10$/, '10 $1'))}</b><span>${lo ? `dernière vente le ${grDay(d)}` : `${nb(n)} en ${w} jours`}</span><i>${grVal(p * FX)}</i></div>`; };
-  return `<div class="grq${grOpen ? ' open' : ''}" title="Prix médian des ventes conclues (eBay et maisons de vente), converti en euros">${grOpen
+  return `<div class="grq${grOpen ? ' open' : ''}">${grOpen
     ? `<div class="grco" role="group" aria-label="Société de gradation">${cos.map(c => `<button type="button" data-co="${c}" class="${c === co ? 'on' : ''}" aria-pressed="${c === co}">${c}</button>`).join('')}</div><div class="grl">${Object.keys(x[co]).sort((a, b) => grSort(b) - grSort(a)).map(row).join('')}</div>`
     : ['10', '9', '8'].some(g => x[top][g] && !x[top][g][4]) ? `<div class="grcells">${['10', '9', '8'].map(cell).join('')}</div>` : `<div class="grno">Carte gradée : pas assez de ventes récentes en ${top} 10, 9 et 8</div>`}
     <div class="grft"><span><a href="https://www.pokeinvest.io" target="_blank" rel="noopener">Prices by PokeInvest</a> <span class="dt">· ${grDay(day)}</span></span><button type="button" data-all aria-expanded="${grOpen}">${grOpen ? 'Réduire' : 'Toutes les notes'}${ICON_GO}</button></div></div>`; }
