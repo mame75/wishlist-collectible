@@ -1158,7 +1158,7 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .want{padding:4px 18px 2px}
 .wrow{position:relative;border-top:1px solid rgba(248,246,238,0.075)}.wrow:first-child{border-top:0}
 .wsum{display:flex;align-items:center;gap:8px;width:100%;min-height:50px;padding:0;border:0;background:none;color:var(--ink);font:700 13.5px/1.3 Manrope,system-ui,sans-serif;text-align:left}
-button.wsum,label.wsum{cursor:pointer}
+button.wsum,label.wsum{cursor:pointer}button.wsum.solo{cursor:default}button.wsum.solo .wch{display:none}
 .wl{display:flex;align-items:center;gap:10px;margin-right:auto;color:var(--muted);font-weight:600;white-space:nowrap;transition:color .15s}
 .wl svg{width:16px;height:16px;flex:none;color:var(--faint)}
 button.wsum:hover .wl,label.wsum:hover .wl,.wrow.open .wl{color:var(--ink)}
@@ -2289,12 +2289,12 @@ async function ygCmOf(p){
 }
 function cmUrl(it){
   if (/^https?:\/\/(?:[a-z]+\.)?cardmarket\.com\//i.test(it.cmLink || '')) return it.cmLink;   // lien collé par l'utilisateur : c'est la fiche exacte
-  { const s = savedLink(it, it.printKey != null ? it.printKey : ''); if (s) return withLang(s, it.lang); }
+  { const s = savedLink(it, it.printKey != null ? it.printKey : ''); if (s) return withLang(s, verLang(it.special) || it.lang); }
   const base = 'https://www.cardmarket.com/fr/';
   if (it.game === 'pkm'){
     if (!it.cmId && it.cmDirect) return it.cmDirect;   // fiche Cardmarket donnée par Dex (cartes japonaises relevées sur Dex)
     if (it.cmId){
-      const lg = CM_LANG[it.lang];
+      const lg = CM_LANG[verLang(it.special) || it.lang];
       return `${base}Pokemon/Products?idProduct=${encodeURIComponent(it.cmId)}${lg ? '&language=' + lg : ''}${it.variant === 'reverse' && !it.special ? '&isReverseHolo=Y' : ''}${it.cmFirst ? '&isFirstEd=Y' : ''}`;
     }
     return `${base}Pokemon/Products/Search?searchString=${encodeURIComponent(it.name)}`;
@@ -4169,7 +4169,7 @@ async function loadSpecials(c){
 // d'Ivan : seules ces versions sont montrées ; les versions spéciales TCGplayer / Cardmarket leur servent de prix et de photo
 // (ex. 30ᵉ Anniversaire : « Zeraora (30th Celebration) » de TCGplayer = la Reverse de Pokécardex), les autres sont écartées.
 // Relevé complet (sv09, 28/12) : une version = [libellé, produit TCGplayer, produit Cardmarket, photo (1 : TCGplayer, sinon adresse, 0 : aucune), prix]
-// — montrée même sans produit ni photo ; « Holo Cosmos (PPS) » et « Calendrier de l'Avent » s'ajoutent à Pokécardex (demande d'Ivan).
+// — montrée même sans produit ni photo ; « Holo Cosmos (PPS) » et « Calendrier de l'Avent » s'ajoutent à Pokécardex (demande d'Ivan) ; de même les 24 cartes du calendrier allemand de 2010 (tampon flocon, 30/12/2026).
 const pcxL = l => Array.isArray(l) ? l[0] : l;
 let PCXV = null;
 const _pcx = {};
@@ -4393,7 +4393,7 @@ async function favItem(c, k){
     return makeItem(card, { langs: [card.lang], printKey: printKey(pr), printCode: pr ? pr.code : '' });
   }
   if (c._loc){ const f = await fullCard(c); if (!/^(normal|holo|reverse|1st|unl)$/.test(k)) await loadSpecials(f).catch(() => []); c = f; }   // tuile de la liste : la carte enregistrée est la carte complète
-  const x = pkVars(c).find(y => y.k === k); let card = { ...c }; const o = { langs: [c.lang] };
+  const x = pkVars(c).find(y => y.k === k); let card = { ...c }; const o = { langs: [verLang(x) || c.lang] };
   if (x && x.pid){
     const [pid, price] = await Promise.all([specialCmPid(c.cmId, c, x).catch(() => null), verPrice(c, x)]);
     card = { ...card, special: { k: x.kind, label: x.label, pid: x.pid }, img: x.img || c.img, imgHi: x.imgHi || x.img || c.imgHi, printArt: !!x.img,
@@ -5482,12 +5482,15 @@ const dt = (k, label) => `<dt>${DI[k] || ''}${label}</dt>`;
 // Langues de la carte (cases à cocher) : langues possédées et/ou acceptées — indicatif, sans changer le prix ni le visuel
 // Drapeaux en images (data/flag) : Windows n'affiche pas les drapeaux emoji (il écrit « FR »)
 const flagImg = (l, title) => `<i class="flag" style="background-image:url(data/flag/${esc(l)}.svg)"${title ? ` role="img" aria-label="${esc(title)}" title="${esc(title)}"` : ' aria-hidden="true"'}></i>`;
-const langsOf = it => (it.langs && it.langs.length ? it.langs : [it.lang]).filter(Boolean);
+// Version sortie dans une seule langue : calendrier surprise de 2010 (tampon flocon, Allemagne ; demande d'Ivan, 30/12/2026). Langue fixe dans Want, sur les tuiles et dans le lien Cardmarket
+const VER_LANG = { "Calendrier de l'Avent 2010": 'de' };
+const verLang = x => x && VER_LANG[x.label] || null;
+const langsOf = it => verLang(it.special) ? [verLang(it.special)] : (it.langs && it.langs.length ? it.langs : [it.lang]).filter(Boolean);
 // Seulement les langues du marché de la carte : TCG (FR, EN, DE, IT…) ou OCG (JP, KR, CN)
 const ASIA_L = ['ja', 'ko', 'zh'];
 // Aucune langue choisie dans ce marché (ex. passage à une édition japonaise) : celle de la carte
 const LANG_NAME = { fr: 'Français', en: 'Anglais', de: 'Allemand', it: 'Italien', es: 'Espagnol', pt: 'Portugais', ja: 'Japonais', ko: 'Coréen', zh: 'Chinois' };
-const langPickHTML = (game, sel, lang) => { const of = l => ASIA_L.includes(l) === ASIA_L.includes(lang); if (!sel.some(of)) sel = [lang]; return `<div id="langpick">${GAMES[game].langs.filter(([l]) => of(l)).map(([l]) =>
+const langPickHTML = (game, sel, lang, only) => { if (only) return `<div id="langpick"><label class="wi"><input type="checkbox" value="${only}" checked disabled>${flagImg(only)}<span>${LANG_NAME[only]}</span></label></div>`; const of = l => ASIA_L.includes(l) === ASIA_L.includes(lang); if (!sel.some(of)) sel = [lang]; return `<div id="langpick">${GAMES[game].langs.filter(([l]) => of(l)).map(([l]) =>
   `<label class="wi"><input type="checkbox" value="${l}" ${sel.includes(l) ? 'checked' : ''}>${flagImg(l)}<span>${LANG_NAME[l] || l}</span></label>`).join('')}</div>`; };
 const readLangs = () => [...document.querySelectorAll('#langpick input:checked')].map(i => i.value);
 function bindVersionFields(){
@@ -6417,7 +6420,7 @@ function wantHTML(card, pre){
   return `<div class="want" id="want">
     ${row('list', 'Liste', listChipsHTML(pre.lists || [lastList().id].filter(Boolean)))}
     <div class="wrow"><div class="wsum">${lab('qty', 'Quantité')}<span class="wq" id="wqty"><button type="button" data-d="-1" aria-label="Un de moins">−</button><b id="wqtyn">${Math.max(1, +pre.qty || 1)}</b><button type="button" data-d="1" aria-label="Un de plus">+</button></span></div></div>
-    ${row('lang', 'Langues', langPickHTML(card.game, pre.langs || [card.lang], card.lang))}
+    ${(h => verLang(pre.special) ? h.replace('class="wsum"', 'class="wsum solo" disabled title="Cette version n’existe que dans cette langue"') : h)(row('lang', verLang(pre.special) ? 'Langue' : 'Langues', langPickHTML(card.game, pre.langs || [card.lang], card.lang, verLang(pre.special))))}
     ${row('cond', 'État', `<input type="hidden" id="ccond" value="${esc(pre.cond || '')}">` + CONDS.map(([v, l]) => item('ccond', v, l)).join(''), !pre.cond)}
     ${row('grad', 'Gradation', `<input type="hidden" id="cgrader" value="${g ? esc(pre.grader || 'PSA') : ''}"><input type="hidden" id="cgrade" value="${g ? esc(pre.grade || '10') : ''}">
       <div class="wcols"><div>${['', ...GRADERS].map(x => item('cgrader', x, x || 'Aucune')).join('')}</div><div class="wgr">${GRADES.map(x => item('cgrade', x, x)).join('')}</div></div>`, !g)}
@@ -6649,7 +6652,7 @@ function renderConfigure(card, pre){
     bindVarChips(vc, { variant: o.variant, edition: o.edition || (card.editions || [])[0] || null, special: pre.special || null }, x => {
       const keep = readVersionFields({ ...o });
       renderConfigure(orig, { ...pre, orig, variant: x.k === 'reverse' ? 'reverse' : 'normal', edition: x.k === '1st' || x.k === 'unl' ? x.k : pre.edition || null,
-        special: x.pid ? x : null, graded: keep.graded, grader: keep.grader, grade: keep.grade, priceGraded: keep.priceGraded, note: keep.note, cmLink: keep.cmLinkInput, langs: keep.langs, lists: keep.lists,
+        special: x.pid ? x : null, graded: keep.graded, grader: keep.grader, grade: keep.grade, priceGraded: keep.priceGraded, note: keep.note, cmLink: keep.cmLinkInput, langs: verLang(pre.special) ? pre.langs0 || [card.lang] : keep.langs, langs0: verLang(pre.special) ? pre.langs0 : keep.langs, lists: keep.lists,
         qty: keep.qty, cond: keep.cond, wantPrice: keep.wantPrice }); }); }
   bindQty(chip => { if (card.game === 'pkm'){ if (/^tcgpj-/.test(card.id)) return null; const b = chip || $('#cvars .var.on'); return `pkm:${card.id}#${verKey(orig, b ? b.dataset.var : null)}`; }
     const p = findPrint(withExtra(card), chip ? chip.dataset.k : $('#cprint') ? $('#cprint').value : ''); return p && p.set && !p.link ? `${ownKey('ygo', p.set, card.id, slotOf(p))}#${yVerKey(p)}` : null; });
