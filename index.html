@@ -1586,7 +1586,7 @@ const CUSTOM_IMG = { '2024sv-1': 'images/pokemon/2024sv-1.jpg' };
 //   rar { extension: rareté } (promos : TCGdex dit « Commune » pour les anciennes) ; base { id: [produit Cardmarket, produit TCGplayer] } quand TCGdex n'en donne pas ou donne celui d'une autre version (-1 : aucun) ; name { id: nom français } ; img { id: visuel } ;
 //   en { extension: [numéros] } cartes sorties seulement en anglais ; own { extension: [cartes que TCGdex n'a pas] }
 let PKFIX = { rar: {}, base: {}, name: {}, img: {}, en: {}, own: {}, ver: {} };
-const PKFIX_READY = fetch('data/pkmfix.json?v=9&h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : null).then(j => { if (j){ PKFIX = { ...PKFIX, ...j }; Object.assign(CUSTOM_IMG, PKFIX.img); } }).catch(() => {});
+const PKFIX_READY = fetch('data/pkmfix.json?v=10&h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : null).then(j => { if (j){ PKFIX = { ...PKFIX, ...j }; Object.assign(CUSTOM_IMG, PKFIX.img); } }).catch(() => {});
 const pkBits = b => ({ normal: !!(b & 1), holo: !!(b & 2), reverse: !!(b & 4) });   // 1 normale, 2 holo, 4 reverse
 const ownPk = id => { const i = String(id).lastIndexOf('-'), sid = String(id).slice(0, i), o = (PKFIX.own[sid] || []).find(x => x.lid === String(id).slice(i + 1)); return o ? { sid, ...o } : null; };
 // Visuels absents de TCGdex (et de nos autres sources), repris de Dex : images/pokemon/<id>.webp
@@ -2088,7 +2088,7 @@ const API = {
           trend: { normal: g[0] && g[1] ? g[0] / g[1] - 1 : null, reverse: g[4] && g[5] ? g[4] / g[5] - 1 : null }, priceSrc: null });
       }
     }
-    if (PKFIX.base[id] && lang !== 'ja'){ const rv = ((PKFIX.var || {})[id] || 0) & 4, [cm, tp] = PKFIX.base[id], g = cm === -1 ? null : await cmpgOf('pkm', cm).catch(() => null);
+    if (PKFIX.base[id] && lang !== 'ja'){ const vb = (PKFIX.var || {})[id], rv = vb ? vb & 4 : card.variants && card.variants.reverse, [cm, tp] = PKFIX.base[id], g = cm === -1 ? null : await cmpgOf('pkm', cm).catch(() => null);
       Object.assign(card, { cmId: cm === -1 ? null : cm || card.cmId, cmShared: false,   /* -1 : aucun produit connu */ tpid: tp || null, priceSrc: null, prices: { normal: g ? g[0] ?? g[1] ?? null : null, reverse: g && rv ? g[4] ?? g[5] ?? null : null }, trend: { normal: g && g[0] && g[1] ? g[0] / g[1] - 1 : null, reverse: g && rv && g[4] && g[5] ? g[4] / g[5] - 1 : null } }); }
     return card;
   },
@@ -4132,7 +4132,7 @@ const pcxVersOf = async c => { const sid = pkSid(c); if (!sid) return null;
   if (!(await PCXV)[sid]) return null;
   const m = await jsonOnce(_pcx, sid, `data/pcxvar/${encodeURIComponent(sid)}.json`);
   return m[pkNumKey(c)] || null; };
-const PCX_KIND = l => /pok[ée]mon center/i.test(l) ? 'pcenter' : /^(description|sans |avec code|mauvais|glossy|rareté|erreur)/i.test(l) ? 'alt' : /^reverse master ?ball/i.test(l) ? 'masterball' : /^reverse pok[ée] ?ball/i.test(l) ? 'pokeball' : /^reverse énergie/i.test(l) ? 'energy' : /^reverse (copain|love|rapide|sombre) ?ball|^reverse rocket/i.test(l) ? 'ball' : /sequin|tinsel|holo (mirage|étoile|ligne|miroir)/i.test(l) ? 'foil' : /tampon|staff|calendrier/i.test(l) ? 'event' : /non[- ]?holo/i.test(l) ? 'nonholo' : /cosmos/i.test(l) ? 'cosmos' : /reverse/i.test(l) ? 'reverse' : /confetti/i.test(l) ? 'confetti' : /^m[ée]tal/i.test(l) ? 'cmv' : /cracked/i.test(l) ? 'cracked' : /master ?ball/i.test(l) ? 'masterball' : /pok[ée] ?ball/i.test(l) ? 'pokeball' : 'event';
+const PCX_KIND = l => /pok[ée]mon center/i.test(l) ? 'pcenter' : /^(description|sans |avec code|mauvais|glossy|rareté|erreur)/i.test(l) ? 'alt' : /^reverse master ?ball/i.test(l) ? 'masterball' : /^reverse pok[ée] ?ball/i.test(l) ? 'pokeball' : /^reverse énergie/i.test(l) ? 'energy' : /^reverse (copain|love|rapide|sombre) ?ball|^reverse rocket/i.test(l) ? 'ball' : /sequin|tinsel|water web|holo (mirage|étoile|ligne|miroir)/i.test(l) ? 'foil' : /tampon|staff|calendrier/i.test(l) ? 'event' : /non[- ]?holo/i.test(l) ? 'nonholo' : /cosmos/i.test(l) ? 'cosmos' : /reverse/i.test(l) ? 'reverse' : /confetti/i.test(l) ? 'confetti' : /^m[ée]tal/i.test(l) ? 'cmv' : /cracked/i.test(l) ? 'cracked' : /master ?ball/i.test(l) ? 'masterball' : /pok[ée] ?ball/i.test(l) ? 'pokeball' : 'event';
 function pcxSpecs(c, specs, pcx){
   const pool = specs.slice(), out = [];
   for (const v of pcx){
