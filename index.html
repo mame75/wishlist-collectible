@@ -4185,7 +4185,7 @@ function pcxSpecs(c, specs, pcx){
     const lab = pcxL(v), kind = PCX_KIND(lab);
     if (v !== lab){ const [, tp, cm, im, pr, h] = v, F1 = /^1re édition shadowless/i.test(lab), k = F1 ? 'f' + cm : /^4th print/i.test(lab) ? 'p' + cm : tp ? 's' + tp : cm ? 'c' + cm : 'x' + norm(lab), T = im === 1 ? `${TCGP}${tp}` : null;
       // Set de Base, 1re édition Shadowless : même produit que la Shadowless (filtre « 1re édition »), visuel = scan TCGdex
-      out.push({ k, kind, label: lab, pid: tp || k, cmPid: cm || null, img: T ? T + '_400w.jpg' : im || (F1 && (c.baseImg || c.img)) || null, imgHi: T ? T + '_in_1000x1000.jpg' : im || (F1 && (c.imgHi || c.img)) || null, price: typeof pr === 'number' && pr || null, ...(F1 ? { first: true } : {}), ...(pr === 'h' || h ? { hc: true } : {}) }); continue; }
+      out.push({ k, kind, label: lab, pid: tp || k, cmPid: cm || null, img: T ? T + '_400w.jpg' : im || (F1 && (c.baseImg || c.img)) || null, imgHi: T ? T + '_in_1000x1000.jpg' : im || (F1 && (c.imgHi || c.img)) || null, price: typeof pr === 'number' && pr || null, ...(F1 ? { first: true } : {}), ...(pr === 'h' || h === 1 ? { hc: 1 } : pr === 'n' || h === 2 ? { hc: 2 } : {}) }); continue; }
     if (kind === 'reverse' && c.variants && c.variants.reverse) continue;   // Reverse déjà connue de TCGdex
     // même type d'abord (Holo Cosmos ↔ Cosmos, « Quel est ton préféré » ↔ « What's Your Favorite »), sinon la version spéciale qui reste
     let i = pool.findIndex(x => x.kind === kind && (kind !== 'event' || !/favou?rite|pr[ée]f[ée]r/i.test(lab) || /favou?rite/i.test(x.label)));
@@ -4256,8 +4256,9 @@ const varShort = l => String(l || '?').replace(/édition|print/gi, '').trim().sp
 // Prix d'une version spéciale : [moyenne 7 jours, moyenne 30 jours]. Le guide Cardmarket a deux colonnes, normale et holo. Poké Ball, Master Ball, Rocket et Cosmos Reverse
 // se vendent sous « holo » (contrôlé avec TCGplayer, 30/12/2026) ; ailleurs, la normale, sauf si elle est figée (une vente isolée : 7 jours = 30 jours) et que la holo bouge.
 // Vente isolée sans rapport avec l'offre la moins chère (Ramoloss Toys "R" Us : 0,02 € vendu, 98 € demandés) : pas de prix. Même règle dans find.mjs.
-// hc : version holo vendue sous le même produit que la carte normale (POP, Bienvenue à Kalos) : colonne holo du guide (« h » dans data/pcxvar)
-const spCol = (g, l, hc) => { if (hc) return g && g[4] > 0 ? [g[4], g[5] > 0 ? g[5] : null] : [null, null];
+// hc : version holo vendue sous le même produit que la carte normale. 1 (« h » dans data/pcxvar) : colonne holo du guide (Bienvenue à Kalos) ;
+// 2 (« n ») : pas de prix, cette colonne est mal remplie pour les POP (Raikou holo 15 € contre 103 € en normal, l'inverse chez TCGplayer, 31/12/2026)
+const spCol = (g, l, hc) => { if (hc === 2) return [null, null]; if (hc) return g && g[4] > 0 ? [g[4], g[5] > 0 ? g[5] : null] : [null, null];
   if (!g || /^(4th print|1re édition shadowless)/i.test(l || '')) return [null, null];   // Set de Base : vendues sous le même produit qu'une autre version, pas de prix à part
   const ok = v => v > 0 ? v : null, a = ok(g[0]), b = ok(g[4]), fixe = a != null && g[0] === g[1];
   if (b != null && (a == null || /^reverse (pok[ée] ?ball|master ?ball|rocket)|cosmos reverse/i.test(l || '') || (fixe && g[4] !== g[5]))) return [b, ok(g[5])];
@@ -4286,7 +4287,7 @@ async function bindVarChips(c, o, onPick){
     $('#cvars').innerHTML = pkVars(c).map(x => `<button type="button" class="var ${x.k === cur ? 'on' : ''}" data-var="${x.k}">${x.own ? x.icon : vIcon(x) || x.icon || ''}${esc(x.label || VLABEL[x.k])}</button>`).join('') || '<span class="hint">Version unique</span>'; };
   draw();
   $('#cvars').onclick = e => { const b = e.target.closest('.var'); if (!b) return; const x = pkVars(c).find(y => y.k === b.dataset.var); if (!x) return;
-    o.special = x.pid ? { k: x.k, kind: x.kind, label: x.label, pid: x.pid, img: x.img, imgHi: x.imgHi, price: x.price, cmPid: x.cmPid || null, first: !!x.first, ...(x.hc ? { hc: true } : {}) } : null;
+    o.special = x.pid ? { k: x.k, kind: x.kind, label: x.label, pid: x.pid, img: x.img, imgHi: x.imgHi, price: x.price, cmPid: x.cmPid || null, first: !!x.first, ...(x.hc ? { hc: x.hc } : {}) } : null;
     if (x.k === 'reverse') o.variant = 'reverse'; else { o.variant = 'normal'; if (x.k === '1st' || x.k === 'unl') o.edition = x.k; }
     draw(); onPick && onPick(x); };
   if (c.spec === undefined){ const base = c.base || c; await loadSpecials(base); c.spec = base.spec; draw(); }
