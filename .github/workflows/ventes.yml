@@ -1,0 +1,30 @@
+name: Relevé des ventes Cardmarket
+# Chaque jour, sur la branche « ventes » (pas sur le site). Le second passage ne sert que si le premier a échoué ou si le guide est sorti plus tard.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/scripts/ventes.mjs', '.github/workflows/ventes.yml']
+  schedule:
+    - cron: '41 6 * * *'
+    - cron: '41 15 * * *'
+permissions:
+  contents: write
+concurrency: ventes
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: .github, path: code }
+      - uses: actions/checkout@v4
+        with: { ref: ventes, path: ventes }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node code/.github/scripts/ventes.mjs ventes
+      - run: |
+          cd ventes
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || (git commit -qm "Ventes Cardmarket : relevé du jour" && git push origin HEAD:ventes)
