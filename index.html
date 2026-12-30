@@ -1053,7 +1053,7 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .sgroup{grid-template-rows:auto 1fr}
 .sprow{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}.sprow.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .sprow .scard{container-type:inline-size}
-@container (max-width:250px){.gau.xl{font-size:14px}.gau.xl u{display:none}}
+@container (max-width:250px){.gau.xl{font-size:14px}.gau.xl:has(em) u{display:none}}
 .rarp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 22px;align-content:space-evenly;flex:1}
 .rarc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:7px 9px;font-size:13px;font-weight:600}
 .rarc{padding:8px 10px;margin:-8px -10px;border:0;border-radius:12px;background:none;color:var(--ink);font-family:inherit;text-align:left;cursor:pointer;transition:background-color .15s,opacity .15s}
@@ -2985,10 +2985,11 @@ const ownCount = (g, x) => { const p = ownIn(g, x), s = new Set(); for (const k 
 const verCount = (g, x) => { const p = ownIn(g, x); let n = 0; for (const k in owned()) if (p(k)) n++; return n; };
 const hasCard = key => { for (const k in owned()) if (k === key || k.startsWith(key + '#')) return true; return false; };
 const verKey = (c, k) => { const b = pkVars(c)[0]; return !k || (b && b.k === k) ? 'base' : k; };
-const ownFull = (sset, c, k) => sset.goal && c.yg && c._g ? (c._v || c._g.vers[+k] || c._g.vers[0]).k : ownKey(sset.g, sset.x.name, c.id, ygCode(c)) + (sset.g === 'pkm' ? '#' + verKey(c, k)
+const ownFull = (sset, c, k) => sset.goal && c.yg && c._g ? (c._gv || c._g.vers[+k] || c._g.vers[0]).k : ownKey(sset.g, sset.x.name, c.id, ygCode(c)) + (sset.g === 'pkm' ? '#' + verKey(c, k)
   : c.yg && c.yg.prints[+k] ? '#' + yVerKey(c.yg.prints[+k]) : '');
 // Anciennes coches (avant les versions) : comptées comme la version de base
 function migrateOwned(){ const o = state.owned || {};
+  if ('undefined' in o){ delete o.undefined; save(); }   // fausse coche d'un défaut des collections (30/12, corrigé)
   if (Object.keys(o).some(k => k.startsWith('pkm:') && !k.includes('#')))
     state.owned = Object.fromEntries(Object.entries(o).map(([k, v]) => [k.startsWith('pkm:') && !k.includes('#') ? k + '#base' : k, v])); }
 // Cartes cochées dans une extension regroupée depuis (« Shonen Jump Vol. 5… », « The Lost Art Promotion 2020 A ») : rangées dans la série, sous leur numéro
@@ -7542,7 +7543,7 @@ function glMerge(G, x){
   return { ...b, _g: x, _d: x.d === '9999' ? '' : x.d, yg: { set: P[0].set, prints: P, multi: true, eaChecked: true }, ygSel: Math.max(0, own) };
 }
 // « Toutes » : une tuile par version
-const glAllTiles = G => GL.all ||= G.g === 'pkm' ? expandAll(GL.cards) : GL.items.flatMap(x => x.vers.map(v => { const { _p, _st, ...b } = v.t; return { ...b, _g: x, _v: v, yg: { ...v.t.yg, eaChecked: true }, ygSel: v.i, _one: true }; })).sort((a, b) => (a._d || '9').localeCompare(b._d || '9'));
+const glAllTiles = G => GL.all ||= G.g === 'pkm' ? expandAll(GL.cards) : GL.items.flatMap(x => x.vers.map(v => { const { _p, _st, ...b } = v.t; return { ...b, _g: x, _gv: v, yg: { ...v.t.yg, eaChecked: true }, ygSel: v.i, _one: true }; })).sort((a, b) => (a._d || '9').localeCompare(b._d || '9'));
 const glGroup = (c, j) => { const P = c.yg.prints, k = yRarKey(P[+j] || P[0]); return c._g.vers.filter((v, i) => yRarKey(P[i]) === k); };   // versions de même rareté
 // Pastilles de rareté d'une carte réunie : une par rareté, de la plus courante à la plus rare
 function glVarsHTML(e){
