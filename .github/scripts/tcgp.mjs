@@ -185,7 +185,7 @@ if (jp){
   const PROMO = [[/^mega evolution promo|^ME: Mega Evolution Promo/i, 'mep'], [/scarlet & violet promo/i, 'svp'], [/sword & shield promo/i, 'swshp'], [/^SM Promos/i, 'smp'], [/^XY Promos/i, 'xyp'], [/^Black and White Promos/i, 'bwp'],
     [/^HGSS Promos/i, 'hgssp'], [/^Diamond and Pearl Promos/i, 'dpp'], [/^Nintendo Promos/i, 'np'], [/^WoTC Promo/i, 'basep']], PROMOS = new Set(PROMO.map(x => x[1]));
   console.log('groupes de promos :', g3.filter(g => /promo/i.test(g.name)).map(g => g.name + ' [' + g.abbreviation + ']').join(' · '));
-  const setOfGroup = g => (PROMO.find(([re]) => re.test(g.name)) || [])[1] || byAbbr[String(g.abbreviation || '').toUpperCase()] || byName[nkey(String(g.name).replace(/^[A-Za-z0-9&.' ]+:\s*/, ''))] || byName[nkey(g.name)] || null;
+  const setOfGroup = g => (PROMO.find(([re]) => re.test(g.name)) || [])[1] || byAbbr[String(g.abbreviation || '').toUpperCase()] || byName[nkey(String(g.name).replace(/^[A-Za-z0-9&.' ]+:\s*/, ''))] || byName[nkey(g.name)] || (/^SM Base Set$/i.test(g.name) ? 'sm1' : byName[nkey(String(g.name).replace(/^(?:SM|XY)\s*-\s*/i, ''))]) || null;
   const base = {};   // « nom|numéro complet » → id TCGdex (cartes normales des extensions)
   const specials = [], raws = [];   // raws : noms complets des produits (data/probe/tcgraw/<extension>.json), pour contrôler les versions avec Pokécardex
   const q3 = g3.slice();
