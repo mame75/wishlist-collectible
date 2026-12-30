@@ -1,20 +1,20 @@
 {
- "date": "2026-12-23",
+ "date": "2026-12-30",
  "pkm": {
-  "expansions": 869,
-  "blueprints": 77148,
-  "linked": 70146
+  "expansions": 871,
+  "blueprints": 77450,
+  "linked": 70445
  },
  "ygo": {
   "expansions": 693,
-  "blueprints": 49607,
-  "linked": 49045
+  "blueprints": 49610,
+  "linked": 49048
  },
  "dexImg": 1669,
  "meta": {
-  "products": 76636,
-  "metacards": 15145,
-  "withInfo": 70180
+  "products": 76641,
+  "metacards": 15146,
+  "withInfo": 70483
  },
  "jpimg": 151
 }
