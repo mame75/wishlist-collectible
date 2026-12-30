@@ -26,6 +26,11 @@ async function versions(CT, VER){
   const TV = await dir('data/tcgpv'), ADD = await dir('data/cmadd'), META = await dir('data/ct/meta'), MC = await dir('data/ct/mc'), PX = await dir('data/pcxvar');
   const ct = tp => ((CT[Math.floor(tp / 20000)] || {})[tp] || [])[0] || null, key = n => n.split('/')[0].trim().toLowerCase().replace(/^([a-z]*)0+(\d)/, '$1$2');
   const num = x => { const m = String(x || '').split('/')[0].match(/(\d+)\s*$/); return m ? +m[1] : null; }, RANK = { pokeball: 0, ball: 1, energy: 2, masterball: 3 }, val = (g, ...k) => { for (const i of k) if (g && g[i] > 0) return r2(g[i]); return 0; };
+  // Prix d'une version spéciale : même règle que spCol dans index.html (colonne holo du guide pour Poké Ball, Master Ball, Rocket, Cosmos Reverse ; vente isolée incohérente : pas de prix)
+  const spx = (g, l) => { if (!g) return 0; const ok = v => v > 0 ? v : null, a = ok(g[0]), b = ok(g[4]), fixe = a != null && g[0] === g[1];
+    if (b != null && (a == null || /^reverse (pok[ée] ?ball|master ?ball|rocket)|cosmos reverse/i.test(l || '') || (fixe && g[4] !== g[5]))) return r2(b);
+    if (fixe && b == null && g[2] >= 5 && g[2] > 8 * a) return 0;
+    const v = a ?? ok(g[3]); return v ? r2(v) : 0; };
   return (set, lid, pid) => {
     const k = key(lid), seen = new Set(), sp = ((TV[set] || {})[k] || []).slice().sort((a, b) => b[3] - a[3]).filter(x => !seen.has(x[0] + x[1]) && seen.add(x[0] + x[1]));
     const mid = pid && (META[Math.floor(pid / 20000)] || {})[pid], rows = (mid && (MC[Math.floor(mid / 5000)] || {})[mid]) || [], me = rows.find(r => r[0] === Number(pid));
@@ -33,13 +38,13 @@ async function versions(CT, VER){
       && ((r[1].startsWith(me[1] + ' ') && num(r[3]) != null && num(r[3]) === num(me[3]) && /^[a-z]/i.test(r[1].slice(me[1].length + 1))) || (/metal/i.test(`${r[7]}`) && me[2])));
     const px0 = (PX[set] || {})[k] || null, add = VER[`${set}-${lid}`] || [], full = px0 && (!px0.length || px0.some(Array.isArray)), px = full ? [...px0, ...add] : px0;   // ver : versions ajoutées à la main (data/pkmfix.json)
     // Relevé complet de Pokécardex (versions avec leur produit) : prix du produit Cardmarket, rien d'autre à relier
-    if (full) return { p: px.map(l => Array.isArray(l) ? [l[0], l[1] || 0, l[2] || 0, l[3] || 0, val(guide('pkm', l[2]), 0, 4, 3)] : l) };
+    if (full) return { p: px.map(l => Array.isArray(l) ? [l[0], l[1] || 0, l[2] || 0, l[3] || 0, spx(guide('pkm', l[2]), l[0])] : l) };
     if (!sp.length && !fam.length && !px && !add.length && set !== 'base1') return null;
     // Produit Cardmarket de chaque version : CardTrader, sinon l'ordre V1, V2… quand le nombre de versions correspond
     const adds = pid && (ADD[Math.floor(pid / 20000)] || {})[pid], cm = sp.map(x => ct(x[2])), known = new Set(cm.filter(Boolean)), rest = sp.map((x, i) => i).filter(i => !cm[i]).sort((a, b) => (RANK[sp[a][0]] ?? 4) - (RANK[sp[b][0]] ?? 4));
     if (adds){ const free = adds.filter(i => !known.has(i)); if (free.length === rest.length) rest.forEach((i, z) => { cm[i] = free[z]; }); }
-    const o = {}; if (sp.length) o.s = sp.map(([a, l, p, ph], i) => [a, l, p, ph ? 1 : 0, val(guide('pkm', cm[i]), 0, 4, 3), cm[i] || 0]);
-    if (add.length) o.s = [...(o.s || []), ...add.map(([l, tp, c, ph]) => ['event', l, tp, ph, val(guide('pkm', c), 0, 4, 3), c])];
+    const o = {}; if (sp.length) o.s = sp.map(([a, l, p, ph], i) => [a, l, p, ph ? 1 : 0, spx(guide('pkm', cm[i]), l), cm[i] || 0]);
+    if (add.length) o.s = [...(o.s || []), ...add.map(([l, tp, c, ph]) => ['event', l, tp, ph, spx(guide('pkm', c), l), c])];
     if (me && (fam.length || set === 'base1')) o.f = [me, ...fam].map(r => [r[0], r[1], r[2], r[3], r[4], r[7], val(guide('pkm', r[0]), 0, 1, 3)]);
     if (px) o.p = px; return Object.keys(o).length ? o : null; };
 }
