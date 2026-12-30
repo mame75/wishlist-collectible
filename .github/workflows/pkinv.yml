@@ -1,20 +1,30 @@
-name: Prix gradés PokeInvest (essai)
+name: Prix des cartes gradées (PokeInvest)
 on:
   workflow_dispatch:
+    inputs:
+      limite: { description: 'Nombre de cartes au plus (vide = tout le possible)', required: false }
   push:
     branches: [main]
-    paths: ['.github/scripts/pkinv-test.mjs', '.github/workflows/pkinv.yml']
+    paths: ['.github/scripts/pkinv.mjs', '.github/workflows/pkinv.yml']
+  schedule:
+    - cron: '47 8 * * *'
 permissions:
-  contents: read
+  contents: write
 concurrency: pkinv
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-        with: { sparse-checkout: .github }
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - run: node .github/scripts/pkinv-test.mjs
+      - run: node .github/scripts/pkinv.mjs
         env:
           POKEINVEST_KEY: ${{ secrets.POKEINVEST_KEY }}
+          LIMITE: ${{ github.event_name == 'push' && '30' || inputs.limite }}
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add data/gr
+          git diff --cached --quiet || (git commit -q -m "Prix des cartes gradées : mise à jour" && (git push -q || (git pull -q --rebase && git push -q)))
