@@ -784,6 +784,7 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 /* Catégories de la page Extensions : collées sous la barre de recherche pendant le défilement (30/12, demande d'Ivan) */
 .catbar{position:sticky;top:88px;z-index:14;margin:0 calc(-1*var(--pad));padding:8px var(--pad) 12px;background:var(--panel)}.catbar .ygcats{margin-top:0}
 .catrow{display:flex;align-items:flex-start;gap:8px 18px}.catrow .ygcats{flex:1 1 auto}.catrow .mktsw{flex:none}
+@media(min-width:901px) and (max-width:1760px){.catbar.yg .ygcats .chip small{display:none}.catbar.yg .chip{padding-inline:11px}.catbar.yg .chips{gap:6px}}
 .flag.jpb{width:27px;height:19px;border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 2px 7px rgba(0,0,0,.6)}
 .flag.mkf{display:inline-block;width:20px;height:15px;border-radius:3px;box-shadow:0 0 0 1px rgba(248,246,238,0.12)}.on>.flag.mkf{box-shadow:0 0 0 1px rgba(0,0,0,.16)}.chip:has(>.mkf){display:inline-flex;align-items:center;gap:8px}.fdseg button:has(>.mkf){display:inline-flex;align-items:center;justify-content:center;gap:9px}
 .catbar::after{content:'';position:absolute;left:0;right:0;top:100%;height:14px;pointer-events:none;background:linear-gradient(var(--panel),transparent)}
@@ -4975,13 +4976,13 @@ function yjTile(x, k){
     </button>`;
 }
 // Hauteur du titre sur la photo, en % : le plus souvent en bas du booster (80) ; exceptions par sigle, puis par type de produit (relevé à l'œil sur les 675 photos, 31/12)
-const YJY = { MVB1: 84, CH03: 85, CH02: 84, CH01: 84, RV02: 51, RV01: 51, TW03: 54, TW02: 54, TW01: 54, YAC1: 57, '26LP': 60, UT01: 56, LPG2: 54, LPG1: 53, LPST: 53, LOCR: 52, LOCH: 52, TH01: 70, TH02: 70, TH03: 70, QCAC: 53, QCLP: 55, QCCP: 53, QCCU: 53, DK01: 56, TDPR: 62, RC04: 52, RC03: 55, RC02: 56, TRC1: 56, SLF1: 56, SLT1: 54, HC01: 57, PAC1: 57, DR02: 50, DR01: 50,
+const YJY = { MVB1: 84, CH03: 85, CH02: 84, CH01: 84, RV02: 51, RV01: 51, TW03: 54, TW02: 54, TW01: 54, YAC1: 55, TDPP: 89, L3: 88, PP10: 88, '26LP': 60, UT01: 56, LPG2: 54, LPG1: 53, LPST: 53, LOCR: 52, LOCH: 52, TH01: 70, TH02: 70, TH03: 70, QCAC: 53, QCLP: 55, QCCP: 53, QCCU: 53, DK01: 56, TDPR: 68, RC04: 52, RC03: 55, RC02: 56, TRC1: 56, SLF1: 56, SLT1: 54, HC01: 57, PAC1: 57, DR02: 50, DR01: 50,
   VP25: 57, VP23: 76, VP22: 55, VP21: 75, VP20: 51, WP01: 57, VP19: 56, VP18: 53, VP17: 58, VP16: 57, VP15: 58, VP14: 85, LVP3: 54, LVP2: 55, LVP1: 56, LVB1: 72, DBLE: 75, SSD1: 83, SSD2: 83, HD18: 69, HD13: 40, EXFO: 87, '20AP': 62, MB01: 65, '15AY': 55, VS15: 65, CPL1: 63, YAP1: 55, MOV: 43, '309': 80, DC: 88, P1: 87, P2: 90, P3: 90, EX: 60, WJ: 50, LE10: 65, SDM: 18, SK2: 18, SJ2: 18, SY2: 18, PE: 18, KA: 18, JY: 18, YU: 18, SD34: 27, SD33: 25, SD32: 25, SD31: 27, SD30: 22, SD29: 22,
   YAS1: 55, YAS2: 55, YAS3: 55, DDS2: 35, TBC1: 35, NCF1: 28, YCPC: 70, EONK: 50, DTC1: 60, DTC2: 62, DTC3: 56, DTC4: 60, '25DB': 26, TT02: 53, QCDB: 22, SUB1: 20, SSB1: 20, PGB1: 22, LGB1: 27, '15AX': 50, DT14: 30, DT13: 50, DT11: 45, DT02: 60, DT03: 60, DT04: 60, DT05: 60, DT06: 60, DT07: 60, DT08: 62, JF10: 50, JF11: 50 };
 const YJNO = /^(?:Booster (?:R?\d)|Starter Box: Theatrical Release|EX Starter Box|Artwork Series.*|High-Resolution Artwork Series|Complete File: Story of White|25th Anniversary Ultimate Kaiba Set|Jump Festa 2009.*|Master Collection.*|Beginners Pack|Limited Edition 1|The Gold Box|Duelist Box 2012|Quarter Century Trinity Box|Yu-Gi-Oh! 3D Bonds Beyond Time Movie Pack)$/;   // photo peu parlante ou introuvable : illustration d'une carte
 const yjY = x => { const t = x.name, y = x.date.slice(0, 4);
-  if (/^(?:Structure Deck|Duelist Set).* (?:Pack)$/.test(t)) return /^Duelist Set/.test(t) ? 48 : /Soulburner|Revolver|Shaddoll|Sacred Beasts/.test(t) ? 68 : 75;
-  if (/\+1 /.test(t)) return 52; if (/Tournament Pack|Winner's Pack|Event Pack|Genesys Pack|Entry Pack/.test(t)) return 55;
+  if (/^(?:Structure Deck|Duelist Set).* (?:Pack)$/.test(t)) return /^Duelist Set/.test(t) ? 48 : /Soulburner|Revolver|Shaddoll|Sacred Beasts/.test(t) ? 68 : /Devil's Gate|Lost Sanctuary|Dragunity/.test(t) ? 79 : 75;
+  if (/\+1 /.test(t)) return 52; if (/Tournament Pack|Winner's Pack|Event Pack|Genesys Pack|Entry Pack/.test(t)) return y < '2014' && !/Advanced/.test(t) ? 57 : 55;
   if (/^20th Anniversary Legend Collection$/.test(t)) return 61; if (/^20th Anniversary Duelist Box$/.test(t)) return 40; if (/^The God of Osiris Pack$/.test(t)) return 56; if (/^30th Anniversary Demon/.test(t)) return 59; if (/^Starter Box$/.test(t)) return 14;
   if (/^Limited Pack World Championship 2025$/.test(t)) return 80; if (/^Duelist Set: (?:DX|Version Dark|Version Lightning)/.test(t)) return /DX/.test(t) ? 50 : 75; if (/^Duelist Set/.test(t)) return 50;
   if (x.code in YJY) return YJY[x.code];
@@ -5067,7 +5068,7 @@ function renderSets(){
       ${setsGame && !one ? '<button class="btn ghost backsq" id="setsBackG" aria-label="Retour aux jeux" title="Retour aux jeux"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' : ''}<h2 style="margin:0;font-size:22px">${title}</h2>
       ${setsGame ? '' : '<span class="hint">Choisis un jeu pour voir ses extensions</span>'}
       </div></section>
-    ${(h => { const mk = setsGame ? `<div class="chips mktsw" role="group" aria-label="Marché">${[['intl', 'International'], ['jp', 'Japon']].map(([m, l]) => `<button class="chip ${setsMkt === m ? 'on' : ''}" data-mkt="${m}" aria-pressed="${setsMkt === m}">${mkFlag(m)}${l}</button>`).join('')}</div>` : ''; return h || mk ? `<div class="catbar"><div class="catrow">${h}${mk}</div></div>` : ''; })(setCatsHTML())}
+    ${(h => { const mk = setsGame ? `<div class="chips mktsw" role="group" aria-label="Marché">${[['intl', 'International'], ['jp', 'Japon']].map(([m, l]) => `<button class="chip ${setsMkt === m ? 'on' : ''}" data-mkt="${m}" aria-pressed="${setsMkt === m}">${mkFlag(m)}${l}</button>`).join('')}</div>` : ''; return h || mk ? `<div class="catbar${setsGame === 'ygo' ? ' yg' : ''}"><div class="catrow">${h}${mk}</div></div>` : ''; })(setCatsHTML())}
     <section style="padding:${setsGame ? 12 : 20}px 0 80px" id="setsBody">${setsGame ? setsHTML() : gamePickHTML()}</section>`;
   if ($('#setsBackG')) $('#setsBackG').onclick = () => { setsGame = null; renderSets(); window.scrollTo(0, 0); };
   document.querySelectorAll('.ygcats .chip').forEach(b => b.onclick = () => { setTab[tabKey()] = b.dataset.c; again(); });
