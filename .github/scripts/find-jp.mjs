@@ -81,11 +81,16 @@ const OCGX = JSON.parse((/const OCGX = (\{.*\});/.exec(H) || [, '{}'])[1]);   //
 /* ---- Yu-Gi-Oh! OCG : mêmes lignes et mêmes fichiers que ocgPrints ---- */
 { const get = async u => { for (let i = 0; i < 4; i++){ try { const r = await fetch(u); if (r.ok) return await r.json(); } catch {} await new Promise(r => setTimeout(r, 2000 * (i + 1))); } return null; };
   const Y = 'https://db.ygoprodeck.com/api/v7/cardinfo.php', A = await get(Y), F = await get(Y + '?language=fr'); if (!A || !A.data || A.data.length < 10000) throw new Error('liste YGOPRODeck incomplète');
-  const frName = new Map(((F && F.data) || []).map(x => [x.id, x.name])), C = Object.assign({}, ...Object.values(await dir('data/yp/c'))), sets = dict(), rar = dict(), type = dict(), race = dict(), attr = dict(), c = []; const SL = {}; for (const o of Object.values(await dir('data/yp/s'))) for (const k in o){ const m = /^Set Card Lists:(.*) \(OCG-JP\)$/.exec(k); if (m) SL[m[1]] = o[k]; }
+  const frName = new Map(((F && F.data) || []).map(x => [x.id, x.name])), C = Object.assign({}, ...Object.values(await dir('data/yp/c'))), sets = dict(), rar = dict(), type = dict(), race = dict(), attr = dict(), c = []; // Cartes des listes officielles dont la galerie manque ou porte un autre nom (« Maliss <P> White Rabbit »), relevées par ygj-miss.mjs (31/12)
+  const MISS = {}, nk = n => norm(n.replace(/\{\{=\}\}/g, '=').replace(/\s*\([^)]*\)$/, '')), INV = {}; for (const [a, b] of Object.entries(X.YP_RARITY)) (INV[norm(b)] ||= []).push(a);
+  for (const m of await load('data/yjmiss.json', [])) (MISS[nk(m[2])] ||= []).push(m);
+  const missRows = (l, seen) => l.flatMap(([code, set, , rr, ea, fl]) => (S.d[set] || '') > today ? [] : (rr.length ? rr : ['Common']).flatMap(r0 => { const r = X.YP_RARITY[r0] || r0, k = `${code}|${norm(r)}`; if (seen.has(k)) return []; seen.add(k);
+    const pre = code.split('-')[0], f = fl.filter(z => (INV[norm(r)] || []).some(a => z.includes(`-${pre}-JP-${a}.`) || z.includes(`-${pre}-JP-${a}-`))).sort((a, b) => a.length - b.length)[0], u = f && f.replace(/ /g, '_'); np++; if (u) ni++; return [[sets(set), code, rar(r), u ? createHash('md5').update(u).digest('hex').slice(0, 2) + u : 0, ...(ea ? [2] : [])]]; }));
+  const today = new Date().toISOString().slice(0, 10); const SL = {}; for (const o of Object.values(await dir('data/yp/s'))) for (const k in o){ const m = /^Set Card Lists:(.*) \(OCG-JP\)$/.exec(k); if (m) SL[m[1]] = o[k]; }
   // La galerie de la carte oublie parfois « illustration étendue » (Crâne Invoqué VP26-JP001, signalé par Ivan le 31/12) : la liste de l'extension le dit. 2 : existe seulement en étendue
-  const eaSeul = (set, code, rr) => { const e = (SL[set] || {})[code], k = norm(rr); return !!e && (e[1] || []).includes(k) && !(e[0] || []).includes(k); }; let np = 0, ni = 0, only = 0; const today = new Date().toISOString().slice(0, 10);
-  for (const x of A.data){ const g = C[x.name]; if (!g || !g.t) continue; const out = [], seen = new Set(), files = g.f || [];
-    g.t.split('{{Card gallery|region=').slice(1).forEach(b => { if (!/^JP\|\s*\n/.test(b)) return;
+  const eaSeul = (set, code, rr) => { const e = (SL[set] || {})[code], k = norm(rr); return !!e && (e[1] || []).includes(k) && !(e[0] || []).includes(k); }; let np = 0, ni = 0, only = 0;
+  for (const x of A.data){ const g = C[x.name] || {}, mm = MISS[norm(x.name)]; if (!g.t && !mm) continue; const out = [], seen = new Set(), files = g.f || [];
+    (g.t || '').split('{{Card gallery|region=').slice(1).forEach(b => { if (!/^JP\|\s*\n/.test(b)) return;
       b.split('\n}}')[0].split('\n').slice(1).forEach(line => { const l0 = line.split('//')[0].replace(/\s*::RP\s*$/, ''), q = l0.split(';').map(s => s.trim()); if (q.length < 3 || !q[0] || /^RD\//i.test(q[0]) || /::/.test(l0)) return;
         const [code, set, ab] = q, ea = q.slice(3).includes('EA'), alt = q.slice(3).find(z => /^[A-Z]$/.test(z)), va = ea ? '' : q.slice(3).find(z => VA.test(z)) || '', k = `${code}|${ab}|${ea}|${va}`; if (seen.has(k) || (S.d[set] || '') > today) return; seen.add(k);
         const pre = code.split('-')[0], mine = va ? files.filter(z => z.includes(`-${pre}-JP-${ab}-${va}.`)) : []; if (va && !mine.length && /^S\d/.test(va)) mine.push(...files.filter(z => z.includes(`-${pre}-JP-${ab}.`)));
@@ -93,13 +98,16 @@ const OCGX = JSON.parse((/const OCGX = (\{.*\});/.exec(H) || [, '{}'])[1]);   //
         out.push([sets(set), code, rar(X.YP_RARITY[ab] || ab), f, ...(ea ? [1] : eaSeul(set, code, X.YP_RARITY[ab] || ab) ? va ? [2, va] : [2] : va ? [0, va] : [])]); np++; if (f) ni++; }); });
     for (const [code, set, ab, va, f] of OCGX[x.name] || []){ const k = `${code}|${ab}|false|${va}`; if (seen.has(k) || (S.d[set] || '') > today) continue; seen.add(k); out.push([sets(set), code, rar(X.YP_RARITY[ab] || ab), f, 0, va]); np++; ni++; }
     out.forEach(p => { if (p[5] && !out.some(q => q !== p && q[1] === p[1] && q[2] === p[2] && q[4] !== 1)) p.length = p[4] ? 5 : 4; });   // seule version de cette rareté
+    if (mm){ out.push(...missRows(mm, new Set(out.map(p => p[1] + '|' + norm(rar.list()[p[2]]))))); delete MISS[norm(x.name)]; }
     if (!out.length) continue; const tcg = (x.card_sets || []).length > 0; if (!tcg) only++;
     c.push([x.id, out.reverse(), ...(tcg ? [] : [x.name, frName.get(x.id) || 0, type(x.type), race(x.race), attr(x.attribute), x.linkval ? 'l' + x.linkval : x.level ?? 0])]); }
+  // Cartes absentes de YGOPRODeck (cartes de collection sans effet, boosters +1) : fiche à nous, numéro hors des mots de passe à 8 chiffres
+  let own = 0; for (const [k, l] of Object.entries(MISS)){ const o = missRows(l, new Set()); if (!o.length) continue; only++; own++; c.push([980000000 + parseInt(createHash('md5').update(k).digest('hex').slice(0, 5), 16), o, l[0][2].replace(/\s*\(card\)$/, ''), 0, type(''), race(''), attr(''), 0]); } console.log('fiches ajoutées', own);
   await writeFile('data/find/ygj-d.json', JSON.stringify(Object.fromEntries(sets.list().filter(n => S.d[n]).map(n => [n, S.d[n]]))));
   const body = { sets: sets.list(), rar: rar.list(), type: type.list(), race: race.list(), attr: attr.list(), c }, v = hash(JSON.stringify(body)); await writeFile('data/find/ygj.json', JSON.stringify({ v, ...body }));
   // Prix Cardmarket (moyenne 7 jours, comme la fiche) de chaque édition reliée à son produit (data/cmyj, cm-ygj.py)
   const CJ = Object.assign({}, ...Object.entries(await dir('data/cmyj')).filter(x => x[0] !== '_ct').map(x => x[1])); let nl = 0, nx = 0;
-  const EN = Object.fromEntries(A.data.map(x => [x.id, norm(x.name)]));   // code commun à plusieurs cartes (« V3 ») : clé avec le nom
+  const EN = Object.fromEntries([...A.data.map(x => [x.id, norm(x.name)]), ...c.filter(x => x[0] >= 980000000).map(x => [x[0], norm(x[2])])]);   // code commun à plusieurs cartes (« V3 ») : clé avec le nom
   const p = c.map(x => x[1].map(([, code, r, , ea, va]) => { const k = `${code.toUpperCase()}|${norm(body.rar[r])}${ea === 1 ? '|EA' : va ? '|' + va : ''}`, cm = CJ[k + '@' + EN[x[0]]] || CJ[k]; if (cm) nl++; const g = cm && (G[`ygo-${Math.floor(cm / 20000)}`] || {})[cm], q = g ? g[0] ?? g[1] ?? g[3] : 0; if (q > 0) nx++; return q > 0 ? r2(q) : 0; }));
   await writeFile('data/find/ygj-p.json', JSON.stringify({ v, p })); console.log('Produits Cardmarket japonais', nl, '· prix', nx);
   // Extensions japonaises (31/12/2026, demande d'Ivan) → data/yjsets.json : [nom, sigle, cartes, versions, date, première date, carte de couverture, visuel]. Mêmes regroupements et mêmes comptes que la page (yjn et markNoJ sont lus dans index.html)

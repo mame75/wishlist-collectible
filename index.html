@@ -2222,6 +2222,7 @@ const API = {
   },
   // Carte pas encore traduite dans cette langue : on garde la version anglaise (nom anglais), avec la langue demandée
   ygoCard(id, lang){ const own = YOWN.find(c => String(c.id) === String(id)); if (own) return Promise.resolve(this.ygoNorm(own, lang));
+    if (+id >= 98e7 && +id < 99e7) return fdGame('ygoj').then(J => { const c = J.cards.find(x => String(x.id) === String(id)); return c ? { ...c, prints: [] } : null; });   // carte japonaise absente de YGOPRODeck (find-jp.mjs, 31/12)
     return cached(`yc20:${lang}:${id}`, async () => (await this._ygoCard(id, lang))
     || (lang !== 'en' ? await this._ygoCard(id, 'en').then(c => c && { ...c, lang }) : null)); },
   async _ygoCard(id, lang){
@@ -2830,6 +2831,12 @@ const sameBase = (a, b) => !!a && !!b && a.code === b.code && sameRarity(a.rarit
 const OCGX = {"Dark Magician":[["QCAC-JP018","Quarter Century Art Collection","ScR","AA","/QCAC-JP018-ScR-AA.webp"],["QCAC-JP018","Quarter Century Art Collection","QCScR","AA","/QCAC-JP018-QCScR-AA.webp"],["QCAC-JP018","Quarter Century Art Collection","ScR","AA2","/QCAC-JP018-ScR-AA2.webp"],["QCAC-JP018","Quarter Century Art Collection","QCScR","AA2","/QCAC-JP018-QCScR-AA2.webp"]],"Red-Eyes Black Dragon":[["QCAC-JP022","Quarter Century Art Collection","ScR","AA3","/QCAC-JP022-ScR-AA3.webp"]]};
 async function ocgPrints(nameEn){
   if (!nameEn) return [];
+  const v = await ocgGal(nameEn), J = FD.ygoj ? FD.ygoj.d : !v.length ? await fdGame('ygoj').catch(() => null) : null; if (!J) return v;
+  // Versions connues de la liste du site mais absentes de la galerie Yugipedia (nom écrit autrement, 31/12)
+  J.byEn ||= new Map(J.cards.map(c => [norm(c.nameEn || c.name), c.ocgPrints])); const has = new Set(v.map(printKey)), more = (J.byEn.get(norm(nameEn)) || []).filter(p => !has.has(printKey(p)));
+  return more.length ? markNoJ([...v, ...more.map(p => ({ ...p }))]) : v;
+}
+async function ocgGal(nameEn){
   return markNoJ(await cached(`yp14:${nameEn}`, async () => {
     const g = await ygoGallery(nameEn); if (!g) return null;
     const text = g.text, files = g.files;
@@ -7273,7 +7280,7 @@ async function fdYgj(){
   const [j, px, D, dates] = await Promise.all([fdJson('ygj'), fdJson('ygj-p').catch(() => ({})), fdGame('ygo'), ocgDates()]), P = px.v === j.v ? px.p : [], by = new Map(D.cards.map(c => [String(c.id), c])), U = 'https://images.ygoprodeck.com/images/', tiles = [], cards = [];
   j.c.forEach(([id, prints, en, fr, ty, ra, at, lv], n) => { const pr = P[n] || []; let c = by.get(String(id));
     if (!c){ if (!en) return; c = API.ygoNorm({ id, name: fr || en, name_en: en, type: j.type[ty], race: j.race[ra], attribute: j.attr[at], level: typeof lv === 'number' ? lv : null, linkval: typeof lv === 'string' ? +lv.slice(1) : 0,
-      card_images: [{ image_url: `${U}cards/${id}.jpg`, image_url_small: `${U}cards_small/${id}.jpg` }], card_sets: [] }, 'fr'); if (!fr) c.noLocalName = true; c._only = true; }
+      card_images: [{ image_url: `${U}cards/${id}.jpg`, image_url_small: `${U}cards_small/${id}.jpg` }], card_sets: [] }, 'fr'); if (!fr) c.noLocalName = true; c._only = true; if (id >= 98e7) c.img = c.imgHi = c.baseImg = c.baseImgHi = null; }
     const ocgPrints = prints.map(([s, code, r, f, ea, va], i) => ({ code, set: j.sets[s], rarity: j.rar[r], ocg: true, ...(va ? { alt: va, no: va } : {}), cn: norm(c.nameEn || en || c.name), _p: pr[i] || null, ...(ea === 2 ? { eaOnly: true } : ea ? { ea: true } : {}), img: f ? f[0] === '/' ? 'images/yugioh' + f : `https://img.yugipedia.com/${f[0]}/${f.slice(0, 2)}/${encodeURIComponent(f.slice(2).replace(/ /g, '_'))}` : null }));
     markNoJ(ocgPrints); const nm = norm(c.name) + '|' + norm(c.nameEn || ''), k = { ...c, lang: 'fr', ocgPrints, eaPick: null }; cards.push(k);
     for (const t of expandYgo([k], 'asia')){ if (!t.yg) continue; t._d = t.yg.prints.map(p => dates[p.set] || '').sort()[0] || ''; t._s = 0; t._n = nm; t.yg.eaChecked = true; tiles.push(t); } });
