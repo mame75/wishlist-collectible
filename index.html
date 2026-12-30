@@ -4673,7 +4673,7 @@ async function getHomeSets(){
   const dates = Object.fromEntries(recent.filter(Boolean).map(x => [x.id, x]));
   // Extensions qui n'existent qu'en anglais chez TCGdex (Set de Base 2, Skyridge, Team Rocket Returns, Arceus…) : ajoutées à leur bloc,
   // ouvertes en anglais ; blocs anglais seulement (Gym, Collection Légendaire) ajoutés aussi
-  const enSeries = await cached('home1:pseries:en', async () => { const l = await API.getJSON('https://api.tcgdex.net/v2/en/series');
+  const enSeries = await cached('home2:pseries:en', async () => { const l = await API.getJSON('https://api.tcgdex.net/v2/en/series');
     return (await Promise.all((l || []).filter(s => s.id !== 'tcgp').map(s => API.getJSON(`https://api.tcgdex.net/v2/en/series/${encodeURIComponent(s.id)}`).catch(() => null)))).filter(Boolean)
       .map(s => ({ id: s.id, name: s.name, logo: s.logo ? s.logo + '.png' : '', date: s.releaseDate || '', sets: (s.sets || []).map(x => ({ id: x.id, name: x.name, n: x.cardCount && (x.cardCount.total || x.cardCount.official), img: x.logo ? x.logo + '.png' : '' })) })); }).catch(() => []);
   const ser = (series || []).map(s => ({ ...s, sets: [...s.sets] })), frIds = new Set(ser.flatMap(s => s.sets.map(x => x.id)));
