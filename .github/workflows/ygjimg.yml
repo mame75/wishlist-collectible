@@ -1,0 +1,19 @@
+name: Visuels des extensions japonaises Yu-Gi-Oh!
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node .github/scripts/ygj-img.mjs
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add data/yjimg-src.json
+          git diff --cached --quiet || (git commit -q -m "Visuels des extensions japonaises Yu-Gi-Oh! : relevé" && (git push -q || (git pull -q --rebase && git push -q)))
