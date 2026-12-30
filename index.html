@@ -477,18 +477,11 @@ nav button.on{box-shadow:none;background:#23262e}
 .sstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
 .scard{background:var(--surface);border:0;border-radius:24px;padding:20px 22px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
 .ov{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
-.sprog{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:-6px}
 .snum{display:flex;align-items:flex-end;gap:4px 10px;flex-wrap:wrap}
 .snum b{font-family:var(--disp);font-size:40px;font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .snum b.hint{font-size:28px}
 .snum span{display:flex;flex-direction:column;font-weight:700;font-size:15px;line-height:1.2;padding-bottom:2px}
 .snum small{font-size:12px;color:var(--muted);font-weight:600}
-.ring{position:relative;width:76px;height:76px;flex:none}
-.ring svg{width:100%;height:100%;display:block}
-.ring circle{fill:none;stroke-width:7}
-.ring .rb{stroke:rgba(255,255,255,.08)}
-.ring .rf{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .5s ease}
-.ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:12.5px;font-weight:800}
 .srow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;font-size:12.5px;font-weight:700;color:var(--muted)}
 .srow .prog{margin:0;height:6px}
 .srow b{color:var(--ink);font-variant-numeric:tabular-nums}
@@ -604,9 +597,7 @@ select.field.sm{padding-right:30px;background-position:calc(100% - 17px) 14px,ca
 /* Blocs de l'extension ouverte : Set complet, Master set (violet), Prix du marché */
 .sgroup{display:contents}
 .ov.ms{color:#a78bfa}
-.ring.ms .rf{stroke:#a78bfa}
 .sstats{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
-.sstats .sprog{margin-top:0}
 .vmode button{display:inline-flex;align-items:center;gap:7px}
 :is(#sres,.wgrid) .results.clean.allv .var:not(.on){display:none}
 
@@ -980,7 +971,7 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .ov,.ov.ms,.hero.shared .lbl{color:var(--muted)}
 .chip.on,.var.on{background:rgba(255,255,255,.13);color:var(--ink)}
 .chip.on span{color:#c3c8d2}
-.prog i{background:#e6e8ed}.ring .rf{stroke:#e6e8ed}
+.prog i{background:#e6e8ed}
 .bdg.grade{background:#f3f4f6;color:#0a0b0e}
 .ed.on{box-shadow:0 0 0 1px #f3f4f6}
 .reppanel .ed.mini.on .img{outline-color:#f3f4f6}
@@ -1062,9 +1053,8 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .sgroup{grid-template-rows:auto 1fr}
 .sprow{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}.sprow.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .sprow .scard{container-type:inline-size}
-@container (max-width:250px){.sprog .ring{width:58px;height:58px}.sprog .ring span{font-size:11px}.sprog .snum b{font-size:32px}.sprog{gap:8px}.sprog .snum span{font-size:13.5px}}
-@container (max-width:175px){.sprog .ring{display:none}}
-.rarp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 22px;align-content:center;flex:1}
+@container (max-width:250px){.gau.xl{font-size:14px}.gau.xl u{display:none}}
+.rarp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 22px;align-content:space-evenly;flex:1}
 .rarc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:7px 9px;font-size:13px;font-weight:600}
 .rarc{padding:8px 10px;margin:-8px -10px;border:0;border-radius:12px;background:none;color:var(--ink);font-family:inherit;text-align:left;cursor:pointer;transition:background-color .15s,opacity .15s}
 .rarc:hover{background:rgba(255,255,255,.06)}.rarc.on{background:rgba(255,255,255,.11)}.rarc.on .rn{color:#fff}
@@ -1075,7 +1065,7 @@ nav button .cnt{margin:0 0 0 auto;min-width:26px;padding:3px 8px;border-radius:9
 .rarc .rn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c3c8d2}
 .rarc .rq{font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap}.rarc .rq small{font-size:12px;font-weight:600;color:var(--muted)}
 .rarc .prog{grid-column:1/-1;margin:0;height:5px}
-@media(max-width:640px){.rarp{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}.rarp:has(.tx){grid-template-columns:repeat(3,minmax(0,1fr))}.rarc .ri.tx + .rn{visibility:hidden}.sprow.two{gap:12px}.sprow.two .scard{padding:16px}}
+@media(max-width:640px){.rarp{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}.rarp:has(.tx){grid-template-columns:repeat(3,minmax(0,1fr))}.rarc .ri.tx + .rn{visibility:hidden}.sprow.two{grid-template-columns:minmax(0,1fr);gap:12px}.sprow .scard{padding:16px}}
 /* Fiche : fenêtre de taille fixe quel que soit l'onglet ou la carte ; la colonne de droite défile */
 @media(min-width:821px){
   #cardScrim,#detScrim{--fh:min(800px,92vh);align-items:center;padding-top:4vh;padding-bottom:4vh}
@@ -1446,6 +1436,8 @@ html.vshare header,html.vshare .topbar{display:none}html.vshare .panel{margin:va
 .gau{position:relative;height:28px;border-radius:9px;background:#343945;overflow:hidden;font-size:13px;line-height:1;font-weight:600;color:#c9cedb;font-variant-numeric:tabular-nums}
 .gau>div{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 13px;white-space:nowrap}.gau b{font-weight:800;color:#fff}.gau em{font-style:normal;font-weight:700}
 .gau .gf{background:#f1f2f5;color:#23262e;clip-path:inset(0 calc(100% - max(var(--p),6px)) 0 0 round 0 5px 5px 0)}.gau .gf b{color:inherit}
+.gau u{text-decoration:none}.gau.xl{height:42px;border-radius:12px;font-size:15.5px}.gau.xl>div{padding:0 15px}
+.rarh{display:flex;align-items:center;justify-content:space-between;height:20px}.rarc[hidden]{display:none}#rarMore{height:32px;margin-right:-10px}#rarMore[hidden]{display:none}#rarMore::after{content:'';display:inline-block;width:7px;height:7px;margin:0 3px 3px 9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}#rarMore.op::after{margin-bottom:-1px;transform:rotate(225deg)}
 .gau.ms{background:#352f55;color:#c9bcfb}.gau.ms .gf{background:#a78bfa;color:#1b1433}
 .settile.lgtop .sfoot,.settile.lgtop .sfoot:has(.scount i){padding-top:13px}.settile.lgtop .sfoot .sbar{gap:7px;width:100%}
 .bloc>summary .btot{order:2;margin-left:auto;flex:0 1 300px;display:flex;align-items:center;gap:12px;font-size:14px;font-weight:700}.btot .gau{flex:1;height:30px;background:rgba(255,255,255,.13);color:#dfe2ea}
@@ -3009,8 +3001,6 @@ async function migrateYgoSets(){
     const nk = ownKey('ygo', set, m[2], slotOf(markNo(l.map(z => ({ code: z.set_code, set }))).find(z => z.code === q.set_code))) + '#' + m[4]; owned()[nk] = Math.max(+owned()[nk] || 0, +owned()[k] || 1); delete owned()[k]; noteOwnSet(nk); }
   for (const k in state.ownSets || {}){ const x = state.ownSets[k]; if (x.g === 'ygo' && x.x && ysn(x.x.name) !== x.x.name) delete state.ownSets[k]; }
   save(); }
-const ringHTML = (pc, cls) => { const r = 27, L = 2 * Math.PI * r;
-  return `<div class="ring${cls ? ' ' + cls : ''}"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" class="rb"/><circle cx="32" cy="32" r="${r}" class="rf" stroke-dasharray="${L.toFixed(1)}" stroke-dashoffset="${(L * (1 - pc / 100)).toFixed(1)}" transform="rotate(-90 32 32)"/></svg><span>${pc && pc < 10 ? pc.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) : Math.round(pc)} %</span></div>`; };
 function progHTML(n, total, label){
   const pc = total ? Math.min(100, n / total * 100) : 0;
   return `<div class="progn"><span>${label ? `<i>${label}</i> ` : ''}<b>${n}</b> / ${total || '?'}</span><span>${total ? Math.round(pc) + ' %' : ''}</span></div>
@@ -4838,7 +4828,7 @@ PKFIT.swsh9tg = PKFIT.swsh9;
 // Le texte est écrit deux fois, en clair sur le fond et en sombre sur la partie remplie, pour rester lisible partout
 function gauge(own, tot, u, cls, t){
   const nf = n => n.toLocaleString('fr-FR'), pc = tot ? Math.min(100, own / tot * 100) : 0, done = tot > 0 && own >= tot;
-  const x = `<span>${own ? `<b>${nf(own)}</b> / ` : ''}${tot ? nf(tot) : '?'} ${u}${tot > 1 ? 's' : ''}</span>${own ? `<em>${done ? 'Complet' : pc < 1 ? '&lt; 1 %' : Math.floor(pc) + ' %'}</em>` : ''}`;
+  const x = `<span>${own ? `<b>${nf(own)}</b> / ` : ''}${tot == null ? '?' : nf(tot)} <u>${u}${tot > 1 || tot == null ? 's' : ''}</u></span>${own ? `<em>${done ? 'Complet' : pc < 1 ? '&lt; 1 %' : Math.floor(pc) + ' %'}</em>` : ''}`;
   return `<div class="gau${cls ? ' ' + cls : ''}"${t ? ` title="${t}"` : ''}><div>${x}</div>${own ? `<div class="gf" style="--p:${pc.toFixed(2)}%" aria-hidden="true">${x}</div>` : ''}</div>`;
 }
 function setTileHTML(g, x, k){
@@ -4857,7 +4847,7 @@ function setTileHTML(g, x, k){
       <div class="sinfo">
         <div class="tname" title="${esc(g === 'ygo' ? yFr(x.name) : x.name)}">${esc(g === 'ygo' ? yFr(x.name) : x.name)}</div>
         <div class="tsub">${yearsOf(x) || dFr(x.date, 'short')}</div>
-        <div class="sfoot"><div class="sbar">${x.empty ? '<span class="scount">Liste des cartes pas encore disponible</span>' : gauge(own, x.n || 0, 'carte', '', 'Set complet') + (mt && mt > (x.n || 0) ? gauge(own ? verCount(g, x) : 0, mt, 'version', 'ms', 'Master set : toutes les versions') : '')}</div>${sym ? `<span class="ssym">${sym}</span>` : ''}</div>
+        <div class="sfoot"><div class="sbar">${x.empty ? '<span class="scount">Liste des cartes pas encore disponible</span>' : gauge(own, x.n || null, 'carte', '', 'Set complet') + (mt && mt > (x.n || 0) ? gauge(own ? verCount(g, x) : 0, mt, 'version', 'ms', 'Master set : toutes les versions') : '')}</div>${sym ? `<span class="ssym">${sym}</span>` : ''}</div>
       </div>
     </button>`;
 }
@@ -4878,6 +4868,16 @@ function setCatsHTML(){
   return `<div class="chips ygcats" role="group" aria-label="Catégories">${[['all', 'Tout', tot], ...l.filter(x => x[2])].map(([k, t, n]) => `<button class="chip ${cur === k ? 'on' : ''}" data-c="${k}" aria-pressed="${cur === k}">${t}<small>${n}</small></button>`).join('')}</div>`;
 }
 const blocTot = (own, tot) => tot ? `<div class="btot"><span>Total</span>${gauge(own, tot, 'carte')}</div>` : '';   // cartes possédées dans tout le bloc
+// « Par rareté » : 3 lignes au plus, un bouton montre le reste (30/12, demande d'Ivan) ; une rareté choisie en filtre reste visible
+let rarOpen = '';   // extension ou collection dont la liste est dépliée
+const rarId = () => search.set ? search.set.g + ':' + (search.set.x.id || search.set.x.name) : '';
+function fitRar(){
+  const P = $('#rarp'), B = $('#rarMore'); if (!P || !B) return;
+  const l = [...P.children], max = getComputedStyle(P).gridTemplateColumns.split(' ').length * 3, open = rarOpen === rarId(), sel = l.filter((b, i) => i >= max && b.classList.contains('on')).length;
+  l.forEach((b, i) => { b.hidden = !open && i >= max - sel && !b.classList.contains('on'); });
+  B.hidden = l.length <= max; B.setAttribute('aria-expanded', open); B.classList.toggle('op', open); B.textContent = open ? 'Réduire' : `Voir les ${l.length - max} autres`;
+}
+addEventListener('resize', fitRar);
 function setsHTML(){
   if (!homeSets){
     getHomeSets().then(d => { homeSets = d; if (view === 'sets' || view === 'collection') render(); });
@@ -5085,12 +5085,12 @@ function renderResults(msg){
     const m = {}; list.forEach(c => new Map(inSet(c).map(pr => [vk(pr), pr])).forEach(pr => { const k = yRarKey(pr);
       (m[k] ||= { name: rarTxt(pr.rarity) + (pr.ea || pr.eaRow ? yEaTxt(pr) : ''), icon: yChipH([pr], { ...pr, eaOnly: !!pr.eaRow }), tx: !YRIC[norm(pr.rarity)], rank: rarityRank(pr.rarity), k, keys: [] }).keys.push(ownKey('ygo', sset.x.name, c.id, slotOf(pr)) + '#' + yVerKey(pr)); }));
     return Object.values(m).sort((a, b) => a.rank - b.rank || (a.k === b.k + 'ea' ? 1 : b.k === a.k + 'ea' ? -1 : 0)); };
-  const setProgHTML = () => { const gs = goal && glStat(goal, GL.items), one = goal && goal.k === 'card', stotal = gs ? one ? gs.vn : gs.n : stotal0, own = gs ? one ? gs.vo : gs.o : ownCount(sset.g, sset.x), pc = stotal ? Math.min(100, own / stotal * 100) : 0, mt = gs ? gs.vn : masterTot(sset.g, sset.x), vc = gs ? gs.vo : verCount(sset.g, sset.x);
+  const setProgHTML = () => { const gs = goal && glStat(goal, GL.items), one = goal && goal.k === 'card', stotal = gs ? one ? gs.vn : gs.n : stotal0, own = gs ? one ? gs.vo : gs.o : ownCount(sset.g, sset.x), mt = gs ? gs.vn : masterTot(sset.g, sset.x), vc = gs ? gs.vo : verCount(sset.g, sset.x);
     const two = mt && mt > stotal, rr = setRar();   // master set = set complet : un seul bloc
-    return `<div class="sprow${two ? ' two' : ''}"><div class="scard"><div class="ov">${!goal ? 'Set complet' : one ? 'Toutes les versions' : 'Une version de chaque'}</div><div class="sprog"><div class="snum"><b>${own}</b><span>sur ${stotal || (goal ? 0 : '?')}<small>${one ? 'versions' : 'cartes'}</small></span></div>${ringHTML(pc)}</div></div>
-      ${two ? `<div class="scard"><div class="ov ms">${goal ? 'Toutes les versions' : 'Master set'}</div><div class="sprog"><div class="snum"><b>${vc}</b><span>sur ${mt}<small>toutes raretés</small></span></div>${ringHTML(Math.min(100, vc / mt * 100), 'ms')}</div></div>` : ''}</div>
-      <div class="scard"><div class="ov">Par rareté</div>${!rr ? '<div class="hint">Calcul des raretés…</div>' : !rr.length ? '<div class="hint">Raretés inconnues pour cette extension.</div>'
-        : `<div class="rarp${(xf.f.rar || []).length ? ' f' : ''}">${rr.map(x => { const n = x.keys.filter(k => sset.g === 'pkm' ? hasCard(k) : owned()[k]).length;
+    return `<div class="sprow${two ? ' two' : ''}"><div class="scard"><div class="ov">${!goal ? 'Set complet' : one ? 'Toutes les versions' : 'Une version de chaque'}</div>${gauge(own, goal || stotal ? stotal : null, one ? 'version' : 'carte', 'xl')}</div>
+      ${two ? `<div class="scard"><div class="ov ms">${goal ? 'Toutes les versions' : 'Master set'}</div>${gauge(vc, mt, 'version', 'xl ms')}</div>` : ''}</div>
+      <div class="scard"><div class="rarh"><div class="ov">Par rareté</div><button type="button" class="hmore" id="rarMore" aria-controls="rarp" hidden></button></div>${!rr ? '<div class="hint">Calcul des raretés…</div>' : !rr.length ? '<div class="hint">Raretés inconnues pour cette extension.</div>'
+        : `<div id="rarp" class="rarp${(xf.f.rar || []).length ? ' f' : ''}">${rr.map(x => { const n = x.keys.filter(k => sset.g === 'pkm' ? hasCard(k) : owned()[k]).length;
           const k = x.k || x.name, on = (xf.f.rar || []).includes(k); return `<button type="button" class="rarc${on ? ' on' : ''}" data-k="${esc(k)}" aria-pressed="${on}" title="${on ? 'Afficher toutes les raretés' : 'Afficher seulement : ' + esc(x.name)}"><span class="ri${x.tx ? ' tx' : ''}">${x.icon || ''}</span><span class="rn">${esc(x.name)}</span><span class="rq">${n}<small> / ${x.keys.length}</small></span><div class="prog"><i style="width:${x.keys.length ? n / x.keys.length * 100 : 0}%"></i></div></button>`; }).join('')}</div>`}</div>`; };
   // Yu-Gi-Oh! : moyenne Cardmarket 7 j de chaque impression (produit exact via CardTrader, data/cmpg), comme Pokémon ;
   // prix TCGplayer du jour (data/tcgpx) seulement pour une impression sans produit Cardmarket connu
@@ -5144,7 +5144,7 @@ function renderResults(msg){
   if (sset && !goal && sset.g === 'pkm' && !s.pkmBusy && s.masterFor !== sset.x.id && (s.groups.intl.briefs.length || s.groups.asia.briefs.length)){
     s.masterFor = sset.x.id;
     const tok = s.token;
-    computeMaster(sset.x, s.groups.intl.briefs.length ? s.groups.intl.briefs : s.groups.asia.briefs, () => { if (tok !== s.token) return; if ($('#setprog')) $('#setprog').innerHTML = setProgHTML(); if ($('#setval')) $('#setval').innerHTML = setValHTML(); });
+    computeMaster(sset.x, s.groups.intl.briefs.length ? s.groups.intl.briefs : s.groups.asia.briefs, () => { if (tok !== s.token) return; if ($('#setprog')){ $('#setprog').innerHTML = setProgHTML(); fitRar(); } if ($('#setval')) $('#setval').innerHTML = setValHTML(); });
   }
   if (allQ || (allv && sset.g === 'pkm')){ const tk = s.token, todo = cards.filter(c => c.game === 'pkm' && c.spec === undefined);
     if (todo.length && TCGPV) Promise.all(todo.map(c => loadSpecials(c).catch(() => []))).then(r => { if (tk === s.token && viewOf(fset) === 'all' && r.some(x => x.length)) renderResults(); }); }
@@ -5214,7 +5214,7 @@ function renderResults(msg){
       if (goal){ if (on) noteOwnSet(k); delete anyOwn()[goal.g + ':' + c._g.id]; save(); glKeep(goal, GL.items); if ($('#setval')) $('#setval').innerHTML = setValHTML(); }
       else { const x = sset.x; (state.ownSets ||= {})[ownPrefix(sset.g, x)] = { g: sset.g, x: { id: x.id, name: x.name, code: x.code, n: stotal, img: x.img || '', card: x.card, date: x.date || '', ...(x.date0 ? { date0: x.date0 } : {}) } }; }
       save(); markOwned(t, c, sset); markCounts();
-      if ($('#setprog')) $('#setprog').innerHTML = setProgHTML();
+      if ($('#setprog')){ $('#setprog').innerHTML = setProgHTML(); fitRar(); }
       return; }
     if (sset && e.target.closest('.vars,.vpop')) return;   // à côté d'une rareté : ne pas ouvrir la fiche par erreur
     const t = e.target.closest('.tile'); if (!t) return; const c = shown[+t.dataset.r];
@@ -5244,7 +5244,8 @@ function renderResults(msg){
     const top = (SETVAL[sset.g === 'pkm' ? 'pkm:' + sset.x.id : 'ygo:' + sset.x.name] || {}).top || [], i = [...b.parentElement.querySelectorAll('.topc')].indexOf(b); if (!top[i]) return;
     setNav(top.length, i, j => openTop(top[j])); openTop(top[i]); };
   // Bloc « Par rareté » : un clic n'affiche que cette rareté, un second clic remet toutes les cartes
-  if ($('#setprog')) $('#setprog').onclick = e => { const b = e.target.closest('.rarc'); if (!b) return;
+  fitRar();
+  if ($('#setprog')) $('#setprog').onclick = e => { if (e.target.closest('#rarMore')){ rarOpen = rarOpen === rarId() ? '' : rarId(); fitRar(); return; } const b = e.target.closest('.rarc'); if (!b) return;
     FL['rar|' + b.dataset.k] ||= { t: (b.querySelector('.rn') || b).textContent, i: '', o: 45, g: sset.g }; fToggle('rar', b.dataset.k); renderResults(); };
   if ($('#moreBtn')){ let going = false;
     const more = async () => { if (going) return; going = true; $('#moreBtn').textContent = 'Chargement…'; $('#moreBtn').disabled = true; const tok = s.token; await loadMore(moreMk, tok); if (tok === s.token) renderResults(); };
@@ -7707,7 +7708,7 @@ function renderCol(){
     if (d.cg){ colG = d.cg; colMore = {}; renderCol(); const f = $(`#colH [data-cg="${colG}"]`); if (f) f.focus({ preventScroll: true }); } else if (d.cr != null){ colR = +d.cr; renderCol(); $(`#colA [data-cr="${colR}"]`).focus({ preventScroll: true }); }
     else if (d.cl){ const l = $('#colB')._l[d.cl], i = +d.i; setNav(l.length, i, j => recOpen(l[j])); recOpen(l[i]); }
     else if (d.cm){ colMore[d.cm] = !colMore[d.cm]; renderCol(); } else if (d.cs){ const o = (state.ownSets || {})[d.cs]; o ? openSet(o.g, o.x) : toast('Extension introuvable'); }
-    else if (b.classList.contains('settile') && state.ownSets[d.k]) openSet(d.g, state.ownSets[d.k].x); };
+    else if (b.classList.contains('settile') && (state.ownSets || {})[d.k]) openSet(d.g, state.ownSets[d.k].x); };
 }
 // Courbe de la valeur : une ligne, repère au survol, au doigt ou aux flèches du clavier
 const colRO = new ResizeObserver(l => l.forEach(x => { const el = x.target; if (el._pts && (Math.abs(el.clientWidth - el._w) > 1 || Math.abs(el.clientHeight - el._h2) > 1)) colChart(el, el._pts); }));
