@@ -4652,7 +4652,7 @@ const BLOC_NEW = { decks: 'Decks', nrj: 'Énergies de base', misc: 'Collections 
 async function getHomeSets(){
   const today = new Date().toISOString().slice(0, 10);
   const [ps, ys, series] = await Promise.all([
-    cached('home2b:psets', () => API.getJSON('https://api.tcgdex.net/v2/fr/sets')).catch(() => []),
+    cached('home2c:psets', () => API.getJSON('https://api.tcgdex.net/v2/fr/sets')).catch(() => []),
     cached('home15:ysets', () => Promise.all([API.getJSON('https://db.ygoprodeck.com/api/v7/cardsets.php'), yFixDates()]).then(([r, fx]) => Array.isArray(r)
       ? r.map(x => ({ ...x, tcg_date: fx[yDec(x.set_name).toLowerCase()] || x.tcg_date })).sort((a, b) => (b.tcg_date || '').localeCompare(a.tcg_date || ''))
           .map(x => ({ name: ysn(x.set_name), code: x.set_code, n: x.num_of_cards, date: x.tcg_date || '', img: x.set_image || null }))
@@ -5982,7 +5982,7 @@ const JA_SET_EN_ID = { m6a: '30th', pcg9: 'ex15', pmcg1: 'base1', pmcg2: 'base2'
 async function pkmVersions(card){
   if (card.vsOf){ const vs = await pkmVersions(card.vsOf); return vs; }   // édition japonaise TCGplayer : mêmes éditions que la carte d'origine
   const intl = marketOf('pkm', card.lang) === 'intl', tl = intl ? card.lang : 'fr';
-  const setsOf = async l => { const s = await cached(l === 'fr' ? 'home2b:psets' : `psets:${l}`, () => API.getJSON(`https://api.tcgdex.net/v2/${l}/sets`)).catch(() => []);
+  const setsOf = async l => { const s = await cached(l === 'fr' ? 'home2c:psets' : `psets:${l}`, () => API.getJSON(`https://api.tcgdex.net/v2/${l}/sets`)).catch(() => []);
     return Object.fromEntries((s || []).map((x, i) => [x.id, { i, name: x.name, n: x.cardCount && (x.cardCount.official || x.cardCount.total) }])); };
   const byDex = async l => (await Promise.all((card.dexId || []).map(d => cached(`pdex:${l}:${d}`,
     () => API.getJSON(`https://api.tcgdex.net/v2/${l}/cards?dexId=eq:${d}`)).catch(() => [])))).flat().filter(Boolean);
