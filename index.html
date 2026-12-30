@@ -1455,6 +1455,26 @@ html.vshare header,html.vshare .topbar{display:none}html.vshare .panel{margin:va
 .glcl button:focus-visible,.glvs button:focus-visible,.glgo button:focus-visible,.glnew:focus-visible,.glt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(max-width:860px){.glcr{grid-template-columns:minmax(0,1fr)}.glres{height:auto;max-height:270px}.gls{grid-template-columns:minmax(0,1fr)}.glpi{height:140px}}
 @media(max-width:640px){.glcl .chip{height:42px;padding:0 13px;font-size:14px}.glhd .xh{font-size:24px}.glgo{grid-template-columns:minmax(0,1fr)}#colGl .hsh .btn{width:100%}.gla{width:100%;margin:0}.gla .btn{flex:1;padding:0 12px}.glea .btn{flex:1}}
+/* Fiche : cartes gradées sous le prix Cardmarket (30/12, piste A choisie par Ivan) */
+.grq{background:var(--surface);border-radius:14px;margin-top:10px}
+.grcells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.grcells>div{padding:13px 16px 11px;display:grid;gap:2px;align-content:start;position:relative}
+.grcells>div+div::before{content:'';position:absolute;left:0;top:14px;bottom:12px;width:1px;background:rgba(255,255,255,.075)}
+.grcells span{font-size:12.5px;font-weight:700;color:var(--muted)}
+.grcells b{font-family:var(--disp);font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1.35;font-variant-numeric:tabular-nums;white-space:nowrap}
+.grcells b.na{font-family:inherit;font-size:13.5px;font-weight:600;line-height:1.8;letter-spacing:0;color:var(--muted);white-space:normal}
+.grno{padding:14px 16px 6px;font-size:13.5px;font-weight:600;color:var(--muted)}.grft .dt{display:inline-block;white-space:nowrap}.grft button svg{flex:none}
+.grcells small{font-size:12px;color:var(--muted);line-height:1.4}
+.grft{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:2px 16px 8px;font-size:12px;color:var(--muted)}
+.grft a{color:inherit;text-decoration:underline;text-underline-offset:2px;text-decoration-color:rgba(255,255,255,.28)}.grft a:hover{color:var(--ink)}
+.grft button{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0;background:none;border:0;color:var(--ink);font:inherit;font-weight:700;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.grft button svg{transition:transform .15s}.grq.open .grft button svg{transform:rotate(-90deg)}
+.grco{display:flex;flex-wrap:wrap;gap:6px;padding:14px 16px 6px}
+.grco button{height:34px;padding:0 14px;border:0;border-radius:10px;background:var(--btn);color:var(--ink);font:inherit;font-weight:700;font-size:13px;cursor:pointer}.grco button:hover{background:var(--btn-h)}.grco button.on{background:#f3f4f6;color:#0a0b0e}
+.grl{padding:0 16px 6px}.grl>div{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;min-height:42px;border-top:1px solid rgba(255,255,255,.075)}.grl>div:first-child{border-top:0}
+.grl b{font-family:var(--disp);font-weight:700;font-size:15.5px;min-width:34px}.grl span{font-size:12.5px;color:var(--muted)}.grl i{font-style:normal;font-family:var(--disp);font-weight:700;font-size:15.5px;font-variant-numeric:tabular-nums;white-space:nowrap}.grl .lo i{color:var(--muted)}
+.grft button:focus-visible,.grco button:focus-visible,.grft a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+@media(max-width:640px){.grcells>div{padding:12px 8px 10px}.grcells>div:first-child{padding-left:14px}.grcells b{font-size:15px}.grcells .dy{display:none}.grcells b.na{font-size:12.5px;line-height:1.35;padding:3px 0}.grl>div{gap:10px}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
 </head>
@@ -6488,6 +6508,30 @@ function openCardPage(){
   if (!s.classList.contains('open')){ openModal('#cardScrim'); s.scrollTop = 0; }
   updateNav();
 }
+// Cartes gradées (Pokémon international) : prix médian des ventes par société et par note, d'après PokeInvest (data/gr, tâche pkinv.yml), converti en euros.
+// Mention « Prices by PokeInvest » avec son lien : obligatoire à côté des prix. Moins de 3 ventes récentes : pas de prix en haut, dernière vente en gris dans la liste.
+const grMem = {}; let grIdx = null, grOpen = false, grCo = 'PSA';
+const grLoad = sid => { grIdx ||= fetch('data/gr/idx.json').then(r => r.ok ? r.json() : []).catch(() => { grIdx = null; return []; });
+  return grIdx.then(l => !l.includes(sid) ? {} : grMem[sid] ||= fetch(`data/gr/${encodeURIComponent(sid)}.json`).then(r => r.ok ? r.json() : {}).catch(() => { delete grMem[sid]; return {}; })); };
+const grVal = v => '≈ ' + (v >= 1000 ? Math.round(v).toLocaleString('fr-FR') + '\u00a0€' : eur(v));
+const grDay = d => { const x = String(d || ''); return x ? new Date(x).toLocaleDateString('fr-FR', { timeZone: 'UTC', day: 'numeric', month: 'short', ...(x.slice(0, 4) !== String(new Date().getFullYear()) ? { year: 'numeric' } : {}) }) : ''; };
+const grSort = g => { const n = parseFloat(String(g).replace(/[^\d.]/g, '')) || 0; return n + (/black/i.test(g) ? .2 : /pristine/i.test(g) ? .1 : 0); };
+function grHTML(x, day){
+  const cos = ['PSA', 'CGC', 'BGS', 'ACE', 'TAG', 'SGC'].filter(c => x[c]), co = x[grCo] ? grCo : cos[0], nb = n => `${n} vente${n > 1 ? 's' : ''}`;
+  const top = x.PSA ? 'PSA' : cos[0], cell = g => { const v = x[top][g], ok = v && !v[4];
+    return `<div><span>${top} ${g}</span>${ok ? `<b>${grVal(v[0] * FX)}</b><small>${nb(v[1])}<span class="dy" style="font:inherit"> en ${v[2]} jours</span></small>` : `<b class="na">Pas assez de ventes</b>${v && v[3] ? `<small>dernière le ${grDay(v[3])}</small>` : ''}`}</div>`; };
+  const row = g => { const [p, n, w, d, lo] = x[co][g]; return `<div${lo ? ' class="lo"' : ''}><b>${esc(String(g).replace(/^(Pristine|Black Label) 10$/, '10 $1'))}</b><span>${lo ? `dernière vente le ${grDay(d)}` : `${nb(n)} en ${w} jours`}</span><i>${grVal(p * FX)}</i></div>`; };
+  return `<div class="grq${grOpen ? ' open' : ''}" title="Prix médian des ventes conclues (eBay et maisons de vente), converti en euros">${grOpen
+    ? `<div class="grco" role="group" aria-label="Société de gradation">${cos.map(c => `<button type="button" data-co="${c}" class="${c === co ? 'on' : ''}" aria-pressed="${c === co}">${c}</button>`).join('')}</div><div class="grl">${Object.keys(x[co]).sort((a, b) => grSort(b) - grSort(a)).map(row).join('')}</div>`
+    : ['10', '9', '8'].some(g => x[top][g] && !x[top][g][4]) ? `<div class="grcells">${['10', '9', '8'].map(cell).join('')}</div>` : `<div class="grno">Carte gradée : pas assez de ventes récentes en ${top} 10, 9 et 8</div>`}
+    <div class="grft"><span><a href="https://www.pokeinvest.io" target="_blank" rel="noopener">Prices by PokeInvest</a> <span class="dt">· ${grDay(day)}</span></span><button type="button" data-all aria-expanded="${grOpen}">${grOpen ? 'Réduire' : 'Toutes les notes'}${ICON_GO}</button></div></div>`; }
+async function grShow(card, o, pre, my){
+  if (card.game !== 'pkm' || card.lang === 'ja' || pre.ro || pre.special || card.manual || o.variant === 'reverse') return;   // seulement la version de base et la 1re édition
+  const e = (await grLoad(pkSid(card)))[card.id], box = $('#grBox'); if (my !== cfgTok || !box) return; box.innerHTML = ''; if (!e) return;
+  const fst = card.edition === '1st', x = fst ? e.f : e.b; if (!x || !Object.keys(x).length) return;
+  const paint = () => { box.innerHTML = grHTML(x, fst ? e.fd : e.d); }; paint();
+  box.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; if (b.dataset.co) grCo = b.dataset.co; else grOpen = !grOpen; paint(); const f = box.querySelector(b.dataset.co ? `[data-co="${b.dataset.co}"]` : '[data-all]'); if (f) f.focus({ preventScroll: true }); };
+}
 let cfgTok = 0;   // fiche affichée : une réponse arrivée après un changement de carte ou de version est ignorée
 function renderConfigure(card, pre){
   pre = pre || {}; const my = ++cfgTok;
@@ -6534,11 +6578,12 @@ function renderConfigure(card, pre){
         <div class="pxc main cm" title="Voir sur Cardmarket">${cmLinkHTML(cmUrl({ ...card, variant: o.variant, printCode: o.printCode, printKey: o.printKey, cmLink: pre.cmLink }), false, true)}<span class="pxrow">${cmPriceHTML(card.game === 'pkm' && pre.special ? undefined : o.variant === 'reverse' && card.prices.reverse != null ? card.prices.reverse : card.priceSrc === 'tcgp' ? null : card.prices.normal,
             card.trend ? (o.variant === 'reverse' ? card.trend.reverse : card.trend.normal) : null)}</span><img class="pxlogo" src="data/mk/cardmarket-white.png" alt="Cardmarket"></div>
       </div>
+      <div id="grBox"></div>
       ${pre.ro ? giftHTML(card, pre.ro) : ''}${cardTabsHTML(card, market, pre)}
       ${hintHTML(pre.ambiguous ? "Cette rareté existe aussi en illustration étendue et le lien Cardmarket ne dit pas laquelle. Si l'image ne correspond pas, choisis la bonne dans « Voir les éditions » : le site s'en souviendra pour ce lien." : cmHint(card, o.printKey || o.printCode, pre.cmLink))}
     </div></div>`;
   if (pre.ro){ const a = $('#cfgCm'), z = $('#gBuy'), many = langsOf(pre.ro).length > 1, cp = () => { z.href = many ? a.href.replace(/([?&])language=\d+&?/, '$1').replace(/[?&]$/, '') : a.href; }; cp(); /* plusieurs langues acceptées : toutes les offres */ new MutationObserver(cp).observe(a, { attributes: true, attributeFilter: ['href'] }); }   // lien exact, dès qu'il est connu
-  bindVersionFields();
+  bindVersionFields(); grShow(card, o, pre, my);
   const spPrice = () => specialCmPid(card.cmId, orig, pre.special).then(async pid => { if (!$('#cfgCm')) return;
       if (!pid){ card.prices = { ...card.prices, normal: null }; setCmPrice(null); return; }
       card.cmId = card.cmPid = pid; card.cmShared = false; card.cmFirst = !!(pre.special && pre.special.first);
@@ -6623,7 +6668,7 @@ function renderConfigure(card, pre){
     Object.assign(orig, f, { _full: null }); Object.assign(vc, f, { _full: null }); if (pre.special) pre.special = pkVars(f).find(x => x.pid && x.k === pre.special.k) || pre.special;
     const mine = card.userImg ? { img: card.img, imgHi: card.imgHi, userImg: card.userImg, printArt: true } : {}, was = card.imgHi; Object.assign(card, derive({ ...f }), mine, { _full: null });
     $('#cfgCm').href = cmUrl({ ...card, variant: o.variant, printCode: o.printCode, printKey: o.printKey, cmLink: pre.cmLink });
-    if (pre.special) spPrice(); else setCmPrice(o.variant === 'reverse' && card.prices.reverse != null ? card.prices.reverse : card.priceSrc === 'tcgp' ? null : card.prices.normal, card.trend ? (o.variant === 'reverse' ? card.trend.reverse : card.trend.normal) : null);
+    grShow(card, o, pre, my); if (pre.special) spPrice(); else setCmPrice(o.variant === 'reverse' && card.prices.reverse != null ? card.prices.reverse : card.priceSrc === 'tcgp' ? null : card.prices.normal, card.trend ? (o.variant === 'reverse' ? card.trend.reverse : card.trend.normal) : null);
     if ($('#cNum') && card.num) $('#cNum').textContent = card.num; if ($('#cmHint')) $('#cmHint').textContent = cmHint(card, o.printKey || o.printCode, pre.cmLink);
     if (card.imgHi && card.imgHi !== was){ const i = new Image(); i.referrerPolicy = 'no-referrer'; i.onload = () => { if (my === cfgTok) swapImg('#cardPage', card); }; i.src = card.imgHi; }
     if ($('#repPanel')) startRep();
