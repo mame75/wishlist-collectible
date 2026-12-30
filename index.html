@@ -1800,6 +1800,7 @@ const CUT_TP = { 'ecard2-H21': 88957 };   // coupées et sans scan anglais : pho
 // Set de Base : scans Dex de l'édition illimitée (images/pokemon/base1/<n>.webp) et de quelques tirages (4th print, métal, Shadowless)
 const B1IMG = (n, v = '') => `images/pokemon/base1/${parseInt(n, 10)}${v}.webp`;
 const UNL_DEX = new Set(['base1', 'base2', 'base3', 'base5', 'gym1', 'gym2', 'neo1', 'neo2', 'neo3', 'neo4']);
+const NO_UNL = new Set(['base1-8']);   // jamais sortie en illimitée (Mackogneur du Set de Base, Pokécardex)
 const UNL_MISS = new Set([]);   // cartes sans scan Dex de l'illimitée
 const B1VAR = { '-4th': [4], '-metal': [4, 58], '-shadowless': [8] };
 const b1Var = (n, v) => (B1VAR[v] || []).includes(parseInt(n, 10)) ? B1IMG(n, v) : null;
@@ -1989,7 +1990,7 @@ const API = {
       // Sans prix « unlimited » explicite, le prix holo/normal TCGplayer est celui de l'édition illimitée
       const unl = mk('unlimitedholofoil', 'unlimitednormal', 'unlimited') ?? (has1st ? null : mk('holofoil', 'normal'));
       if ((c.variants && c.variants.firstEdition) || first != null){
-        card.editions = ['1st', ...(unl != null || (c.variants && (c.variants.normal || c.variants.holo)) ? ['unl'] : [])];
+        card.editions = ['1st', ...(!NO_UNL.has(c.id) && (unl != null || (c.variants && (c.variants.normal || c.variants.holo))) ? ['unl'] : [])];
         card.edPrices = { '1st': first, unl };
         // Vrais scans de chaque édition (PriceCharting), pour les cartes anglaises
         if (lang === 'en'){ const pe = (await pcIndex('pced'))[c.id];
@@ -4177,13 +4178,14 @@ const pcxVersOf = async c => { const sid = pkSid(c); if (!sid) return null;
   if (!(await PCXV)[sid]) return null;
   const m = await jsonOnce(_pcx, sid, `data/pcxvar/${encodeURIComponent(sid)}.json`);
   return m[pkNumKey(c)] || null; };
-const PCX_KIND = l => /pok[ée]mon center/i.test(l) ? 'pcenter' : /^(description|motif [^(]*$|sans |avec code|mauvais|glossy|rareté|erreur)/i.test(l) ? 'alt' : /^reverse master ?ball/i.test(l) ? 'masterball' : /^reverse pok[ée] ?ball/i.test(l) ? 'pokeball' : /^reverse énergie/i.test(l) ? 'energy' : /^reverse (copain|love|rapide|sombre) ?ball|^reverse rocket/i.test(l) ? 'ball' : /sequin|tinsel|sheen|water web|holo (mirage|étoile|ligne|miroir)/i.test(l) ? 'foil' : /tampon|staff|calendrier/i.test(l) ? 'event' : /non[- ]?holo/i.test(l) ? 'nonholo' : /cosmos/i.test(l) ? 'cosmos' : /reverse/i.test(l) ? 'reverse' : /confetti/i.test(l) ? 'confetti' : /^m[ée]tal/i.test(l) ? 'cmv' : /cracked/i.test(l) ? 'cracked' : /master ?ball/i.test(l) ? 'masterball' : /pok[ée] ?ball/i.test(l) ? 'pokeball' : 'event';
+const PCX_KIND = l => /^(shadowless|4th print|1re édition shadowless)/i.test(l) ? 'cmv' : /^1re édition/i.test(l) ? '1st' : /pok[ée]mon center/i.test(l) ? 'pcenter' : /^(description|motif [^(]*$|sans |avec code|mauvais|glossy|rareté|erreur|copyright|verso|recto|joues|gold border|logo promo)/i.test(l) ? 'alt' : /^reverse master ?ball/i.test(l) ? 'masterball' : /^reverse pok[ée] ?ball/i.test(l) ? 'pokeball' : /^reverse énergie/i.test(l) ? 'energy' : /^reverse (copain|love|rapide|sombre) ?ball|^reverse rocket/i.test(l) ? 'ball' : /sequin|tinsel|sheen|water web|holo (mirage|étoile|ligne|miroir)/i.test(l) ? 'foil' : /tampon|staff|calendrier/i.test(l) ? 'event' : /non[- ]?holo/i.test(l) ? 'nonholo' : /cosmos/i.test(l) ? 'cosmos' : /reverse/i.test(l) ? 'reverse' : /confetti/i.test(l) ? 'confetti' : /^m[ée]tal/i.test(l) ? 'cmv' : /cracked/i.test(l) ? 'cracked' : /master ?ball/i.test(l) ? 'masterball' : /pok[ée] ?ball/i.test(l) ? 'pokeball' : 'event';
 function pcxSpecs(c, specs, pcx){
   const pool = specs.slice(), out = [];
   for (const v of pcx){
     const lab = pcxL(v), kind = PCX_KIND(lab);
-    if (v !== lab){ const [, tp, cm, im, pr] = v, k = tp ? 's' + tp : cm ? 'c' + cm : 'x' + norm(lab), T = im === 1 ? `${TCGP}${tp}` : null;
-      out.push({ k, kind, label: lab, pid: tp || k, cmPid: cm || null, img: T ? T + '_400w.jpg' : im || null, imgHi: T ? T + '_in_1000x1000.jpg' : im || null, price: pr || null }); continue; }
+    if (v !== lab){ const [, tp, cm, im, pr] = v, F1 = /^1re édition shadowless/i.test(lab), k = F1 ? 'f' + cm : /^4th print/i.test(lab) ? 'p' + cm : tp ? 's' + tp : cm ? 'c' + cm : 'x' + norm(lab), T = im === 1 ? `${TCGP}${tp}` : null;
+      // Set de Base, 1re édition Shadowless : même produit que la Shadowless (filtre « 1re édition »), visuel = scan TCGdex
+      out.push({ k, kind, label: lab, pid: tp || k, cmPid: cm || null, img: T ? T + '_400w.jpg' : im || (F1 && (c.baseImg || c.img)) || null, imgHi: T ? T + '_in_1000x1000.jpg' : im || (F1 && (c.imgHi || c.img)) || null, price: pr || null, ...(F1 ? { first: true } : {}) }); continue; }
     if (kind === 'reverse' && c.variants && c.variants.reverse) continue;   // Reverse déjà connue de TCGdex
     // même type d'abord (Holo Cosmos ↔ Cosmos, « Quel est ton préféré » ↔ « What's Your Favorite »), sinon la version spéciale qui reste
     let i = pool.findIndex(x => x.kind === kind && (kind !== 'event' || !/favou?rite|pr[ée]f[ée]r/i.test(lab) || /favou?rite/i.test(x.label)));
@@ -4230,7 +4232,7 @@ function pkVars(c){
     if (N && H && /^(sv|me)\d/.test(c.id)) /^(peu )?commune$|^(un)?common$/i.test(c.rarity || '') ? H = false : c.rarity ? N = false : 0;
     if (N && H && (c.spec || []).some(s => s.kind === 'nonholo')) N = false;   // la version sans foil des decks a sa propre pastille
     // Relevé de Pokécardex : une seule version « Standard » ; pour une promo, la pastille dit « Promo » (TCGdex ne sait pas toujours si elle est holo)
-    if (pcx){ if (N && H) N = false; else if (!N && !H) N = true; }
+    if (pcx){ if (N && H) N = false; else if (!N && !H) N = !(v && v.reverse && pcx.includes('Reverse')); }   // énergies de L'appel des Légendes 88 à 95 : Reverse seulement
     const pr = !H && /^promo$/i.test(c.rarity || '') && rarIcon(c.rarity, rarCtx(c));
     if (N) out.push({ k: 'normal', price: c.prices.normal, ...(pr ? { label: rarLabel(c.rarity, rarCtx(c)), icon: pr, own: true } : {}) });
     // TCGdex note « holo » des communes qui n'existent en holo qu'en Holo Cosmos (decks, coffrets) : la pastille Cosmos suffit
@@ -4254,7 +4256,8 @@ const varShort = l => String(l || '?').replace(/édition|print/gi, '').trim().sp
 // Prix d'une version spéciale : [moyenne 7 jours, moyenne 30 jours]. Le guide Cardmarket a deux colonnes, normale et holo. Poké Ball, Master Ball, Rocket et Cosmos Reverse
 // se vendent sous « holo » (contrôlé avec TCGplayer, 30/12/2026) ; ailleurs, la normale, sauf si elle est figée (une vente isolée : 7 jours = 30 jours) et que la holo bouge.
 // Vente isolée sans rapport avec l'offre la moins chère (Ramoloss Toys "R" Us : 0,02 € vendu, 98 € demandés) : pas de prix. Même règle dans find.mjs.
-const spCol = (g, l) => { if (!g) return [null, null]; const ok = v => v > 0 ? v : null, a = ok(g[0]), b = ok(g[4]), fixe = a != null && g[0] === g[1];
+const spCol = (g, l) => { if (!g || /^(4th print|1re édition shadowless)/i.test(l || '')) return [null, null];   // Set de Base : vendues sous le même produit qu'une autre version, pas de prix à part
+  const ok = v => v > 0 ? v : null, a = ok(g[0]), b = ok(g[4]), fixe = a != null && g[0] === g[1];
   if (b != null && (a == null || /^reverse (pok[ée] ?ball|master ?ball|rocket)|cosmos reverse/i.test(l || '') || (fixe && g[4] !== g[5]))) return [b, ok(g[5])];
   if (fixe && b == null && g[2] >= 5 && g[2] > 8 * a) return [null, null];
   return [a ?? ok(g[3]), a != null ? ok(g[1]) : null]; };
@@ -7128,7 +7131,7 @@ async function fdPkm(){
 // Versions d'une carte Pokémon (data/find/pkm-v.json), au même format que la fiche : normale, holo, reverse, éditions, versions spéciales
 function fdVers(t, c, x, sid, own){
   const b = Array.isArray(c) ? c[0] : c || 0, n = t.prices.normal; t.variants = { normal: !!(b & 1), holo: !!(b & 2), reverse: !!(b & 4) }; if (Array.isArray(c)) t.prices.reverse = c[1];
-  if (b & 8){ t.editions = ['1st', ...(b & 3 ? ['unl'] : [])]; t.edPrices = b & 3 ? { '1st': null, unl: n } : { '1st': n }; if (own && b & 3) t.edImgs = { unl: { lo: own, hi: own } }; }
+  if (b & 8){ const U = b & 3 && !NO_UNL.has(t.id); t.editions = ['1st', ...(U ? ['unl'] : [])]; t.edPrices = U ? { '1st': null, unl: n } : { '1st': n }; if (own && U) t.edImgs = { unl: { lo: own, hi: own } }; }
   if (!x) return; const seen = new Set(), out = [];
   for (const [k, l, pid, ph, p, cm] of x.s || []){ const label = specLabel(k, l); if (seen.has(k + label)) continue; seen.add(k + label);
     out.push({ k: 's' + pid, kind: k, label, pid, cmPid: cm || null, img: ph ? `${TCGP}${pid}_400w.jpg` : null, imgHi: ph ? `${TCGP}${pid}_in_1000x1000.jpg` : null, price: p || null }); }

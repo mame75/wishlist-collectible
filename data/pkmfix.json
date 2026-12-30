@@ -5577,66 +5577,30 @@ null
 "ex11-114": "Secret Rare",
 "ex12-93": "Secret Rare",
 "ex13-111": "Secret Rare",
-"ex5.5": "Promo"
+"ex5.5": "Promo",
+"si1": "Promo",
+"base5-83": "Secret Rare",
+"neo3-65": "Secret Rare",
+"neo3-66": "Secret Rare",
+"neo4-106": "Secret Rare",
+"neo4-107": "Secret Rare",
+"neo4-108": "Secret Rare",
+"neo4-109": "Secret Rare",
+"neo4-110": "Secret Rare",
+"neo4-111": "Secret Rare",
+"neo4-112": "Secret Rare",
+"neo4-113": "Secret Rare",
+"ecard2-148": "Secret Rare",
+"ecard2-149": "Secret Rare",
+"ecard2-150": "Secret Rare",
+"ecard3-145": "Secret Rare",
+"ecard3-146": "Secret Rare",
+"ecard3-147": "Secret Rare",
+"ecard3-148": "Secret Rare",
+"ecard3-149": "Secret Rare",
+"ecard3-150": "Secret Rare"
 },
-"ver": {
-"base2-60": [
-[
-"Tampon (W)",
-126209,
-275592,
-1
-]
-],
-"base3-50": [
-[
-"Tampon (W)",
-123631,
-275590,
-1
-]
-],
-"base4-63": [
-[
-"Tampon (W)",
-127206,
-275593,
-1
-]
-],
-"base5-19": [
-[
-"Tampon (W)",
-126208,
-275587,
-1
-]
-],
-"base5-32": [
-[
-"Tampon (W)",
-180834,
-275588,
-1
-]
-],
-"gym1-54": [
-[
-"Tampon (W)",
-166296,
-275591,
-1
-]
-],
-"gym2-37": [
-[
-"Tampon (W)",
-123632,
-275589,
-1
-]
-]
-},
+"ver": {},
 "var": {
 "sma-SV1": 2,
 "sma-SV2": 2,
@@ -10488,6 +10452,25 @@ null
 "ex10-13": 6,
 "ex10-17": 6,
 "ex10-27": 5,
-"ex10-29": 5
+"ex10-29": 5,
+"base2-45": 9,
+"base2-61": 9,
+"base5-15": 10,
+"lc-3": 6,
+"lc-4": 6,
+"lc-7": 6,
+"si1-1": 2,
+"si1-4": 2,
+"si1-7": 2,
+"si1-11": 2,
+"si1-14": 2,
+"si1-17": 2,
+"ecard1-160": 1,
+"ecard1-161": 1,
+"ecard1-162": 1,
+"ecard1-163": 1,
+"ecard1-164": 1,
+"ecard1-165": 1,
+"ecard2-H21": 2
 }
 }

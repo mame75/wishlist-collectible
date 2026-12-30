@@ -27,7 +27,7 @@ async function versions(CT, VER){
   const ct = tp => ((CT[Math.floor(tp / 20000)] || {})[tp] || [])[0] || null, key = n => n.split('/')[0].trim().toLowerCase().replace(/^([a-z]*)0+(\d)/, '$1$2');
   const num = x => { const m = String(x || '').split('/')[0].match(/(\d+)\s*$/); return m ? +m[1] : null; }, RANK = { pokeball: 0, ball: 1, energy: 2, masterball: 3 }, val = (g, ...k) => { for (const i of k) if (g && g[i] > 0) return r2(g[i]); return 0; };
   // Prix d'une version spéciale : même règle que spCol dans index.html (colonne holo du guide pour Poké Ball, Master Ball, Rocket, Cosmos Reverse ; vente isolée incohérente : pas de prix)
-  const spx = (g, l) => { if (!g) return 0; const ok = v => v > 0 ? v : null, a = ok(g[0]), b = ok(g[4]), fixe = a != null && g[0] === g[1];
+  const spx = (g, l) => { if (!g || /^(4th print|1re édition shadowless)/i.test(l || '')) return 0; const ok = v => v > 0 ? v : null, a = ok(g[0]), b = ok(g[4]), fixe = a != null && g[0] === g[1];
     if (b != null && (a == null || /^reverse (pok[ée] ?ball|master ?ball|rocket)|cosmos reverse/i.test(l || '') || (fixe && g[4] !== g[5]))) return r2(b);
     if (fixe && b == null && g[2] >= 5 && g[2] > 8 * a) return 0;
     const v = a ?? ok(g[3]); return v ? r2(v) : 0; };
@@ -55,7 +55,7 @@ try {
   if (!Array.isArray(fr) || fr.length < 15000 || !Array.isArray(en) || !Array.isArray(sFr)) throw new Error('listes TCGdex incomplètes');
   const POCKET = /^(A\d+[a-z]?|B\d+[a-z]?|P-[A-Z])$/, sid = id => id.slice(0, id.lastIndexOf('-'));
   const frSets = new Set(sFr.map(s => s.id)), enOf = new Map(en.map(c => [c.id, c]));
-  const list = [...fr.map(c => ({ ...c, lang: 'fr' })), ...en.filter(c => !frSets.has(sid(c.id))).map(c => ({ ...c, lang: 'en' }))].filter(c => !POCKET.test(sid(c.id)));
+  const list = [...fr.filter(c => frSets.has(sid(c.id))).map(c => ({ ...c, lang: 'fr' })), ...en.filter(c => !frSets.has(sid(c.id))).map(c => ({ ...c, lang: 'en' }))].filter(c => !POCKET.test(sid(c.id)));
   // data/pkmfix.json (contrôles avec Pokécardex, 28/12) : cartes sorties seulement en anglais, cartes absentes de TCGdex, produits et noms corrigés ; même fichier dans index.html
   const FIX = await load('data/pkmfix.json', {}), have = new Set(list.map(x => x.id)), own = new Map();
   const put = (S, c) => { if (have.has(c.id)) return; have.add(c.id); let i = list.findIndex(x => sid(x.id) === S && String(x.localId).localeCompare(String(c.localId), undefined, { numeric: true }) > 0); if (i < 0){ i = list.findLastIndex(x => sid(x.id) === S) + 1; if (!i) i = list.length; } list.splice(i, 0, c); };
