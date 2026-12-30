@@ -1480,8 +1480,8 @@ html.vshare header,html.vshare .topbar{display:none}html.vshare .panel{margin:va
 </style>
 <script>/* Essais de direction artistique (30/12) : ?da=1, 2 ou 3 pour cet onglet seulement, ?da=0 pour revenir. À retirer une fois la direction choisie (dossier da). */
 (() => { try { const q = new URLSearchParams(location.search).get('da'); if (q !== null) /^[123]$/.test(q) ? sessionStorage.setItem('wlc.da', q) : sessionStorage.removeItem('wlc.da');
-  const d = sessionStorage.getItem('wlc.da'); if (!d) return; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `da/${d}.css?v=2`; document.head.append(l); document.documentElement.dataset.da = d;
-  const j = document.createElement('script'); j.src = 'da/da.js?v=1'; j.defer = true; document.head.append(j); } catch {} })();</script>
+  const d = sessionStorage.getItem('wlc.da'); if (!d) return; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `da/${d}.css?v=3`; document.head.append(l); document.documentElement.dataset.da = d;
+  const j = document.createElement('script'); j.src = 'da/da.js?v=2'; j.defer = true; document.head.append(j); } catch {} })();</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
 </head>
 <body>
@@ -4914,7 +4914,7 @@ function fitRar(){
   const P = $('#rarp'), B = $('#rarMore'); if (!P || !B) return;
   const l = [...P.children], max = getComputedStyle(P).gridTemplateColumns.split(' ').length * 3, open = rarOpen === rarId(), sel = l.filter((b, i) => i >= max && b.classList.contains('on')).length;
   l.forEach((b, i) => { b.hidden = !open && i >= max - sel && !b.classList.contains('on'); });
-  B.hidden = l.length <= max; B.setAttribute('aria-expanded', open); B.classList.toggle('op', open); B.textContent = open ? 'Réduire' : `Voir les ${l.length - max} autres`;
+  B.hidden = l.length <= max; B.setAttribute('aria-expanded', open); B.classList.toggle('op', open); B.textContent = open ? 'Réduire' : l.length - max > 1 ? `Voir les ${l.length - max} autres` : "Voir la dernière";
 }
 addEventListener('resize', fitRar);
 function setsHTML(){
