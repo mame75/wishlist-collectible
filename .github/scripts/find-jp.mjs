@@ -89,6 +89,7 @@ const OCGX = JSON.parse((/const OCGX = (\{.*\});/.exec(H) || [, '{}'])[1]);   //
   const today = new Date().toISOString().slice(0, 10); const SL = {}; for (const o of Object.values(await dir('data/yp/s'))) for (const k in o){ const m = /^Set Card Lists:(.*) \(OCG-JP\)$/.exec(k); if (m) SL[m[1]] = o[k]; }
   // La galerie de la carte oublie parfois « illustration étendue » (Crâne Invoqué VP26-JP001, signalé par Ivan le 31/12) : la liste de l'extension le dit. 2 : existe seulement en étendue
   const eaSeul = (set, code, rr) => { const e = (SL[set] || {})[code], k = norm(rr); return !!e && (e[1] || []).includes(k) && !(e[0] || []).includes(k); }; let np = 0, ni = 0, only = 0;
+  const FAUX = await load('data/yjfaux.json', {}), me = n => norm(n.replace(/\s*\([^)]*\)$/, ''));   // numéros mal recopiés dans les galeries (ygj-miss.mjs)
   for (const x of A.data){ const g = C[x.name] || {}, mm = MISS[norm(x.name)]; if (!g.t && !mm) continue; const out = [], seen = new Set(), files = g.f || [];
     (g.t || '').split('{{Card gallery|region=').slice(1).forEach(b => { if (!/^JP\|\s*\n/.test(b)) return;
       b.split('\n}}')[0].split('\n').slice(1).forEach(line => { const l0 = line.split('//')[0].replace(/\s*::RP\s*$/, ''), q = l0.split(';').map(s => s.trim()); if (q.length < 3 || !q[0] || /^RD\//i.test(q[0]) || /::/.test(l0)) return;
@@ -98,6 +99,7 @@ const OCGX = JSON.parse((/const OCGX = (\{.*\});/.exec(H) || [, '{}'])[1]);   //
         out.push([sets(set), code, rar(X.YP_RARITY[ab] || ab), f, ...(ea ? [1] : eaSeul(set, code, X.YP_RARITY[ab] || ab) ? va ? [2, va] : [2] : va ? [0, va] : [])]); np++; if (f) ni++; }); });
     for (const [code, set, ab, va, f] of OCGX[x.name] || []){ const k = `${code}|${ab}|false|${va}`; if (seen.has(k) || (S.d[set] || '') > today) continue; seen.add(k); out.push([sets(set), code, rar(X.YP_RARITY[ab] || ab), f, 0, va]); np++; ni++; }
     out.forEach(p => { if (p[5] && !out.some(q => q !== p && q[1] === p[1] && q[2] === p[2] && q[4] !== 1)) p.length = p[4] ? 5 : 4; });   // seule version de cette rareté
+    for (let i = out.length; i--;) if ((FAUX[out[i][1].toUpperCase()] || []).includes(me(x.name))) out.splice(i, 1);
     if (mm){ out.push(...missRows(mm, new Set(out.map(p => p[1] + '|' + norm(rar.list()[p[2]]))))); delete MISS[norm(x.name)]; }
     if (!out.length) continue; const tcg = (x.card_sets || []).length > 0; if (!tcg) only++;
     c.push([x.id, out.reverse(), ...(tcg ? [] : [x.name, frName.get(x.id) || 0, type(x.type), race(x.race), attr(x.attribute), x.linkval ? 'l' + x.linkval : x.level ?? 0])]); }

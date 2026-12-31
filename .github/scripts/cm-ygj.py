@@ -64,6 +64,7 @@ ALT = re.compile(r'^(AA\d?|S[1-9]|Logo|MangaStyle-(?:Monochrome|Color)|OriginalL
 src = open('index.html').read(); m = re.search(r"const YP_RARITY = \{(.*?)\};", src, re.S)[1]
 YR = {(a or b).lower(): (c or d) for a, b, c, d in re.findall(r"(?:'([^']+)'|([A-Za-z0-9]+)):(?:'([^']*)'|\"([^\"]*)\")", m)}
 Q = collections.defaultdict(lambda: collections.defaultdict(list)); NM = {}; WHO = collections.defaultdict(set); FULL = {}
+FAUX = json.load(open('data/yjfaux.json')) if os.path.exists('data/yjfaux.json') else {}
 for n, v in dirj('data/yp/c/*.json').items():
     if not isinstance(v, dict) or not v.get('t'): continue
     for b in v['t'].split('{{Card gallery|region=')[1:]:
@@ -71,6 +72,7 @@ for n, v in dirj('data/yp/c/*.json').items():
         for x in b.split('\n}}')[0].split('\n')[1:]:
             l0 = re.sub(r'\s*::RP\s*$', '', x.split('//')[0]); q = [z.strip() for z in l0.split(';')]
             if len(q) < 3 or not q[0] or q[0].upper().startswith('RD/') or '::' in l0: continue
+            if norm(re.sub(r'\s*\([^)]*\)$', '', n)) in FAUX.get(q[0].upper(), ()): continue   # numéro mal recopié dans la galerie
             k = (q[0], q[2].lower(), 'EA' if 'EA' in q[3:] else next((z for z in q[3:] if ALT.match(z)), '')); NM[k] = f"{q[0].upper()}|{norm(YR.get(q[2].lower(), q[2]))}{'|' + k[2] if k[2] else ''}"
             WHO[NM[k]].add(norm(n)); l = Q[q[0].split('-')[0]][nz(n)]; FULL[nz(n)] = norm(n)
             if k not in l: l.append(k)

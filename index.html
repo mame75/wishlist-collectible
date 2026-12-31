@@ -2831,7 +2831,9 @@ const sameBase = (a, b) => !!a && !!b && a.code === b.code && sameRarity(a.rarit
 const OCGX = {"Dark Magician":[["QCAC-JP018","Quarter Century Art Collection","ScR","AA","/QCAC-JP018-ScR-AA.webp"],["QCAC-JP018","Quarter Century Art Collection","QCScR","AA","/QCAC-JP018-QCScR-AA.webp"],["QCAC-JP018","Quarter Century Art Collection","ScR","AA2","/QCAC-JP018-ScR-AA2.webp"],["QCAC-JP018","Quarter Century Art Collection","QCScR","AA2","/QCAC-JP018-QCScR-AA2.webp"]],"Red-Eyes Black Dragon":[["QCAC-JP022","Quarter Century Art Collection","ScR","AA3","/QCAC-JP022-ScR-AA3.webp"]]};
 async function ocgPrints(nameEn){
   if (!nameEn) return [];
-  const v = await ocgGal(nameEn), J = FD.ygoj ? FD.ygoj.d : !v.length ? await fdGame('ygoj').catch(() => null) : null; if (!J) return v;
+  // Numéros mal recopiés dans la galerie de la carte (data/yjfaux.json, d'après les listes officielles)
+  const X = await jsonOnce(CMYJ, '_faux', 'data/yjfaux.json').catch(() => ({})), me = norm(String(nameEn).replace(/\s*\([^)]*\)$/, ''));
+  const v = (await ocgGal(nameEn)).filter(p => !(X[p.code.toUpperCase()] || []).includes(me)), J = FD.ygoj ? FD.ygoj.d : !v.length ? await fdGame('ygoj').catch(() => null) : null; if (!J) return v;
   // Versions connues de la liste du site mais absentes de la galerie Yugipedia (nom écrit autrement, 31/12)
   J.byEn ||= new Map(J.cards.map(c => [norm(c.nameEn || c.name), c.ocgPrints])); const has = new Set(v.map(printKey)), more = (J.byEn.get(norm(nameEn)) || []).filter(p => !has.has(printKey(p)));
   return more.length ? markNoJ([...v, ...more.map(p => ({ ...p }))]) : v;
