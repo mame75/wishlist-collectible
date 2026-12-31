@@ -17,8 +17,8 @@ for (let i = 0; i < T.length; i += 50){ let cont = {}; for (let k = 0; k < 25; k
 const L = out.filter(x => !/^DP\d+-(?:JP)?\d\d$|-JPT\d/.test(x[0]) && !/^Token(?: \(|$)|\bToken$|^Spell Counter/.test(x[2])).map(x => [...x, fo(x)]);
 if (L.length < was.size / 2){ console.log('liste trop courte'); process.exit(0); }
 await writeFile('data/yjmiss.json', JSON.stringify(L)); console.log('cartes', L.length, 'avec scan', L.filter(x => x[5].length).length);
-// Numéros faux dans les galeries des cartes : la liste officielle donne ce numéro à une autre carte (ou c'est un numéro d'un autre pays) et la même carte à un autre numéro
+// Numéros faux dans les galeries des cartes : la liste officielle donne ce numéro à une autre carte (ou c'est un numéro d'un autre pays) et la même carte à un autre numéro → numéro → nom → bon numéro (vide : plusieurs possibles, version écartée)
 const X = {}; for (const f of await readdir('data/yp/c')) for (const [name, v] of Object.entries(await load(`data/yp/c/${f}`))) for (const b of (v?.t || '').split('{{Card gallery|region=').slice(1)){ if (!/^JP\|\s*\n/.test(b)) continue;
   for (const line of b.split('\n}}')[0].split('\n').slice(1)){ const q = line.split('//')[0].split(';').map(s => s.trim()), o = OFF[q[1]], c = (q[0] || '').toUpperCase(), me = nn(name); if (q.length < 3 || !o || !c || (o[c] || []).includes(me) || !Object.values(o).some(l => l.includes(me))) continue;
-    if (o[c] || /-(?!JP)[A-Z]{2}\d/.test(c)) (X[c] ||= new Set()).add(me); } }
-await writeFile('data/yjfaux.json', JSON.stringify(Object.fromEntries(Object.entries(X).map(([c, l]) => [c, [...l]]).sort()))); console.log('numéros faux', Object.keys(X).length);
+    if (o[c] || /-(?!JP)[A-Z]{2}\d/.test(c)) { const g = Object.keys(o).filter(k => o[k].includes(me)); (X[c] ||= {})[me] = g.length === 1 ? g[0] : ''; } } }
+await writeFile('data/yjfaux.json', JSON.stringify(Object.fromEntries(Object.entries(X).sort()))); console.log('numéros faux', Object.keys(X).length);

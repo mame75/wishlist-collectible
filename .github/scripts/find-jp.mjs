@@ -99,7 +99,7 @@ const OCGX = JSON.parse((/const OCGX = (\{.*\});/.exec(H) || [, '{}'])[1]);   //
         out.push([sets(set), code, rar(X.YP_RARITY[ab] || ab), f, ...(ea ? [1] : eaSeul(set, code, X.YP_RARITY[ab] || ab) ? va ? [2, va] : [2] : va ? [0, va] : [])]); np++; if (f) ni++; }); });
     for (const [code, set, ab, va, f] of OCGX[x.name] || []){ const k = `${code}|${ab}|false|${va}`; if (seen.has(k) || (S.d[set] || '') > today) continue; seen.add(k); out.push([sets(set), code, rar(X.YP_RARITY[ab] || ab), f, 0, va]); np++; ni++; }
     out.forEach(p => { if (p[5] && !out.some(q => q !== p && q[1] === p[1] && q[2] === p[2] && q[4] !== 1)) p.length = p[4] ? 5 : 4; });   // seule version de cette rareté
-    for (let i = out.length; i--;) if ((FAUX[out[i][1].toUpperCase()] || []).includes(me(x.name))) out.splice(i, 1);
+    for (let i = out.length; i--;){ const g = (FAUX[out[i][1].toUpperCase()] || {})[me(x.name)]; if (g == null) continue; const p = out[i]; if (!g || out.some(q => q !== p && q[1].toUpperCase() === g && q[2] === p[2] && (q[4] === 1) === (p[4] === 1) && q[5] === p[5])) out.splice(i, 1); else p[1] = g; }
     if (mm){ out.push(...missRows(mm, new Set(out.map(p => p[1] + '|' + norm(rar.list()[p[2]]))))); delete MISS[norm(x.name)]; }
     if (!out.length) continue; const tcg = (x.card_sets || []).length > 0; if (!tcg) only++;
     c.push([x.id, out.reverse(), ...(tcg ? [] : [x.name, frName.get(x.id) || 0, type(x.type), race(x.race), attr(x.attribute), x.linkval ? 'l' + x.linkval : x.level ?? 0])]); }

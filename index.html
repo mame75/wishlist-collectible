@@ -2833,7 +2833,7 @@ async function ocgPrints(nameEn){
   if (!nameEn) return [];
   // Numéros mal recopiés dans la galerie de la carte (data/yjfaux.json, d'après les listes officielles)
   const X = await jsonOnce(CMYJ, '_faux', 'data/yjfaux.json').catch(() => ({})), me = norm(String(nameEn).replace(/\s*\([^)]*\)$/, ''));
-  const v = (await ocgGal(nameEn)).filter(p => !(X[p.code.toUpperCase()] || []).includes(me)), J = FD.ygoj ? FD.ygoj.d : !v.length ? await fdGame('ygoj').catch(() => null) : null; if (!J) return v;
+  const G = (await ocgGal(nameEn)).map(p => { const g = (X[p.code.toUpperCase()] || {})[me]; return g == null ? p : g ? { ...p, code: g, _fx: 1 } : null; }).filter(Boolean), v = G.filter(p => !p._fx || !G.some(q => q !== p && !q._fx && printKey(q) === printKey(p))), J = FD.ygoj ? FD.ygoj.d : !v.length ? await fdGame('ygoj').catch(() => null) : null; if (!J) return v;
   // Versions connues de la liste du site mais absentes de la galerie Yugipedia (nom écrit autrement, 31/12)
   J.byEn ||= new Map(J.cards.map(c => [norm(c.nameEn || c.name), c.ocgPrints])); const has = new Set(v.map(printKey)), more = (J.byEn.get(norm(nameEn)) || []).filter(p => !has.has(printKey(p)));
   return more.length ? markNoJ([...v, ...more.map(p => ({ ...p }))]) : v;

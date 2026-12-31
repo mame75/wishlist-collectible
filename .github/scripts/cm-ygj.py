@@ -72,7 +72,9 @@ for n, v in dirj('data/yp/c/*.json').items():
         for x in b.split('\n}}')[0].split('\n')[1:]:
             l0 = re.sub(r'\s*::RP\s*$', '', x.split('//')[0]); q = [z.strip() for z in l0.split(';')]
             if len(q) < 3 or not q[0] or q[0].upper().startswith('RD/') or '::' in l0: continue
-            if norm(re.sub(r'\s*\([^)]*\)$', '', n)) in FAUX.get(q[0].upper(), ()): continue   # numéro mal recopié dans la galerie
+            z = FAUX.get(q[0].upper(), {}).get(norm(re.sub(r'\s*\([^)]*\)$', '', n)))   # numéro mal recopié dans la galerie
+            if z == '': continue
+            if z: q[0] = z
             k = (q[0], q[2].lower(), 'EA' if 'EA' in q[3:] else next((z for z in q[3:] if ALT.match(z)), '')); NM[k] = f"{q[0].upper()}|{norm(YR.get(q[2].lower(), q[2]))}{'|' + k[2] if k[2] else ''}"
             WHO[NM[k]].add(norm(n)); l = Q[q[0].split('-')[0]][nz(n)]; FULL[nz(n)] = norm(n)
             if k not in l: l.append(k)
