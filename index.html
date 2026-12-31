@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wishlist Collectible</title>
+<title>All The Cards</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath d='M30 2C38.4 21.6 38.4 21.6 58 30C38.4 38.4 38.4 38.4 30 58C21.6 38.4 21.6 38.4 2 30C21.6 21.6 21.6 21.6 30 2z' fill='%23ffd21e' stroke='%23ffd21e' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1489,7 +1490,8 @@ nav button.on,nav button.on:hover{background:#ffd21e;color:#141200}nav button.on
 .btn.primary,.qty button.plus,.xsearch .go,nav button.on,nav button.on:hover,.seg.sm button.on,.lpc input:checked+span,.lpick .chip.on,.bdg.grade{background-image:var(--ylw)}
 .btn.primary:hover,.qty button.plus:hover,.xsearch .go:hover{background-image:var(--ylwh)}
 .gau .gf{background:linear-gradient(90deg,#fbb800 0%,#ffd21e 55%,#ffe45c 100%);background-size:max(var(--p),6px) 100%;background-repeat:no-repeat;color:#141200}.gau.ms .gf{background:#f8f6ee;color:#141200}
-@media(max-width:900px){.logo>div{font-size:15px;font-stretch:100%}}
+.logo>div{font-size:26px;font-weight:900;font-stretch:125%;letter-spacing:-.03em;line-height:1}
+@media(max-width:900px){.logo>div{font-size:22px}.logo svg{width:28px;height:28px}}
 @media(max-width:700px){.ptitle{font-size:34px}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
@@ -1497,13 +1499,14 @@ nav button.on,nav button.on:hover{background:#ffd21e;color:#141200}nav button.on
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="vgRainbow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b9a"/><stop offset=".3" stop-color="#ffd25e"/><stop offset=".55" stop-color="#6ff0b4"/><stop offset=".8" stop-color="#6fb7ff"/><stop offset="1" stop-color="#c38bff"/></linearGradient>
+  <linearGradient id="vgStar" x1=".35" y1="0" x2=".65" y2="1"><stop offset="0" stop-color="#ffe45c"/><stop offset=".48" stop-color="#ffd21e"/><stop offset="1" stop-color="#fbb800"/></linearGradient>
   <linearGradient id="vgHolo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fe7ff"/><stop offset=".5" stop-color="#e7c6ff"/><stop offset="1" stop-color="#ffe3a3"/></linearGradient>
 </defs></svg>
 <header>
   <div class="wrap top">
-    <div class="logo">
-      <svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><rect x="9" y="2" width="19" height="27" rx="4" fill="#4a4943" transform="rotate(10 18 15)"/><rect x="2" y="4" width="19" height="27" rx="4" fill="#ffd21e" transform="rotate(-6 11 17)"/><path d="M11.5 12.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#141200" transform="rotate(-6 11 17)"/></svg>
-      <div>Wishlist Collectible</div>
+    <div class="logo" title="All The Cards">
+      <svg width="34" height="34" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 2C38.4 21.6 38.4 21.6 58 30C38.4 38.4 38.4 38.4 30 58C21.6 38.4 21.6 38.4 2 30C21.6 21.6 21.6 21.6 30 2z" fill="url(#vgStar)" stroke="url(#vgStar)" stroke-width="3" stroke-linejoin="round"/></svg>
+      <div>ATC</div>
     </div>
     <button type="button" class="gsw" id="gsw" aria-haspopup="menu" aria-expanded="false" title="Choisir le jeu affiché"></button>
     <nav id="nav" aria-label="Menu principal">
@@ -3380,7 +3383,7 @@ function renderShared(){
   const rows = all.map((it, i) => ({ it, i })).filter(x => inB(x.it, b)).sort((x, y) => { const p = P(x.it), q = P(y.it); return !(p > 0) - !(q > 0) || (down ? q - p : p - q) || x.i - y.i; });
   const top = [...all].filter(it => it.img).sort((x, y) => (P(y) || 0) - (P(x) || 0)).slice(0, 3), fan = top.length > 2 ? [top[1], top[0], top[2]] : top;
   document.title = sharedTitle();
-  if (!$('#shp')) main.innerHTML = `<div id="shp"><div class="shh"><div class="shl">${document.querySelector('header .logo svg').outerHTML}<b>Wishlist Collectible</b></div><button type="button" class="btn" id="leaveShared"></button></div><section class="shb" id="shB"></section><div id="shF"></div><div id="shG"></div></div>`;
+  if (!$('#shp')) main.innerHTML = `<div id="shp"><div class="shh"><div class="shl">${document.querySelector('header .logo svg').outerHTML}<b>All The Cards</b></div><button type="button" class="btn" id="leaveShared"></button></div><section class="shb" id="shB"></section><div id="shF"></div><div id="shG"></div></div>`;
   $('#leaveShared').textContent = own ? 'Ouvrir ma wishlist' : 'Créer ma wishlist';
   setH($('#shB'), `${top[0] ? `<span class="cbg" aria-hidden="true">${hImg(top[0].img, true, top[0])}</span>` : ''}<div class="sht">${shared.owner && shared.list ? `<p class="shn">${esc(shared.list)}</p>` : ''}<h1>${esc(sharedTitle())}</h1>
       <p class="shi">${n ? nCards(n) : shared.loading ? 'Chargement…' : 'Cette wishlist est vide'}${pr.length > 1 && !shared.loading ? `, de ${eur(pr[0])} à ${eur(pr[pr.length - 1])}` : ''}</p>
@@ -7646,7 +7649,7 @@ const bkSum = (d, h) => [['Cartes en wishlist', (d.items || []).length], ['Liste
 function bkSave(){
   const data = Object.fromEntries(BK_KEYS.filter(k => state[k] !== undefined).map(k => [k, state[k]])), day = colDay();
   const u = URL.createObjectURL(new Blob([JSON.stringify({ app: BK_APP, v: 1, date: new Date().toISOString(), data, hist: HIST, px: lsGet(PX_KEY) })], { type: 'application/json' })), a = document.createElement('a');
-  a.href = u; a.download = `${BK_APP}-${day}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 20000);
+  a.href = u; a.download = `all-the-cards-${day}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 20000);
   try { localStorage.setItem('wlc.saved', day); } catch (e){}
 }
 // Fichier choisi : on ne garde que ce que le site sait lire
@@ -7668,7 +7671,7 @@ function bkOpen(err){
     <p class="hint">${last ? `Dernière sauvegarde le ${dFr(last)}.` : has ? 'Aucune sauvegarde pour le moment.' : 'Rien à enregistrer pour le moment.'}</p><input type="file" id="bkFile" accept=".json,application/json" hidden>`;
   $('#bkSave').onclick = () => { bkSave(); bkOpen(); toast('Sauvegarde enregistrée dans tes téléchargements'); };
   $('#bkPick').onclick = () => $('#bkFile').click();
-  $('#bkFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { if (f.size > 3e7) throw new Error('taille'); bkConfirm(bkParse(await f.text())); } catch (x){ bkOpen('Ce fichier n\'est pas une sauvegarde de Wishlist Collectible, ou il est abîmé. Rien n\'a été changé.'); } };
+  $('#bkFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { if (f.size > 3e7) throw new Error('taille'); bkConfirm(bkParse(await f.text())); } catch (x){ bkOpen('Ce fichier n\'est pas une sauvegarde de All The Cards, ou il est abîmé. Rien n\'a été changé.'); } };
   openModal('#bkScrim');
 }
 function bkConfirm(b){

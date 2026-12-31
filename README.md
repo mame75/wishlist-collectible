@@ -1,4 +1,4 @@
-# Wishlist Collectible
+# All The Cards
 
 Site de wishlists de cartes Pokémon et Yu-Gi-Oh!, partageables avec des amis (idées cadeaux).
 
