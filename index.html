@@ -1492,6 +1492,7 @@ nav button.on,nav button.on:hover{background:#ffd21e;color:#141200}nav button.on
 .gau .gf{background:linear-gradient(90deg,#fbb800 0%,#ffd21e 55%,#ffe45c 100%);background-size:max(var(--p),6px) 100%;background-repeat:no-repeat;color:#141200}.gau.ms .gf{background:#f8f6ee;color:#141200}
 /* « Ta plus chère » (31/12, demande d'Ivan) : titre dans la police des titres */
 .ctop .ctt{font:800 20px/1.1 var(--disp);font-stretch:118%;letter-spacing:-.025em;color:#f8f6ee;margin-bottom:5px;white-space:nowrap}@media(max-width:900px){.ctop .ctt{font-size:16.5px}}
+a.logo{color:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}a.logo:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:12px}@media(min-width:1241px){a.logo{align-self:flex-start;margin-bottom:22px;padding-bottom:0}}
 .logo>div{font-size:26px;font-weight:900;font-stretch:125%;letter-spacing:-.03em;line-height:1}
 @media(max-width:900px){.logo>div{font-size:22px}.logo svg{width:28px;height:28px}}
 @media(max-width:700px){.ptitle{font-size:34px}}
@@ -1506,19 +1507,19 @@ nav button.on,nav button.on:hover{background:#ffd21e;color:#141200}nav button.on
 </defs></svg>
 <header>
   <div class="wrap top">
-    <div class="logo" title="All The Cards">
+    <a class="logo" id="logoHome" href="./" aria-label="All The Cards, revenir à la Home">
       <svg width="34" height="34" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 2C38.4 21.6 38.4 21.6 58 30C38.4 38.4 38.4 38.4 30 58C21.6 38.4 21.6 38.4 2 30C21.6 21.6 21.6 21.6 30 2z" fill="url(#vgStar)" stroke="url(#vgStar)" stroke-width="3" stroke-linejoin="round"/></svg>
       <div>ATC</div>
-    </div>
+    </a>
     <button type="button" class="gsw" id="gsw" aria-haspopup="menu" aria-expanded="false" title="Choisir le jeu affiché"></button>
     <nav id="nav" aria-label="Menu principal">
       <span class="navlab">Parcourir</span>
-      <button data-view="explore" title="Home"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.8L12 3.6l8.5 7.2v7.7a2 2 0 01-2 2h-13a2 2 0 01-2-2z"/><path d="M9.5 20.5v-6h5v6"/></svg><span>Home</span></button>
-      <button data-view="find" title="Recherche"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.8"/><path d="M16.2 16.2L20.5 20.5"/></svg><span>Recherche</span></button>
-      <button data-view="sets" title="Extensions"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 4.8-9 4.8-9-4.8z"/><path d="M3 12.4l9 4.8 9-4.8M3 16.8l9 4.8 9-4.8"/></svg><span>Extensions</span></button>
+      <button data-view="explore" aria-label="Home"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.8L12 3.6l8.5 7.2v7.7a2 2 0 01-2 2h-13a2 2 0 01-2-2z"/><path d="M9.5 20.5v-6h5v6"/></svg><span>Home</span></button>
+      <button data-view="find" aria-label="Recherche"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.8"/><path d="M16.2 16.2L20.5 20.5"/></svg><span>Recherche</span></button>
+      <button data-view="sets" aria-label="Extensions"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 4.8-9 4.8-9-4.8z"/><path d="M3 12.4l9 4.8 9-4.8M3 16.8l9 4.8 9-4.8"/></svg><span>Extensions</span></button>
       <span class="navlab">Mes cartes</span>
-      <button data-view="wishlist" class="on" title="Wishlist"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.3S3.5 15.4 3.5 9.3A4.8 4.8 0 0112 6.2a4.8 4.8 0 018.5 3.1c0 6.1-8.5 11-8.5 11z"/></svg><span>Wishlist</span><em class="cnt" id="cntWish" hidden></em></button>
-      <button data-view="collection" title="Collection"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="6.4" width="11.6" height="15" rx="2.4"/><path d="M8.6 3.4l9.6 1.3a2.4 2.4 0 012 2.7l-1.4 10.3"/></svg><span>Collection</span><em class="cnt" id="cntCol" hidden></em></button>
+      <button data-view="wishlist" class="on" aria-label="Wishlist"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.3S3.5 15.4 3.5 9.3A4.8 4.8 0 0112 6.2a4.8 4.8 0 018.5 3.1c0 6.1-8.5 11-8.5 11z"/></svg><span>Wishlist</span><em class="cnt" id="cntWish" hidden></em></button>
+      <button data-view="collection" aria-label="Collection"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="6.4" width="11.6" height="15" rx="2.4"/><path d="M8.6 3.4l9.6 1.3a2.4 2.4 0 012 2.7l-1.4 10.3"/></svg><span>Collection</span><em class="cnt" id="cntCol" hidden></em></button>
     </nav>
   </div>
 </header>
@@ -8089,6 +8090,7 @@ function gameAsk(){
 }
 
 /* ========= Navigation & démarrage ========= */
+$('#logoHome').onclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); $('#nav [data-view=explore]').click(); };   // logo : retour à la Home (31/12, demande d'Ivan)
 $('#nav').onclick = e => { const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.view === 'explore' && view === 'explore' && search.mode !== 'home'){ search.mode = 'home'; search.q = ''; search.token++; resetResults(search); xfClear(); xPan = false; }
   if (b.dataset.view === 'find' && view === 'find') fdReset();   // re-clic sur « Recherche » : on repart de zéro
