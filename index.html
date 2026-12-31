@@ -1622,7 +1622,14 @@ const CUSTOM_IMG = { '2024sv-1': 'images/pokemon/2024sv-1.jpg' };
 //   rar { extension: rareté } (promos : TCGdex dit « Commune » pour les anciennes) ; base { id: [produit Cardmarket, produit TCGplayer] } quand TCGdex n'en donne pas ou donne celui d'une autre version (-1 : aucun) ; name { id: nom français } ; img { id: visuel } ;
 //   en { extension: [numéros] } cartes sorties seulement en anglais ; own { extension: [cartes que TCGdex n'a pas] }
 let PKFIX = { rar: {}, base: {}, name: {}, img: {}, en: {}, own: {}, ver: {} };
-const PKFIX_READY = fetch('data/pkmfix.json?v=16&h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : null).then(j => { if (j){ PKFIX = { ...PKFIX, ...j }; Object.assign(CUSTOM_IMG, PKFIX.img); } }).catch(() => {});
+const PKFIX_READY = fetch('data/pkmfix.json?v=16&h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : null).then(j => { if (j){ PKFIX = { ...PKFIX, ...j }; Object.assign(CUSTOM_IMG, PKFIX.img); } }).catch(() => {}).then(() => PKJ_READY);
+// Cartes japonaises contrôlées avec Pokécardex (31/12/2026) : data/pkjfix.json, carte → [rareté (code imprimé), nom, versions (pkBits)], 0 : inchangé
+let PKJ = {};
+const PKJ_READY = fetch('data/pkjfix.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : null).then(j => { if (j) PKJ = j; }).catch(() => {});
+const jFix = async c => { if (!c || c.lang !== 'ja') return c; await PKJ_READY; const f = PKJ[c.id]; if (!f) return c;
+  if (f[0] !== 0) c.rarity = f[0]; if (f[1]){ if (c.name !== f[1]) c.nameJa ||= /[\u3040-\u30ff\u3400-\u9fff]/.test(c.name) ? c.name : undefined; c.name = f[1]; } if (f[2]){ const b = f[2], n = c.prices && c.prices.normal; c.variants = pkBits(b); if (b & 8){ c.editions = ['1st', ...(b & 16 ? ['unl'] : [])]; c.edPrices = b & 16 ? { '1st': null, unl: n ?? null } : { '1st': n ?? null }; } else delete c.editions;
+    if (b & 4 && c.prices && c.prices.reverse == null && c.cmId){ const g = await cmpgOf('pkm', c.cmId).catch(() => null); if (g && g[4] > 0) c.prices = { ...c.prices, reverse: g[4] }; }
+    if ((b & 7) === 4 && c.prices) c.prices = { ...c.prices, reverse: c.prices.reverse ?? n ?? null }; } return c; };   // seulement en Reverse : le prix du produit
 const pkBits = b => ({ normal: !!(b & 1), holo: !!(b & 2), reverse: !!(b & 4) });   // 1 normale, 2 holo, 4 reverse
 // Rareté : celle contrôlée avec Pokécardex (data/pkmfix.json, par carte ou par extension) ; TCGdex note « Rare » des cartes dont la version de base
 // est holographique (EX, Diamant et Perle, Noir et Blanc, XY…) : « Holographique Rare », comme Pokécardex (30/12/2026 ; même règle dans find.mjs)
@@ -1995,7 +2002,7 @@ const API = {
     const has = x => x.image || CUSTOM_IMG[x.id] ? 1 : 0;
     return list.filter(b => !isPocketCard(b.id)).map(b => ({id:b.id, name:b.name, image:b.image})).sort((a, b) => has(b) - has(a));
   },
-  pkmCard(id, lang){ return cached(`${/^dx:/.test(id) ? 'pdx11' : 'pc72'}:${lang}:${id}`, () => this._pkmCard(id, lang)).then(withRev); },
+  pkmCard(id, lang){ return cached(`${/^dx:/.test(id) ? 'pdx11' : 'pc72'}:${lang}:${id}`, () => this._pkmCard(id, lang)).then(jFix).then(withRev); },
   async _pkmCard(id, lang){
     if (/^dx:/.test(id)) return dexCard(id);
     await PKFIX_READY; const own = lang !== 'ja' && ownPk(id);
@@ -3226,10 +3233,13 @@ function rarKey0(r, ctx = {}){
   // Cartes japonaises d'avant Noir & Blanc : mêmes symboles qu'à l'international (● ◆ ★), pas encore de codes C / U / R
   if (ctx.ocg && ctx.old){
     const O = { common: 'common', 'common holo': 'common', uncommon: 'uncommon', rare: 'rare1', 'holo rare': 'holo', 'rare holo': 'holo',
-      'rare holo lv.x': 'lvx', 'rare holo legend': 'legend', 'super rare': 'ultra1', 'ultra rare': 'ultra1', 'secret rare': 'secret', promo: 'promo' };
+      'rare holo lv.x': 'lvx', 'rare holo legend': 'legend', 'super rare': 'ultra1', 'ultra rare': 'ultra1', 'secret rare': 'secret', promo: 'promo', 'rare holo ex': 'holoEx', 'rare holo star': 'star', 'shiny rare': 'star', 'rare prime': 'prime', legend: 'legend' };
+    // Pokémon-ex, ☆ et NIV.X : leur propre symbole, comme à l'international
+    if (O[l] === 'holo' || O[l] === 'ultra1') return /[☆★]/.test(name) ? 'star' : /\sex(\s|$)/.test(name) ? 'holoEx' : /\sniv\.?\s?x/i.test(name) ? 'lvx' : O[l];
     if (O[l]) return O[l];
   }
   if (ctx.ocg){
+    if (/^[A-Z]{1,3}$/.test(r) && RK['j' + r]) return 'j' + r;   // code imprimé, relevé sur Pokécardex (data/pkjfix.json)
     const J = { common: 'jC', 'common holo': 'jC', uncommon: 'jU', rare: 'jR', 'holo rare': 'jR', 'rare holo': 'jR', 'rare holo lv.x': 'jR', 'double rare': 'jRR',
       'triple rare': 'jRRR', 'super rare': 'jSR', 'super rare holo': 'jSR', 'art rare': 'jAR', 'illustration rare': 'jAR', 'special art rare': 'jSAR',
       'special illustration rare': 'jSAR', 'shiny rare': 'jS', 'shiny secret rare': 'jSSR', 'shiny ultra rare': 'jSSR', 'character rare': 'jCHR',
@@ -3281,7 +3291,7 @@ const OLD_JA = /^(pmcg|neo|vs|web|e\d|adv|pcg|dp|dpt|l\d|ll)/i;
 const rarCtx = c => {
   const ocg = !!(c.ocg || c.tcgpj || c.lang === 'ja' || /^tcgpj-/.test(c.id || '')), tp = !!(c.tcgpj || /^tcgpj-/.test(c.id || ''));
   const sid = c.sid || pkSid(c) || '', code = (String(c.set || '').match(/^([A-Za-z0-9+-]+):\s/) || [])[1];
-  const old = ocg && (sid && !tp ? OLD_JA.test(sid) : !code || /^(l\d|ll|dp|dpt|pcg|adv)/i.test(code));
+  const old = ocg && (sid && !tp ? OLD_JA.test(sid) || (PKJ._old || []).includes(sid.replace(/^dx:/, '')) : !code || /^(l\d|ll|dp|dpt|pcg|adv)/i.test(code));
   const v = c.variants, holoOnly = !!(v && !Array.isArray(v) && v.holo && !v.normal && !v.reverse);
   return { sid, name: c.name || '', ocg, tp, old, holoOnly };
 };
@@ -4222,15 +4232,16 @@ let PCXV = null;
 const _pcx = {};
 const pcxVersOf = async c => { const sid = pkSid(c); if (!sid) return null;
   PCXV ||= fetch('data/pcxvar.json?h=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : {}).catch(() => ({}));
-  if (!(await PCXV)[sid]) return null;
-  const m = await jsonOnce(_pcx, sid, `data/pcxvar/${encodeURIComponent(sid)}.json`);
+  // Cartes japonaises : fichiers à part (« jp-SV2a », « jp-dx-m2a »), les extensions neo ont le même nom qu'à l'international
+  const f = c.lang === 'ja' ? 'jp-' + sid.replace(':', '-') : sid; if (!(await PCXV)[f]) return null;
+  const m = await jsonOnce(_pcx, f, `data/pcxvar/${encodeURIComponent(f)}.json`);
   return m[pkNumKey(c)] || null; };
 const PCX_KIND = l => /^(shadowless|4th print|1re édition shadowless)/i.test(l) ? 'cmv' : /^1re édition/i.test(l) ? '1st' : /pok[ée]mon center/i.test(l) ? 'pcenter' : /^(description|motif [^(]*$|sans |avec code|mauvais|glossy|rareté|erreur|copyright|verso|recto|joues|gold border|logo promo)/i.test(l) ? 'alt' : /^reverse master ?ball/i.test(l) ? 'masterball' : /^reverse pok[ée] ?ball/i.test(l) ? 'pokeball' : /^reverse énergie/i.test(l) ? 'energy' : /^reverse (copain|love|rapide|sombre) ?ball|^reverse rocket/i.test(l) ? 'ball' : /sequin|tinsel|sheen|water web|holo (mirage|étoile|ligne|miroir)/i.test(l) ? 'foil' : /tampon|staff|calendrier/i.test(l) ? 'event' : /non[- ]?holo/i.test(l) ? 'nonholo' : /cosmos/i.test(l) ? 'cosmos' : /reverse/i.test(l) ? 'reverse' : /confetti/i.test(l) ? 'confetti' : /^m[ée]tal/i.test(l) ? 'cmv' : /cracked/i.test(l) ? 'cracked' : /master ?ball/i.test(l) ? 'masterball' : /pok[ée] ?ball/i.test(l) ? 'pokeball' : 'event';
 function pcxSpecs(c, specs, pcx){
   const pool = specs.slice(), out = [];
   for (const v of pcx){
     const lab = pcxL(v), kind = PCX_KIND(lab);
-    if (v !== lab){ const [, tp, cm, im, pr, h] = v, F1 = /^1re édition shadowless/i.test(lab), k = F1 ? 'f' + cm : /^4th print/i.test(lab) ? 'p' + cm : tp ? 's' + tp : cm ? 'c' + cm : 'x' + norm(lab), T = im === 1 ? `${TCGP}${tp}` : null;
+    if (v !== lab){ const [, tp, cm, im, pr, h] = v, F1 = /^1re édition shadowless/i.test(lab), k = F1 ? 'f' + cm : /^4th print/i.test(lab) ? 'p' + cm : c.lang === 'ja' && lab === 'Reverse' ? 'reverse' : tp ? 's' + tp : cm ? 'c' + cm : 'x' + norm(lab), T = im === 1 ? `${TCGP}${tp}` : null;
       // Set de Base, 1re édition Shadowless : même produit que la Shadowless (filtre « 1re édition »), visuel = scan TCGdex
       out.push({ k, kind, label: lab, pid: tp || k, cmPid: cm || null, img: T ? T + '_400w.jpg' : im || (F1 && (c.baseImg || c.img)) || null, imgHi: T ? T + '_in_1000x1000.jpg' : im || (F1 && (c.imgHi || c.img)) || null, price: typeof pr === 'number' && pr || null, ...(F1 ? { first: true } : {}), ...(pr === 'h' || h === 1 ? { hc: 1 } : pr === 'n' || h === 2 ? { hc: 2 } : {}) }); continue; }
     if (kind === 'reverse' && c.variants && c.variants.reverse) continue;   // Reverse déjà connue de TCGdex
@@ -7265,16 +7276,17 @@ async function fdYgo(){
 }
 /* Cartes japonaises (28/12, demande d'Ivan) : data/find/pkj.json et ygj.json, refaits chaque jour par find-jp.mjs avec les règles de la fiche */
 async function fdPkj(){
-  const [j, p, b, h] = await Promise.all([fdJson('pkj'), fdJson('pkj-p').catch(() => ({})), jpBlocs || getJpBlocs(), homeSets || getHomeSets().catch(() => null)]); jpBlocs = b; if (h) homeSets = h;
+  await PKJ_READY; const [j, p, vr, b, h] = await Promise.all([fdJson('pkj'), fdJson('pkj-p').catch(() => ({})), fdJson('pkj-v').catch(() => ({})), jpBlocs || getJpBlocs(), homeSets || getHomeSets().catch(() => null)]); jpBlocs = b; if (h) homeSets = h;
   for (let i = 0; i < 50 && !Object.keys(RAR || {}).length; i++) await new Promise(r => setTimeout(r, 100));
   const S = new Map(); b.flatMap(x => x.sets).forEach((x, i) => { S.set(x.id, { ...x, i }); if (x.dx) S.set('dx:' + x.dx, { ...x, i }); });
   const N = await Promise.all(j.sets.map(async ([id]) => { const x = S.get(id); if (!x) return id; const dx = id.startsWith('dx:'), en = dx ? x.name : await jpSetName(id); return dx ? `${DEX_AB[id.slice(3)] ? DEX_AB[id.slice(3)] + ': ' : ''}${x.name}` : en ? `${id}: ${en}` : x.name; }));
-  const pr = p.v === j.v ? p.p : [], tiles = [];
+  const pr = p.v === j.v ? p.p : [], VR = vr.v === j.v ? vr.s : {}, tiles = [];
   j.c.forEach(([s, lid, name, r, t, cat, il, fl, im, en], i) => { const [sid, off, path] = j.sets[s], x = S.get(sid); if (!x) return; const dx = sid.startsWith('dx:'), L = /^[A-Za-z]+$/.test(lid), q = pr[i], n = Array.isArray(q) ? q[0] : q, cc = 'https://cardtrader.com/uploads/blueprints/image/';
     const one = typeof im === 'number' ? im ? `${TCGP}${im}_400w.jpg` : null : im === 't' ? `https://assets.tcgdex.net/ja/${path}/${lid}/low.webp` : im === 'l' ? `images/pokemon-ja/${encodeURIComponent(sid)}/${parseInt(lid, 10)}.webp` : im === 'd' ? `images/pokemon-jdx/${encodeURIComponent(sid.slice(3))}/${encodeURIComponent(lid)}.webp` : im[0] === 'c' ? cc + im.slice(1) : im;
     const c = { game: 'pkm', id: `${sid}-${lid}`, lang: 'ja', name, nameEn: en || null, num: dx ? lid : L ? lid + (/^[RGB]$/.test(lid) ? '/RGB' : '') : lid + (off ? '/' + off : ''), set: N[s], rarity: j.rar[r] || '', img: one, imgHi: one,
       types: j.typ[t] ? j.typ[t].split('/') : null, category: j.cat[cat], illustrator: j.illus[il] || null, variants: { normal: !!(fl & 1), holo: !!(fl & 2), reverse: !!(fl & 4) }, prices: { normal: n || null, reverse: Array.isArray(q) ? q[1] : null }, spec: [], _d: x.date || '', _s: x.i, _n: norm(name) + '|' + norm(en || '') };
-    if (fl & 8){ const unl = dx ? fl & 16 : fl & 3; c.editions = ['1st', ...(unl ? ['unl'] : [])]; c.edPrices = unl ? { '1st': null, unl: c.prices.normal } : { '1st': c.prices.normal }; }
+    if (fl & 8){ const unl = fl & 16 || (!dx && fl & 3 && !(PKJ[c.id] || [])[2]); c.editions = ['1st', ...(unl ? ['unl'] : [])]; c.edPrices = unl ? { '1st': null, unl: c.prices.normal } : { '1st': c.prices.normal }; }
+    if (VR[i]){ c.pcx = VR[i]; c.spec = pcxSpecs(c, [], VR[i]); c.spec.pcx = VR[i]; }   // versions relevées sur Pokécardex (Master Ball, Poké Ball…)
     tiles.push(c); });
   return fdIndex('pkm', tiles, pkPrints, { jp: true });
 }

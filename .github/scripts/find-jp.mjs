@@ -38,7 +38,14 @@ const CJK = /[\u3040-\u30ff\u3400-\u9fff]/, G = await dir('data/cmpg'), guide = 
     for (const [o, f] of [['light', 'Lumineux'], ['dark', 'Obscur'], ['shining', 'Brillant']]) if (k.startsWith(o) && spEn[k.slice(o.length)]) return `${spEn[k.slice(o.length)]} ${f}`; return ''; };
   const by = {}; for (const id of Object.keys(S.c)) (by[id.slice(0, id.lastIndexOf('-'))] ||= []).push(id);
   const sets = [], rar = dict(), typ = dict(), cat = dict(), illus = dict(), c = [], p = [], names = {}, ja = {}, late = [], st = { fr: 0, en: 0, ja: 0, px: 0, img: 0 };
-  const push = (si, lid, name, rr, ty, ca, il, bits, img, en, price, rev) => { c.push([si, lid, name, rar(rr), typ(ty), cat(ca), illus(il), bits, img || 0, en && norm(en) !== norm(name) ? en : 0]); p.push(rev > 0 ? [price > 0 ? r2(price) : 0, r2(rev)] : price > 0 ? r2(price) : 0); if (price > 0) st.px++; if (img) st.img++; };
+  // Contrôle avec Pokécardex (31/12/2026) : raretés, noms et versions corrigés (data/pkjfix.json), versions spéciales avec leur produit (data/pcxvar/jp-…)
+  const JF = await load('data/pkjfix.json', {}), PXJ = {}, vers = {};
+  const push = (si, lid, name, rr, ty, ca, il, bits, img, en, price, rev) => { const sid = sets[si][0], fx = JF[`${sid}-${lid}`]; if (fx){ if (fx[0] !== 0) rr = fx[0]; if (fx[1]) name = fx[1]; if (fx[2]) bits = fx[2]; } if (!(bits & 4)) rev = 0; else if ((bits & 7) === 4 && fx && !(rev > 0)) rev = price;
+    const px = (PXJ[sid] || {})[String(lid).toLowerCase().replace(/^([a-z]*)0+(\d)/, '$1$2')]; if (px && px.length) vers[c.length] = px.map(l => !Array.isArray(l) ? l : [l[0], l[1] || 0, l[2] || 0, l[3] || 0, l[4] === 'n' ? 0 : spx(guide(l[2]), l[0], l[4] === 'h'), ...(l[4] === 'h' ? [1] : l[4] === 'n' ? [2] : [])]);
+    c.push([si, lid, name, rar(rr), typ(ty), cat(ca), illus(il), bits, img || 0, en && norm(en) !== norm(name) ? en : 0]); p.push(rev > 0 ? [price > 0 ? r2(price) : 0, r2(rev)] : price > 0 ? r2(price) : 0); if (price > 0) st.px++; if (img) st.img++; };
+  const spx = (g, l, hc) => { if (hc) return g && g[4] > 0 ? r2(g[4]) : 0; if (!g) return 0; const ok = v => v > 0 ? v : null, a = ok(g[0]), b = ok(g[4]), fixe = a != null && g[0] === g[1];   // même règle que spCol dans index.html
+    if (b != null && (a == null || /^reverse (pok[ée] ?ball|master ?ball|rocket)|cosmos reverse/i.test(l || '') || (fixe && g[4] !== g[5]))) return r2(b); if (fixe && b == null && g[2] >= 5 && g[2] > 8 * a) return 0; const v = a ?? ok(g[3]); return v ? r2(v) : 0; };
+  for (const [k, o] of Object.entries(await dir('data/pcxvar'))) if (k.startsWith('jp-')) PXJ[k.slice(3).replace(/^dx-/, 'dx:')] = o;
   const priceOf = cm => { const g = guide(cm); return g ? [g[0] ?? g[1] ?? g[3] ?? 0, g[4] ?? 0] : [0, 0]; };   // Cardmarket seulement, comme dans toutes les listes
   for (const x of all){ const [k, , , , , , tid, hasC] = x, have = new Set();
     if (tid){ const T = by[tid] || [], si = sets.push([tid, (S.s[tid] || [])[1] || 0, (S.s[tid] || [])[2] || '']) - 1, seen = new Set(); T.sort((a, b) => a < b ? -1 : 1);
@@ -54,7 +61,7 @@ const CJK = /[\u3040-\u30ff\u3400-\u9fff]/, G = await dir('data/cmpg'), guide = 
         if (!name && e){ name = frOf(e) || compose(e); if (name && /ex$/i.test(o[0]) && /[ -]ex$/i.test(name)) name = name.replace(/[ -]ex$/i, /EX$/.test(o[0]) ? '-EX' : ' ex'); if (name) ja[o[0]] ||= name; }
         if (!name && o[3] === 'Pokemon' && !CJK.test(o[0])) name = o[6][0] === 201 && /^[a-z!?]$/i.test(o[0]) ? `Zarbi ${o[0].toUpperCase()}` : spEn[norm(o[0])] || compose(norm(o[0])) || '';   // « slugma », « Dark Haunter »
         const rr = /^none$/i.test(o[1]) ? '' : o[1], [pr, rv] = priceOf(cm, tp), row = c.length;
-        push(si, lid, name || o[0], rr, o[2], o[3], o[4], o[5], img, enName[e] || e, pr, o[5] & 4 ? rv : 0);
+        push(si, lid, name || o[0], rr, o[2], o[3], o[4], o[5], img, enName[e] || e, pr, rv);
         if (!own) late.push([row, tid, nk, o[0], enName[e] || '', o[6]]); } }
     if (hasC && ROWS[k]){ const si = sets.push(['dx:' + k, 0, '']) - 1; const n0 = c.length;
       for (const [n, nameEn, rr, vars, tp, , poks, sup, nrj, artist] of ROWS[k]){ if (tid && by[tid] && have.has(String(parseInt(n, 10)))) continue;
@@ -62,7 +69,7 @@ const CJK = /[\u3040-\u30ff\u3400-\u9fff]/, G = await dir('data/cmpg'), guide = 
         const base = X.pcxName(X.dexFrName(name)); name = base; if (sup !== 'pokemon' && base === X.pcxName(nameEn)){ const f = frOf(norm(nameEn)); if (f && f !== base){ name = f; (names['dx-' + k] ||= {})[n] = f; } }
         const v = new Set(vars || []), bits = (v.has('normal') || v.has('firstEdition') || !v.size ? 1 : 0) + (v.has('holo') || v.has('firstEditionHolo') ? 2 : 0) + (v.has('reverseHolo') || v.has('firstEditionReverseHolo') ? 4 : 0) + ([...v].some(z => /^firstEdition/.test(z)) ? ['normal', 'holo', 'reverseHolo'].some(z => v.has(z)) ? 24 : 8 : 0);
         const ci = (CT2[k] || {})[n], img = tp || (ci ? ci.replace('https://cardtrader.com/uploads/blueprints/image/', 'c') : (SC[k] || []).includes(String(n)) ? 'd' : 0), [pr, rv] = tp ? priceOf(CM[tp], tp) : [0, 0];
-        push(si, String(n), name, rr in X.DEX_RAR ? X.DEX_RAR[rr] : rr || '', sup === 'pokemon' ? nrj : '', sup, artist, bits, img, nameEn, pr, bits & 4 ? rv : 0); }
+        push(si, String(n), name, rr in X.DEX_RAR ? X.DEX_RAR[rr] : rr || '', sup === 'pokemon' ? nrj : '', sup, artist, bits, img, nameEn, pr, rv); }
       if (c.length === n0) sets.pop(); } }
   // Encore en japonais : même carte traduite dans une autre extension, sinon nom anglais
   // (Anciennes cartes : TCGdex a des noms japonais traduits par machine, « 軽いレディアン » pour Light Ledian ; l'espèce vient alors du n° de Pokédex)
@@ -71,7 +78,7 @@ const CJK = /[\u3040-\u30ff\u3400-\u9fff]/, G = await dir('data/cmpg'), guide = 
   for (const [i, tid, n, j, e, d] of late){ if (CJK.test(c[i][2])){ const f = ja[j] || byDex(j, d) || (e && X.pcxName(e)); if (f){ c[i][2] = f; if (c[i][9] && norm(c[i][9]) === norm(f)) c[i][9] = 0; } } if (!CJK.test(c[i][2])) (names[tid] ||= {})[n] = c[i][2]; }
   c.forEach(x => { if (CJK.test(x[2])) st.ja++; else st.fr++; });
   const body = { sets, rar: rar.list(), typ: typ.list(), cat: cat.list(), illus: illus.list(), c }, v = hash(JSON.stringify(body));
-  await writeFile('data/find/pkj.json', JSON.stringify({ v, ...body })); await writeFile('data/find/pkj-p.json', JSON.stringify({ v, p }));
+  await writeFile('data/find/pkj.json', JSON.stringify({ v, ...body })); await writeFile('data/find/pkj-p.json', JSON.stringify({ v, p })); await writeFile('data/find/pkj-v.json', JSON.stringify({ v, s: vers }));
   await rm('data/jpn', { recursive: true, force: true }); await mkdir('data/jpn', { recursive: true }); for (const [k, o] of Object.entries(names)) await writeFile(`data/jpn/${encodeURIComponent(k)}.json`, JSON.stringify(o));
   console.log('Pokémon japonais :', c.length, 'cartes ·', sets.length, 'extensions ·', st.px, 'prix ·', st.img, 'visuels · encore en japonais', st.ja, '· noms ajoutés', Object.values(names).reduce((n, o) => n + Object.keys(o).length, 0)); }
 
