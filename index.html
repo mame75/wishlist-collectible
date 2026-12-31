@@ -2312,7 +2312,7 @@ const CMY = {};
 const CMYJ = {};
 async function cmyJ(p){
   const code = String(p.code).toUpperCase(), pre = code.split('-')[0], m = await jsonOnce(CMYJ, pre, `data/cmyj/${encodeURIComponent(pre)}.json`), k = `${code}|${norm(p.rarity)}${p.ea ? '|EA' : p.alt ? '|' + p.alt : ''}`, cm = m[k + '@' + (p.cn || '')] || m[k]; if (!cm) return null;   // cn : nom de la carte, pour les premières séries où toutes portent le même code (« V3 »)
-  const g = await cmpgOf('ygo', cm).catch(() => null) || []; return [g[0] ?? null, g[1] ?? null, g[2] ?? null, g[3] ?? null, cm];
+  const g = await cmpgOf('ygo', cm).catch(() => null) || []; return [g[0] ?? null, g[1] ?? null, g[2] ?? null, g[3] ?? null, cm, null, g[7]];
 }
 async function cmyOf(p){
   if (!p || !p.code || p.link) return null; if (p.ocg) return cmyJ(p);
@@ -2336,7 +2336,7 @@ async function ygCmOf(p){
   for (const kk of p.ea ? [k + '|EA'] : p.eaOnly ? [k, k + '|EA'] : /shortprint$/.test(k) ? [k, `${code}|common`] : [k]){   // Short Print : vendue comme une Commune
     const cm = tp[kk] ? await ctOf('ygo', tp[kk]) : null;
     if (cm){ const g = await cmpgOf('ygo', cm).catch(() => null); return { pid: cm, price: g ? (g[0] ?? g[1] ?? g[3]) : null, trend: g && g[0] != null && g[1] ? g[0] / g[1] - 1 : null }; } }
-  const r = await cmyOf(p); return r ? { pid: r[4], price: r[0] ?? r[1] ?? r[3], trend: r[0] != null && r[1] ? r[0] / r[1] - 1 : null } : null;
+  const r = await cmyOf(p); return r ? { pid: r[4], price: r[0] ?? r[1] ?? r[3], trend: r[0] != null && r[1] ? r[0] / r[1] - 1 : null, ask: r[6] } : null;
 }
 function cmUrl(it){
   if (/^https?:\/\/(?:[a-z]+\.)?cardmarket\.com\//i.test(it.cmLink || '')) return it.cmLink;   // lien collé par l'utilisateur : c'est la fiche exacte
@@ -6866,7 +6866,8 @@ function renderConfigure(card, pre){
       const t = p.ocg ? null : await tpTrend(p).catch(() => null); if (t && t.usd > 0 && ($('#cprint') ? $('#cprint').value : '') === key) setApprox(t.usd * FX); } return; }   // produit inconnu : pas de prix, plutôt que celui de la rareté précédente
     card.cmY = { k: key, pid: r.pid };
     $('#cfgCm').href = cmUrl({ ...card, printCode: p.code, printKey: key, cmLink: pre.cmLink }); if (p.ocg && $('#cmHint')) $('#cmHint').textContent = cmHint(card, key, pre.cmLink);
-    card.prices = { ...card.prices, normal: r.price ?? null }; setCmPrice(r.price, r.trend); };
+    card.prices = { ...card.prices, normal: r.price ?? null }; setCmPrice(r.price, r.trend);
+    if (r.ask && $('#cpxt')) $('#cpxt').innerHTML = `<span class="pxt pxna">(prix demandé, relevé le ${dFr(r.ask, 'short')})</span>`; };
   const picker = bindPrintPicker(withExtra(card), (key, p, fromLink) => {
     const prev = findPrint(withExtra(card), curKey0); curKey0 = key;
     if (p && (p.ocg || p.link || p.ea)) card.extraPrint = p;
@@ -7140,11 +7141,13 @@ async function realCmProduct(c, basePid, lang){
   return i >= 0 ? pids[i] : null;
 }
 // Guide des prix Cardmarket (data/cmpg, compilé chaque jour) : moyenne des ventes 7 j / 30 j du produit exact
-const cmpgSets = {};
+const cmpgSets = {}, ASK = {};
 const cmpgOf = async (game, pid) => { pid = Number(pid); if (!pid) return null;
   const f = `${game}-${Math.floor(pid / 20000)}`;
   const m = await jsonOnce(cmpgSets, f, `data/cmpg/${f}.json`);
-  return m[pid] || null; };
+  const g = m[pid] || null; if (g && (g[0] ?? g[1] ?? g[3]) != null) return g;
+  const a = (await jsonOnce(ASK, 'x', 'data/ask.json'))[`${game}-${pid}`]; if (!a) return g;   // aucune vente connue : plus bas prix demandé, relevé à la main sur la page Cardmarket (31/12, demande d'Ivan)
+  const r = (g || Array(7).fill(null)).slice(0, 7); r[3] = a[0]; r[7] = a[1]; return r; };
 // Carte reliée à son produit Cardmarket : prix = moyenne des ventes 7 j de ce produit, tendance 7 j vs 30 j
 async function applyCmGuide(it){
   if (!it.cmPid) return false;

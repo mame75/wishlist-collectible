@@ -235,6 +235,8 @@ for g in M:
     out, why, amb = solve(Q[g], M[g][0], g); W.update(why)
     if amb: AMB.append(f"{g} {amb[0][0][0]}/{amb[0][1][0]}")
     for (x, n), q in out.items(): c = NM[x].split('|')[0]; R[g.split(':')[0].upper()][NM[x] + ('@' + FULL[n] if len(CARDS[c]) > 1 else '')] = q
+# Reliés à la main d'après la page Cardmarket (Ivan, 31/12/2026) : jeton CHAOS ORIGINS
+for k, q in {'CORI-JPS15|ultrarare': 895421}.items(): R[k.split('-')[0]][k] = q
 n = sum(map(len, R.values()))
 if n < 25000 and os.path.isdir('data/cmyj'): sys.exit(f'trop peu de versions reliées ({n}) : rien de changé')
 os.makedirs('data/cmyj', exist_ok=True)
