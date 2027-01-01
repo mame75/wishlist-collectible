@@ -2797,17 +2797,19 @@ async function setArtInfo(setName, ocg){
   return cached(`ysl2:${page}`, async () => {
     const j = await yp(`action=parse&page=${encodeURIComponent(page)}&prop=wikitext&redirects=1&format=json&origin=*`); if (!j) return null;
     if (!j.parse) return {};
-    const out = {}; let defaults = [];
+    const out = {}, court = []; let defaults = [];
     (j.parse.wikitext['*'] || '').split('\n').forEach(line => {
       // En-tête d'une liste : raretés par défaut des lignes qui n'en précisent pas (« Code; Nom;; … »)
       if (/^\{\{Set list/i.test(line)){ const m = line.match(/rarities=([^|]*)/); defaults = m ? m[1].split(',').map(s => s.trim()).filter(Boolean) : []; return; }
       const [main, desc = ''] = line.split('//');
       const parts = main.split(';').map(s => s.trim());
+      if (parts.length === 2 && !/extended art/i.test(desc)) court.push([parts[0], defaults]);
       if (parts.length < 3 || !/^[A-Z0-9]+-[A-Z]{2}\w+$/i.test(parts[0])) return;
       const ea = /extended art/i.test(desc), e = out[parts[0]] = out[parts[0]] || { normal: [], ea: [] };
       const rr = parts[2] ? parts[2].split(',').map(s => s.trim()).filter(Boolean) : defaults;
       rr.forEach(r => (ea ? e.ea : e.normal).push(norm(r)));
     });
+    court.forEach(([k, d]) => { if (out[k]) d.forEach(r => out[k].normal.push(norm(r))); });   // ligne sans rareté (rareté de l'en-tête) : la version normale existe aussi (Movie Box, 01/01/2027)
     return out;
   }).catch(() => null);
 }

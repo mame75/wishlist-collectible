@@ -62,13 +62,15 @@ console.log('listes', pages.length);
 for (const l of chunk(pages.filter(p => !/[[\]{}|#<>]/.test(p)), 50)){
   const js = await full({ titles: l.join('|'), prop: 'revisions', rvprop: 'content', rvslots: 'main', redirects: '1' }); if (!js) break;
   const go = resolve(js), pg = Object.fromEntries(js.flatMap(j => j.query?.pages || []).filter(p => p.missing || p.revisions).map(p => [p.title, p]));
-  for (const t of l){ const p = pg[go(t)]; if (!p) continue; const out = {}; let defaults = [];
+  for (const t of l){ const p = pg[go(t)]; if (!p) continue; const out = {}, court = []; let defaults = [];
     if (!p.missing) p.revisions[0].slots.main.content.split('\n').forEach(line => {   // même lecture que setArtInfo dans index.html
       if (/^\{\{Set list/i.test(line)){ const m = line.match(/rarities=([^|]*)/); defaults = m ? m[1].split(',').map(s => s.trim()).filter(Boolean) : []; return; }
       const [main, desc = ''] = line.split('//'), a = main.split(';').map(s => s.trim());
+      if (a.length === 2 && !/extended art/i.test(desc)) court.push([a[0], defaults]);   // ligne sans rareté : celle de l'en-tête
       if (a.length < 3 || !/^[A-Z0-9]+-[A-Z]{2}\w+$/i.test(a[0])) return;
       const e = out[a[0]] ||= [[], []], rr = a[2] ? a[2].split(',').map(s => s.trim()).filter(Boolean) : defaults;
       rr.forEach(r => e[/extended art/i.test(desc) ? 1 : 0].push(norm(r))); });
+    for (const [k, d] of court) if (out[k]) d.forEach(r => out[k][0].push(norm(r)));
     S[shard(t, NS)][t] = out; }
 }
 await save();
